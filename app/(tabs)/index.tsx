@@ -1,11 +1,28 @@
 import { Image } from 'expo-image';
+import * as Notifications from 'expo-notifications';
 import { Link } from 'expo-router';
-import { Platform, StyleSheet } from 'react-native';
+import { Platform, Pressable, StyleSheet } from 'react-native';
 
 import { HelloWave } from '@/components/hello-wave';
 import ParallaxScrollView from '@/components/parallax-scroll-view';
 import { ThemedText } from '@/components/themed-text';
 import { ThemedView } from '@/components/themed-view';
+
+// 2초 후 로컬 알림 예약
+async function scheduleLocalNotification() {
+  await Notifications.scheduleNotificationAsync({
+    content: {
+      title: '🔔 Lume 알림 테스트',
+      body: '2초 후에 도착한 로컬 알림입니다!',
+      data: { screen: 'home' },
+    },
+    trigger: {
+      type: Notifications.SchedulableTriggerInputTypes.TIME_INTERVAL,
+      seconds: 2,
+    },
+  });
+  alert('2초 후 알림이 예약되었습니다!');
+}
 
 export default function HomeScreen() {
   return (
@@ -22,6 +39,15 @@ export default function HomeScreen() {
         <ThemedText type="title">Welcome!</ThemedText>
         <HelloWave />
       </ThemedView>
+
+      {/* 로컬 알림 테스트 버튼 */}
+      <ThemedView style={styles.stepContainer}>
+        <ThemedText type="subtitle">🧪 알림 테스트</ThemedText>
+        <Pressable style={styles.testButton} onPress={scheduleLocalNotification}>
+          <ThemedText style={styles.testButtonText}>2초 후 알림 받기</ThemedText>
+        </Pressable>
+      </ThemedView>
+
       <ThemedView style={styles.stepContainer}>
         <ThemedText type="subtitle">Step 1: Try it</ThemedText>
         <ThemedText>
@@ -95,5 +121,16 @@ const styles = StyleSheet.create({
     bottom: 0,
     left: 0,
     position: 'absolute',
+  },
+  testButton: {
+    backgroundColor: '#4A90D9',
+    paddingVertical: 12,
+    paddingHorizontal: 20,
+    borderRadius: 8,
+    alignItems: 'center',
+  },
+  testButtonText: {
+    color: '#FFFFFF',
+    fontWeight: '600',
   },
 });
