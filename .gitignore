@@ -42,3 +42,12 @@ app-example
 # generated native folders
 /ios
 /android
+
+# JetBrains IDE
+.idea/
+
+# Agent tools
+.opencode/
+.gemini/
+.cursor/
+.claude/

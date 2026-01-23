@@ -48,6 +48,16 @@ export default function HomeScreen() {
         </Pressable>
       </ThemedView>
 
+      {/* Daily Affirmation Entry */}
+      <ThemedView style={styles.stepContainer}>
+        <ThemedText type="subtitle">✨ Daily Affirmation</ThemedText>
+        <Link href="/affirmations" asChild>
+          <Pressable style={styles.affirmationButton}>
+            <ThemedText style={styles.affirmationButtonText}>Open Daily Affirmations</ThemedText>
+          </Pressable>
+        </Link>
+      </ThemedView>
+
       <ThemedView style={styles.stepContainer}>
         <ThemedText type="subtitle">Step 1: Try it</ThemedText>
         <ThemedText>
@@ -132,5 +142,18 @@ const styles = StyleSheet.create({
   testButtonText: {
     color: '#FFFFFF',
     fontWeight: '600',
+  },
+  affirmationButton: {
+    backgroundColor: '#FFBE98', // Warm pastel orange/peach
+    paddingVertical: 15,
+    paddingHorizontal: 20,
+    borderRadius: 12,
+    alignItems: 'center',
+    marginTop: 8,
+  },
+  affirmationButtonText: {
+    color: '#2D3436',
+    fontWeight: 'bold',
+    fontSize: 16,
   },
 });
