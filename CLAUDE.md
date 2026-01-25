@@ -27,34 +27,71 @@ Pre-commit hooks (Husky + lint-staged) automatically run ESLint and Prettier on 
 - **Animations:** React Native Reanimated + Gesture Handler
 - **Storage:** AsyncStorage (cache), Expo Secure Store (auth)
 
-## Architecture
+## Architecture (FSD - Feature-Sliced Design)
+
+프로젝트는 FSD 아키텍처를 따르며, 단방향 의존성 규칙을 적용합니다:
+`shared <- entities <- features <- widgets <- pages <- app`
 
 ```
-app/                    # Expo Router file-based routes
-├── (tabs)/            # Tab navigation (Home, Explore)
-├── affirmations.tsx   # Core feature: vertical swipe verses
-└── _layout.tsx        # Root layout with providers
+app/                         # Expo Router (라우팅 진입점만)
+├── (tabs)/                 # Tab navigation
+│   ├── index.tsx          # -> pages/home
+│   └── explore.tsx        # -> pages/explore
+├── affirmations.tsx        # -> pages/affirmation
+└── _layout.tsx             # Root layout with providers
 
-src/                   # Business logic
-├── api/supabase.ts    # Supabase client
-├── stores/            # Zustand stores (auth)
-├── hooks/             # Custom hooks (themes, gestures, notifications)
-├── providers/         # React Query provider with offline setup
-└── types/             # TypeScript interfaces
-
-components/            # UI components
-├── affirmations/      # Affirmation-specific components
-└── ui/                # Reusable UI primitives
-
-constants/             # Theme colors, fonts
+src/
+├── app/                    # [App Layer] 앱 초기화
+│   └── providers/         # QueryProvider
+│
+├── pages/                  # [Pages Layer] 페이지 컴포지션
+│   ├── home/              # HomeScreen
+│   ├── explore/           # ExploreScreen
+│   └── affirmation/       # AffirmationScreen
+│
+├── widgets/                # [Widgets Layer] 독립적 UI 청크
+│   ├── theme-selector/    # ThemeSelectorModal
+│   └── parallax-header/   # ParallaxScrollView
+│
+├── features/               # [Features Layer] 비즈니스 기능
+│   ├── affirmation-swipe/ # useAffirmationGestures
+│   └── notification/      # usePushNotifications
+│
+├── entities/               # [Entities Layer] 비즈니스 엔티티
+│   ├── verse/             # 말씀 (types, api, hooks, ui)
+│   ├── theme/             # 테마 (types, api, hooks)
+│   └── user/              # 사용자 (types, auth store)
+│
+└── shared/                 # [Shared Layer] 재사용 가능 코드
+    ├── api/               # Supabase client
+    ├── config/            # colors, theme, fonts
+    ├── hooks/             # use-color-scheme, use-theme-color
+    ├── lib/               # supabase-adapter
+    ├── ui/                # ThemedText, ThemedView, IconSymbol 등
+    └── utils/             # logger
 ```
 
 ## Key Patterns
 
 ### State Management
 
-- **Zustand** for simple global state (auth) with Expo Secure Store persistence
-- **React Query** for server data with offline-first network mode and AsyncStorage persistence
+- **Zustand** for simple global state (`@/entities/user`) with Expo Secure Store persistence
+- **React Query** for server data with offline-first network mode and AsyncStorage persistence (`@/app/providers`)
+
+### FSD Import Rules
+
+각 레이어는 자신보다 하위 레이어만 import 가능:
+
+```typescript
+// pages에서 entities, features, widgets, shared 사용 가능
+import { useThemes } from '@/entities/theme';
+import { useAffirmationGestures } from '@/features/affirmation-swipe';
+import { ThemeSelectorModal } from '@/widgets/theme-selector';
+import { ThemedView } from '@/shared';
+
+// entities에서 shared만 사용 가능 (다른 entities X)
+import { supabase } from '@/shared';
+```
 
 ### Platform-Specific Code
 
@@ -62,14 +99,25 @@ Use file extensions: `.ios.tsx`, `.android.tsx`, `.web.ts`
 
 ### Path Aliases
 
-`@/*` maps to project root (configured in tsconfig.json)
+FSD 레이어별 path alias (tsconfig.json):
+
+```
+@/*          -> ./src/*
+@/app/*      -> ./src/app/*
+@/pages/*    -> ./src/pages/*
+@/widgets/*  -> ./src/widgets/*
+@/features/* -> ./src/features/*
+@/entities/* -> ./src/entities/*
+@/shared/*   -> ./src/shared/*
+@/assets/*   -> ./assets/*
+```
 
 ### Data Fetching
 
 Supabase RPC functions with infinite query pagination:
 
 ```typescript
-// Example: src/hooks/useThemeVerseContents.ts
+// Example: src/entities/verse/model/useThemeVerseContents.ts
 const { data } = useInfiniteQuery({
   queryKey: ['themeVerseContents', themeId],
   queryFn: () => supabase.rpc('get_random_theme_verses', { ... }),
@@ -78,7 +126,7 @@ const { data } = useInfiniteQuery({
 
 ### Animations
 
-Use Reanimated worklets for gesture-driven animations:
+Use Reanimated worklets for gesture-driven animations (`@/features/affirmation-swipe`):
 
 ```typescript
 // Shared values for native thread execution

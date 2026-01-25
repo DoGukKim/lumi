@@ -1,0 +1,17 @@
+{
+  "env": {
+    "ENABLE_TOOL_SEARCH": "true"
+  },
+  "permissions": {
+    "allow": [
+      "Bash(tree /F \"C:\\\\Users\\\\Admin\\\\Documents\\\\dev\\\\lume\\\\frontend\\\\src\")",
+      "Bash(tree /F \"C:\\\\Users\\\\Admin\\\\Documents\\\\dev\\\\lume\\\\frontend\\\\app\")",
+      "mcp__context7__resolve-library-id",
+      "mcp__context7__query-docs",
+      "Bash(tree:*)",
+      "Bash(npm run lint:*)"
+    ]
+  },
+  "enableAllProjectMcpServers": true,
+  "enabledMcpjsonServers": ["supabase"]
+}
