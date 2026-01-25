@@ -1,2 +1,2 @@
+export * from './category-selector';
 export * from './parallax-header';
-export * from './theme-selector';

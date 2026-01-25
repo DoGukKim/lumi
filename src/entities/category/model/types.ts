@@ -1,4 +1,4 @@
-export interface Theme {
+export interface Category {
   id: number;
   name: string;
   slug: string;

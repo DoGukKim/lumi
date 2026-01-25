@@ -1,16 +1,16 @@
 import { supabase } from '@/shared/api';
 
-import { ThemeVerseContent } from '../model/types';
+import { CategoryVerseContent } from '../model/types';
 
 export const PAGE_SIZE = 50;
 
-export async function fetchThemeVerseContents(
-  themeId: number | null,
+export async function fetchCategoryVerseContents(
+  categoryId: number | null,
   pageParam: number,
-): Promise<ThemeVerseContent[]> {
+): Promise<CategoryVerseContent[]> {
   // Call RPC function for server-side random ordering
-  const { data, error } = await supabase.rpc('get_random_theme_verses', {
-    p_theme_id: themeId ?? null,
+  const { data, error } = await supabase.rpc('get_random_category_verses', {
+    p_category_id: categoryId ?? null,
     p_limit: PAGE_SIZE,
   });
 
@@ -22,5 +22,5 @@ export async function fetchThemeVerseContents(
     return [];
   }
 
-  return data as ThemeVerseContent[];
+  return data as CategoryVerseContent[];
 }

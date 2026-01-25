@@ -1,3 +1,3 @@
-export * from './theme';
+export * from './category';
 export * from './user';
 export * from './verse';

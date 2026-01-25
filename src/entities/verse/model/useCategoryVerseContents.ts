@@ -1,12 +1,12 @@
 import { useInfiniteQuery } from '@tanstack/react-query';
 import { useCallback, useMemo } from 'react';
 
-import { fetchThemeVerseContents, PAGE_SIZE } from '../api/fetchVerses';
+import { fetchCategoryVerseContents, PAGE_SIZE } from '../api/fetchVerses';
 
-export function useThemeVerseContents(themeId?: number | null) {
+export function useCategoryVerseContents(categoryId?: number | null) {
   const query = useInfiniteQuery({
-    queryKey: ['themeVerseContents', themeId ?? 'all'],
-    queryFn: ({ pageParam }) => fetchThemeVerseContents(themeId ?? null, pageParam),
+    queryKey: ['categoryVerseContents', categoryId ?? 'all'],
+    queryFn: ({ pageParam }) => fetchCategoryVerseContents(categoryId ?? null, pageParam),
     initialPageParam: 0,
     getNextPageParam: (lastPage, allPages) => {
       // If the last page has fewer items than PAGE_SIZE, we've reached the end

@@ -1,10 +1,10 @@
 import { supabase } from '@/shared/api';
 
-import { Theme } from '../model/types';
+import { Category } from '../model/types';
 
-export async function fetchThemes(): Promise<Theme[]> {
+export async function fetchCategories(): Promise<Category[]> {
   const { data, error } = await supabase
-    .from('themes')
+    .from('categories')
     .select('id, name, slug')
     .order('id', { ascending: true });
 

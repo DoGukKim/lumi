@@ -4,25 +4,25 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 import { GestureDetector, GestureHandlerRootView } from 'react-native-gesture-handler';
 
-import { useThemes } from '@/entities/theme';
-import { AffirmationCard, ThemeVerseContent, useThemeVerseContents } from '@/entities/verse';
+import { useCategories } from '@/entities/category';
+import { AffirmationCard, CategoryVerseContent, useCategoryVerseContents } from '@/entities/verse';
 import { useAffirmationGestures } from '@/features/affirmation-swipe';
 import { COLORS } from '@/shared/config';
 import { useThemeColor } from '@/shared/hooks';
 import { ThemeToggle } from '@/shared/ui/theme-toggle/ThemeToggle';
-import { ThemeSelectorModal } from '@/widgets/theme-selector';
+import { CategorySelectorModal } from '@/widgets/category-selector';
 
 import { AffirmationFooter } from './AffirmationFooter';
 import { AffirmationHeader } from './AffirmationHeader';
 
 // Fallback verse if data not loaded
-const FALLBACK_VERSE: ThemeVerseContent = {
+const FALLBACK_VERSE: CategoryVerseContent = {
   id: 0,
   content: '두려워 말라 내가 너와 함께 함이니라',
   book_name: '이사야',
   chapter: 41,
   verse: 10,
-  theme_id: 1,
+  category_id: 1,
 };
 
 export function AffirmationScreen() {
@@ -37,23 +37,23 @@ export function AffirmationScreen() {
   const iconColor = useThemeColor({ light: COLORS.content, dark: '#9BA1A6' }, 'icon');
   const accentColor = useThemeColor({ light: COLORS.accent, dark: '#333' }, 'tint'); // Placeholder for accent
 
-  // Theme selection state
-  const [selectedThemeId, setSelectedThemeId] = useState<number | null>(null);
-  const [isThemeModalVisible, setThemeModalVisible] = useState(false);
+  // Category selection state
+  const [selectedCategoryId, setSelectedCategoryId] = useState<number | null>(null);
+  const [isCategoryModalVisible, setCategoryModalVisible] = useState(false);
 
-  // Fetch themes and verses
-  const { data: themes } = useThemes();
+  // Fetch categories and verses
+  const { data: categories } = useCategories();
   const {
     verses: verseContents,
     isLoading,
     fetchMoreIfNeeded,
-  } = useThemeVerseContents(selectedThemeId);
+  } = useCategoryVerseContents(selectedCategoryId);
 
-  // Current selected theme name
-  const selectedThemeName = useMemo(() => {
-    if (!selectedThemeId) return '전체';
-    return themes?.find((t) => t.id === selectedThemeId)?.name ?? '전체';
-  }, [selectedThemeId, themes]);
+  // Current selected category name
+  const selectedCategoryName = useMemo(() => {
+    if (!selectedCategoryId) return '전체';
+    return categories?.find((c) => c.id === selectedCategoryId)?.name ?? '전체';
+  }, [selectedCategoryId, categories]);
 
   // Memoized verses list
   const verses = useMemo(() => {
@@ -72,11 +72,11 @@ export function AffirmationScreen() {
     fetchMoreIfNeeded(displayedIndex);
   }, [displayedIndex, fetchMoreIfNeeded]);
 
-  // Handle theme selection
-  const handleThemeSelect = (themeId: number | null) => {
-    setSelectedThemeId(themeId);
+  // Handle category selection
+  const handleCategorySelect = (categoryId: number | null) => {
+    setSelectedCategoryId(categoryId);
     setDisplayedIndex(0); // Reset to first verse
-    setThemeModalVisible(false);
+    setCategoryModalVisible(false);
   };
 
   // Current verse
@@ -107,8 +107,8 @@ export function AffirmationScreen() {
       <View style={[styles.container, { backgroundColor }]}>
         <AffirmationHeader
           onBack={() => router.back()}
-          onThemeSelect={() => setThemeModalVisible(true)}
-          selectedThemeName={selectedThemeName}
+          onThemeSelect={() => setCategoryModalVisible(true)}
+          selectedThemeName={selectedCategoryName}
           colors={{
             icon: iconColor,
             text: textColor,
@@ -130,12 +130,12 @@ export function AffirmationScreen() {
         <AffirmationFooter textColor={textColor} iconColor={iconColor} />
       </View>
 
-      <ThemeSelectorModal
-        isVisible={isThemeModalVisible}
-        onClose={() => setThemeModalVisible(false)}
-        onSelectTheme={handleThemeSelect}
-        selectedThemeId={selectedThemeId}
-        themes={themes}
+      <CategorySelectorModal
+        isVisible={isCategoryModalVisible}
+        onClose={() => setCategoryModalVisible(false)}
+        onSelectCategory={handleCategorySelect}
+        selectedCategoryId={selectedCategoryId}
+        categories={categories}
       />
       <ThemeToggle />
     </GestureHandlerRootView>

@@ -2,73 +2,79 @@ import { Ionicons } from '@expo/vector-icons';
 import React from 'react';
 import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 
-import { Theme } from '@/entities/theme';
+import { Category } from '@/entities/category';
 
-interface ThemeSelectorModalProps {
+interface CategorySelectorModalProps {
   isVisible: boolean;
   onClose: () => void;
-  onSelectTheme: (themeId: number | null) => void;
-  selectedThemeId: number | null;
-  themes: Theme[] | undefined;
+  onSelectCategory: (categoryId: number | null) => void;
+  selectedCategoryId: number | null;
+  categories: Category[] | undefined;
 }
 
 const BACKGROUND_COLOR = '#FFF8F0';
 const CONTENT_COLOR = '#2D3436';
 const ACCENT_COLOR = '#FFBE98';
 
-export function ThemeSelectorModal({
+export function CategorySelectorModal({
   isVisible,
   onClose,
-  onSelectTheme,
-  selectedThemeId,
-  themes,
-}: ThemeSelectorModalProps) {
+  onSelectCategory,
+  selectedCategoryId,
+  categories,
+}: CategorySelectorModalProps) {
   return (
     <Modal visible={isVisible} animationType="slide" transparent={true} onRequestClose={onClose}>
       <View style={styles.modalOverlay}>
         <View style={styles.modalContent}>
           <View style={styles.modalHeader}>
-            <Text style={styles.modalTitle}>테마 선택</Text>
+            <Text style={styles.modalTitle}>카테고리 선택</Text>
             <Pressable onPress={onClose}>
               <Ionicons name="close" size={24} color={CONTENT_COLOR} />
             </Pressable>
           </View>
 
-          <ScrollView style={styles.themeList}>
-            {/* All themes option */}
+          <ScrollView style={styles.categoryList}>
+            {/* All categories option */}
             <Pressable
-              style={[styles.themeItem, selectedThemeId === null && styles.themeItemSelected]}
-              onPress={() => onSelectTheme(null)}
+              style={[
+                styles.categoryItem,
+                selectedCategoryId === null && styles.categoryItemSelected,
+              ]}
+              onPress={() => onSelectCategory(null)}
             >
               <Text
                 style={[
-                  styles.themeItemText,
-                  selectedThemeId === null && styles.themeItemTextSelected,
+                  styles.categoryItemText,
+                  selectedCategoryId === null && styles.categoryItemTextSelected,
                 ]}
               >
                 전체
               </Text>
-              {selectedThemeId === null && (
+              {selectedCategoryId === null && (
                 <Ionicons name="checkmark" size={20} color={CONTENT_COLOR} />
               )}
             </Pressable>
 
-            {/* Individual themes */}
-            {themes?.map((theme) => (
+            {/* Individual categories */}
+            {categories?.map((category) => (
               <Pressable
-                key={theme.id}
-                style={[styles.themeItem, selectedThemeId === theme.id && styles.themeItemSelected]}
-                onPress={() => onSelectTheme(theme.id)}
+                key={category.id}
+                style={[
+                  styles.categoryItem,
+                  selectedCategoryId === category.id && styles.categoryItemSelected,
+                ]}
+                onPress={() => onSelectCategory(category.id)}
               >
                 <Text
                   style={[
-                    styles.themeItemText,
-                    selectedThemeId === theme.id && styles.themeItemTextSelected,
+                    styles.categoryItemText,
+                    selectedCategoryId === category.id && styles.categoryItemTextSelected,
                   ]}
                 >
-                  {theme.name}
+                  {category.name}
                 </Text>
-                {selectedThemeId === theme.id && (
+                {selectedCategoryId === category.id && (
                   <Ionicons name="checkmark" size={20} color={CONTENT_COLOR} />
                 )}
               </Pressable>
@@ -106,10 +112,10 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
     color: CONTENT_COLOR,
   },
-  themeList: {
+  categoryList: {
     padding: 16,
   },
-  themeItem: {
+  categoryItem: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
@@ -118,14 +124,14 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     marginBottom: 8,
   },
-  themeItemSelected: {
+  categoryItemSelected: {
     backgroundColor: ACCENT_COLOR,
   },
-  themeItemText: {
+  categoryItemText: {
     fontSize: 16,
     color: CONTENT_COLOR,
   },
-  themeItemTextSelected: {
+  categoryItemTextSelected: {
     fontWeight: '600',
   },
 });

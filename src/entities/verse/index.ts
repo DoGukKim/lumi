@@ -1,4 +1,4 @@
-export { fetchThemeVerseContents, PAGE_SIZE } from './api/fetchVerses';
-export { type ThemeVerseContent } from './model/types';
-export { useThemeVerseContents } from './model/useThemeVerseContents';
+export { fetchCategoryVerseContents, PAGE_SIZE } from './api/fetchVerses';
+export { type CategoryVerseContent } from './model/types';
+export { useCategoryVerseContents } from './model/useCategoryVerseContents';
 export { AffirmationCard } from './ui/AffirmationCard';
