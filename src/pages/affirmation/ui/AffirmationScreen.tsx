@@ -1,15 +1,19 @@
-import { Ionicons } from '@expo/vector-icons';
 import { Stack, useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import React, { useEffect, useMemo, useState } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 import { GestureDetector, GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { useThemes } from '@/entities/theme';
 import { AffirmationCard, ThemeVerseContent, useThemeVerseContents } from '@/entities/verse';
 import { useAffirmationGestures } from '@/features/affirmation-swipe';
 import { COLORS } from '@/shared/config';
+import { useThemeColor } from '@/shared/hooks';
+import { ThemeToggle } from '@/shared/ui/theme-toggle/ThemeToggle';
 import { ThemeSelectorModal } from '@/widgets/theme-selector';
+
+import { AffirmationFooter } from './AffirmationFooter';
+import { AffirmationHeader } from './AffirmationHeader';
 
 // Fallback verse if data not loaded
 const FALLBACK_VERSE: ThemeVerseContent = {
@@ -23,6 +27,15 @@ const FALLBACK_VERSE: ThemeVerseContent = {
 
 export function AffirmationScreen() {
   const router = useRouter();
+
+  // Dynamic Theme Colors
+  const backgroundColor = useThemeColor(
+    { light: COLORS.background, dark: '#000000' },
+    'background',
+  );
+  const textColor = useThemeColor({ light: COLORS.content, dark: '#ECEDEE' }, 'text');
+  const iconColor = useThemeColor({ light: COLORS.content, dark: '#9BA1A6' }, 'icon');
+  const accentColor = useThemeColor({ light: COLORS.accent, dark: '#333' }, 'tint'); // Placeholder for accent
 
   // Theme selection state
   const [selectedThemeId, setSelectedThemeId] = useState<number | null>(null);
@@ -77,10 +90,10 @@ export function AffirmationScreen() {
     return (
       <GestureHandlerRootView style={styles.flex1}>
         <Stack.Screen options={{ headerShown: false }} />
-        <StatusBar style="dark" />
-        <View style={[styles.container, styles.centered]}>
-          <ActivityIndicator size="large" color={COLORS.content} />
-          <Text style={styles.loadingText}>말씀을 불러오는 중...</Text>
+        <StatusBar style="auto" />
+        <View style={[styles.container, styles.centered, { backgroundColor }]}>
+          <ActivityIndicator size="large" color={textColor} />
+          <Text style={[styles.loadingText, { color: textColor }]}>말씀을 불러오는 중...</Text>
         </View>
       </GestureHandlerRootView>
     );
@@ -89,21 +102,19 @@ export function AffirmationScreen() {
   return (
     <GestureHandlerRootView style={styles.flex1}>
       <Stack.Screen options={{ headerShown: false }} />
-      <StatusBar style="dark" />
+      <StatusBar style="auto" />
 
-      <View style={styles.container}>
-        {/* Header */}
-        <View style={styles.header}>
-          <Pressable onPress={() => router.back()} style={styles.iconButton}>
-            <Ionicons name="close" size={28} color={COLORS.content} />
-          </Pressable>
-
-          {/* Theme Selector Button */}
-          <Pressable onPress={() => setThemeModalVisible(true)} style={styles.themeButton}>
-            <Text style={styles.themeButtonText}>{selectedThemeName}</Text>
-            <Ionicons name="chevron-down" size={18} color={COLORS.content} />
-          </Pressable>
-        </View>
+      <View style={[styles.container, { backgroundColor }]}>
+        <AffirmationHeader
+          onBack={() => router.back()}
+          onThemeSelect={() => setThemeModalVisible(true)}
+          selectedThemeName={selectedThemeName}
+          colors={{
+            icon: iconColor,
+            text: textColor,
+            accent: accentColor,
+          }}
+        />
 
         {/* Swipe Area */}
         <GestureDetector gesture={gesture}>
@@ -116,16 +127,9 @@ export function AffirmationScreen() {
           </View>
         </GestureDetector>
 
-        {/* Footer Hint */}
-        <View style={styles.footer}>
-          <View style={styles.hintContainer}>
-            <Ionicons name="chevron-up" size={24} color={COLORS.content} />
-            <Text style={styles.hintText}>위로 스와이프하여 다음 말씀</Text>
-          </View>
-        </View>
+        <AffirmationFooter textColor={textColor} iconColor={iconColor} />
       </View>
 
-      {/* Theme Selection Modal */}
       <ThemeSelectorModal
         isVisible={isThemeModalVisible}
         onClose={() => setThemeModalVisible(false)}
@@ -133,6 +137,7 @@ export function AffirmationScreen() {
         selectedThemeId={selectedThemeId}
         themes={themes}
       />
+      <ThemeToggle />
     </GestureHandlerRootView>
   );
 }
@@ -144,33 +149,12 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     justifyContent: 'space-between',
-    backgroundColor: COLORS.background,
+    // backgroundColor: COLORS.background, // Handled dynamically
   },
   centered: {
     justifyContent: 'center',
     alignItems: 'center',
     gap: 16,
-  },
-  header: {
-    paddingTop: 60,
-    paddingHorizontal: 20,
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-  },
-  themeButton: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    backgroundColor: COLORS.accent,
-    paddingVertical: 8,
-    paddingHorizontal: 16,
-    borderRadius: 20,
-    gap: 4,
-  },
-  themeButtonText: {
-    fontSize: 14,
-    fontWeight: '600',
-    color: COLORS.content,
   },
   contentContainer: {
     flex: 1,
@@ -182,22 +166,5 @@ const styles = StyleSheet.create({
     fontSize: 16,
     color: COLORS.content,
     opacity: 0.7,
-  },
-  footer: {
-    paddingBottom: 50,
-    alignItems: 'center',
-  },
-  hintContainer: {
-    alignItems: 'center',
-    gap: 5,
-    opacity: 0.6,
-  },
-  hintText: {
-    fontSize: 14,
-    fontWeight: '500',
-    color: COLORS.content,
-  },
-  iconButton: {
-    padding: 10,
   },
 });

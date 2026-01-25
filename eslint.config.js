@@ -17,6 +17,7 @@ module.exports = defineConfig([
   },
   prettierConfig,
   {
+    files: ['**/*.{js,jsx,ts,tsx}'],
     ignores: ['dist/*'],
   },
 ]);

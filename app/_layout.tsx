@@ -10,7 +10,9 @@ import { useEffect } from 'react';
 
 import { QueryProvider } from '@/app/providers';
 import { usePushNotifications } from '@/features/notification';
-import { useColorScheme } from '@/shared/hooks';
+// import { useColorScheme } from '@/shared/hooks';
+// ... existing imports ...
+import { ThemeProvider as AppThemeProvider, useThemeContext } from '@/shared/context/ThemeContext';
 
 // Prevent the splash screen from auto-hiding before asset loading is complete.
 SplashScreen.preventAutoHideAsync();
@@ -19,10 +21,27 @@ export const unstable_settings = {
   anchor: '(tabs)',
 };
 
-export default function RootLayout() {
-  const colorScheme = useColorScheme();
+function RootLayoutNav() {
+  const { theme } = useThemeContext();
   const { expoPushToken } = usePushNotifications();
 
+  // 개발 중 토큰 확인용 (프로덕션에서는 제거)
+  if (__DEV__ && expoPushToken) {
+    console.log('Push Token:', expoPushToken);
+  }
+
+  return (
+    <ThemeProvider value={theme === 'dark' ? DarkTheme : DefaultTheme}>
+      <Stack>
+        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
+        <Stack.Screen name="modal" options={{ presentation: 'modal', title: 'Modal' }} />
+      </Stack>
+      <StatusBar style="auto" />
+    </ThemeProvider>
+  );
+}
+
+export default function RootLayout() {
   const [loaded, error] = useFonts({
     Inter_400Regular,
     Inter_500Medium,
@@ -41,24 +60,15 @@ export default function RootLayout() {
     }
   }, [loaded]);
 
-  // 개발 중 토큰 확인용 (프로덕션에서는 제거)
-  if (__DEV__ && expoPushToken) {
-    console.log('Push Token:', expoPushToken);
-  }
-
   if (!loaded) {
     return null;
   }
 
   return (
     <QueryProvider>
-      <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
-        <Stack>
-          <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-          <Stack.Screen name="modal" options={{ presentation: 'modal', title: 'Modal' }} />
-        </Stack>
-        <StatusBar style="auto" />
-      </ThemeProvider>
+      <AppThemeProvider>
+        <RootLayoutNav />
+      </AppThemeProvider>
     </QueryProvider>
   );
 }
