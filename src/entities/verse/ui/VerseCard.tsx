@@ -5,19 +5,19 @@ import Animated from 'react-native-reanimated';
 
 import { COLORS } from '@/shared/config';
 
-import { ThemeVerseContent } from '../model/types';
+import { CategoryVerseContent } from '../model/types';
 
-interface AffirmationCardProps {
-  verse: ThemeVerseContent;
+interface VerseCardProps {
+  verse: CategoryVerseContent;
   formattedReference: string;
   animatedStyle: StyleProp<ViewStyle>;
 }
 
-export const AffirmationCard = memo(function AffirmationCard({
+export const VerseCard = memo(function VerseCard({
   verse,
   formattedReference,
   animatedStyle,
-}: AffirmationCardProps) {
+}: VerseCardProps) {
   // Split verse content into words for proper word-wrapping
   const words = verse.content.split(' ');
 
@@ -25,7 +25,7 @@ export const AffirmationCard = memo(function AffirmationCard({
     <Animated.View style={[styles.card, animatedStyle]}>
       <View style={styles.verseContainer}>
         {words.map((word, index) => (
-          <Text key={`${index}-${word}`} style={styles.affirmationText}>
+          <Text key={`${index}-${word}`} style={styles.verseText}>
             {word}
             {index < words.length - 1 ? ' ' : ''}
           </Text>
@@ -59,7 +59,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
   },
-  affirmationText: {
+  verseText: {
     fontSize: 32,
     fontWeight: 'bold',
     textAlign: 'center',

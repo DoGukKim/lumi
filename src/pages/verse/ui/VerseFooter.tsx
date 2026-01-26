@@ -2,12 +2,12 @@ import { Ionicons } from '@expo/vector-icons';
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
-interface AffirmationFooterProps {
+interface VerseFooterProps {
   textColor: string;
   iconColor: string;
 }
 
-export function AffirmationFooter({ textColor, iconColor }: AffirmationFooterProps) {
+export function VerseFooter({ textColor, iconColor }: VerseFooterProps) {
   return (
     <View style={styles.footer}>
       <View style={styles.hintContainer}>

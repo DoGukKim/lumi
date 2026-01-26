@@ -57,7 +57,7 @@ export type ThemeColors = typeof lightTheme;
 
 /**
  * Gradient Tokens for Radial Background
- * Used for Affirmation screen candle glow effect
+ * Used for Verse screen candle glow effect
  */
 export const gradientTokens = {
   light: {

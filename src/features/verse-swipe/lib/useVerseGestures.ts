@@ -9,7 +9,7 @@ import {
 } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 
-export function useAffirmationGestures<T>(verses: T[]) {
+export function useVerseGestures<T>(verses: T[]) {
   // Track displayed index
   const [displayedIndex, setDisplayedIndex] = useState(0);
 
@@ -19,13 +19,13 @@ export function useAffirmationGestures<T>(verses: T[]) {
   const opacity = useSharedValue(1);
 
   // Navigation functions
-  const nextAffirmation = useCallback(() => {
+  const nextVerse = useCallback(() => {
     const nextIndex = (displayedIndex + 1) % verses.length;
     currentIndexShared.value = nextIndex;
     setDisplayedIndex(nextIndex);
   }, [displayedIndex, verses.length, currentIndexShared]);
 
-  const prevAffirmation = useCallback(() => {
+  const prevVerse = useCallback(() => {
     const prevIndex = displayedIndex === 0 ? verses.length - 1 : displayedIndex - 1;
     currentIndexShared.value = prevIndex;
     setDisplayedIndex(prevIndex);
@@ -56,7 +56,7 @@ export function useAffirmationGestures<T>(verses: T[]) {
               (finished) => {
                 'worklet';
                 if (finished) {
-                  scheduleOnRN(nextAffirmation);
+                  scheduleOnRN(nextVerse);
                   translateY.value = 0;
                   // Add delay before fading in to ensure text update
                   opacity.value = withDelay(
@@ -74,7 +74,7 @@ export function useAffirmationGestures<T>(verses: T[]) {
               (finished) => {
                 'worklet';
                 if (finished) {
-                  scheduleOnRN(prevAffirmation);
+                  scheduleOnRN(prevVerse);
                   translateY.value = 0;
                   // Add delay before fading in to ensure text update
                   opacity.value = withDelay(
@@ -93,7 +93,7 @@ export function useAffirmationGestures<T>(verses: T[]) {
             opacity.value = withTiming(1, { duration: 250 });
           }
         }),
-    [nextAffirmation, prevAffirmation, opacity, translateY],
+    [nextVerse, prevVerse, opacity, translateY],
   );
 
   const animatedStyle = useAnimatedStyle(() => ({

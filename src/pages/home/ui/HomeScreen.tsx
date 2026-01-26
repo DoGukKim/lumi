@@ -46,12 +46,12 @@ export function HomeScreen() {
         </Pressable>
       </ThemedView>
 
-      {/* Daily Affirmation Entry */}
+      {/* Daily Verse Entry */}
       <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Daily Affirmation</ThemedText>
-        <Link href="/affirmations" asChild>
-          <Pressable style={styles.affirmationButton}>
-            <ThemedText style={styles.affirmationButtonText}>Open Daily Affirmations</ThemedText>
+        <ThemedText type="subtitle">Daily Verse</ThemedText>
+        <Link href="/verses" asChild>
+          <Pressable style={styles.verseButton}>
+            <ThemedText style={styles.verseButtonText}>Open Daily Verses</ThemedText>
           </Pressable>
         </Link>
       </ThemedView>
@@ -151,7 +151,7 @@ const styles = StyleSheet.create({
     color: '#FFFFFF',
     fontWeight: '600',
   },
-  affirmationButton: {
+  verseButton: {
     backgroundColor: '#FFBE98', // Warm pastel orange/peach
     paddingVertical: 15,
     paddingHorizontal: 20,
@@ -159,7 +159,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginTop: 8,
   },
-  affirmationButtonText: {
+  verseButtonText: {
     color: '#2D3436',
     fontWeight: 'bold',
     fontSize: 16,

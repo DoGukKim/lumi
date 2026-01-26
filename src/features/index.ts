@@ -1,2 +1,2 @@
-export * from './affirmation-swipe';
 export * from './notification';
+export * from './verse-swipe';

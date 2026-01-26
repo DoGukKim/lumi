@@ -5,15 +5,15 @@ import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 import { GestureDetector, GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { useCategories } from '@/entities/category';
-import { AffirmationCard, CategoryVerseContent, useCategoryVerseContents } from '@/entities/verse';
-import { useAffirmationGestures } from '@/features/affirmation-swipe';
+import { CategoryVerseContent, useCategoryVerseContents, VerseCard } from '@/entities/verse';
+import { useVerseGestures } from '@/features/verse-swipe';
 import { COLORS } from '@/shared/config';
 import { useThemeColor } from '@/shared/hooks';
 import { ThemeToggle } from '@/shared/ui/theme-toggle/ThemeToggle';
 import { CategorySelectorModal } from '@/widgets/category-selector';
 
-import { AffirmationFooter } from './AffirmationFooter';
-import { AffirmationHeader } from './AffirmationHeader';
+import { VerseFooter } from './VerseFooter';
+import { VerseHeader } from './VerseHeader';
 
 // Fallback verse if data not loaded
 const FALLBACK_VERSE: CategoryVerseContent = {
@@ -25,7 +25,7 @@ const FALLBACK_VERSE: CategoryVerseContent = {
   category_id: 1,
 };
 
-export function AffirmationScreen() {
+export function VerseScreen() {
   const router = useRouter();
 
   // Dynamic Theme Colors
@@ -64,8 +64,7 @@ export function AffirmationScreen() {
   }, [verseContents]);
 
   // Use custom gesture hook
-  const { gesture, animatedStyle, displayedIndex, setDisplayedIndex } =
-    useAffirmationGestures(verses);
+  const { gesture, animatedStyle, displayedIndex, setDisplayedIndex } = useVerseGestures(verses);
 
   // Fetch more verses when approaching the end
   useEffect(() => {
@@ -105,7 +104,7 @@ export function AffirmationScreen() {
       <StatusBar style="auto" />
 
       <View style={[styles.container, { backgroundColor }]}>
-        <AffirmationHeader
+        <VerseHeader
           onBack={() => router.back()}
           onThemeSelect={() => setCategoryModalVisible(true)}
           selectedThemeName={selectedCategoryName}
@@ -119,7 +118,7 @@ export function AffirmationScreen() {
         {/* Swipe Area */}
         <GestureDetector gesture={gesture}>
           <View style={styles.contentContainer}>
-            <AffirmationCard
+            <VerseCard
               verse={currentVerse}
               formattedReference={formattedReference}
               animatedStyle={animatedStyle}
@@ -127,7 +126,7 @@ export function AffirmationScreen() {
           </View>
         </GestureDetector>
 
-        <AffirmationFooter textColor={textColor} iconColor={iconColor} />
+        <VerseFooter textColor={textColor} iconColor={iconColor} />
       </View>
 
       <CategorySelectorModal

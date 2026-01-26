@@ -2,7 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-interface AffirmationHeaderProps {
+interface VerseHeaderProps {
   onBack: () => void;
   onThemeSelect: () => void;
   selectedThemeName: string;
@@ -13,12 +13,12 @@ interface AffirmationHeaderProps {
   };
 }
 
-export function AffirmationHeader({
+export function VerseHeader({
   onBack,
   onThemeSelect,
   selectedThemeName,
   colors,
-}: AffirmationHeaderProps) {
+}: VerseHeaderProps) {
   return (
     <View style={styles.header}>
       <Pressable onPress={onBack} style={styles.iconButton}>

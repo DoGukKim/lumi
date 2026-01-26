@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-Lume is a React Native mobile app built with Expo, featuring daily affirmations with Korean spiritual verses. The app uses file-based routing with Expo Router, Zustand for state management, React Query for server state with offline-first support, and Supabase as the backend.
+Lume is a React Native mobile app built with Expo, featuring daily verses with Korean spiritual verses. The app uses file-based routing with Expo Router, Zustand for state management, React Query for server state with offline-first support, and Supabase as the backend.
 
 ## Development Commands
 
@@ -37,7 +37,7 @@ app/                         # Expo Router (라우팅 진입점만)
 ├── (tabs)/                 # Tab navigation
 │   ├── index.tsx          # -> pages/home
 │   └── explore.tsx        # -> pages/explore
-├── affirmations.tsx        # -> pages/affirmation
+├── verses.tsx              # -> pages/verse
 └── _layout.tsx             # Root layout with providers
 
 src/
@@ -47,14 +47,14 @@ src/
 ├── pages/                  # [Pages Layer] 페이지 컴포지션
 │   ├── home/              # HomeScreen
 │   ├── explore/           # ExploreScreen
-│   └── affirmation/       # AffirmationScreen
+│   └── verse/             # VerseScreen
 │
 ├── widgets/                # [Widgets Layer] 독립적 UI 청크
 │   ├── theme-selector/    # ThemeSelectorModal
 │   └── parallax-header/   # ParallaxScrollView
 │
 ├── features/               # [Features Layer] 비즈니스 기능
-│   ├── affirmation-swipe/ # useAffirmationGestures
+│   ├── verse-swipe/       # useVerseGestures
 │   └── notification/      # usePushNotifications
 │
 ├── entities/               # [Entities Layer] 비즈니스 엔티티
@@ -85,7 +85,7 @@ src/
 ```typescript
 // pages에서 entities, features, widgets, shared 사용 가능
 import { useThemes } from '@/entities/theme';
-import { useAffirmationGestures } from '@/features/affirmation-swipe';
+import { useVerseGestures } from '@/features/verse-swipe';
 import { ThemeSelectorModal } from '@/widgets/theme-selector';
 import { ThemedView } from '@/shared';
 
@@ -126,7 +126,7 @@ const { data } = useInfiniteQuery({
 
 ### Animations
 
-Use Reanimated worklets for gesture-driven animations (`@/features/affirmation-swipe`):
+Use Reanimated worklets for gesture-driven animations (`@/features/verse-swipe`):
 
 ```typescript
 // Shared values for native thread execution

@@ -15,7 +15,7 @@ export const COLORS = {
 
 export const GRADIENTS = {
   // Lume 브랜드 컬러 그라데이션 (Warm/Amber)
-  affirmation: ['#FFFBEB', '#FDE68A'], // lume.50 -> lume.200
+  verse: ['#FFFBEB', '#FDE68A'], // lume.50 -> lume.200
 } as const;
 
 export type ColorKey = keyof typeof COLORS;
