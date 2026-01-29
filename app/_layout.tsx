@@ -8,13 +8,9 @@ import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 
-import { QueryProvider } from '@/app-layer/providers';
-import {
-  ThemeProvider as AppThemeProvider,
-  useThemeContext,
-} from '@/app-layer/providers/ThemeProvider';
+import { QueryProvider, ThemeProvider as AppThemeProvider, useThemeContext } from '@/app-layer';
 import { usePushNotifications } from '@/features/notification';
-import { ErrorBoundary } from '@/shared/ui/error-boundary/ErrorBoundary';
+import { ErrorBoundary } from '@/shared/ui';
 
 // Prevent the splash screen from auto-hiding before asset loading is complete.
 SplashScreen.preventAutoHideAsync();

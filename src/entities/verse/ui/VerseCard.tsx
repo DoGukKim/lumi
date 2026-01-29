@@ -3,6 +3,7 @@ import * as Haptics from 'expo-haptics';
 import React, { memo, useCallback } from 'react';
 import { Pressable, StyleProp, StyleSheet, View, ViewStyle } from 'react-native';
 import Animated from 'react-native-reanimated';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppText, useSemanticColor } from '@/shared';
 
@@ -29,15 +30,27 @@ export const VerseCard = memo(function VerseCard({
     toggleLike(verse.id);
   }, [toggleLike, verse.id]);
 
+  const insets = useSafeAreaInsets();
+  const bottomPadding = Math.max(insets.bottom, 20);
+
   return (
     <Animated.View style={[styles.card, animatedStyle]}>
       <View style={styles.verseContainer}>
-        <AppText variant="st6">{verse.content}</AppText>
+        <AppText
+          typography="h2"
+          style={styles.verseText}
+          lineBreakStrategyIOS="hangul-word"
+          allowFontScaling={false}
+        >
+          {verse.content}
+        </AppText>
+        <AppText typography="h4" allowFontScaling={false}>
+          - {formattedReference} -
+        </AppText>
       </View>
-      <AppText>- {formattedReference}</AppText>
 
       {/* Action Buttons */}
-      <View style={styles.actionButtons}>
+      <View style={[styles.actionButtons, { paddingBottom: bottomPadding }]}>
         <Pressable
           style={styles.actionButton}
           onPress={() => alert('Shared!')}
@@ -45,7 +58,7 @@ export const VerseCard = memo(function VerseCard({
           accessibilityHint="현재 말씀을 공유합니다."
           accessibilityRole="button"
         >
-          <Ionicons name="share-outline" size={32} color={colors.text.primary} />
+          <Ionicons name="share-outline" size={36} color={colors.text.primary} />
         </Pressable>
         <Pressable
           style={styles.actionButton}
@@ -58,8 +71,8 @@ export const VerseCard = memo(function VerseCard({
         >
           <Ionicons
             name={isLiked ? 'heart' : 'heart-outline'}
-            size={32}
-            color={isLiked ? '#e74c3c' : colors.text.primary}
+            size={36}
+            color={isLiked ? colors.interactive.liked : colors.text.primary}
           />
         </Pressable>
       </View>
@@ -70,21 +83,29 @@ export const VerseCard = memo(function VerseCard({
 const styles = StyleSheet.create({
   card: {
     width: '100%',
+    height: '100%',
     alignItems: 'center',
     justifyContent: 'center',
   },
   verseContainer: {
-    flexDirection: 'row',
-    flexWrap: 'wrap',
+    flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
+    gap: 16,
   },
   actionButtons: {
+    position: 'absolute',
+    bottom: '10%',
+    width: '100%',
     flexDirection: 'row',
-    gap: 40,
-    marginTop: 16,
+    justifyContent: 'center',
+    gap: 10,
   },
   actionButton: {
     padding: 10,
+  },
+  verseText: {
+    textAlign: 'center',
+    fontWeight: '600',
   },
 });

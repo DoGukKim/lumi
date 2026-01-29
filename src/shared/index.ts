@@ -2,7 +2,19 @@
 export { supabase } from './api';
 
 // Config
-export { Typography, TYPOGRAPHY_CONFIG, type TypoToken, type TypoWeight } from './config';
+export {
+  // Utility functions
+  getBaseLineHeight,
+  getTypoConfig,
+  // Unified token objects
+  primitives,
+  // Types
+  type PrimitiveTypoToken,
+  semantics,
+  type SemanticTypoToken,
+  type TypoToken,
+  type TypoWeight,
+} from './config';
 
 // Hooks
 export { useColorScheme, useSemanticColor } from './hooks';

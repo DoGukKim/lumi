@@ -3,6 +3,7 @@ import * as Notifications from 'expo-notifications';
 import { Link } from 'expo-router';
 import { Platform, Pressable, StyleSheet } from 'react-native';
 
+import { useSemanticColor } from '@/shared';
 import { AppText, HelloWave, ThemedView } from '@/shared/ui';
 import { ParallaxScrollView } from '@/widgets/parallax-header';
 
@@ -23,6 +24,8 @@ async function scheduleLocalNotification() {
 }
 
 export function HomeScreen() {
+  const colors = useSemanticColor();
+
   return (
     <ParallaxScrollView
       headerBackgroundColor={{ light: '#A1CEDC', dark: '#1D3D47' }}
@@ -34,47 +37,52 @@ export function HomeScreen() {
       }
     >
       <ThemedView style={styles.titleContainer}>
-        <AppText variant="t1">Welcome!</AppText>
+        <AppText typography="h1">Welcome!</AppText>
         <HelloWave />
       </ThemedView>
 
       {/* 로컬 알림 테스트 버튼 */}
       <ThemedView style={styles.stepContainer}>
-        <AppText variant="t4">알림 테스트</AppText>
-        <Pressable style={styles.testButton} onPress={scheduleLocalNotification}>
-          <AppText style={styles.testButtonText}>2초 후 알림 받기</AppText>
+        <AppText typography="h4">알림 테스트</AppText>
+        <Pressable
+          style={[styles.button, { backgroundColor: colors.action.primary }]}
+          onPress={scheduleLocalNotification}
+        >
+          <AppText typography="bodyBold" style={{ color: colors.text.onPrimary }}>
+            2초 후 알림 받기
+          </AppText>
         </Pressable>
       </ThemedView>
 
       {/* Daily Verse Entry */}
       <ThemedView style={styles.stepContainer}>
-        <AppText variant="t4">Daily Verse</AppText>
+        <AppText typography="h4">Daily Verse</AppText>
         <Link href="/verses" asChild>
-          <Pressable style={styles.verseButton}>
-            <AppText style={styles.verseButtonText}>Open Daily Verses</AppText>
+          <Pressable style={[styles.button, { backgroundColor: colors.action.primary }]}>
+            <AppText typography="bodyBold" style={{ color: colors.text.onPrimary }}>
+              Open Daily Verses
+            </AppText>
           </Pressable>
         </Link>
       </ThemedView>
 
       {/* Typography Demo Entry */}
       <ThemedView style={styles.stepContainer}>
-        <AppText variant="t4">Typography Demo</AppText>
+        <AppText typography="h4">Typography Demo</AppText>
         <Link href="/typography-demo" asChild>
-          <Pressable style={styles.testButton}>
-            <AppText style={styles.testButtonText}>Open Typography Demo</AppText>
+          <Pressable style={[styles.button, { backgroundColor: colors.action.primary }]}>
+            <AppText typography="bodyBold" style={{ color: colors.text.onPrimary }}>
+              Open Typography Demo
+            </AppText>
           </Pressable>
         </Link>
       </ThemedView>
 
       <ThemedView style={styles.stepContainer}>
-        <AppText variant="t4">Step 1: Try it</AppText>
+        <AppText typography="h4">Step 1: Try it</AppText>
         <AppText>
-          Edit{' '}
-          <AppText variant="t5" style={{ fontWeight: '600' }}>
-            app/(tabs)/index.tsx
-          </AppText>{' '}
-          to see changes. Press{' '}
-          <AppText variant="t5" style={{ fontWeight: '600' }}>
+          Edit <AppText typography="bodyBold">app/(tabs)/index.tsx</AppText> to see changes. Press{' '}
+          <AppText typography="bodyBold">
             {Platform.select({
               ios: 'cmd + d',
               android: 'cmd + m',
@@ -87,7 +95,7 @@ export function HomeScreen() {
       <ThemedView style={styles.stepContainer}>
         <Link href="/verses">
           <Link.Trigger>
-            <AppText variant="t4">Step 2: Explore</AppText>
+            <AppText typography="h4">Step 2: Explore</AppText>
           </Link.Trigger>
           <Link.Preview />
           <Link.Menu>
@@ -113,25 +121,13 @@ export function HomeScreen() {
         </AppText>
       </ThemedView>
       <ThemedView style={styles.stepContainer}>
-        <AppText variant="t4">Step 3: Get a fresh start</AppText>
+        <AppText typography="h4">Step 3: Get a fresh start</AppText>
         <AppText>
           {`When you're ready, run `}
-          <AppText variant="t5" style={{ fontWeight: '600' }}>
-            npm run reset-project
-          </AppText>{' '}
-          to get a fresh{' '}
-          <AppText variant="t5" style={{ fontWeight: '600' }}>
-            app
-          </AppText>{' '}
-          directory. This will move the current{' '}
-          <AppText variant="t5" style={{ fontWeight: '600' }}>
-            app
-          </AppText>{' '}
-          to{' '}
-          <AppText variant="t5" style={{ fontWeight: '600' }}>
-            app-example
-          </AppText>
-          .
+          <AppText typography="bodyBold">npm run reset-project</AppText> to get a fresh{' '}
+          <AppText typography="bodyBold">app</AppText> directory. This will move the current{' '}
+          <AppText typography="bodyBold">app</AppText> to{' '}
+          <AppText typography="bodyBold">app-example</AppText>.
         </AppText>
       </ThemedView>
     </ParallaxScrollView>
@@ -155,28 +151,10 @@ const styles = StyleSheet.create({
     left: 0,
     position: 'absolute',
   },
-  testButton: {
-    backgroundColor: '#4A90D9',
+  button: {
     paddingVertical: 12,
     paddingHorizontal: 20,
     borderRadius: 8,
     alignItems: 'center',
-  },
-  testButtonText: {
-    color: '#FFFFFF',
-    fontWeight: '600',
-  },
-  verseButton: {
-    backgroundColor: '#FFBE98', // Warm pastel orange/peach
-    paddingVertical: 15,
-    paddingHorizontal: 20,
-    borderRadius: 12,
-    alignItems: 'center',
-    marginTop: 8,
-  },
-  verseButtonText: {
-    color: '#2D3436',
-    fontWeight: 'bold',
-    fontSize: 16,
   },
 });

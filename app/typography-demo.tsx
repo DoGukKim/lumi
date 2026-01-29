@@ -2,23 +2,31 @@ import { Stack } from 'expo-router';
 import React from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 
-import { lightTheme, TYPOGRAPHY_CONFIG, TypoToken } from '@/shared/config';
+import {
+  getBaseLineHeight,
+  primitives,
+  PrimitiveTypoToken,
+  semantics,
+  SemanticTypoToken,
+} from '@/shared/config';
 import { AppText } from '@/shared/ui';
 
 interface DemoItem {
-  token: TypoToken;
+  token: SemanticTypoToken;
   label: string;
-  description: string;
 }
 
-const DEMO_ITEMS: DemoItem[] = [
-  { token: 't1', label: '매우 큰 제목', description: '30px / 40 Bold' },
-  { token: 't2', label: '큰 제목', description: '26px / 35 Bold' },
-  { token: 't3', label: '일반 제목', description: '22px / 31 SemiBold' },
-  { token: 't4', label: '작은 제목', description: '20px / 29 Medium' },
-  { token: 't5', label: '일반 본문', description: '17px / 25.5 Regular' },
-  { token: 't6', label: '작은 본문', description: '15px / 22.5 Regular' },
-  { token: 't7', label: '보조 텍스트', description: '13px / 19.5 Regular' },
+const SEMANTIC_DEMO_ITEMS: DemoItem[] = [
+  { token: 'h1', label: '대제목 (Heading 1)' },
+  { token: 'h2', label: '중제목 (Heading 2)' },
+  { token: 'h3', label: '소제목 (Heading 3)' },
+  { token: 'h4', label: '작은 제목 (Heading 4)' },
+  { token: 'body1', label: '본문 (Body 1)' },
+  { token: 'body2', label: '작은 본문 (Body 2)' },
+  { token: 'label', label: '레이블 (Label)' },
+  { token: 'caption', label: '캡션 (Caption)' },
+  { token: 'bodyBold', label: '강조 본문 (Body Bold)' },
+  { token: 'captionBold', label: '강조 캡션 (Caption Bold)' },
 ];
 
 export default function TypographyDemo() {
@@ -26,57 +34,87 @@ export default function TypographyDemo() {
     <>
       <Stack.Screen options={{ title: 'Typography Demo' }} />
       <ScrollView contentContainerStyle={styles.container}>
-        <AppText variant="t1" style={styles.header}>
-          Typo Tokens
+        {/* Semantic Tokens Section */}
+        <AppText
+          typography="h1"
+          style={[styles.header, { color: semantics.color.light.action.primary }]}
+        >
+          Semantic Tokens
+        </AppText>
+        <AppText typography="body2" colorToken="secondary" style={styles.description}>
+          용도별로 정의된 시멘틱 토큰입니다. weight가 자동으로 적용됩니다.
         </AppText>
         <View style={styles.section}>
-          {DEMO_ITEMS.map((item) => (
-            <View key={item.token} style={styles.row}>
-              <View style={styles.tokenInfo}>
-                <AppText variant="t6" style={{ color: lightTheme.action.primary }}>
-                  {item.token}
+          {SEMANTIC_DEMO_ITEMS.map((item) => {
+            const config = semantics.typography[item.token];
+            return (
+              <View key={item.token} style={styles.row}>
+                <View style={styles.tokenInfo}>
+                  <AppText
+                    typography="caption"
+                    style={{ color: semantics.color.light.action.primary }}
+                  >
+                    {item.token}
+                  </AppText>
+                  <AppText typography={item.token}>{item.label}</AppText>
+                </View>
+                <AppText typography="caption" colorToken="secondary">
+                  {`${config.size}px / ${Math.round(getBaseLineHeight(config))} / ${config.weight}`}
                 </AppText>
-                <AppText variant={item.token}>{item.label}</AppText>
               </View>
-              <AppText variant="t7" colorToken="secondary">
-                {item.description}
-              </AppText>
-            </View>
-          ))}
+            );
+          })}
         </View>
 
-        <AppText variant="t2" style={styles.header}>
+        {/* Primitive Tokens Section */}
+        <AppText
+          typography="h2"
+          style={[styles.header, { color: semantics.color.light.action.primary }]}
+        >
+          Primitive Tokens
+        </AppText>
+        <AppText typography="body2" colorToken="secondary" style={styles.description}>
+          원시 토큰은 크기 값만 정의합니다. 시멘틱 토큰에서 참조합니다.
+        </AppText>
+        <View style={styles.section}>
+          {(Object.keys(primitives.typography.size) as PrimitiveTypoToken[]).map((token) => {
+            const config = primitives.typography.size[token];
+            return (
+              <View key={token} style={styles.detailRow}>
+                <AppText typography="label" style={{ minWidth: 80 }}>
+                  {token}
+                </AppText>
+                <AppText typography="caption" colorToken="secondary">
+                  {`size: ${config.size}, ratio: ${config.lineHeightRatio}, limit: ${config.scaleLimit}`}
+                </AppText>
+              </View>
+            );
+          })}
+        </View>
+
+        {/* Weight Override Section */}
+        <AppText
+          typography="h2"
+          style={[styles.header, { color: semantics.color.light.action.primary }]}
+        >
           Weight Overrides
         </AppText>
-        <View style={styles.section}>
-          <AppText variant="t5" style={{ fontWeight: '400' }}>
-            Regular (400)
-          </AppText>
-          <AppText variant="t5" style={{ fontWeight: '500' }}>
-            Medium (500)
-          </AppText>
-          <AppText variant="t5" style={{ fontWeight: '600' }}>
-            SemiBold (600)
-          </AppText>
-          <AppText variant="t5" style={{ fontWeight: '700' }}>
-            Bold (700)
-          </AppText>
-        </View>
-
-        <AppText variant="t2" style={styles.header}>
-          Token Details
+        <AppText typography="body2" colorToken="secondary" style={styles.description}>
+          weight prop으로 기본 weight를 오버라이드할 수 있습니다.
         </AppText>
         <View style={styles.section}>
-          {(Object.keys(TYPOGRAPHY_CONFIG) as TypoToken[]).map((token) => (
-            <View key={token} style={styles.detailRow}>
-              <AppText variant="t6" style={{ fontWeight: '600' }}>
-                {token}:
-              </AppText>
-              <AppText variant="t7" colorToken="secondary">
-                {`size: ${TYPOGRAPHY_CONFIG[token].size}, lineHeight: ${TYPOGRAPHY_CONFIG[token].lineHeight}, weight: ${TYPOGRAPHY_CONFIG[token].weight}`}
-              </AppText>
-            </View>
-          ))}
+          <AppText typography="body1" weight="400">
+            Regular (400)
+          </AppText>
+          <AppText typography="body1" weight="500">
+            Medium (500)
+          </AppText>
+          <AppText typography="body1" weight="600">
+            SemiBold (600)
+          </AppText>
+          <AppText typography="body1" weight="700">
+            Bold (700)
+          </AppText>
         </View>
       </ScrollView>
     </>
@@ -91,8 +129,10 @@ const styles = StyleSheet.create({
   },
   header: {
     marginTop: 24,
+    marginBottom: 4,
+  },
+  description: {
     marginBottom: 12,
-    color: lightTheme.action.primary,
   },
   section: {
     backgroundColor: '#f9f9f9',
@@ -110,6 +150,7 @@ const styles = StyleSheet.create({
   },
   tokenInfo: {
     gap: 4,
+    flex: 1,
   },
   detailRow: {
     flexDirection: 'row',
