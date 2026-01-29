@@ -1,2 +1,2 @@
-export { type ColorKey, COLORS, GRADIENTS } from './colors';
-export { Colors, Fonts, Typography } from './theme';
+export { darkTheme, lightTheme, type ThemeColors } from './tokens';
+export { Typography, TYPOGRAPHY_CONFIG, type TypoToken, type TypoWeight } from './typography';

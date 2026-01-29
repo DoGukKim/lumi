@@ -1,17 +1,16 @@
 import { Tabs } from 'expo-router';
 import React from 'react';
 
-import { Colors } from '@/shared/config';
-import { useColorScheme } from '@/shared/hooks';
+import { useSemanticColor } from '@/shared/hooks';
 import { HapticTab, IconSymbol } from '@/shared/ui';
 
 export default function TabLayout() {
-  const colorScheme = useColorScheme();
+  const colors = useSemanticColor();
 
   return (
     <Tabs
       screenOptions={{
-        tabBarActiveTintColor: Colors[colorScheme ?? 'light'].tint,
+        tabBarActiveTintColor: colors.action.primary,
         headerShown: false,
         tabBarButton: HapticTab,
       }}

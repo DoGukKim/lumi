@@ -148,3 +148,6 @@ EXPO_PUBLIC_SUPABASE_ANON_KEY=...
 - Strict TypeScript enabled
 - Prettier: 2 spaces, single quotes, trailing commas, 100 char width
 - ESLint with simple-import-sort plugin for import ordering
+- **Component Style:** Prefer Function Declarations (`export function Component() {}`) over Arrow Functions for components and top-level functions.
+- **Theming:** Use `useSemanticColor()` hook for colors. Avoid hardcoded hex values in components.
+- **Typography:** Use `AppText` component with `variant` props (e.g., `variant="t1"`).

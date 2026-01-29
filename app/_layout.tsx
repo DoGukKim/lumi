@@ -8,11 +8,13 @@ import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 
-import { QueryProvider } from '@/app/providers';
+import { QueryProvider } from '@/app-layer/providers';
+import {
+  ThemeProvider as AppThemeProvider,
+  useThemeContext,
+} from '@/app-layer/providers/ThemeProvider';
 import { usePushNotifications } from '@/features/notification';
-// import { useColorScheme } from '@/shared/hooks';
-// ... existing imports ...
-import { ThemeProvider as AppThemeProvider, useThemeContext } from '@/shared/context/ThemeContext';
+import { ErrorBoundary } from '@/shared/ui/error-boundary/ErrorBoundary';
 
 // Prevent the splash screen from auto-hiding before asset loading is complete.
 SplashScreen.preventAutoHideAsync();
@@ -65,10 +67,12 @@ export default function RootLayout() {
   }
 
   return (
-    <QueryProvider>
-      <AppThemeProvider>
-        <RootLayoutNav />
-      </AppThemeProvider>
-    </QueryProvider>
+    <ErrorBoundary>
+      <QueryProvider>
+        <AppThemeProvider>
+          <RootLayoutNav />
+        </AppThemeProvider>
+      </QueryProvider>
+    </ErrorBoundary>
   );
 }

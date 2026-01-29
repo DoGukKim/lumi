@@ -1,8 +1,7 @@
 import { Image } from 'expo-image';
 import { Platform, StyleSheet } from 'react-native';
 
-import { Fonts } from '@/shared/config';
-import { Collapsible, ExternalLink, IconSymbol, ThemedText, ThemedView } from '@/shared/ui';
+import { AppText, Collapsible, ExternalLink, IconSymbol, ThemedView } from '@/shared/ui';
 import { ParallaxScrollView } from '@/widgets/parallax-header';
 
 export function ExploreScreen() {
@@ -19,68 +18,99 @@ export function ExploreScreen() {
       }
     >
       <ThemedView style={styles.titleContainer}>
-        <ThemedText type="title" style={styles.titleText}>
+        <AppText variant="t1" style={styles.titleText}>
           Explore
-        </ThemedText>
+        </AppText>
       </ThemedView>
-      <ThemedText>This app includes example code to help you get started.</ThemedText>
+      <AppText>This app includes example code to help you get started.</AppText>
       <Collapsible title="File-based routing">
-        <ThemedText>
+        <AppText>
           This app has two screens:{' '}
-          <ThemedText type="defaultSemiBold">app/(tabs)/index.tsx</ThemedText> and{' '}
-          <ThemedText type="defaultSemiBold">app/(tabs)/explore.tsx</ThemedText>
-        </ThemedText>
-        <ThemedText>
-          The layout file in <ThemedText type="defaultSemiBold">app/(tabs)/_layout.tsx</ThemedText>{' '}
+          <AppText variant="t5" style={{ fontWeight: '600' }}>
+            app/(tabs)/index.tsx
+          </AppText>{' '}
+          and{' '}
+          <AppText variant="t5" style={{ fontWeight: '600' }}>
+            app/(tabs)/explore.tsx
+          </AppText>
+        </AppText>
+        <AppText>
+          The layout file in{' '}
+          <AppText variant="t5" style={{ fontWeight: '600' }}>
+            app/(tabs)/_layout.tsx
+          </AppText>{' '}
           sets up the tab navigator.
-        </ThemedText>
+        </AppText>
         <ExternalLink href="https://docs.expo.dev/router/introduction">
-          <ThemedText type="link">Learn more</ThemedText>
+          <AppText variant="t5" style={{ color: '#0a7ea4' }}>
+            Learn more
+          </AppText>
         </ExternalLink>
       </Collapsible>
       <Collapsible title="Android, iOS, and web support">
-        <ThemedText>
+        <AppText>
           You can open this project on Android, iOS, and the web. To open the web version, press{' '}
-          <ThemedText type="defaultSemiBold">w</ThemedText> in the terminal running this project.
-        </ThemedText>
+          <AppText variant="t5" style={{ fontWeight: '600' }}>
+            w
+          </AppText>{' '}
+          in the terminal running this project.
+        </AppText>
       </Collapsible>
       <Collapsible title="Images">
-        <ThemedText>
-          For static images, you can use the <ThemedText type="defaultSemiBold">@2x</ThemedText> and{' '}
-          <ThemedText type="defaultSemiBold">@3x</ThemedText> suffixes to provide files for
-          different screen densities
-        </ThemedText>
+        <AppText>
+          For static images, you can use the{' '}
+          <AppText variant="t5" style={{ fontWeight: '600' }}>
+            @2x
+          </AppText>{' '}
+          and{' '}
+          <AppText variant="t5" style={{ fontWeight: '600' }}>
+            @3x
+          </AppText>{' '}
+          suffixes to provide files for different screen densities
+        </AppText>
         <Image style={styles.logo} />
         <ExternalLink href="https://reactnative.dev/docs/images">
-          <ThemedText type="link">Learn more</ThemedText>
+          <AppText variant="t5" style={{ color: '#0a7ea4' }}>
+            Learn more
+          </AppText>
         </ExternalLink>
       </Collapsible>
       <Collapsible title="Light and dark mode components">
-        <ThemedText>
+        <AppText>
           This template has light and dark mode support. The{' '}
-          <ThemedText type="defaultSemiBold">useColorScheme()</ThemedText> hook lets you inspect
-          what the user&apos;s current color scheme is, and so you can adjust UI colors accordingly.
-        </ThemedText>
+          <AppText variant="t5" style={{ fontWeight: '600' }}>
+            useColorScheme()
+          </AppText>{' '}
+          hook lets you inspect what the user&apos;s current color scheme is, and so you can adjust
+          UI colors accordingly.
+        </AppText>
         <ExternalLink href="https://docs.expo.dev/develop/user-interface/color-themes/">
-          <ThemedText type="link">Learn more</ThemedText>
+          <AppText variant="t5" style={{ color: '#0a7ea4' }}>
+            Learn more
+          </AppText>
         </ExternalLink>
       </Collapsible>
       <Collapsible title="Animations">
-        <ThemedText>
+        <AppText>
           This template includes an example of an animated component. The{' '}
-          <ThemedText type="defaultSemiBold">components/HelloWave.tsx</ThemedText> component uses
-          the powerful{' '}
-          <ThemedText type="defaultSemiBold" style={styles.mono}>
+          <AppText variant="t5" style={{ fontWeight: '600' }}>
+            components/HelloWave.tsx
+          </AppText>{' '}
+          component uses the powerful{' '}
+          <AppText variant="t5" style={[styles.mono, { fontWeight: '600' }]}>
             react-native-reanimated
-          </ThemedText>{' '}
+          </AppText>{' '}
           library to create a waving hand animation.
-        </ThemedText>
+        </AppText>
         {Platform.select({
           ios: (
-            <ThemedText>
-              The <ThemedText type="defaultSemiBold">components/ParallaxScrollView.tsx</ThemedText>{' '}
+            <AppText>
+              The{' '}
+              <AppText variant="t5" style={{ fontWeight: '600' }}>
+                components/ParallaxScrollView.tsx
+              </AppText>{' '}
               component provides a parallax effect for the header image.
-            </ThemedText>
+            </AppText>
           ),
         })}
       </Collapsible>
@@ -99,15 +129,13 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     gap: 8,
   },
-  titleText: {
-    fontFamily: Fonts?.rounded,
-  },
+  titleText: {},
   logo: {
     width: 100,
     height: 100,
     alignSelf: 'center',
   },
   mono: {
-    fontFamily: Fonts?.mono,
+    fontFamily: Platform.select({ ios: 'Courier', default: 'monospace' }),
   },
 });

@@ -2,8 +2,8 @@ import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { COLORS } from '@/shared/config';
-import { useThemeContext } from '@/shared/context/ThemeContext';
+import { useThemeContext } from '@/app-layer/providers/ThemeProvider';
+import { useSemanticColor } from '@/shared/hooks';
 
 const Z_INDEX_FLOATING = 100;
 
@@ -11,6 +11,7 @@ export function ThemeToggle() {
   const { theme, toggleTheme } = useThemeContext();
   const insets = useSafeAreaInsets();
   const isDark = theme === 'dark';
+  const colors = useSemanticColor();
 
   return (
     <View style={[styles.container, { top: insets.top + 10 }]}>
@@ -18,18 +19,16 @@ export function ThemeToggle() {
         style={({ pressed }) => [
           styles.button,
           {
-            backgroundColor: isDark ? COLORS.content : COLORS.background,
+            backgroundColor: colors.bg.surface,
             opacity: pressed ? 0.8 : 1,
             // Add border for contrast in light mode if background matches
             borderWidth: isDark ? 0 : 1,
-            borderColor: COLORS.contentFaint,
+            borderColor: colors.border.default,
           },
         ]}
         onPress={toggleTheme}
       >
-        <Text style={[styles.text, { color: isDark ? COLORS.background : COLORS.content }]}>
-          {isDark ? '🌙' : '☀️'}
-        </Text>
+        <Text style={[styles.text, { color: colors.text.primary }]}>{isDark ? '🌙' : '☀️'}</Text>
       </Pressable>
     </View>
   );

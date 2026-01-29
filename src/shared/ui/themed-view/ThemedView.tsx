@@ -1,6 +1,6 @@
 import { View, type ViewProps } from 'react-native';
 
-import { useThemeColor } from '@/shared/hooks';
+import { useSemanticColor } from '@/shared/hooks';
 
 export type ThemedViewProps = ViewProps & {
   lightColor?: string;
@@ -8,7 +8,9 @@ export type ThemedViewProps = ViewProps & {
 };
 
 export function ThemedView({ style, lightColor, darkColor, ...otherProps }: ThemedViewProps) {
-  const backgroundColor = useThemeColor({ light: lightColor, dark: darkColor }, 'background');
+  const colors = useSemanticColor();
+  // Use provided colors or fall back to semantic token
+  const backgroundColor = lightColor || darkColor ? undefined : colors.bg.surface;
 
   return <View style={[{ backgroundColor }, style]} {...otherProps} />;
 }

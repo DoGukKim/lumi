@@ -2,7 +2,7 @@ import { supabase } from '@/shared/api';
 
 import { CategoryVerseContent } from '../model/types';
 
-export const PAGE_SIZE = 50;
+export const PAGE_SIZE = 5;
 
 export async function fetchCategoryVerseContents(
   categoryId: number | null,

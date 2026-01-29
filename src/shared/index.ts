@@ -2,25 +2,23 @@
 export { supabase } from './api';
 
 // Config
-export { type ColorKey, COLORS, Colors, Fonts, Typography } from './config';
+export { Typography, TYPOGRAPHY_CONFIG, type TypoToken, type TypoWeight } from './config';
 
 // Hooks
-export { useColorScheme, useThemeColor } from './hooks';
+export { useColorScheme, useSemanticColor } from './hooks';
 
 // Lib
 export { ExpoSecureStoreAdapter } from './lib';
 
 // UI
 export {
+  AppText,
+  type AppTextProps,
   Collapsible,
-  CustomText,
-  type CustomTextProps,
   ExternalLink,
   HapticTab,
   HelloWave,
   IconSymbol,
-  ThemedText,
-  type ThemedTextProps,
   ThemedView,
   type ThemedViewProps,
 } from './ui';

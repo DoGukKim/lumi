@@ -1,0 +1,79 @@
+﻿# GEMINI.md
+
+This file provides guidance to Google Gemini when working with code in this repository.
+
+## Project Overview
+
+Lume is a React Native mobile app built with Expo, featuring daily verses with Korean spiritual verses. The app uses file-based routing with Expo Router, Zustand for state management, React Query for server state with offline-first support, and Supabase as the backend.
+
+## Tech Stack
+
+- **Framework:** React Native 0.81 + Expo 54 + Expo Router 6 (typed routes)
+- **Language:** TypeScript
+- **State:** Zustand (global), React Query (server state with offline persistence)
+- **Backend:** Supabase with RPC functions
+- **Animations:** React Native Reanimated + Gesture Handler
+- **Storage:** AsyncStorage (cache), Expo Secure Store (auth)
+
+## Architecture (FSD - Feature-Sliced Design)
+
+The project follows FSD architecture with unidirectional dependency rules:
+`shared <- entities <- features <- widgets <- pages <- app`
+
+- **app/**: App initialization & providers
+- **pages/**: Page composition (Home, Explore, Verse)
+- **widgets/**: Independent UI chunks (ParallaxHeader)
+- **features/**: Business features (VerseSwipe, Notifications)
+- **entities/**: Business entities (Verse, User, Category)
+- **shared/**: Reusable code (UI, hooks, config)
+
+## Key Patterns & Rules
+
+### 1. Code Style
+
+- **Prohibit Arrow Functions for Components**: ALWAYS use Function Declarations for components an top-level functions.
+
+  ```tsx
+  // GOOD
+  export function MyComponent() { ... }
+
+  // BAD
+  export const MyComponent = () => { ... }
+  ```
+
+- **Strict TypeScript**: No `any`. Use proper types.
+
+### 2. Theming & Styling
+
+- **Semantic Colors**: NEVER use hardcoded hex codes. Use `useSemanticColor()`.
+  ```tsx
+  const colors = useSemanticColor();
+  // color: colors.text.primary
+  // backgroundColor: colors.bg.base
+  ```
+- **Typography**: Use `AppText` with `variant`.
+  ```tsx
+  <AppText variant="t1">Title</AppText>
+  ```
+- **Components**: Use `ThemedView` for background color automatic handling.
+
+### 3. State Management
+
+- **Zustand**: For client-only global state (settings, auth session).
+- **React Query**: For all server data fetching. Use `offlineFirst` usage.
+
+### 4. File Structure
+
+- Place UI components in `ui/` folder within the slice.
+- Place hooks in `model/` (business logic) or `lib/` (utils) within the slice.
+- Place API calls in `api/` within the slice.
+
+## Development Commands
+
+- `npm start`: Start dev server
+- `npm run lint`: Run lint checks
+- `npm run type-check`: Run TS check (via `tsc --noEmit`)
+
+## User Preferences
+
+- All explanation and conversation in **Korean** (?쒓뎅??.

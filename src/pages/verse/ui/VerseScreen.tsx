@@ -1,19 +1,20 @@
-import { Stack, useRouter } from 'expo-router';
+import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import React, { useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 import { GestureDetector, GestureHandlerRootView } from 'react-native-gesture-handler';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useShallow } from 'zustand/react/shallow';
 
 import { useCategories } from '@/entities/category';
-import { CategoryVerseContent, useCategoryVerseContents, VerseCard } from '@/entities/verse';
+import {
+  CategoryVerseContent,
+  useCategoryVerseContents,
+  useVerseSettingsStore,
+  VerseCard,
+} from '@/entities/verse';
 import { useVerseGestures } from '@/features/verse-swipe';
-import { COLORS } from '@/shared/config';
-import { useThemeColor } from '@/shared/hooks';
-import { ThemeToggle } from '@/shared/ui/theme-toggle/ThemeToggle';
-import { CategorySelectorModal } from '@/widgets/category-selector';
-
-import { VerseFooter } from './VerseFooter';
-import { VerseHeader } from './VerseHeader';
+import { useSemanticColor } from '@/shared/hooks';
 
 // Fallback verse if data not loaded
 const FALLBACK_VERSE: CategoryVerseContent = {
@@ -26,20 +27,26 @@ const FALLBACK_VERSE: CategoryVerseContent = {
 };
 
 export function VerseScreen() {
-  const router = useRouter();
+  // Safe Area Insets
+  const insets = useSafeAreaInsets();
 
-  // Dynamic Theme Colors
-  const backgroundColor = useThemeColor(
-    { light: COLORS.background, dark: '#000000' },
-    'background',
+  // Dynamic Theme Colors (Semantic Tokens)
+  const colors = useSemanticColor();
+  const backgroundColor = colors.bg.base;
+  const textColor = colors.text.primary;
+
+  // Category selection state (restore from store)
+  const { lastSelectedCategoryId, lastViewedIndex, setLastViewedIndex } = useVerseSettingsStore(
+    useShallow((state) => ({
+      lastSelectedCategoryId: state.lastSelectedCategoryId,
+      lastViewedIndex: state.lastViewedIndex,
+      setLastViewedIndex: state.setLastViewedIndex,
+    })),
   );
-  const textColor = useThemeColor({ light: COLORS.content, dark: '#ECEDEE' }, 'text');
-  const iconColor = useThemeColor({ light: COLORS.content, dark: '#9BA1A6' }, 'icon');
-  const accentColor = useThemeColor({ light: COLORS.accent, dark: '#333' }, 'tint'); // Placeholder for accent
 
-  // Category selection state
-  const [selectedCategoryId, setSelectedCategoryId] = useState<number | null>(null);
-  const [isCategoryModalVisible, setCategoryModalVisible] = useState(false);
+  const [selectedCategoryId, setSelectedCategoryId] = useState<number | null>(
+    lastSelectedCategoryId,
+  );
 
   // Fetch categories and verses
   const { data: categories } = useCategories();
@@ -49,12 +56,6 @@ export function VerseScreen() {
     fetchMoreIfNeeded,
   } = useCategoryVerseContents(selectedCategoryId);
 
-  // Current selected category name
-  const selectedCategoryName = useMemo(() => {
-    if (!selectedCategoryId) return '전체';
-    return categories?.find((c) => c.id === selectedCategoryId)?.name ?? '전체';
-  }, [selectedCategoryId, categories]);
-
   // Memoized verses list
   const verses = useMemo(() => {
     if (verseContents && verseContents.length > 0) {
@@ -63,20 +64,18 @@ export function VerseScreen() {
     return [FALLBACK_VERSE];
   }, [verseContents]);
 
-  // Use custom gesture hook
-  const { gesture, animatedStyle, displayedIndex, setDisplayedIndex } = useVerseGestures(verses);
+  // Use custom gesture hook with initial index from store
+  const { gesture, animatedStyle, displayedIndex } = useVerseGestures(verses, lastViewedIndex);
 
   // Fetch more verses when approaching the end
   useEffect(() => {
     fetchMoreIfNeeded(displayedIndex);
   }, [displayedIndex, fetchMoreIfNeeded]);
 
-  // Handle category selection
-  const handleCategorySelect = (categoryId: number | null) => {
-    setSelectedCategoryId(categoryId);
-    setDisplayedIndex(0); // Reset to first verse
-    setCategoryModalVisible(false);
-  };
+  // Persist displayed index to store
+  useEffect(() => {
+    setLastViewedIndex(displayedIndex);
+  }, [displayedIndex, setLastViewedIndex]);
 
   // Current verse
   const currentVerse = verses[displayedIndex];
@@ -90,7 +89,13 @@ export function VerseScreen() {
       <GestureHandlerRootView style={styles.flex1}>
         <Stack.Screen options={{ headerShown: false }} />
         <StatusBar style="auto" />
-        <View style={[styles.container, styles.centered, { backgroundColor }]}>
+        <View
+          style={[
+            styles.container,
+            styles.centered,
+            { backgroundColor, paddingTop: insets.top, paddingBottom: insets.bottom },
+          ]}
+        >
           <ActivityIndicator size="large" color={textColor} />
           <Text style={[styles.loadingText, { color: textColor }]}>말씀을 불러오는 중...</Text>
         </View>
@@ -103,18 +108,12 @@ export function VerseScreen() {
       <Stack.Screen options={{ headerShown: false }} />
       <StatusBar style="auto" />
 
-      <View style={[styles.container, { backgroundColor }]}>
-        <VerseHeader
-          onBack={() => router.back()}
-          onThemeSelect={() => setCategoryModalVisible(true)}
-          selectedThemeName={selectedCategoryName}
-          colors={{
-            icon: iconColor,
-            text: textColor,
-            accent: accentColor,
-          }}
-        />
-
+      <View
+        style={[
+          styles.container,
+          { backgroundColor, paddingTop: insets.top, paddingBottom: insets.bottom },
+        ]}
+      >
         {/* Swipe Area */}
         <GestureDetector gesture={gesture}>
           <View style={styles.contentContainer}>
@@ -125,18 +124,7 @@ export function VerseScreen() {
             />
           </View>
         </GestureDetector>
-
-        <VerseFooter textColor={textColor} iconColor={iconColor} />
       </View>
-
-      <CategorySelectorModal
-        isVisible={isCategoryModalVisible}
-        onClose={() => setCategoryModalVisible(false)}
-        onSelectCategory={handleCategorySelect}
-        selectedCategoryId={selectedCategoryId}
-        categories={categories}
-      />
-      <ThemeToggle />
     </GestureHandlerRootView>
   );
 }
@@ -148,7 +136,6 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     justifyContent: 'space-between',
-    // backgroundColor: COLORS.background, // Handled dynamically
   },
   centered: {
     justifyContent: 'center',
@@ -163,7 +150,6 @@ const styles = StyleSheet.create({
   },
   loadingText: {
     fontSize: 16,
-    color: COLORS.content,
     opacity: 0.7,
   },
 });

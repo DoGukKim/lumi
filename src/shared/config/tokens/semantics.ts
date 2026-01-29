@@ -18,6 +18,10 @@ export const lightTheme = {
     inverse: primitives.base.white,
     onPrimary: primitives.stone[800], // Text on Primary color
   },
+  icon: {
+    default: primitives.stone[500],
+    active: primitives.stone[900],
+  },
   border: {
     default: primitives.stone[200],
     divider: primitives.stone[100],
@@ -37,10 +41,14 @@ export const darkTheme = {
     interactive: primitives.stone[700],
   },
   text: {
-    primary: primitives.base.white, // Main Headings (or Stone 50)
+    primary: primitives.stone[50],
     secondary: primitives.stone[400], // Subtitles, Labels
     inverse: primitives.stone[900],
     onPrimary: primitives.stone[800], // Text on Primary color (same as light usually, or adjusted)
+  },
+  icon: {
+    default: primitives.stone[400],
+    active: primitives.base.white,
   },
   border: {
     default: primitives.stone[700],

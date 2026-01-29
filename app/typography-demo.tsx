@@ -2,82 +2,23 @@ import { Stack } from 'expo-router';
 import React from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 
-import { Colors, Typography } from '@/shared/config';
-import { CustomText } from '@/shared/ui';
+import { lightTheme, TYPOGRAPHY_CONFIG, TypoToken } from '@/shared/config';
+import { AppText } from '@/shared/ui';
 
-const DEMO_SECTIONS = [
-  {
-    title: 'Display',
-    items: [
-      { variant: 'display-h1', weight: 'bold', label: 'H1 인재 함께', description: '30px Bold' },
-      {
-        variant: 'display-h2',
-        weight: 'medium',
-        label: 'H2 안계 함축',
-        description: '30px Medium',
-      },
-      { variant: 'display-h3', weight: 'bold', label: 'H3 안계 함축', description: '20px Bold' },
-      {
-        variant: 'display-h4',
-        weight: 'medium',
-        label: 'H4 안계 함축',
-        description: '20px Medium',
-      },
-      {
-        variant: 'display-h5',
-        weight: 'regular',
-        label: 'H5 안계 함축 (Inter)',
-        description: '16px Regular',
-        style: { fontFamily: Typography.family.eng },
-      },
-    ],
-  },
-  {
-    title: 'Headline',
-    items: [
-      { variant: 'headline-h1', weight: 'bold', label: 'H1 인계 함', description: '20px Bold' },
-      {
-        variant: 'headline-h2',
-        weight: 'bold',
-        label: 'H2 인계 함',
-        description: '20px Bold +0.5s',
-      },
-      { variant: 'headline-b3', weight: 'medium', label: 'B3 안계 함', description: '16px Medium' },
-      {
-        variant: 'headline-b4',
-        weight: 'regular',
-        label: 'B4 안계 함',
-        description: '12px Regular',
-      },
-    ],
-  },
-  {
-    title: 'Body',
-    items: [
-      { variant: 'body-b1', weight: 'bold', label: 'B1 전잭합', description: '20px Bold' },
-      { variant: 'body-b2', weight: 'medium', label: 'B2 전잭합', description: '15px Medium' },
-      { variant: 'body-b3', weight: 'medium', label: 'B3 전잭 합', description: '12px Medium' },
-      { variant: 'body-b4', weight: 'regular', label: 'B4 인재 합', description: '20px Regular' },
-    ],
-  },
-  {
-    title: 'Label & Caption',
-    items: [
-      { variant: 'label-b1', weight: 'medium', label: 'Label B1', description: '25px Medium' },
-      {
-        variant: 'caption-c1',
-        weight: 'regular',
-        label: 'Caption C1',
-        description: '16px Regular',
-      },
-      {
-        variant: 'caption-c2',
-        weight: 'regular',
-        label: 'Caption C2',
-        description: '10px Regular',
-      },
-    ],
-  },
+interface DemoItem {
+  token: TypoToken;
+  label: string;
+  description: string;
+}
+
+const DEMO_ITEMS: DemoItem[] = [
+  { token: 't1', label: '매우 큰 제목', description: '30px / 40 Bold' },
+  { token: 't2', label: '큰 제목', description: '26px / 35 Bold' },
+  { token: 't3', label: '일반 제목', description: '22px / 31 SemiBold' },
+  { token: 't4', label: '작은 제목', description: '20px / 29 Medium' },
+  { token: 't5', label: '일반 본문', description: '17px / 25.5 Regular' },
+  { token: 't6', label: '작은 본문', description: '15px / 22.5 Regular' },
+  { token: 't7', label: '보조 텍스트', description: '13px / 19.5 Regular' },
 ];
 
 export default function TypographyDemo() {
@@ -85,25 +26,58 @@ export default function TypographyDemo() {
     <>
       <Stack.Screen options={{ title: 'Typography Demo' }} />
       <ScrollView contentContainerStyle={styles.container}>
-        {DEMO_SECTIONS.map((section) => (
-          <View key={section.title}>
-            <CustomText variant="display-h1" style={styles.header}>
-              {section.title}
-            </CustomText>
-            <View style={styles.section}>
-              {section.items.map((item, index) => (
-                <View key={index} style={styles.row}>
-                  <CustomText variant={item.variant} weight={item.weight as any} style={item.style}>
-                    {item.label}
-                  </CustomText>
-                  <CustomText variant={item.variant} weight={item.weight as any}>
-                    {item.description}
-                  </CustomText>
-                </View>
-              ))}
+        <AppText variant="t1" style={styles.header}>
+          Typo Tokens
+        </AppText>
+        <View style={styles.section}>
+          {DEMO_ITEMS.map((item) => (
+            <View key={item.token} style={styles.row}>
+              <View style={styles.tokenInfo}>
+                <AppText variant="t6" style={{ color: lightTheme.action.primary }}>
+                  {item.token}
+                </AppText>
+                <AppText variant={item.token}>{item.label}</AppText>
+              </View>
+              <AppText variant="t7" colorToken="secondary">
+                {item.description}
+              </AppText>
             </View>
-          </View>
-        ))}
+          ))}
+        </View>
+
+        <AppText variant="t2" style={styles.header}>
+          Weight Overrides
+        </AppText>
+        <View style={styles.section}>
+          <AppText variant="t5" style={{ fontWeight: '400' }}>
+            Regular (400)
+          </AppText>
+          <AppText variant="t5" style={{ fontWeight: '500' }}>
+            Medium (500)
+          </AppText>
+          <AppText variant="t5" style={{ fontWeight: '600' }}>
+            SemiBold (600)
+          </AppText>
+          <AppText variant="t5" style={{ fontWeight: '700' }}>
+            Bold (700)
+          </AppText>
+        </View>
+
+        <AppText variant="t2" style={styles.header}>
+          Token Details
+        </AppText>
+        <View style={styles.section}>
+          {(Object.keys(TYPOGRAPHY_CONFIG) as TypoToken[]).map((token) => (
+            <View key={token} style={styles.detailRow}>
+              <AppText variant="t6" style={{ fontWeight: '600' }}>
+                {token}:
+              </AppText>
+              <AppText variant="t7" colorToken="secondary">
+                {`size: ${TYPOGRAPHY_CONFIG[token].size}, lineHeight: ${TYPOGRAPHY_CONFIG[token].lineHeight}, weight: ${TYPOGRAPHY_CONFIG[token].weight}`}
+              </AppText>
+            </View>
+          ))}
+        </View>
       </ScrollView>
     </>
   );
@@ -116,20 +90,30 @@ const styles = StyleSheet.create({
     backgroundColor: '#fff',
   },
   header: {
-    marginTop: 20,
-    marginBottom: 10,
-    color: Colors.light.tint,
+    marginTop: 24,
+    marginBottom: 12,
+    color: lightTheme.action.primary,
   },
   section: {
     backgroundColor: '#f9f9f9',
-    borderRadius: 8,
-    padding: 10,
-    gap: 10,
+    borderRadius: 12,
+    padding: 16,
+    gap: 12,
   },
   row: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    marginBottom: 5,
+    paddingVertical: 8,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    borderBottomColor: '#e0e0e0',
+  },
+  tokenInfo: {
+    gap: 4,
+  },
+  detailRow: {
+    flexDirection: 'row',
+    gap: 8,
+    alignItems: 'baseline',
   },
 });

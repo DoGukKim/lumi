@@ -7,7 +7,7 @@ import Animated, {
   useScrollOffset,
 } from 'react-native-reanimated';
 
-import { useColorScheme, useThemeColor } from '@/shared/hooks';
+import { useColorScheme, useSemanticColor } from '@/shared/hooks';
 import { ThemedView } from '@/shared/ui/themed-view';
 
 const HEADER_HEIGHT = 250;
@@ -22,7 +22,7 @@ export default function ParallaxScrollView({
   headerImage,
   headerBackgroundColor,
 }: Props) {
-  const backgroundColor = useThemeColor({}, 'background');
+  const colors = useSemanticColor();
   const colorScheme = useColorScheme() ?? 'light';
   const scrollRef = useAnimatedRef<Animated.ScrollView>();
   const scrollOffset = useScrollOffset(scrollRef);
@@ -46,7 +46,7 @@ export default function ParallaxScrollView({
   return (
     <Animated.ScrollView
       ref={scrollRef}
-      style={[styles.container, { backgroundColor }]}
+      style={[styles.container, { backgroundColor: colors.bg.base }]}
       scrollEventThrottle={16}
     >
       <Animated.View

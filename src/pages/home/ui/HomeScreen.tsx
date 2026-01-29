@@ -3,7 +3,7 @@ import * as Notifications from 'expo-notifications';
 import { Link } from 'expo-router';
 import { Platform, Pressable, StyleSheet } from 'react-native';
 
-import { HelloWave, ThemedText, ThemedView } from '@/shared/ui';
+import { AppText, HelloWave, ThemedView } from '@/shared/ui';
 import { ParallaxScrollView } from '@/widgets/parallax-header';
 
 // 2초 후 로컬 알림 예약
@@ -34,57 +34,60 @@ export function HomeScreen() {
       }
     >
       <ThemedView style={styles.titleContainer}>
-        <ThemedText type="title">Welcome!</ThemedText>
+        <AppText variant="t1">Welcome!</AppText>
         <HelloWave />
       </ThemedView>
 
       {/* 로컬 알림 테스트 버튼 */}
       <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">알림 테스트</ThemedText>
+        <AppText variant="t4">알림 테스트</AppText>
         <Pressable style={styles.testButton} onPress={scheduleLocalNotification}>
-          <ThemedText style={styles.testButtonText}>2초 후 알림 받기</ThemedText>
+          <AppText style={styles.testButtonText}>2초 후 알림 받기</AppText>
         </Pressable>
       </ThemedView>
 
       {/* Daily Verse Entry */}
       <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Daily Verse</ThemedText>
+        <AppText variant="t4">Daily Verse</AppText>
         <Link href="/verses" asChild>
           <Pressable style={styles.verseButton}>
-            <ThemedText style={styles.verseButtonText}>Open Daily Verses</ThemedText>
+            <AppText style={styles.verseButtonText}>Open Daily Verses</AppText>
           </Pressable>
         </Link>
       </ThemedView>
 
       {/* Typography Demo Entry */}
       <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Typography Demo</ThemedText>
+        <AppText variant="t4">Typography Demo</AppText>
         <Link href="/typography-demo" asChild>
           <Pressable style={styles.testButton}>
-            <ThemedText style={styles.testButtonText}>Open Typography Demo</ThemedText>
+            <AppText style={styles.testButtonText}>Open Typography Demo</AppText>
           </Pressable>
         </Link>
       </ThemedView>
 
       <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 1: Try it</ThemedText>
-        <ThemedText>
-          Edit <ThemedText type="defaultSemiBold">app/(tabs)/index.tsx</ThemedText> to see changes.
-          Press{' '}
-          <ThemedText type="defaultSemiBold">
+        <AppText variant="t4">Step 1: Try it</AppText>
+        <AppText>
+          Edit{' '}
+          <AppText variant="t5" style={{ fontWeight: '600' }}>
+            app/(tabs)/index.tsx
+          </AppText>{' '}
+          to see changes. Press{' '}
+          <AppText variant="t5" style={{ fontWeight: '600' }}>
             {Platform.select({
               ios: 'cmd + d',
               android: 'cmd + m',
               web: 'F12',
             })}
-          </ThemedText>{' '}
+          </AppText>{' '}
           to open developer tools.
-        </ThemedText>
+        </AppText>
       </ThemedView>
       <ThemedView style={styles.stepContainer}>
-        <Link href="/modal">
+        <Link href="/verses">
           <Link.Trigger>
-            <ThemedText type="subtitle">Step 2: Explore</ThemedText>
+            <AppText variant="t4">Step 2: Explore</AppText>
           </Link.Trigger>
           <Link.Preview />
           <Link.Menu>
@@ -105,19 +108,31 @@ export function HomeScreen() {
           </Link.Menu>
         </Link>
 
-        <ThemedText>
+        <AppText>
           {`Tap the Explore tab to learn more about what's included in this starter app.`}
-        </ThemedText>
+        </AppText>
       </ThemedView>
       <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 3: Get a fresh start</ThemedText>
-        <ThemedText>
+        <AppText variant="t4">Step 3: Get a fresh start</AppText>
+        <AppText>
           {`When you're ready, run `}
-          <ThemedText type="defaultSemiBold">npm run reset-project</ThemedText> to get a fresh{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> directory. This will move the current{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> to{' '}
-          <ThemedText type="defaultSemiBold">app-example</ThemedText>.
-        </ThemedText>
+          <AppText variant="t5" style={{ fontWeight: '600' }}>
+            npm run reset-project
+          </AppText>{' '}
+          to get a fresh{' '}
+          <AppText variant="t5" style={{ fontWeight: '600' }}>
+            app
+          </AppText>{' '}
+          directory. This will move the current{' '}
+          <AppText variant="t5" style={{ fontWeight: '600' }}>
+            app
+          </AppText>{' '}
+          to{' '}
+          <AppText variant="t5" style={{ fontWeight: '600' }}>
+            app-example
+          </AppText>
+          .
+        </AppText>
       </ThemedView>
     </ParallaxScrollView>
   );

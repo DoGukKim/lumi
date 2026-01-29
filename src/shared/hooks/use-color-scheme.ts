@@ -1,7 +1,7 @@
 import { useContext } from 'react';
 import { useColorScheme as useNativeColorScheme } from 'react-native';
 
-import { ThemeContext } from '@/shared/context/ThemeContext';
+import { ThemeContext } from '@/app-layer/providers/ThemeProvider';
 
 /**
  * Returns the current active color scheme ('light' or 'dark').
