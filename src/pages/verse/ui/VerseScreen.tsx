@@ -1,6 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import { BottomSheetFlatList } from '@gorhom/bottom-sheet';
-import { Stack } from 'expo-router';
+import { Stack, useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
@@ -39,6 +39,7 @@ const FALLBACK_VERSE: CategoryVerseContent = {
 export function VerseScreen() {
   // Safe Area Insets
   const insets = useSafeAreaInsets();
+  const router = useRouter();
 
   // Dynamic Theme Colors (Semantic Tokens)
   const colors = useSemanticColor();
@@ -201,6 +202,15 @@ export function VerseScreen() {
         </Pressable>
       </View>
 
+      {/* Profile Button */}
+      <Pressable
+        style={[styles.profileButton, { top: insets.top + 10 }]}
+        onPress={() => router.push('/profile')}
+        hitSlop={10}
+      >
+        <Ionicons name="person-circle-outline" size={32} color={colors.text.secondary} />
+      </Pressable>
+
       <BottomSheet
         isOpen={isBottomSheetOpen}
         onClose={() => setIsBottomSheetOpen(false)}
@@ -349,6 +359,12 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.25,
     shadowRadius: 4,
     elevation: 5,
+  },
+  profileButton: {
+    position: 'absolute',
+    right: 20,
+    zIndex: 10,
+    padding: 8,
   },
   bottomSheetScrollView: {
     flex: 1,

@@ -78,6 +78,10 @@ The project follows FSD architecture with unidirectional dependency rules:
 - `npm run lint`: Run lint checks
 - `npm run type-check`: Run TS check (via `tsc --noEmit`)
 
-## User Preferences
+## Language Rules
 
-- All explanation, conversation, and **artifacts** (e.g., `implementation_plan.md`) must be in **Korean**
+- **ALWAYS** use **Korean** for:
+  - Conversations
+  - Explanations
+  - **Artifacts** (task.md, implementation_plan.md, walkthrough.md, etc.)
+  - Commit messages
