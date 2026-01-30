@@ -27,8 +27,8 @@ export const VerseCard = memo(function VerseCard({
 
   const handleLikePress = useCallback(() => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    toggleLike(verse.id);
-  }, [toggleLike, verse.id]);
+    toggleLike(verse);
+  }, [toggleLike, verse]);
 
   const insets = useSafeAreaInsets();
   const bottomPadding = Math.max(insets.bottom, 20);
@@ -36,17 +36,10 @@ export const VerseCard = memo(function VerseCard({
   return (
     <Animated.View style={[styles.card, animatedStyle]}>
       <View style={styles.verseContainer}>
-        <AppText
-          typography="h2"
-          style={styles.verseText}
-          lineBreakStrategyIOS="hangul-word"
-          allowFontScaling={false}
-        >
+        <AppText typography="h2" style={styles.verseText} lineBreakStrategyIOS="hangul-word">
           {verse.content}
         </AppText>
-        <AppText typography="h4" allowFontScaling={false}>
-          - {formattedReference} -
-        </AppText>
+        <AppText typography="h3">- {formattedReference} -</AppText>
       </View>
 
       {/* Action Buttons */}
@@ -107,5 +100,6 @@ const styles = StyleSheet.create({
   verseText: {
     textAlign: 'center',
     fontWeight: '600',
+    letterSpacing: 1,
   },
 });

@@ -68,6 +68,10 @@ The project follows FSD architecture with unidirectional dependency rules:
 - Place hooks in `model/` (business logic) or `lib/` (utils) within the slice.
 - Place API calls in `api/` within the slice.
 
+### 5. Workflow Protocols
+
+- **Planning Mode Requirement**: In **PLANNING** mode, you MUST always create an `implementation_plan.md` to document the plan. You must request user review and obtain approval before switching to **EXECUTION** mode.
+
 ## Development Commands
 
 - `npm start`: Start dev server
@@ -76,4 +80,4 @@ The project follows FSD architecture with unidirectional dependency rules:
 
 ## User Preferences
 
-- All explanation and conversation in **Korean** (?쒓뎅??.
+- All explanation, conversation, and **artifacts** (e.g., `implementation_plan.md`) must be in **Korean**

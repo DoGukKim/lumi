@@ -65,7 +65,7 @@ export async function registerForPushNotificationsAsync(): Promise<string | unde
   } catch (error) {
     // Expo Go에서 발생하는 오류는 경고로만 처리
     if (__DEV__) {
-      console.warn('[Push Notifications] 토큰 발급 실패 (Expo Go 제한일 수 있음):', error);
+      console.debug('[Push Notifications] Token fetch failed:', error);
     }
     return undefined;
   }

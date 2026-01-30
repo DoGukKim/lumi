@@ -1,378 +1,167 @@
 ---
 name: react-state-management
-description: Master modern React state management with Redux Toolkit, Zustand, Jotai, and React Query. Use when setting up global state, managing server state, or choosing between state management solutions.
+description: Master modern React state management with Zustand and React Query. Use when setting up global state, managing server state, or choosing between state management solutions.
 ---
 
 # React State Management
 
-Comprehensive guide to modern React state management patterns, from local component state to global stores and server state synchronization.
+Comprehensive guide to modern React state management patterns using Zustand for client state and React Query for server state, aligned with the Lume project stack.
 
 ## When to Use This Skill
 
-- Setting up global state management in a React app
-- Choosing between Redux Toolkit, Zustand, or Jotai
-- Managing server state with React Query or SWR
+- Setting up or modifying global client state (Zustand)
+- Managing server data fetching, caching, and synchronization (React Query)
 - Implementing optimistic updates
-- Debugging state-related issues
-- Migrating from legacy Redux to modern patterns
+- Debugging state synchronization issues
+- Deciding where to place specific state (Client vs Server)
 
 ## Core Concepts
 
 ### 1. State Categories
 
-| Type             | Description                  | Solutions                     |
-| ---------------- | ---------------------------- | ----------------------------- |
-| **Local State**  | Component-specific, UI state | useState, useReducer          |
-| **Global State** | Shared across components     | Redux Toolkit, Zustand, Jotai |
-| **Server State** | Remote data, caching         | React Query, SWR, RTK Query   |
-| **URL State**    | Route parameters, search     | React Router, nuqs            |
-| **Form State**   | Input values, validation     | React Hook Form, Formik       |
+| Type                    | Description                               | Solution                 |
+| :---------------------- | :---------------------------------------- | :----------------------- |
+| **Server State**        | Remote data, caching, synchronization     | **React Query**          |
+| **Client Global State** | App-wide settings, auth session, UI state | **Zustand**              |
+| **Local State**         | Component-specific UI state               | `useState`, `useReducer` |
+| **Form State**          | Input values, validation                  | React Hook Form          |
 
 ### 2. Selection Criteria
 
 ```
-Small app, simple state → Zustand or Jotai
-Large app, complex state → Redux Toolkit
-Heavy server interaction → React Query + light client state
-Atomic/granular updates → Jotai
-```
-
-## Quick Start
-
-### Zustand (Simplest)
-
-```typescript
-// store/useStore.ts
-import { create } from 'zustand'
-import { devtools, persist } from 'zustand/middleware'
-
-interface AppState {
-  user: User | null
-  theme: 'light' | 'dark'
-  setUser: (user: User | null) => void
-  toggleTheme: () => void
-}
-
-export const useStore = create<AppState>()(
-  devtools(
-    persist(
-      (set) => ({
-        user: null,
-        theme: 'light',
-        setUser: (user) => set({ user }),
-        toggleTheme: () => set((state) => ({
-          theme: state.theme === 'light' ? 'dark' : 'light'
-        })),
-      }),
-      { name: 'app-storage' }
-    )
-  )
-)
-
-// Usage in component
-function Header() {
-  const { user, theme, toggleTheme } = useStore()
-  return (
-    <header className={theme}>
-      {user?.name}
-      <button onClick={toggleTheme}>Toggle Theme</button>
-    </header>
-  )
-}
+Data from API? → React Query
+App-wide UI setting (Theme, Sidebar)? → Zustand
+User Session? → Zustand (with persistence)
+Component-only toggle? → useState
 ```
 
 ## Patterns
 
-### Pattern 1: Redux Toolkit with TypeScript
+### Pattern 1: Zustand for Client State
+
+Simple, un-opinionated state management for global client data.
 
 ```typescript
-// store/index.ts
-import { configureStore } from '@reduxjs/toolkit';
-import { TypedUseSelectorHook, useDispatch, useSelector } from 'react-redux';
-import userReducer from './slices/userSlice';
-import cartReducer from './slices/cartSlice';
+// store/useAppStore.ts
+import { create } from 'zustand'
+import { createJSONStorage, persist } from 'zustand/middleware'
+import AsyncStorage from '@react-native-async-storage/async-storage'
 
-export const store = configureStore({
-  reducer: {
-    user: userReducer,
-    cart: cartReducer,
-  },
-  middleware: (getDefaultMiddleware) =>
-    getDefaultMiddleware({
-      serializableCheck: {
-        ignoredActions: ['persist/PERSIST'],
-      },
+interface AppState {
+  theme: 'light' | 'dark'
+  isSidebarOpen: boolean
+  toggleTheme: () => void
+  toggleSidebar: () => void
+}
+
+export const useAppStore = create<AppState>()(
+  persist(
+    (set) => ({
+      theme: 'light',
+      isSidebarOpen: false,
+      toggleTheme: () => set((state) => ({
+        theme: state.theme === 'light' ? 'dark' : 'light'
+      })),
+      toggleSidebar: () => set((state) => ({
+        isSidebarOpen: !state.isSidebarOpen
+      })),
     }),
-});
-
-export type RootState = ReturnType<typeof store.getState>;
-export type AppDispatch = typeof store.dispatch;
-
-// Typed hooks
-export const useAppDispatch: () => AppDispatch = useDispatch;
-export const useAppSelector: TypedUseSelectorHook<RootState> = useSelector;
-```
-
-```typescript
-// store/slices/userSlice.ts
-import { createSlice, createAsyncThunk, PayloadAction } from '@reduxjs/toolkit';
-
-interface User {
-  id: string;
-  email: string;
-  name: string;
-}
-
-interface UserState {
-  current: User | null;
-  status: 'idle' | 'loading' | 'succeeded' | 'failed';
-  error: string | null;
-}
-
-const initialState: UserState = {
-  current: null,
-  status: 'idle',
-  error: null,
-};
-
-export const fetchUser = createAsyncThunk(
-  'user/fetchUser',
-  async (userId: string, { rejectWithValue }) => {
-    try {
-      const response = await fetch(`/api/users/${userId}`);
-      if (!response.ok) throw new Error('Failed to fetch user');
-      return await response.json();
-    } catch (error) {
-      return rejectWithValue((error as Error).message);
+    {
+      name: 'app-storage',
+      storage: createJSONStorage(() => AsyncStorage),
     }
-  },
-);
-
-const userSlice = createSlice({
-  name: 'user',
-  initialState,
-  reducers: {
-    setUser: (state, action: PayloadAction<User>) => {
-      state.current = action.payload;
-      state.status = 'succeeded';
-    },
-    clearUser: (state) => {
-      state.current = null;
-      state.status = 'idle';
-    },
-  },
-  extraReducers: (builder) => {
-    builder
-      .addCase(fetchUser.pending, (state) => {
-        state.status = 'loading';
-        state.error = null;
-      })
-      .addCase(fetchUser.fulfilled, (state, action) => {
-        state.status = 'succeeded';
-        state.current = action.payload;
-      })
-      .addCase(fetchUser.rejected, (state, action) => {
-        state.status = 'failed';
-        state.error = action.payload as string;
-      });
-  },
-});
-
-export const { setUser, clearUser } = userSlice.actions;
-export default userSlice.reducer;
-```
-
-### Pattern 2: Zustand with Slices (Scalable)
-
-```typescript
-// store/slices/createUserSlice.ts
-import { StateCreator } from 'zustand';
-
-export interface UserSlice {
-  user: User | null;
-  isAuthenticated: boolean;
-  login: (credentials: Credentials) => Promise<void>;
-  logout: () => void;
-}
-
-export const createUserSlice: StateCreator<
-  UserSlice & CartSlice, // Combined store type
-  [],
-  [],
-  UserSlice
-> = (set, get) => ({
-  user: null,
-  isAuthenticated: false,
-  login: async (credentials) => {
-    const user = await authApi.login(credentials);
-    set({ user, isAuthenticated: true });
-  },
-  logout: () => {
-    set({ user: null, isAuthenticated: false });
-    // Can access other slices
-    // get().clearCart()
-  },
-});
-
-// store/index.ts
-import { create } from 'zustand';
-import { createUserSlice, UserSlice } from './slices/createUserSlice';
-import { createCartSlice, CartSlice } from './slices/createCartSlice';
-
-type StoreState = UserSlice & CartSlice;
-
-export const useStore = create<StoreState>()((...args) => ({
-  ...createUserSlice(...args),
-  ...createCartSlice(...args),
-}));
-
-// Selective subscriptions (prevents unnecessary re-renders)
-export const useUser = () => useStore((state) => state.user);
-export const useCart = () => useStore((state) => state.cart);
-```
-
-### Pattern 3: Jotai for Atomic State
-
-```typescript
-// atoms/userAtoms.ts
-import { atom } from 'jotai'
-import { atomWithStorage } from 'jotai/utils'
-
-// Basic atom
-export const userAtom = atom<User | null>(null)
-
-// Derived atom (computed)
-export const isAuthenticatedAtom = atom((get) => get(userAtom) !== null)
-
-// Atom with localStorage persistence
-export const themeAtom = atomWithStorage<'light' | 'dark'>('theme', 'light')
-
-// Async atom
-export const userProfileAtom = atom(async (get) => {
-  const user = get(userAtom)
-  if (!user) return null
-  const response = await fetch(`/api/users/${user.id}/profile`)
-  return response.json()
-})
-
-// Write-only atom (action)
-export const logoutAtom = atom(null, (get, set) => {
-  set(userAtom, null)
-  set(cartAtom, [])
-  localStorage.removeItem('token')
-})
+  )
+)
 
 // Usage
-function Profile() {
-  const [user] = useAtom(userAtom)
-  const [, logout] = useAtom(logoutAtom)
-  const [profile] = useAtom(userProfileAtom) // Suspense-enabled
-
+function SettingsScreen() {
+  const { theme, toggleTheme } = useAppStore()
   return (
-    <Suspense fallback={<Skeleton />}>
-      <ProfileContent profile={profile} onLogout={logout} />
-    </Suspense>
+    <View>
+      <Text>Current Theme: {theme}</Text>
+      <Button onPress={toggleTheme} title="Toggle Theme" />
+    </View>
   )
 }
 ```
 
-### Pattern 4: React Query for Server State
+### Pattern 2: React Query for Server State
+
+Powerful data synchronization with offline support.
 
 ```typescript
-// hooks/useUsers.ts
+// hooks/useVerses.ts
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { api } from '@/api';
 
-// Query keys factory
-export const userKeys = {
-  all: ['users'] as const,
-  lists: () => [...userKeys.all, 'list'] as const,
-  list: (filters: UserFilters) => [...userKeys.lists(), filters] as const,
-  details: () => [...userKeys.all, 'detail'] as const,
-  detail: (id: string) => [...userKeys.details(), id] as const,
+// Query Keys
+export const verseKeys = {
+  all: ['verses'] as const,
+  lists: () => [...verseKeys.all, 'list'] as const,
+  detail: (id: string) => [...verseKeys.all, 'detail', id] as const,
 };
 
-// Fetch hook
-export function useUsers(filters: UserFilters) {
+// Fetch Hook
+export function useVerses() {
   return useQuery({
-    queryKey: userKeys.list(filters),
-    queryFn: () => fetchUsers(filters),
-    staleTime: 5 * 60 * 1000, // 5 minutes
-    gcTime: 30 * 60 * 1000, // 30 minutes (formerly cacheTime)
+    queryKey: verseKeys.lists(),
+    queryFn: api.getVerses,
   });
 }
 
-// Single user hook
-export function useUser(id: string) {
-  return useQuery({
-    queryKey: userKeys.detail(id),
-    queryFn: () => fetchUser(id),
-    enabled: !!id, // Don't fetch if no id
-  });
-}
-
-// Mutation with optimistic update
-export function useUpdateUser() {
+// Mutation Hook with Optimistic Update
+export function useLikeVerse() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: updateUser,
-    onMutate: async (newUser) => {
+    mutationFn: api.likeVerse,
+    onMutate: async (verseId) => {
       // Cancel outgoing refetches
-      await queryClient.cancelQueries({
-        queryKey: userKeys.detail(newUser.id),
-      });
+      await queryClient.cancelQueries({ queryKey: verseKeys.all });
 
       // Snapshot previous value
-      const previousUser = queryClient.getQueryData(userKeys.detail(newUser.id));
+      const previousVerses = queryClient.getQueryData(verseKeys.lists());
 
       // Optimistically update
-      queryClient.setQueryData(userKeys.detail(newUser.id), newUser);
+      queryClient.setQueryData(verseKeys.lists(), (old: Verse[]) =>
+        old.map((v) => (v.id === verseId ? { ...v, liked: !v.liked } : v)),
+      );
 
-      return { previousUser };
+      return { previousVerses };
     },
-    onError: (err, newUser, context) => {
-      // Rollback on error
-      queryClient.setQueryData(userKeys.detail(newUser.id), context?.previousUser);
+    onError: (err, verseId, context) => {
+      // Rollback
+      queryClient.setQueryData(verseKeys.lists(), context?.previousVerses);
     },
-    onSettled: (data, error, variables) => {
-      // Refetch after mutation
-      queryClient.invalidateQueries({
-        queryKey: userKeys.detail(variables.id),
-      });
+    onSettled: () => {
+      // Invalidate to refetch true state
+      queryClient.invalidateQueries({ queryKey: verseKeys.all });
     },
   });
 }
 ```
 
-### Pattern 5: Combining Client + Server State
+### Pattern 3: Combining Client + Server State
+
+Orchestrating UI state with Data state.
 
 ```typescript
-// Zustand for client state
-const useUIStore = create<UIState>((set) => ({
-  sidebarOpen: true,
-  modal: null,
-  toggleSidebar: () => set((s) => ({ sidebarOpen: !s.sidebarOpen })),
-  openModal: (modal) => set({ modal }),
-  closeModal: () => set({ modal: null }),
-}))
+function VerseFeed() {
+  // Client state (Filters, View options)
+  const showFavoritesOnly = useAppStore(s => s.showFavoritesOnly)
 
-// React Query for server state
-function Dashboard() {
-  const { sidebarOpen, toggleSidebar } = useUIStore()
-  const { data: users, isLoading } = useUsers({ active: true })
-  const { data: stats } = useStats()
+  // Server state (Data)
+  const { data: verses, isLoading } = useVerses()
 
-  if (isLoading) return <DashboardSkeleton />
+  // Derived state
+  const filteredVerses = useMemo(() => {
+    if (!verses) return []
+    return showFavoritesOnly ? verses.filter(v => v.liked) : verses
+  }, [verses, showFavoritesOnly])
 
-  return (
-    <div className={sidebarOpen ? 'with-sidebar' : ''}>
-      <Sidebar open={sidebarOpen} onToggle={toggleSidebar} />
-      <main>
-        <StatsCards stats={stats} />
-        <UserTable users={users} />
-      </main>
-    </div>
-  )
+  if (isLoading) return <LoadingSpinner />
+
+  return <VerseList data={filteredVerses} />
 }
 ```
 
@@ -380,53 +169,18 @@ function Dashboard() {
 
 ### Do's
 
-- **Colocate state** - Keep state as close to where it's used as possible
-- **Use selectors** - Prevent unnecessary re-renders with selective subscriptions
-- **Normalize data** - Flatten nested structures for easier updates
-- **Type everything** - Full TypeScript coverage prevents runtime errors
-- **Separate concerns** - Server state (React Query) vs client state (Zustand)
+- **Separate concerns**: Keep remote data in React Query, app state in Zustand.
+- **Persist wisely**: Only persist state that needs to survive restarts (Theme, Auth).
+- **Use Selectors**: `useAppStore(s => s.theme)` prevents re-renders when other state changes.
+- **Encapsulate Logic**: Keep business logic inside the store (Zustand) or custom hooks (React Query), not in components.
 
 ### Don'ts
 
-- **Don't over-globalize** - Not everything needs to be in global state
-- **Don't duplicate server state** - Let React Query manage it
-- **Don't mutate directly** - Always use immutable updates
-- **Don't store derived data** - Compute it instead
-- **Don't mix paradigms** - Pick one primary solution per category
-
-## Migration Guides
-
-### From Legacy Redux to RTK
-
-```typescript
-// Before (legacy Redux)
-const ADD_TODO = 'ADD_TODO';
-const addTodo = (text) => ({ type: ADD_TODO, payload: text });
-function todosReducer(state = [], action) {
-  switch (action.type) {
-    case ADD_TODO:
-      return [...state, { text: action.payload, completed: false }];
-    default:
-      return state;
-  }
-}
-
-// After (Redux Toolkit)
-const todosSlice = createSlice({
-  name: 'todos',
-  initialState: [],
-  reducers: {
-    addTodo: (state, action: PayloadAction<string>) => {
-      // Immer allows "mutations"
-      state.push({ text: action.payload, completed: false });
-    },
-  },
-});
-```
+- **Don't store server data in Zustand**: It causes synchronization pain. Use React Query's cache.
+- **Don't prop-drill**: Use the global store to avoid passing props 5 levels deep.
+- **Don't duplicate state**: If it's in the URL or Server, don't copy it to Zustand unless necessary.
 
 ## Resources
 
-- [Redux Toolkit Documentation](https://redux-toolkit.js.org/)
-- [Zustand GitHub](https://github.com/pmndrs/zustand)
-- [Jotai Documentation](https://jotai.org/)
-- [TanStack Query](https://tanstack.com/query)
+- [Zustand Documentation](https://github.com/pmndrs/zustand)
+- [TanStack Query (React Query)](https://tanstack.com/query/latest)

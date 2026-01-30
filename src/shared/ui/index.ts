@@ -1,4 +1,10 @@
 export { AppText, type AppTextProps } from './app-text';
+export {
+  BottomSheet,
+  BottomSheetHandle,
+  type BottomSheetProps,
+  createBottomSheetHandleWithTitle,
+} from './bottom-sheet';
 export { Collapsible } from './collapsible';
 export { ErrorBoundary } from './error-boundary';
 export { ExternalLink } from './external-link';

@@ -32,7 +32,7 @@ export function usePushNotifications(): UsePushNotificationsResult {
         if (token) {
           setExpoPushToken(token);
           if (__DEV__) {
-            console.log('Expo Push Token:', token);
+            console.debug('Expo Push Token:', token);
           }
         }
       })
@@ -49,7 +49,7 @@ export function usePushNotifications(): UsePushNotificationsResult {
     responseListener.current = Notifications.addNotificationResponseReceivedListener((response) => {
       const data = response.notification.request.content.data;
       if (__DEV__) {
-        console.log('Notification tapped:', data);
+        console.debug('Notification tapped:', data);
       }
       // TODO: 딥링크 처리 또는 특정 화면으로 이동
     });

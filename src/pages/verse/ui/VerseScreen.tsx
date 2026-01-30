@@ -1,20 +1,30 @@
+import { Ionicons } from '@expo/vector-icons';
+import { BottomSheetFlatList } from '@gorhom/bottom-sheet';
 import { Stack } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import React, { useEffect, useMemo, useState } from 'react';
-import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
-import { GestureDetector, GestureHandlerRootView } from 'react-native-gesture-handler';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
+import { GestureDetector } from 'react-native-gesture-handler';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useShallow } from 'zustand/react/shallow';
 
-import { useCategories } from '@/entities/category';
+import { Category, CategoryCard, useCategories } from '@/entities/category';
 import {
   CategoryVerseContent,
   useCategoryVerseContents,
+  useLikedVerses,
   useVerseSettingsStore,
   VerseCard,
 } from '@/entities/verse';
 import { useVerseGestures } from '@/features/verse-swipe';
 import { useSemanticColor } from '@/shared/hooks';
+import { AppText, BottomSheet, createBottomSheetHandleWithTitle } from '@/shared/ui';
+
+/** 카테고리 선택 타입 */
+type CategorySelection = { type: 'all' } | { type: 'liked' } | { type: 'category'; id: number };
+
+// 카테고리 타이틀이 포함된 핸들 컴포넌트
+const CategoryBottomSheetHandle = createBottomSheetHandleWithTitle('카테고리');
 
 // Fallback verse if data not loaded
 const FALLBACK_VERSE: CategoryVerseContent = {
@@ -44,25 +54,55 @@ export function VerseScreen() {
     })),
   );
 
-  const [selectedCategoryId, setSelectedCategoryId] = useState<number | null>(
-    lastSelectedCategoryId,
-  );
+  // 카테고리 선택 상태 (확장된 타입)
+  const [categorySelection, setCategorySelection] = useState<CategorySelection>(() => {
+    if (lastSelectedCategoryId === null) {
+      return { type: 'all' };
+    }
+    return { type: 'category', id: lastSelectedCategoryId };
+  });
 
-  // Fetch categories and verses
+  // Bottom sheet test state
+  const [isBottomSheetOpen, setIsBottomSheetOpen] = useState(false);
+
+  // Fetch categories
   const { data: categories } = useCategories();
-  const {
-    verses: verseContents,
-    isLoading,
-    fetchMoreIfNeeded,
-  } = useCategoryVerseContents(selectedCategoryId);
 
-  // Memoized verses list
+  // 좋아요한 구절 목록
+  const likedVerses = useLikedVerses();
+
+  // API에서 가져올 categoryId (all 또는 특정 카테고리일 때만)
+  const apiCategoryId = useMemo(() => {
+    if (categorySelection.type === 'all') return null;
+    if (categorySelection.type === 'category') return categorySelection.id;
+    return null; // liked일 경우 API 호출 안 함
+  }, [categorySelection]);
+
+  // API로 구절 가져오기 (liked가 아닐 때만 사용)
+  const {
+    verses: apiVerseContents,
+    isLoading: isApiLoading,
+    fetchMoreIfNeeded,
+  } = useCategoryVerseContents(categorySelection.type !== 'liked' ? apiCategoryId : null);
+
+  // 로딩 상태 (liked일 때는 항상 false)
+  const isLoading = categorySelection.type !== 'liked' && isApiLoading;
+
+  // Memoized verses list (데이터 소스 분기)
   const verses = useMemo(() => {
-    if (verseContents && verseContents.length > 0) {
-      return verseContents;
+    if (categorySelection.type === 'liked') {
+      // 마음에 새긴 말씀: 로컬 저장소에서 가져오기
+      if (likedVerses.length > 0) {
+        return likedVerses;
+      }
+      return [FALLBACK_VERSE];
+    }
+    // 모든 주제 또는 특정 카테고리: API에서 가져오기
+    if (apiVerseContents && apiVerseContents.length > 0) {
+      return apiVerseContents;
     }
     return [FALLBACK_VERSE];
-  }, [verseContents]);
+  }, [categorySelection.type, likedVerses, apiVerseContents]);
 
   // Use custom gesture hook with initial index from store
   const { gesture, animatedStyle, displayedIndex } = useVerseGestures(verses, lastViewedIndex);
@@ -77,16 +117,43 @@ export function VerseScreen() {
     setLastViewedIndex(displayedIndex);
   }, [displayedIndex, setLastViewedIndex]);
 
-  // Current verse
-  const currentVerse = verses[displayedIndex];
+  // Current verse (안전한 인덱스 접근)
+  const safeIndex = Math.min(displayedIndex, verses.length - 1);
+  const currentVerse = verses[safeIndex] ?? verses[0];
 
   // Format reference: "이사야 41:10"
-  const formattedReference = `${currentVerse.book_name} ${currentVerse.chapter}:${currentVerse.verse}`;
+  const formattedReference = currentVerse
+    ? `${currentVerse.book_name} ${currentVerse.chapter}:${currentVerse.verse}`
+    : '';
+
+  // 기본 카테고리 선택 핸들러 (모든 주제)
+  const handleAllCategorySelect = useCallback(() => {
+    setCategorySelection({ type: 'all' });
+    setIsBottomSheetOpen(false);
+  }, []);
+
+  // 마음에 새긴 말씀 선택 핸들러
+  const handleLikedCategorySelect = useCallback(() => {
+    setCategorySelection({ type: 'liked' });
+    setIsBottomSheetOpen(false);
+  }, []);
+
+  // 일반 카테고리 선택 핸들러
+  const handleCategorySelect = useCallback((category: Category) => {
+    setCategorySelection({ type: 'category', id: category.id });
+    setIsBottomSheetOpen(false);
+  }, []);
+
+  // 선택 상태 체크 헬퍼
+  const isAllSelected = categorySelection.type === 'all';
+  const isLikedSelected = categorySelection.type === 'liked';
+  const isCategorySelected = (id: number) =>
+    categorySelection.type === 'category' && categorySelection.id === id;
 
   // Loading state
   if (isLoading) {
     return (
-      <GestureHandlerRootView style={styles.flex1}>
+      <View style={styles.flex1}>
         <Stack.Screen options={{ headerShown: false }} />
         <StatusBar style="auto" />
         <View
@@ -99,12 +166,12 @@ export function VerseScreen() {
           <ActivityIndicator size="large" color={textColor} />
           <Text style={[styles.loadingText, { color: textColor }]}>말씀을 불러오는 중...</Text>
         </View>
-      </GestureHandlerRootView>
+      </View>
     );
   }
 
   return (
-    <GestureHandlerRootView style={styles.flex1}>
+    <View style={styles.flex1}>
       <Stack.Screen options={{ headerShown: false }} />
       <StatusBar style="auto" />
 
@@ -124,8 +191,124 @@ export function VerseScreen() {
             />
           </View>
         </GestureDetector>
+
+        {/* 세이프 영역 아래에 위치하도록 조정 필요. 추후 수정 필요. */}
+        <Pressable
+          style={[styles.fabButton, { backgroundColor: colors.action.primary }]}
+          onPress={() => setIsBottomSheetOpen(true)}
+        >
+          <Ionicons name="grid-outline" size={24} color={colors.text.inverse} />
+        </Pressable>
       </View>
-    </GestureHandlerRootView>
+
+      <BottomSheet
+        isOpen={isBottomSheetOpen}
+        onClose={() => setIsBottomSheetOpen(false)}
+        snapPoints={['80%']}
+        initialSnapIndex={0}
+        contentPaddingHorizontal={0}
+        handleComponent={CategoryBottomSheetHandle}
+      >
+        <BottomSheetFlatList<Category>
+          data={categories}
+          keyExtractor={(item: Category) => item.id.toString()}
+          numColumns={2}
+          columnWrapperStyle={styles.categoryGrid}
+          contentContainerStyle={styles.bottomSheetContentContainer}
+          showsVerticalScrollIndicator={false}
+          ListHeaderComponent={
+            <>
+              {/* 상단 기본 카테고리 섹션 */}
+              <View style={styles.defaultCategorySection}>
+                {/* 모든 주제 */}
+                <Pressable
+                  style={[
+                    styles.defaultCategoryCard,
+                    { backgroundColor: colors.bg.surface },
+                    isAllSelected && [
+                      styles.defaultCategoryCardSelected,
+                      { borderColor: colors.action.primary },
+                    ],
+                  ]}
+                  onPress={handleAllCategorySelect}
+                  accessibilityRole="button"
+                  accessibilityLabel="모든 주제 카테고리"
+                  accessibilityState={{ selected: isAllSelected }}
+                >
+                  <AppText
+                    typography="label"
+                    style={{ color: colors.text.primary, fontWeight: '600' }}
+                  >
+                    모든 주제
+                  </AppText>
+                  {isAllSelected && (
+                    <View
+                      style={[styles.selectedBadge, { backgroundColor: colors.action.primary }]}
+                    >
+                      <Ionicons name="checkmark" size={14} color={colors.text.inverse} />
+                    </View>
+                  )}
+                  <View style={styles.defaultCategoryIcon}>
+                    <AppText style={styles.iconEmoji}>✨</AppText>
+                  </View>
+                </Pressable>
+
+                {/* 마음에 새긴 말씀 */}
+                <Pressable
+                  style={[
+                    styles.defaultCategoryCard,
+                    { backgroundColor: colors.bg.surface },
+                    isLikedSelected && [
+                      styles.defaultCategoryCardSelected,
+                      { borderColor: colors.action.primary },
+                    ],
+                  ]}
+                  onPress={handleLikedCategorySelect}
+                  accessibilityRole="button"
+                  accessibilityLabel="마음에 새긴 말씀 카테고리"
+                  accessibilityState={{ selected: isLikedSelected }}
+                >
+                  <AppText
+                    typography="label"
+                    style={{ color: colors.text.primary, fontWeight: '600' }}
+                  >
+                    마음에 새긴 말씀
+                  </AppText>
+                  <AppText
+                    typography="caption"
+                    style={{ color: colors.text.secondary, marginTop: 2 }}
+                  >
+                    {likedVerses.length}개 저장됨
+                  </AppText>
+                  {isLikedSelected && (
+                    <View
+                      style={[styles.selectedBadge, { backgroundColor: colors.action.primary }]}
+                    >
+                      <Ionicons name="checkmark" size={14} color={colors.text.inverse} />
+                    </View>
+                  )}
+                  <View style={styles.defaultCategoryIcon}>
+                    <AppText style={styles.iconEmoji}>❤️</AppText>
+                  </View>
+                </Pressable>
+              </View>
+
+              {/* 구분선 */}
+              <View style={[styles.sectionDivider, { backgroundColor: colors.border.default }]} />
+            </>
+          }
+          renderItem={({ item }: { item: Category }) => (
+            <View style={styles.categoryCardWrapper}>
+              <CategoryCard
+                category={item}
+                isSelected={isCategorySelected(item.id)}
+                onPress={handleCategorySelect}
+              />
+            </View>
+          )}
+        />
+      </BottomSheet>
+    </View>
   );
 }
 
@@ -151,5 +334,74 @@ const styles = StyleSheet.create({
   loadingText: {
     fontSize: 16,
     opacity: 0.7,
+  },
+  fabButton: {
+    position: 'absolute',
+    bottom: '5%',
+    left: '5%',
+    width: 56,
+    height: 56,
+    borderRadius: 30,
+    justifyContent: 'center',
+    alignItems: 'center',
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.25,
+    shadowRadius: 4,
+    elevation: 5,
+  },
+  bottomSheetScrollView: {
+    flex: 1,
+  },
+  bottomSheetContentContainer: {
+    paddingHorizontal: 16,
+    paddingBottom: 24,
+  },
+  // 상단 기본 카테고리 섹션
+  defaultCategorySection: {
+    flexDirection: 'row',
+    gap: 12,
+    marginBottom: 16,
+  },
+  defaultCategoryCard: {
+    flex: 1,
+    minHeight: 100,
+    padding: 14,
+    borderRadius: 16,
+    borderWidth: 2,
+    borderColor: 'transparent',
+  },
+  defaultCategoryCardSelected: {
+    borderWidth: 2,
+  },
+  selectedBadge: {
+    position: 'absolute',
+    top: 10,
+    right: 10,
+    width: 22,
+    height: 22,
+    borderRadius: 11,
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+  defaultCategoryIcon: {
+    position: 'absolute',
+    bottom: 12,
+    right: 14,
+  },
+  iconEmoji: {
+    fontSize: 28,
+  },
+  // 구분선
+  sectionDivider: {
+    height: 1,
+    marginBottom: 16,
+  },
+  // 기존 카테고리 그리드
+  categoryGrid: {
+    gap: 12,
+  },
+  categoryCardWrapper: {
+    width: '48%',
   },
 });

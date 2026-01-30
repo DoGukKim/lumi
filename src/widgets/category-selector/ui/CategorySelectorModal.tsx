@@ -1,6 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
+import { FlashList } from '@shopify/flash-list';
 import React from 'react';
-import { Modal, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
 
 import { Category } from '@/entities/category';
 
@@ -34,52 +35,31 @@ export function CategorySelectorModal({
             </Pressable>
           </View>
 
-          <ScrollView style={styles.categoryList}>
-            {/* All categories option */}
-            <Pressable
-              style={[
-                styles.categoryItem,
-                selectedCategoryId === null && styles.categoryItemSelected,
-              ]}
-              onPress={() => onSelectCategory(null)}
-            >
-              <Text
-                style={[
-                  styles.categoryItemText,
-                  selectedCategoryId === null && styles.categoryItemTextSelected,
-                ]}
-              >
-                전체
-              </Text>
-              {selectedCategoryId === null && (
-                <Ionicons name="checkmark" size={20} color={CONTENT_COLOR} />
-              )}
-            </Pressable>
+          <FlashList
+            data={[{ id: -1, name: '전체', slug: 'all' } as Category, ...(categories || [])]}
+            renderItem={({ item }) => {
+              const isAllOption = item.id === -1;
+              const categoryId = isAllOption ? null : item.id;
+              const isSelected = selectedCategoryId === categoryId;
 
-            {/* Individual categories */}
-            {categories?.map((category) => (
-              <Pressable
-                key={category.id}
-                style={[
-                  styles.categoryItem,
-                  selectedCategoryId === category.id && styles.categoryItemSelected,
-                ]}
-                onPress={() => onSelectCategory(category.id)}
-              >
-                <Text
-                  style={[
-                    styles.categoryItemText,
-                    selectedCategoryId === category.id && styles.categoryItemTextSelected,
-                  ]}
+              return (
+                <Pressable
+                  style={[styles.categoryItem, isSelected && styles.categoryItemSelected]}
+                  onPress={() => onSelectCategory(categoryId)}
                 >
-                  {category.name}
-                </Text>
-                {selectedCategoryId === category.id && (
-                  <Ionicons name="checkmark" size={20} color={CONTENT_COLOR} />
-                )}
-              </Pressable>
-            ))}
-          </ScrollView>
+                  <Text
+                    style={[styles.categoryItemText, isSelected && styles.categoryItemTextSelected]}
+                  >
+                    {item.name}
+                  </Text>
+                  {isSelected && <Ionicons name="checkmark" size={20} color={CONTENT_COLOR} />}
+                </Pressable>
+              );
+            }}
+            // @ts-ignore: estimatedItemSize is required by FlashList
+            estimatedItemSize={56}
+            contentContainerStyle={styles.categoryList}
+          />
         </View>
       </View>
     </Modal>
@@ -113,7 +93,8 @@ const styles = StyleSheet.create({
     color: CONTENT_COLOR,
   },
   categoryList: {
-    padding: 16,
+    paddingVertical: 16,
+    paddingHorizontal: 16,
   },
   categoryItem: {
     flexDirection: 'row',
