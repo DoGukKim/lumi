@@ -8,6 +8,7 @@ import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
+import { NativeModules } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { QueryProvider, ThemeProvider as AppThemeProvider, useThemeContext } from '@/app-layer';
@@ -21,9 +22,17 @@ export const unstable_settings = {
   initialRouteName: 'index',
 };
 
+const { LumeWidgetModule } = NativeModules;
+
 function RootLayoutNav() {
   const { theme } = useThemeContext();
   const { expoPushToken } = usePushNotifications();
+
+  useEffect(() => {
+    if (LumeWidgetModule) {
+      LumeWidgetModule.updateWidgetText('두려워 말라');
+    }
+  }, []);
 
   // 개발 중 토큰 확인용 (프로덕션에서는 제거)
   if (__DEV__ && expoPushToken) {
@@ -36,7 +45,6 @@ function RootLayoutNav() {
         <ThemeProvider value={theme === 'dark' ? DarkTheme : DefaultTheme}>
           <Stack>
             <Stack.Screen name="index" options={{ headerShown: false }} />
-            <Stack.Screen name="modal" options={{ presentation: 'modal', title: 'Modal' }} />
             <Stack.Screen name="profile" options={{ headerShown: false }} />
           </Stack>
           <StatusBar style="auto" />
@@ -45,7 +53,6 @@ function RootLayoutNav() {
     </GestureHandlerRootView>
   );
 }
-
 export default function RootLayout() {
   const [loaded, error] = useFonts({
     Inter_400Regular,
