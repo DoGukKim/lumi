@@ -3,21 +3,19 @@ export { supabase } from './api';
 
 // Config
 export {
-  // Utility functions
-  getBaseLineHeight,
   getTypoConfig,
-  // Unified token objects
   primitives,
-  // Types
   type PrimitiveTypoToken,
   semantics,
-  type SemanticTypoToken,
   type TypoToken,
   type TypoWeight,
 } from './config';
 
+// Context
+export { ThemeContext, type ThemeContextType, type ThemeMode, useThemeContext } from './context';
+
 // Hooks
-export { useColorScheme, useSemanticColor } from './hooks';
+export { useColorScheme, useResponsiveTypography, useSemanticColor } from './hooks';
 
 // Lib
 export { ExpoSecureStoreAdapter } from './lib';
@@ -26,13 +24,19 @@ export { ExpoSecureStoreAdapter } from './lib';
 export {
   AppText,
   type AppTextProps,
+  BottomSheet,
+  BottomSheetHandle,
+  type BottomSheetProps,
   Collapsible,
+  createBottomSheetHandleWithTitle,
+  ErrorBoundary,
   ExternalLink,
   HapticTab,
   HelloWave,
   IconSymbol,
   ThemedView,
   type ThemedViewProps,
+  ThemeToggle,
 } from './ui';
 
 // Utils

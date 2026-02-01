@@ -1,25 +1,16 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import React, { createContext, useContext, useEffect, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useColorScheme as useNativeColorScheme } from 'react-native';
 
-type ThemeMode = 'light' | 'dark' | 'system';
+import { ThemeContext, type ThemeMode } from '@/shared/context/ThemeContext';
 
-interface ThemeContextType {
-  theme: 'light' | 'dark';
-  userTheme: ThemeMode;
-  setTheme: (theme: ThemeMode) => void;
-  toggleTheme: () => void;
-}
+const THEME_STORAGE_KEY = 'user_theme_preference';
 
-export const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
-
-export const THEME_STORAGE_KEY = 'user_theme_preference';
-
-export function ThemeProvider({ children }: { children: React.ReactNode }) {
+function useThemeLogic() {
   const systemColorScheme = useNativeColorScheme();
   const [userTheme, setUserTheme] = useState<ThemeMode>('system');
+  const [isReady, setIsReady] = useState(false);
 
-  // Load preference on mount
   useEffect(() => {
     (async () => {
       try {
@@ -29,6 +20,8 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
         }
       } catch (error) {
         console.error('Failed to load theme preference:', error);
+      } finally {
+        setIsReady(true);
       }
     })();
   }, []);
@@ -56,17 +49,23 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const theme =
     userTheme === 'system' ? (systemColorScheme === 'dark' ? 'dark' : 'light') : userTheme;
 
-  return (
-    <ThemeContext.Provider value={{ theme, userTheme, setTheme, toggleTheme }}>
-      {children}
-    </ThemeContext.Provider>
-  );
+  return {
+    theme,
+    userTheme,
+    setTheme,
+    toggleTheme,
+    isReady,
+  };
 }
 
-export function useThemeContext() {
-  const context = useContext(ThemeContext);
-  if (!context) {
-    throw new Error('useThemeContext must be used within a ThemeProvider');
+export function ThemeProvider({ children }: { children: React.ReactNode }) {
+  const { theme, userTheme, setTheme, toggleTheme, isReady } = useThemeLogic();
+
+  if (!isReady) {
+    return null; // Or keep Splash Screen visible via return null (handled by parent/layout)
   }
-  return context;
+
+  return (
+    <ThemeContext value={{ theme, userTheme, setTheme, toggleTheme }}>{children}</ThemeContext>
+  );
 }

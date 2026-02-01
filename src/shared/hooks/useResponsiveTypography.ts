@@ -12,22 +12,9 @@ export interface ResponsiveTypography {
   fontSize: number;
   lineHeight: number;
   fontWeight: TypoWeight;
+  letterSpacing: number;
 }
 
-/**
- * 반응형 타이포그래피 훅
- *
- * 접근성 설정에 따른 폰트 스케일을 적용하고,
- * scaleLimit을 초과하지 않도록 제한합니다.
- *
- * @param token - 시멘틱 또는 레거시 타이포그래피 토큰
- * @returns fontSize, lineHeight, fontWeight
- *
- * @example
- * ```tsx
- * const { fontSize, lineHeight, fontWeight } = useResponsiveTypography('h1');
- * ```
- */
 export function useResponsiveTypography(token: TypoToken): ResponsiveTypography {
   const { fontScale } = useWindowDimensions();
   const config: SemanticTypoConfig = getTypoConfig(token);
@@ -47,6 +34,7 @@ export function useResponsiveTypography(token: TypoToken): ResponsiveTypography 
       fontSize: scaledSize,
       lineHeight,
       fontWeight: config.weight,
+      letterSpacing: config.letterSpacing,
     };
   }, [config, fontScale]);
 

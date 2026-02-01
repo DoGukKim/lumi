@@ -12,7 +12,11 @@
       "Bash(npm run lint:*)",
       "Bash(npx expo:*)",
       "Bash(npx tsc:*)",
-      "Bash(git checkout:*)"
+      "Bash(git checkout:*)",
+      "WebSearch",
+      "Bash(find:*)",
+      "WebFetch(domain:www.radix-ui.com)",
+      "WebFetch(domain:www.interaction-design.org)"
     ]
   },
   "enableAllProjectMcpServers": true,

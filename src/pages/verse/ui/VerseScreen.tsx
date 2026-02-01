@@ -195,7 +195,7 @@ export function VerseScreen() {
 
         {/* 세이프 영역 아래에 위치하도록 조정 필요. 추후 수정 필요. */}
         <Pressable
-          style={[styles.fabButton, { backgroundColor: colors.action.primary }]}
+          style={[styles.fabButton, { backgroundColor: colors.primary.main }]}
           onPress={() => setIsBottomSheetOpen(true)}
         >
           <Ionicons name="grid-outline" size={24} color={colors.text.inverse} />
@@ -208,7 +208,16 @@ export function VerseScreen() {
         onPress={() => router.push('/profile')}
         hitSlop={10}
       >
-        <Ionicons name="person-circle-outline" size={32} color={colors.text.secondary} />
+        <Ionicons name="person-circle-outline" size={32} color={colors.text.primary} />
+      </Pressable>
+
+      {/* Design System Button (임시) */}
+      <Pressable
+        style={[styles.designSystemButton, { top: insets.top + 10 }]}
+        onPress={() => router.push('/design-system')}
+        hitSlop={10}
+      >
+        <Ionicons name="color-palette-outline" size={28} color={colors.text.primary} />
       </Pressable>
 
       <BottomSheet
@@ -237,7 +246,7 @@ export function VerseScreen() {
                     { backgroundColor: colors.bg.surface },
                     isAllSelected && [
                       styles.defaultCategoryCardSelected,
-                      { borderColor: colors.action.primary },
+                      { borderColor: colors.primary.main },
                     ],
                   ]}
                   onPress={handleAllCategorySelect}
@@ -252,9 +261,7 @@ export function VerseScreen() {
                     모든 주제
                   </AppText>
                   {isAllSelected && (
-                    <View
-                      style={[styles.selectedBadge, { backgroundColor: colors.action.primary }]}
-                    >
+                    <View style={[styles.selectedBadge, { backgroundColor: colors.primary.main }]}>
                       <Ionicons name="checkmark" size={14} color={colors.text.inverse} />
                     </View>
                   )}
@@ -270,7 +277,7 @@ export function VerseScreen() {
                     { backgroundColor: colors.bg.surface },
                     isLikedSelected && [
                       styles.defaultCategoryCardSelected,
-                      { borderColor: colors.action.primary },
+                      { borderColor: colors.primary.main },
                     ],
                   ]}
                   onPress={handleLikedCategorySelect}
@@ -291,9 +298,7 @@ export function VerseScreen() {
                     {likedVerses.length}개 저장됨
                   </AppText>
                   {isLikedSelected && (
-                    <View
-                      style={[styles.selectedBadge, { backgroundColor: colors.action.primary }]}
-                    >
+                    <View style={[styles.selectedBadge, { backgroundColor: colors.primary.main }]}>
                       <Ionicons name="checkmark" size={14} color={colors.text.inverse} />
                     </View>
                   )}
@@ -363,6 +368,12 @@ const styles = StyleSheet.create({
   profileButton: {
     position: 'absolute',
     right: 20,
+    zIndex: 10,
+    padding: 8,
+  },
+  designSystemButton: {
+    position: 'absolute',
+    left: 20,
     zIndex: 10,
     padding: 8,
   },

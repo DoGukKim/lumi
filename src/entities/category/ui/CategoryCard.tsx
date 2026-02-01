@@ -80,7 +80,7 @@ export const CategoryCard = memo(function CategoryCard({
         style={[
           styles.card,
           { backgroundColor: colors.bg.surface },
-          isSelected && [styles.cardSelected, { borderColor: colors.action.primary }],
+          isSelected && [styles.cardSelected, { borderColor: colors.primary.main }],
         ]}
         onPressIn={handlePressIn}
         onPressOut={handlePressOut}
@@ -101,7 +101,7 @@ export const CategoryCard = memo(function CategoryCard({
 
         {/* 선택 표시 아이콘 (우상단) */}
         {isSelected && (
-          <View style={[styles.selectedBadge, { backgroundColor: colors.action.primary }]}>
+          <View style={[styles.selectedBadge, { backgroundColor: colors.primary.main }]}>
             <Ionicons name="checkmark" size={14} color={colors.text.inverse} />
           </View>
         )}

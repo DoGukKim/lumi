@@ -36,10 +36,17 @@ export const VerseCard = memo(function VerseCard({
   return (
     <Animated.View style={[styles.card, animatedStyle]}>
       <View style={styles.verseContainer}>
-        <AppText typography="h2" style={styles.verseText} lineBreakStrategyIOS="hangul-word">
+        <AppText
+          typography="h2"
+          style={styles.verseText}
+          lineBreakStrategyIOS="hangul-word"
+          allowFontScaling={false}
+        >
           {verse.content}
         </AppText>
-        <AppText typography="h3">- {formattedReference} -</AppText>
+        <AppText typography="h3" allowFontScaling={false}>
+          - {formattedReference} -
+        </AppText>
       </View>
 
       {/* Action Buttons */}

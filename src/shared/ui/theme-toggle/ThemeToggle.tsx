@@ -2,7 +2,7 @@ import React from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { useThemeContext } from '@/app-layer/providers/ThemeProvider';
+import { useThemeContext } from '@/shared/context/ThemeContext';
 import { useSemanticColor } from '@/shared/hooks';
 
 const Z_INDEX_FLOATING = 100;

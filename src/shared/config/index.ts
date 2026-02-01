@@ -1,20 +1,15 @@
 // Primitives (unified color + typography)
-export {
-  primitives,
-  type PrimitiveTypoSizeConfig,
-  type PrimitiveTypoToken,
-  type TypoWeight,
-} from './tokens';
+export { primitives, type PrimitiveTypoToken, type TypoWeight } from './tokens';
 
 // Semantics (unified color + typography)
 export {
-  // Utility functions
-  getBaseLineHeight,
   getTypoConfig,
-  type GradientColors,
   semantics,
   type SemanticTypoConfig,
-  type SemanticTypoToken,
+  type TextColorToken,
   type ThemeColors,
   type TypoToken,
 } from './tokens';
+
+// Components (UI component specific tokens)
+export { type ButtonVariant, components, type ComponentShadow } from './tokens';
