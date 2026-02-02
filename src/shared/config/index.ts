@@ -12,4 +12,5 @@ export {
 } from './tokens';
 
 // Components (UI component specific tokens)
-export { type ButtonVariant, components, type ComponentShadow } from './tokens';
+// Components (UI component specific tokens) - DEPRECATED/REMOVED
+// export { type ButtonVariant, components, type ComponentShadow } from './tokens';

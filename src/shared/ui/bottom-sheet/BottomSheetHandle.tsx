@@ -22,7 +22,7 @@ export function BottomSheetHandle(_props: BottomSheetHandleProps) {
 
   return (
     <View style={styles.container}>
-      <View style={[styles.handle, { backgroundColor: colors.border.default }]} />
+      <View style={[styles.handle, { backgroundColor: colors.text.muted }]} />
     </View>
   );
 }
@@ -37,7 +37,7 @@ export function createBottomSheetHandleWithTitle(title: string) {
 
     return (
       <View style={styles.containerWithTitle}>
-        <View style={[styles.handle, { backgroundColor: colors.border.default }]} />
+        <View style={[styles.handle, { backgroundColor: colors.text.muted }]} />
         <AppText typography="h4" style={[styles.title, { color: colors.text.primary }]}>
           {title}
         </AppText>

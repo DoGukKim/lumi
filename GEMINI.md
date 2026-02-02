@@ -45,6 +45,15 @@ The project follows FSD architecture with unidirectional dependency rules:
 
 ### 2. Theming & Styling
 
+- **Design Tokens**:
+  - **Primitives**:
+    - `yellow`: Updated to vibrant Pantone Yellow C (#FEDD00) for better visibility.
+    - `gold`: REMOVED (use `yellow` instead).
+  - **Semantics**:
+    - `secondary`: REMOVED (do not use semantics.color.secondary).
+    - `bookmark`: Uses `yellow`.
+  - **Components**:
+    - Buttons: Primary buttons use `cream.50` for text in Dark mode.
 - **Semantic Colors**: NEVER use hardcoded hex codes. Use `useSemanticColor()`.
   ```tsx
   const colors = useSemanticColor();

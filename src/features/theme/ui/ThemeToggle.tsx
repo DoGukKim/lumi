@@ -23,7 +23,7 @@ export function ThemeToggle() {
             opacity: pressed ? 0.8 : 1,
             // Add border for contrast in light mode if background matches
             borderWidth: isDark ? 0 : 1,
-            borderColor: colors.border.default,
+            borderColor: colors.text.muted,
           },
         ]}
         onPress={toggleTheme}

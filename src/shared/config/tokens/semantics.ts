@@ -5,31 +5,6 @@ import {
   type TypoWeight,
 } from './primitives';
 
-export interface SemanticTypoConfig {
-  size: number;
-  lineHeightRatio: number;
-  scaleLimit: number;
-  weight: TypoWeight;
-  letterSpacing: number;
-}
-export type ThemeColors = typeof semantics.color.light;
-export type TextColorToken = keyof typeof semantics.color.light.text;
-export type TypoToken = keyof typeof semantics.typography;
-
-function createSemanticToken(
-  primitive: PrimitiveTypoToken,
-  weight: TypoWeight,
-  letterSpacingToken: LetterSpacingToken,
-): SemanticTypoConfig {
-  const base = primitives.typography.size[primitive];
-  const letterSpacing = primitives.typography.letterSpacing[letterSpacingToken];
-  return { ...base, weight, letterSpacing };
-}
-
-export function getTypoConfig(token: TypoToken): SemanticTypoConfig {
-  return semantics.typography[token];
-}
-
 export const semantics = {
   color: {
     light: {
@@ -40,143 +15,75 @@ export const semantics = {
 
       text: {
         primary: primitives.color.slate[700],
-        secondary: primitives.color.slate[500],
-        muted: primitives.color.slate[400],
-        inverse: primitives.color.base.white,
-      },
-
-      icon: {
-        default: primitives.color.slate[400],
-        active: primitives.color.slate[700],
-        inverse: primitives.color.base.white,
-      },
-
-      border: {
-        default: primitives.color.cream[400],
-        subtle: primitives.color.cream[300],
-        strong: primitives.color.slate[300],
       },
 
       primary: {
         main: primitives.color.blaze[500],
         light: primitives.color.blaze[100],
-        dark: primitives.color.blaze[700],
+        dark: primitives.color.blaze[600],
         onPrimary: primitives.color.base.white,
-        container: primitives.color.blaze[50],
-        onContainer: primitives.color.blaze[800],
       },
 
       secondary: {
-        main: primitives.color.gold[400],
-        light: primitives.color.gold[100],
-        dark: primitives.color.gold[700],
-        onSecondary: primitives.color.slate[900],
-        container: primitives.color.gold[50],
-        onContainer: primitives.color.gold[700],
+        main: primitives.color.slate[700],
+        onSecondary: primitives.color.base.white,
+        pressed: primitives.color.slate[600],
+        disabled: primitives.color.cream[400],
       },
 
-      tertiary: {
-        main: primitives.color.blaze[500],
-        light: primitives.color.blaze[100],
-        dark: primitives.color.blaze[600],
-        onTertiary: primitives.color.base.white,
-        container: primitives.color.blaze[50],
-        onContainer: primitives.color.blaze[700],
+      border: {
+        transparent: 'transparent',
       },
 
       feedback: {
         success: primitives.color.green[500],
         successContainer: primitives.color.green[50],
-        warning: primitives.color.amber[500],
-        warningContainer: primitives.color.amber[50],
+        warning: primitives.color.yellow[500],
+        warningContainer: primitives.color.yellow[50],
         error: primitives.color.red[500],
         errorContainer: primitives.color.red[50],
         info: primitives.color.blue[500],
         infoContainer: primitives.color.blue[50],
       },
-
-      link: {
-        default: primitives.color.blaze[500],
-        hover: primitives.color.blaze[700],
-      },
-
-      interactive: {
-        liked: primitives.color.blaze[500],
-        bookmark: primitives.color.gold[400],
-      },
     },
 
     dark: {
       bg: {
-        base: primitives.color.slate[900],
-        surface: primitives.color.slate[900],
+        base: primitives.color.base.black,
+        surface: primitives.color.gray[800],
       },
 
       text: {
-        primary: primitives.color.cream[50],
-        secondary: primitives.color.cream[500],
-        muted: primitives.color.cream[600],
-        inverse: primitives.color.slate[900],
-      },
-
-      icon: {
-        default: primitives.color.cream[500],
-        active: primitives.color.base.white,
-        inverse: primitives.color.slate[900],
-      },
-
-      border: {
-        default: primitives.color.slate[700],
-        subtle: primitives.color.slate[800],
-        strong: primitives.color.slate[600],
+        primary: primitives.color.base.white,
       },
 
       primary: {
-        main: primitives.color.blaze[400],
-        light: primitives.color.blaze[900],
-        dark: primitives.color.blaze[300],
-        onPrimary: primitives.color.slate[900],
-        container: primitives.color.blaze[900],
-        onContainer: primitives.color.blaze[100],
+        main: primitives.color.blaze[500],
+        light: primitives.color.blaze[100],
+        dark: primitives.color.blaze[600],
+        onPrimary: primitives.color.base.white,
       },
 
       secondary: {
-        main: primitives.color.gold[300],
-        light: primitives.color.gold[900],
-        dark: primitives.color.gold[200],
-        onSecondary: primitives.color.slate[900],
-        container: primitives.color.gold[900],
-        onContainer: primitives.color.gold[100],
+        main: primitives.color.gray[800],
+        onSecondary: primitives.color.base.white,
+        pressed: primitives.color.gray[700],
+        disabled: primitives.color.gray[400],
       },
 
-      tertiary: {
-        main: primitives.color.blaze[400],
-        light: primitives.color.blaze[900],
-        dark: primitives.color.blaze[300],
-        onTertiary: primitives.color.slate[900],
-        container: primitives.color.blaze[900],
-        onContainer: primitives.color.blaze[100],
+      border: {
+        transparent: 'transparent',
       },
 
       feedback: {
         success: primitives.color.green[400],
         successContainer: primitives.color.green[900],
-        warning: primitives.color.amber[400],
-        warningContainer: primitives.color.amber[900],
+        warning: primitives.color.yellow[400],
+        warningContainer: primitives.color.yellow[900],
         error: primitives.color.red[400],
         errorContainer: primitives.color.red[900],
         info: primitives.color.blue[400],
         infoContainer: primitives.color.blue[900],
-      },
-
-      link: {
-        default: primitives.color.blaze[400],
-        hover: primitives.color.blaze[300],
-      },
-
-      interactive: {
-        liked: primitives.color.blaze[400],
-        bookmark: primitives.color.gold[300],
       },
     },
   },
@@ -201,4 +108,52 @@ export const semantics = {
     bodyBold: createSemanticToken('md', '600', 'normal'), // 16px → letterSpacing: 0
     captionBold: createSemanticToken('xs', '600', 'wide'), // 12px → letterSpacing: 0.1
   },
+
+  radius: {
+    xs: primitives.radius[4],
+    sm: primitives.radius[8],
+    md: primitives.radius[12],
+    lg: primitives.radius[16],
+    xl: primitives.radius[20],
+    '2xl': primitives.radius[24],
+    round: primitives.radius.circle,
+  },
+
+  spacing: {
+    xs: primitives.spacing[4],
+    sm: primitives.spacing[8],
+    md: primitives.spacing[16],
+    lg: primitives.spacing[24],
+    xl: primitives.spacing[32],
+    '2xl': primitives.spacing[48],
+    '3xl': primitives.spacing[64],
+  },
 } as const;
+
+export interface SemanticTypoConfig {
+  size: number;
+  lineHeightRatio: number;
+  scaleLimit: number;
+  weight: TypoWeight;
+  letterSpacing: number;
+}
+
+export type ThemeColors = typeof semantics.color.light;
+export type TextColorToken = keyof typeof semantics.color.light.text;
+export type TypoToken = keyof typeof semantics.typography;
+export type SemanticRadiusToken = keyof typeof semantics.radius;
+export type SemanticSpacingToken = keyof typeof semantics.spacing;
+
+function createSemanticToken(
+  primitive: PrimitiveTypoToken,
+  weight: TypoWeight,
+  letterSpacingToken: LetterSpacingToken,
+): SemanticTypoConfig {
+  const base = primitives.typography.size[primitive];
+  const letterSpacing = primitives.typography.letterSpacing[letterSpacingToken];
+  return { ...base, weight, letterSpacing };
+}
+
+export function getTypoConfig(token: TypoToken): SemanticTypoConfig {
+  return semantics.typography[token];
+}

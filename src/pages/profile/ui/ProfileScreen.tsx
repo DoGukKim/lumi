@@ -45,7 +45,7 @@ function ProfileMenuItem({
           style={[
             styles.menuItemBody,
             !isLast && {
-              borderBottomColor: colors.border.default,
+              borderBottomColor: colors.text.muted,
               borderBottomWidth: StyleSheet.hairlineWidth,
             },
           ]}
@@ -54,11 +54,11 @@ function ProfileMenuItem({
             {label}
           </AppText>
           {value && (
-            <AppText typography="body2" style={{ color: colors.text.secondary, marginRight: 8 }}>
+            <AppText typography="body2" style={{ color: colors.text.muted, marginRight: 8 }}>
               {value}
             </AppText>
           )}
-          <IconSymbol name="chevron.right" size={16} color={colors.icon.default} />
+          <IconSymbol name="chevron.right" size={16} color={colors.text.muted} />
         </View>
       </View>
     </Pressable>
@@ -74,7 +74,7 @@ function ProfileMenuGroup({ header, children }: { header?: string; children: Rea
       {header && (
         <AppText
           typography="h4"
-          style={{ color: colors.text.secondary, marginBottom: 8, marginLeft: 16 }}
+          style={{ color: colors.text.muted, marginBottom: 8, marginLeft: 16 }}
         >
           {header}
         </AppText>
@@ -82,7 +82,7 @@ function ProfileMenuGroup({ header, children }: { header?: string; children: Rea
       <View
         style={[
           styles.menuGroup,
-          { backgroundColor: colors.bg.surface, borderColor: colors.border.default },
+          { backgroundColor: colors.bg.surface, borderColor: colors.text.muted },
         ]}
       >
         {children}

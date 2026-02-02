@@ -27,16 +27,11 @@ export {
   BottomSheet,
   BottomSheetHandle,
   type BottomSheetProps,
-  Collapsible,
   createBottomSheetHandleWithTitle,
   ErrorBoundary,
   ExternalLink,
   HapticTab,
-  HelloWave,
   IconSymbol,
-  ThemedView,
-  type ThemedViewProps,
-  ThemeToggle,
 } from './ui';
 
 // Utils

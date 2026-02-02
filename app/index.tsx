@@ -1,5 +1,5 @@
-import { VerseScreen } from '@/pages/verse';
+import { VerseScreen } from '@/pages/verse/ui/VerseScreen';
 
-export default function IndexRoute() {
+export default function Index() {
   return <VerseScreen />;
 }

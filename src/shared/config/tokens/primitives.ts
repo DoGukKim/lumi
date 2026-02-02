@@ -4,7 +4,7 @@ export const primitives = {
   color: {
     base: {
       white: '#FFFFFF',
-      black: '#101722',
+      black: '#1A1A1A',
     },
     slate: {
       50: '#F7F9FC',
@@ -32,31 +32,31 @@ export const primitives = {
       900: '#362C24',
       950: '#1F1A15',
     },
-    gold: {
-      50: '#FFFBEB',
-      100: '#FFF4CC',
-      200: '#FFE999',
-      300: '#FFDB5C',
-      400: '#FABD02',
-      500: '#D9A302',
-      600: '#B38602',
-      700: '#8C6902',
-      800: '#5C4501',
-      900: '#362901',
-      950: '#1F1700',
-    },
     blaze: {
       50: '#FFF4ED',
       100: '#FFE5D4',
       200: '#FFCAAB',
       300: '#FF9F6B',
-      400: '#FF6A2F',
+      400: '#FF7D45',
       500: '#FE4202',
       600: '#D93600',
       700: '#A62900',
       800: '#731C00',
       900: '#4D1200',
       950: '#2D0A00',
+    },
+    gray: {
+      50: '#FAFAFA',
+      100: '#F5F5F5',
+      200: '#E5E5E5',
+      300: '#D4D4D4',
+      400: '#A3A3A3',
+      500: '#737373',
+      600: '#525252',
+      700: '#404040',
+      800: '#2A2A2A',
+      900: '#171717',
+      950: '#0A0A0A',
     },
     red: {
       50: '#FEF2F2',
@@ -84,18 +84,18 @@ export const primitives = {
       900: '#064E3B',
       950: '#022C22',
     },
-    amber: {
-      50: '#FFFBEB',
-      100: '#FEF3C7',
-      200: '#FDE68A',
-      300: '#FCD34D',
-      400: '#FBBF24',
-      500: '#F59E0B',
-      600: '#D97706',
-      700: '#B45309',
-      800: '#92400E',
-      900: '#78350F',
-      950: '#451A03',
+    yellow: {
+      50: '#FFFEF0',
+      100: '#FFFCD6',
+      200: '#FFF8AD',
+      300: '#FFF280',
+      400: '#FFED52',
+      500: '#FEDD00',
+      600: '#D9BD00',
+      700: '#B39B00',
+      800: '#8C7A00',
+      900: '#665900',
+      950: '#403800',
     },
     blue: {
       50: '#EFF6FF',
@@ -111,7 +111,6 @@ export const primitives = {
       950: '#172554',
     },
   },
-
   typography: {
     weight: {
       bold: '700',
@@ -119,7 +118,6 @@ export const primitives = {
       medium: '500',
       regular: '400',
     },
-
     size: {
       '4xl': { size: 36, lineHeightRatio: 1.25, scaleLimit: 48 },
       '3xl': { size: 30, lineHeightRatio: 1.33, scaleLimit: 42 },
@@ -130,23 +128,50 @@ export const primitives = {
       sm: { size: 14, lineHeightRatio: 1.5, scaleLimit: 28 },
       xs: { size: 12, lineHeightRatio: 1.5, scaleLimit: 26 },
     },
-
     letterSpacing: {
       tighter: -1, // h1 (30px) - Display용
       tight: -0.25, // h2 (26px) - Headline용
       normal: 0, // body, label, h3-h4 - 기본값
       wide: 0.1, // caption (12px) - 작은 텍스트 가독성 향상
     },
-
     platformNormalize: Platform.select({
       android: {
         includeFontPadding: false,
       },
     }),
   },
-
-  spacing: {},
-  radius: {},
+  spacing: {
+    0: 0,
+    2: 2,
+    4: 4,
+    6: 6,
+    8: 8,
+    10: 10,
+    12: 12,
+    14: 14,
+    16: 16,
+    20: 20,
+    24: 24,
+    32: 32,
+    40: 40,
+    48: 48,
+    56: 56,
+    64: 64,
+  },
+  radius: {
+    0: 0,
+    2: 2,
+    4: 4,
+    6: 6,
+    8: 8,
+    10: 10,
+    12: 12,
+    14: 14,
+    16: 16,
+    20: 20,
+    24: 24,
+    circle: 9999,
+  },
 } as const;
 
 export type PrimitiveTypoToken = keyof typeof primitives.typography.size;
@@ -155,3 +180,7 @@ export type TypoWeight =
   (typeof primitives.typography.weight)[keyof typeof primitives.typography.weight];
 
 export type LetterSpacingToken = keyof typeof primitives.typography.letterSpacing;
+
+export type SpacingToken = keyof typeof primitives.spacing;
+
+export type RadiusToken = keyof typeof primitives.radius;

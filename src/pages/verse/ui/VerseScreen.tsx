@@ -2,7 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { BottomSheetFlatList } from '@gorhom/bottom-sheet';
 import { Stack, useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 import { GestureDetector } from 'react-native-gesture-handler';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -40,6 +40,7 @@ export function VerseScreen() {
   // Safe Area Insets
   const insets = useSafeAreaInsets();
   const router = useRouter();
+  const lastNavTimeRef = useRef(0);
 
   // Dynamic Theme Colors (Semantic Tokens)
   const colors = useSemanticColor();
@@ -205,20 +206,27 @@ export function VerseScreen() {
       {/* Profile Button */}
       <Pressable
         style={[styles.profileButton, { top: insets.top + 10 }]}
-        onPress={() => router.push('/profile')}
+        onPress={() => {
+          const now = Date.now();
+          if (now - lastNavTimeRef.current < 500) return;
+          lastNavTimeRef.current = now;
+          router.push('/profile');
+        }}
         hitSlop={10}
       >
         <Ionicons name="person-circle-outline" size={32} color={colors.text.primary} />
       </Pressable>
 
-      {/* Design System Button (임시) */}
-      <Pressable
-        style={[styles.designSystemButton, { top: insets.top + 10 }]}
-        onPress={() => router.push('/design-system')}
-        hitSlop={10}
-      >
-        <Ionicons name="color-palette-outline" size={28} color={colors.text.primary} />
-      </Pressable>
+      {/* Dev Test Button */}
+      {__DEV__ && (
+        <Pressable
+          style={[styles.testButton, { top: insets.top + 10 }]}
+          onPress={() => router.push('/test')}
+          hitSlop={10}
+        >
+          <Ionicons name="construct-outline" size={24} color={colors.text.muted} />
+        </Pressable>
+      )}
 
       <BottomSheet
         isOpen={isBottomSheetOpen}
@@ -291,10 +299,7 @@ export function VerseScreen() {
                   >
                     마음에 새긴 말씀
                   </AppText>
-                  <AppText
-                    typography="caption"
-                    style={{ color: colors.text.secondary, marginTop: 2 }}
-                  >
+                  <AppText typography="caption" style={{ color: colors.text.muted, marginTop: 2 }}>
                     {likedVerses.length}개 저장됨
                   </AppText>
                   {isLikedSelected && (
@@ -309,7 +314,7 @@ export function VerseScreen() {
               </View>
 
               {/* 구분선 */}
-              <View style={[styles.sectionDivider, { backgroundColor: colors.border.default }]} />
+              <View style={[styles.sectionDivider, { backgroundColor: colors.text.muted }]} />
             </>
           }
           renderItem={({ item }: { item: Category }) => (
@@ -371,12 +376,13 @@ const styles = StyleSheet.create({
     zIndex: 10,
     padding: 8,
   },
-  designSystemButton: {
+  testButton: {
     position: 'absolute',
     left: 20,
     zIndex: 10,
     padding: 8,
   },
+
   bottomSheetScrollView: {
     flex: 1,
   },
