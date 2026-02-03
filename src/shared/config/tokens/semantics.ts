@@ -15,6 +15,10 @@ export const semantics = {
 
       text: {
         primary: primitives.color.slate[700],
+        secondary: primitives.color.slate[500],
+        muted: primitives.color.slate[400],
+        inverse: primitives.color.base.white,
+        disabled: primitives.color.cream[400],
       },
 
       primary: {
@@ -55,6 +59,10 @@ export const semantics = {
 
       text: {
         primary: primitives.color.base.white,
+        secondary: primitives.color.gray[400],
+        muted: primitives.color.gray[500],
+        inverse: primitives.color.base.black,
+        disabled: primitives.color.gray[600],
       },
 
       primary: {

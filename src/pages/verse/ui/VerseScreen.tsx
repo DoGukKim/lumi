@@ -11,6 +11,7 @@ import { useShallow } from 'zustand/react/shallow';
 import { Category, CategoryCard, useCategories } from '@/entities/category';
 import {
   CategoryVerseContent,
+  EmptyVerseList,
   useCategoryVerseContents,
   useLikedVerses,
   useVerseSettingsStore,
@@ -94,10 +95,7 @@ export function VerseScreen() {
   const verses = useMemo(() => {
     if (categorySelection.type === 'liked') {
       // 마음에 새긴 말씀: 로컬 저장소에서 가져오기
-      if (likedVerses.length > 0) {
-        return likedVerses;
-      }
-      return [FALLBACK_VERSE];
+      return likedVerses;
     }
     // 모든 주제 또는 특정 카테고리: API에서 가져오기
     if (apiVerseContents && apiVerseContents.length > 0) {
@@ -111,8 +109,10 @@ export function VerseScreen() {
 
   // Fetch more verses when approaching the end
   useEffect(() => {
-    fetchMoreIfNeeded(displayedIndex);
-  }, [displayedIndex, fetchMoreIfNeeded]);
+    if (verses.length > 0) {
+      fetchMoreIfNeeded(displayedIndex);
+    }
+  }, [displayedIndex, fetchMoreIfNeeded, verses.length]);
 
   // Persist displayed index to store
   useEffect(() => {
@@ -184,15 +184,30 @@ export function VerseScreen() {
         ]}
       >
         {/* Swipe Area */}
-        <GestureDetector gesture={gesture}>
-          <View style={styles.contentContainer}>
-            <VerseCard
-              verse={currentVerse}
-              formattedReference={formattedReference}
-              animatedStyle={animatedStyle}
-            />
-          </View>
-        </GestureDetector>
+        {verses.length > 0 ? (
+          <GestureDetector gesture={gesture}>
+            <View style={styles.contentContainer}>
+              <VerseCard
+                verse={currentVerse}
+                formattedReference={formattedReference}
+                animatedStyle={animatedStyle}
+              />
+            </View>
+          </GestureDetector>
+        ) : (
+          <EmptyVerseList
+            message={
+              categorySelection.type === 'liked'
+                ? '아직 저장된 말씀이 없어요'
+                : '말씀을 찾을 수 없습니다'
+            }
+            subMessage={
+              categorySelection.type === 'liked'
+                ? '마음에 드는 구절의 하트 버튼을 눌러보세요'
+                : '다른 주제를 선택해보세요'
+            }
+          />
+        )}
 
         {/* 세이프 영역 아래에 위치하도록 조정 필요. 추후 수정 필요. */}
         <Pressable

@@ -170,6 +170,7 @@ export const primitives = {
     16: 16,
     20: 20,
     24: 24,
+    28: 28,
     circle: 9999,
   },
 } as const;

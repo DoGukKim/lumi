@@ -96,6 +96,28 @@ export const components = {
       },
     },
   },
+  bottomSheet: {
+    overlay: {
+      color: 'rgba(0, 0, 0, 0.2)', // Dim color 20%
+    },
+    container: {
+      borderRadius: primitives.radius[28],
+      backgroundColor: {
+        light: semantics.color.light.bg.base,
+        dark: semantics.color.dark.bg.surface,
+      },
+    },
+    handle: {
+      width: 46,
+      height: 4,
+      borderRadius: primitives.radius.circle,
+      backgroundColor: {
+        light: primitives.color.slate[700], // TDS style light gray
+        dark: primitives.color.gray[700], // Dark mode alternative
+      },
+      marginTop: primitives.spacing[12],
+    },
+  },
 } as const;
 
 export type ButtonVariant = keyof typeof components.button;

@@ -5,6 +5,7 @@ import { StyleSheet, View } from 'react-native';
 import { useSemanticColor } from '@/shared/hooks';
 
 import { AppText } from '../app-text';
+import { useBottomSheetTokens } from './use-bottom-sheet-tokens';
 
 /** BottomSheetHandle에 전달할 커스텀 props */
 export interface BottomSheetHandleCustomProps {
@@ -18,11 +19,19 @@ export interface BottomSheetHandleCustomProps {
  * Optional title is included in the draggable area
  */
 export function BottomSheetHandle(_props: BottomSheetHandleProps) {
-  const colors = useSemanticColor();
+  const tokens = useBottomSheetTokens();
 
   return (
     <View style={styles.container}>
-      <View style={[styles.handle, { backgroundColor: colors.text.muted }]} />
+      <View
+        style={{
+          width: tokens.handle.width,
+          height: tokens.handle.height,
+          borderRadius: tokens.handle.borderRadius,
+          backgroundColor: tokens.handle.backgroundColor,
+          marginTop: tokens.handle.marginTop, // Use top margin from token
+        }}
+      />
     </View>
   );
 }
@@ -34,10 +43,19 @@ export function BottomSheetHandle(_props: BottomSheetHandleProps) {
 export function createBottomSheetHandleWithTitle(title: string) {
   return function BottomSheetHandleWithTitle(_props: BottomSheetHandleProps) {
     const colors = useSemanticColor();
+    const tokens = useBottomSheetTokens();
 
     return (
       <View style={styles.containerWithTitle}>
-        <View style={[styles.handle, { backgroundColor: colors.text.muted }]} />
+        <View
+          style={{
+            width: tokens.handle.width,
+            height: tokens.handle.height,
+            borderRadius: tokens.handle.borderRadius,
+            backgroundColor: tokens.handle.backgroundColor,
+            marginTop: tokens.handle.marginTop,
+          }}
+        />
         <AppText typography="h4" style={[styles.title, { color: colors.text.primary }]}>
           {title}
         </AppText>
@@ -48,19 +66,15 @@ export function createBottomSheetHandleWithTitle(title: string) {
 
 const styles = StyleSheet.create({
   container: {
-    paddingTop: 12,
+    // padding is removed to rely on token margin for exact positioning if needed,
+    // but originally had vertical padding.
+    // TDS spec says marginTop 12px for handle.
     paddingBottom: 8,
     alignItems: 'center',
   },
   containerWithTitle: {
-    paddingTop: 12,
     paddingBottom: 16,
     alignItems: 'center',
-  },
-  handle: {
-    width: 40,
-    height: 4,
-    borderRadius: 2,
   },
   title: {
     marginTop: 16,

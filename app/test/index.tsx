@@ -40,6 +40,14 @@ export default function TestIndexScreen() {
             </AppText>
           </Button>
         </Link>
+
+        <Link href="/test/bottom-sheet" asChild>
+          <Button display="block">
+            <AppText typography="bodyBold" style={{ color: colors.text.primary }}>
+              BottomSheet Test
+            </AppText>
+          </Button>
+        </Link>
       </View>
     </View>
   );
