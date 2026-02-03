@@ -32,6 +32,14 @@ export default function TestIndexScreen() {
             </AppText>
           </Button>
         </Link>
+
+        <Link href="/test/switch" asChild>
+          <Button display="block">
+            <AppText typography="bodyBold" style={{ color: colors.text.primary }}>
+              Switch Test
+            </AppText>
+          </Button>
+        </Link>
       </View>
     </View>
   );

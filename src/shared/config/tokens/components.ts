@@ -70,6 +70,32 @@ export const components = {
       square: 0,
     },
   },
+  switch: {
+    primary: {
+      light: {
+        trackOn: semantics.color.light.primary.main,
+        trackOff: primitives.color.gray[200],
+        handle: primitives.color.base.white,
+      },
+      dark: {
+        trackOn: semantics.color.dark.primary.main,
+        trackOff: primitives.color.gray[600],
+        handle: primitives.color.base.white,
+      },
+    },
+    dark: {
+      light: {
+        trackOn: semantics.color.light.secondary.main,
+        trackOff: primitives.color.gray[200],
+        handle: primitives.color.base.white,
+      },
+      dark: {
+        trackOn: semantics.color.dark.secondary.main,
+        trackOff: primitives.color.gray[600],
+        handle: primitives.color.base.white,
+      },
+    },
+  },
 } as const;
 
 export type ButtonVariant = keyof typeof components.button;
