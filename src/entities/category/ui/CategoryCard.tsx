@@ -102,7 +102,7 @@ export const CategoryCard = memo(function CategoryCard({
         {/* 선택 표시 아이콘 (우상단) */}
         {isSelected && (
           <View style={[styles.selectedBadge, { backgroundColor: colors.primary.main }]}>
-            <Ionicons name="checkmark" size={14} color={colors.text.inverse} />
+            <Ionicons name="checkmark" size={14} color={colors.primary.onPrimary} />
           </View>
         )}
 

@@ -7,5 +7,4 @@ export {
 } from './bottom-sheet';
 export { ErrorBoundary } from './error-boundary';
 export { ExternalLink } from './external-link';
-export { HapticTab } from './haptic-tab';
 export { IconSymbol } from './icon-symbol';

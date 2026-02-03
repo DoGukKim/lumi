@@ -1,11 +1,11 @@
 import { Ionicons } from '@expo/vector-icons';
-import * as Haptics from 'expo-haptics';
 import React, { memo, useCallback } from 'react';
 import { Pressable, StyleProp, StyleSheet, View, ViewStyle } from 'react-native';
 import Animated from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppText, useSemanticColor } from '@/shared';
+import { useHaptic } from '@/shared/hooks/use-haptic';
 
 import { CategoryVerseContent } from '../model/types';
 import { useIsVerseLiked, useLikedVersesStore } from '../model/useLikedVersesStore';
@@ -24,11 +24,12 @@ export const VerseCard = memo(function VerseCard({
   const isLiked = useIsVerseLiked(verse.id);
   const toggleLike = useLikedVersesStore((state) => state.toggleLike);
   const colors = useSemanticColor();
+  const haptic = useHaptic();
 
   const handleLikePress = useCallback(() => {
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    haptic('light');
     toggleLike(verse);
-  }, [toggleLike, verse]);
+  }, [toggleLike, verse, haptic]);
 
   const insets = useSafeAreaInsets();
   const bottomPadding = Math.max(insets.bottom, 20);
@@ -72,7 +73,7 @@ export const VerseCard = memo(function VerseCard({
           <Ionicons
             name={isLiked ? 'heart' : 'heart-outline'}
             size={36}
-            color={isLiked ? colors.interactive.liked : colors.text.primary}
+            color={isLiked ? colors.feedback.error : colors.text.primary}
           />
         </Pressable>
       </View>

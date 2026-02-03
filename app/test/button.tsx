@@ -23,7 +23,7 @@ export default function ButtonDemoScreen() {
           <AppText typography="h2" style={{ color: colors.text.primary, marginBottom: 16 }}>
             Theme Control
           </AppText>
-          <Button onPress={toggleTheme} fullWidth shape="pill">
+          <Button onPress={toggleTheme} display="block" shape="pill">
             <AppText typography="bodyBold" style={{ color: colors.primary.onPrimary }}>
               Toggle Theme (Current: {theme.toUpperCase()})
             </AppText>
@@ -34,7 +34,66 @@ export default function ButtonDemoScreen() {
 
         <View style={styles.section}>
           <AppText typography="h3" style={{ color: colors.text.primary, marginBottom: 16 }}>
-            Variants
+            Display Types
+          </AppText>
+
+          <View style={{ gap: 12 }}>
+            <View>
+              <AppText
+                typography="label"
+                style={{ color: primitives.color.slate[400], marginBottom: 8 }}
+              >
+                Inline (Default)
+              </AppText>
+              <View style={{ flexDirection: 'row', gap: 8 }}>
+                <Button display="inline">
+                  <AppText typography="bodyBold" style={{ color: 'white' }}>
+                    Button A
+                  </AppText>
+                </Button>
+                <Button display="inline" variant="dark">
+                  <AppText typography="bodyBold" style={{ color: 'white' }}>
+                    Button B
+                  </AppText>
+                </Button>
+              </View>
+            </View>
+
+            <View>
+              <AppText
+                typography="label"
+                style={{ color: primitives.color.slate[400], marginBottom: 8 }}
+              >
+                Block (Width 100%)
+              </AppText>
+              <Button display="block">
+                <AppText typography="bodyBold" style={{ color: 'white' }}>
+                  Block Button
+                </AppText>
+              </Button>
+            </View>
+
+            <View>
+              <AppText
+                typography="label"
+                style={{ color: primitives.color.slate[400], marginBottom: 8 }}
+              >
+                Full (Width 100%)
+              </AppText>
+              <Button display="full">
+                <AppText typography="bodyBold" style={{ color: 'white' }}>
+                  Full Button
+                </AppText>
+              </Button>
+            </View>
+          </View>
+        </View>
+
+        <View style={styles.divider} />
+
+        <View style={styles.section}>
+          <AppText typography="h3" style={{ color: colors.text.primary, marginBottom: 16 }}>
+            Disabled State (White Overlay)
           </AppText>
 
           <View style={styles.row}>
@@ -43,16 +102,10 @@ export default function ButtonDemoScreen() {
                 typography="label"
                 style={{ color: primitives.color.slate[400], marginBottom: 8 }}
               >
-                Primary (Blaze)
+                Active
               </AppText>
               <Button variant="primary">
-                <AppText
-                  typography="bodyBold"
-                  style={{
-                    color:
-                      theme === 'light' ? primitives.color.cream[100] : primitives.color.cream[50],
-                  }}
-                >
+                <AppText typography="bodyBold" style={{ color: 'white' }}>
                   Primary
                 </AppText>
               </Button>
@@ -63,16 +116,40 @@ export default function ButtonDemoScreen() {
                 typography="label"
                 style={{ color: primitives.color.slate[400], marginBottom: 8 }}
               >
-                Dark
+                Disabled
+              </AppText>
+              <Button variant="primary" disabled>
+                <AppText typography="bodyBold" style={{ color: 'white' }}>
+                  Primary
+                </AppText>
+              </Button>
+            </View>
+          </View>
+
+          <View style={[styles.row, { marginTop: 16 }]}>
+            <View style={styles.item}>
+              <AppText
+                typography="label"
+                style={{ color: primitives.color.slate[400], marginBottom: 8 }}
+              >
+                Active (Dark)
               </AppText>
               <Button variant="dark">
-                <AppText
-                  typography="bodyBold"
-                  style={{
-                    color:
-                      theme === 'light' ? primitives.color.cream[100] : primitives.color.cream[50],
-                  }}
-                >
+                <AppText typography="bodyBold" style={{ color: 'white' }}>
+                  Dark
+                </AppText>
+              </Button>
+            </View>
+
+            <View style={styles.item}>
+              <AppText
+                typography="label"
+                style={{ color: primitives.color.slate[400], marginBottom: 8 }}
+              >
+                Disabled (Dark)
+              </AppText>
+              <Button variant="dark" disabled>
+                <AppText typography="bodyBold" style={{ color: 'white' }}>
                   Dark
                 </AppText>
               </Button>
@@ -133,24 +210,6 @@ export default function ButtonDemoScreen() {
           </View>
         </View>
 
-        <View style={styles.divider} />
-
-        <View style={styles.section}>
-          <View style={{ marginTop: 16 }}>
-            <AppText
-              typography="label"
-              style={{ color: primitives.color.slate[400], marginBottom: 8 }}
-            >
-              Full Width
-            </AppText>
-            <Button fullWidth>
-              <AppText typography="bodyBold" style={{ color: 'white' }}>
-                Full Width Button
-              </AppText>
-            </Button>
-          </View>
-        </View>
-
         <View style={{ height: 40 }} />
       </ScrollView>
     </>
@@ -169,7 +228,7 @@ const styles = StyleSheet.create({
   },
   divider: {
     height: 1,
-    backgroundColor: '#E5E5E5', // Should use semantic border color ideally, but simple for now
+    backgroundColor: '#E5E5E5',
     marginVertical: 24,
     opacity: 0.2,
   },

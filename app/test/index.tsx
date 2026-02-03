@@ -18,7 +18,7 @@ export default function TestIndexScreen() {
 
       <View style={styles.list}>
         <Link href="/test/button" asChild>
-          <Button fullWidth>
+          <Button display="block">
             <AppText typography="bodyBold" style={{ color: colors.text.primary }}>
               Button Test
             </AppText>
@@ -26,7 +26,7 @@ export default function TestIndexScreen() {
         </Link>
 
         <Link href="/test/colors" asChild>
-          <Button fullWidth>
+          <Button display="block">
             <AppText typography="bodyBold" style={{ color: colors.text.primary }}>
               Color Tokens
             </AppText>
