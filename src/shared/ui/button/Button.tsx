@@ -1,4 +1,4 @@
-import React, { memo, useCallback } from 'react';
+import React from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 
@@ -11,7 +11,7 @@ export * from './types';
 
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
 
-export const Button = memo(function Button({
+export function Button({
   children,
   variant = 'primary',
   size = 'large',
@@ -33,20 +33,20 @@ export const Button = memo(function Button({
   const borderRadius = shape ? components.button.shape[shape] : sizeTokens.borderRadius;
   const isDisabled = disabled || loading;
 
-  const handlePressIn = useCallback(() => {
+  function handlePressIn() {
     if (disabled || loading) return;
     if (haptic) {
       triggerHaptic('light');
     }
     scale.value = withTiming(0.98, { duration: 100 });
     overlayOpacity.value = withTiming(0.2, { duration: 100 });
-  }, [disabled, loading, haptic, scale, overlayOpacity, triggerHaptic]);
+  }
 
-  const handlePressOut = useCallback(() => {
+  function handlePressOut() {
     if (disabled || loading) return;
     scale.value = withTiming(1, { duration: 100 });
     overlayOpacity.value = withTiming(0, { duration: 100 });
-  }, [disabled, loading, scale, overlayOpacity]);
+  }
 
   const animatedStyle = useAnimatedStyle(() => ({
     transform: [{ scale: scale.value }],
@@ -111,7 +111,7 @@ export const Button = memo(function Button({
       )}
     </AnimatedPressable>
   );
-});
+}
 
 const styles = StyleSheet.create({
   container: {
