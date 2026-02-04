@@ -24,7 +24,7 @@ export const VerseCard = memo(function VerseCard({
   const isLiked = useIsVerseLiked(verse.id);
   const toggleLike = useLikedVersesStore((state) => state.toggleLike);
   const colors = useSemanticColor();
-  const theme = useColorScheme();
+  const theme = useColorScheme() ?? 'light';
   const haptic = useHaptic();
 
   const likeColor = isLiked ? components.icon.like.on[theme] : components.icon.like.off[theme];

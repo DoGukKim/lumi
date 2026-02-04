@@ -2,6 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 
+// Define ThemeMode here since it's used by the store state
 export type ThemeMode = 'light' | 'dark' | 'system';
 
 interface ThemeState {

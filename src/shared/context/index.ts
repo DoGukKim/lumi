@@ -1,1 +1,1 @@
-export {};
+export { ThemeContext } from './theme-context';

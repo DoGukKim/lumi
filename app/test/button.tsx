@@ -2,9 +2,9 @@ import { Stack } from 'expo-router';
 import React from 'react';
 import { ActionSheetIOS, Platform, ScrollView, StyleSheet, View } from 'react-native';
 
+import { useThemeStore } from '@/features/theme';
 import { primitives } from '@/shared/config';
 import { useSemanticColor } from '@/shared/hooks/use-semantic-color';
-import { useThemeStore } from '@/shared/model/use-theme-store';
 import { AppText } from '@/shared/ui/app-text';
 import { Button } from '@/shared/ui/button';
 

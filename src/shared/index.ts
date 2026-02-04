@@ -34,5 +34,5 @@ export {
 // Utils
 export { Logger } from './utils';
 
-// Model
-export { type ThemeMode, useThemeStore } from './model/use-theme-store';
+// Context
+export { ThemeContext } from './context';

@@ -10,7 +10,3 @@ export {
   type ThemeColors,
   type TypoToken,
 } from './tokens';
-
-// Components (UI component specific tokens)
-// Components (UI component specific tokens) - DEPRECATED/REMOVED
-// export { type ButtonVariant, components, type ComponentShadow } from './tokens';

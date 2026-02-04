@@ -7,8 +7,8 @@ import { useEffect } from 'react';
 
 import { AppProviders } from '@/app-layer';
 import { usePushNotifications } from '@/features/notification';
+import { useThemeStore } from '@/features/theme';
 import { useWidgetSync } from '@/shared/hooks/use-widget-sync';
-import { useThemeStore } from '@/shared/model/use-theme-store';
 
 // Prevent the splash screen from auto-hiding before asset loading is complete.
 SplashScreen.preventAutoHideAsync();

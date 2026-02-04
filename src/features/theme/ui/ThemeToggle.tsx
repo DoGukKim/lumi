@@ -2,7 +2,8 @@ import { ActionSheetIOS, Platform, Pressable, StyleSheet, Text, View } from 'rea
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useSemanticColor } from '@/shared/hooks';
-import { useThemeStore } from '@/shared/model/use-theme-store';
+
+import { useThemeStore } from '../model/use-theme-store';
 
 const Z_INDEX_FLOATING = 100;
 
