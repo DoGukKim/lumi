@@ -1,2 +1,2 @@
-export * from './profile';
-export * from './verse';
+export { ProfileScreen } from './profile';
+export { VerseScreen } from './verse';

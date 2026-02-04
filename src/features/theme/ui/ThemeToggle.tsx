@@ -1,21 +1,45 @@
-import React from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { ActionSheetIOS, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { useThemeContext } from '@/shared/context/ThemeContext';
 import { useSemanticColor } from '@/shared/hooks';
+import { useThemeStore } from '@/shared/model/use-theme-store';
 
 const Z_INDEX_FLOATING = 100;
 
 export function ThemeToggle() {
-  const { theme, toggleTheme } = useThemeContext();
+  const { setTheme, userTheme } = useThemeStore();
   const insets = useSafeAreaInsets();
-  const isDark = theme === 'dark';
+  const isDark = userTheme === 'dark';
   const colors = useSemanticColor();
+
+  const handleToggleTheme = () => {
+    if (Platform.OS === 'ios') {
+      ActionSheetIOS.showActionSheetWithOptions(
+        {
+          options: ['Cancel', 'Light', 'Dark', 'System'],
+          cancelButtonIndex: 0,
+          userInterfaceStyle: userTheme === 'dark' ? 'dark' : 'light',
+        },
+        (buttonIndex) => {
+          if (buttonIndex === 1) {
+            setTheme('light');
+          } else if (buttonIndex === 2) {
+            setTheme('dark');
+          } else if (buttonIndex === 3) {
+            setTheme('system');
+          }
+        },
+      );
+    } else {
+      // For Android and other platforms, simply toggle between light and dark
+      setTheme(isDark ? 'light' : 'dark');
+    }
+  };
 
   return (
     <View style={[styles.container, { top: insets.top + 10 }]}>
       <Pressable
+        onPress={handleToggleTheme}
         style={({ pressed }) => [
           styles.button,
           {
@@ -26,7 +50,6 @@ export function ThemeToggle() {
             borderColor: colors.secondary.disabled,
           },
         ]}
-        onPress={toggleTheme}
       >
         <Text style={[styles.text, { color: colors.text.primary }]}>{isDark ? '🌙' : '☀️'}</Text>
       </Pressable>

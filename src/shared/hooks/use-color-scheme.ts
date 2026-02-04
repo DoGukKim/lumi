@@ -1,6 +1,13 @@
-import { useThemeContext } from '@/shared/context/ThemeContext';
+import { useColorScheme as useNativeColorScheme } from 'react-native';
+
+import { useThemeStore } from '../model/use-theme-store';
 
 export function useColorScheme() {
-  const { theme } = useThemeContext();
-  return theme;
+  const { userTheme } = useThemeStore();
+  const systemColorScheme = useNativeColorScheme();
+
+  if (userTheme === 'system') {
+    return systemColorScheme ?? 'light';
+  }
+  return userTheme;
 }

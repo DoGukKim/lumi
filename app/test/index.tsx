@@ -48,6 +48,14 @@ export default function TestIndexScreen() {
             </AppText>
           </Button>
         </Link>
+
+        <Link href="/test/asset" asChild>
+          <Button display="block">
+            <AppText typography="bodyBold" style={{ color: colors.text.primary }}>
+              Asset Test
+            </AppText>
+          </Button>
+        </Link>
       </View>
     </View>
   );

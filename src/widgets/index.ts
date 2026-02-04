@@ -1,2 +1,1 @@
-export * from './category-selector';
-export * from './parallax-header';
+export { CategorySelectorModal } from './category-selector';

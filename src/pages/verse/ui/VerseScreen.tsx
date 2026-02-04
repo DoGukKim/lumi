@@ -1,9 +1,8 @@
-import { Ionicons } from '@expo/vector-icons';
 import { BottomSheetFlatList } from '@gorhom/bottom-sheet';
 import { Stack, useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
+import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 import { GestureDetector } from 'react-native-gesture-handler';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useShallow } from 'zustand/react/shallow';
@@ -20,7 +19,7 @@ import {
 } from '@/entities/verse';
 import { useVerseGestures } from '@/features/verse-swipe';
 import { useSemanticColor } from '@/shared/hooks';
-import { AppText, BottomSheet, createBottomSheetHandleWithTitle } from '@/shared/ui';
+import { AppText, Asset, BottomSheet, createBottomSheetHandleWithTitle } from '@/shared/ui';
 
 /** 카테고리 선택 타입 */
 type CategorySelection = { type: 'all' } | { type: 'liked' } | { type: 'category'; id: number };
@@ -146,8 +145,12 @@ export function VerseScreen() {
   }, []);
 
   // 일반 카테고리 선택 핸들러
-  const handleCategorySelect = useCallback((category: Category) => {
-    setCategorySelection({ type: 'category', id: category.id });
+  const handleCategorySelect = useCallback((category: Category | null) => {
+    if (!category) {
+      setCategorySelection({ type: 'all' });
+    } else {
+      setCategorySelection({ type: 'category', id: category.id });
+    }
     setIsBottomSheetOpen(false);
   }, []);
 
@@ -171,7 +174,9 @@ export function VerseScreen() {
           ]}
         >
           <ActivityIndicator size="large" color={textColor} />
-          <Text style={[styles.loadingText, { color: textColor }]}>말씀을 불러오는 중...</Text>
+          <AppText style={[styles.loadingText, { color: textColor }]}>
+            말씀을 불러오는 중...
+          </AppText>
         </View>
       </View>
     );
@@ -222,11 +227,13 @@ export function VerseScreen() {
         )}
 
         {/* 세이프 영역 아래에 위치하도록 조정 필요. 추후 수정 필요. */}
-        <Pressable
-          style={[styles.fabButton, { backgroundColor: colors.primary.main }]}
-          onPress={() => setIsBottomSheetOpen(true)}
-        >
-          <Ionicons name="grid-outline" size={24} color={colors.text.inverse} />
+        <Pressable style={styles.fabButton} onPress={() => setIsBottomSheetOpen(true)}>
+          <Asset.Icon
+            name="grid-outline"
+            frameShape={Asset.frameShape.CircleLarge}
+            backgroundColor={colors.primary.main}
+            color={colors.text.inverse}
+          />
         </Pressable>
       </View>
 
@@ -241,7 +248,11 @@ export function VerseScreen() {
         }}
         hitSlop={10}
       >
-        <Ionicons name="person-circle-outline" size={32} color={colors.text.primary} />
+        <Asset.Icon
+          name="person-circle-outline"
+          frameShape={Asset.frameShape.CircleMedium}
+          color={colors.text.primary}
+        />
       </Pressable>
 
       {/* Dev Test Button */}
@@ -251,7 +262,11 @@ export function VerseScreen() {
           onPress={() => router.push('/test')}
           hitSlop={10}
         >
-          <Ionicons name="construct-outline" size={24} color={colors.text.muted} />
+          <Asset.Icon
+            name="construct-outline"
+            frameShape={Asset.frameShape.CircleSmall}
+            color={colors.text.muted}
+          />
         </Pressable>
       )}
 
@@ -261,7 +276,11 @@ export function VerseScreen() {
         onPress={clearLikedVerses}
         hitSlop={10}
       >
-        <Ionicons name="trash-outline" size={24} color={colors.feedback.error} />
+        <Asset.Icon
+          name="trash-outline"
+          frameShape={Asset.frameShape.CircleSmall}
+          color={colors.feedback.error}
+        />
       </Pressable>
 
       <BottomSheet
@@ -305,9 +324,13 @@ export function VerseScreen() {
                     모든 주제
                   </AppText>
                   {isAllSelected && (
-                    <View style={[styles.selectedBadge, { backgroundColor: colors.primary.main }]}>
-                      <Ionicons name="checkmark" size={14} color={colors.text.inverse} />
-                    </View>
+                    <Asset.Icon
+                      name="checkmark"
+                      frameShape={Asset.frameShape.CircleXSmall}
+                      backgroundColor={colors.primary.main}
+                      color={colors.text.inverse}
+                      style={styles.selectedBadge}
+                    />
                   )}
                   <View style={styles.defaultCategoryIcon}>
                     <AppText style={styles.iconEmoji}>✨</AppText>
@@ -339,9 +362,13 @@ export function VerseScreen() {
                     {likedVerses.length}개 저장됨
                   </AppText>
                   {isLikedSelected && (
-                    <View style={[styles.selectedBadge, { backgroundColor: colors.primary.main }]}>
-                      <Ionicons name="checkmark" size={14} color={colors.text.inverse} />
-                    </View>
+                    <Asset.Icon
+                      name="checkmark"
+                      frameShape={Asset.frameShape.CircleXSmall}
+                      backgroundColor={colors.primary.main}
+                      color={colors.text.inverse}
+                      style={styles.selectedBadge}
+                    />
                   )}
                   <View style={styles.defaultCategoryIcon}>
                     <AppText style={styles.iconEmoji}>❤️</AppText>
@@ -395,16 +422,6 @@ const styles = StyleSheet.create({
     position: 'absolute',
     bottom: '5%',
     left: '5%',
-    width: 56,
-    height: 56,
-    borderRadius: 30,
-    justifyContent: 'center',
-    alignItems: 'center',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.25,
-    shadowRadius: 4,
-    elevation: 5,
   },
   profileButton: {
     position: 'absolute',
@@ -453,11 +470,6 @@ const styles = StyleSheet.create({
     position: 'absolute',
     top: 10,
     right: 10,
-    width: 22,
-    height: 22,
-    borderRadius: 11,
-    justifyContent: 'center',
-    alignItems: 'center',
   },
   defaultCategoryIcon: {
     position: 'absolute',

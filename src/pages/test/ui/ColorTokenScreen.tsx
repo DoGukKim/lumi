@@ -13,7 +13,7 @@ const isColorCode = (value: unknown): value is string =>
   (value.startsWith('#') || value.startsWith('rgb') || value === 'transparent');
 
 // Helper to flatten nested objects for display
-const flattenTokens = (obj: Record<string, any>, prefix = ''): Record<string, string> => {
+const flattenTokens = (obj: Record<string, unknown>, prefix = ''): Record<string, string> => {
   let result: Record<string, string> = {};
   for (const key in obj) {
     if (Object.prototype.hasOwnProperty.call(obj, key)) {
@@ -23,7 +23,7 @@ const flattenTokens = (obj: Record<string, any>, prefix = ''): Record<string, st
         result[newKey] = value;
       } else if (typeof value === 'object' && value !== null) {
         // Skip array-like objects if they are not colors (sanity check)
-        result = { ...result, ...flattenTokens(value, newKey) };
+        result = { ...result, ...flattenTokens(value as Record<string, unknown>, newKey) };
       }
     }
   }

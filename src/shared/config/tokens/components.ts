@@ -118,6 +118,18 @@ export const components = {
       marginTop: primitives.spacing[12],
     },
   },
+  icon: {
+    like: {
+      on: {
+        light: primitives.color.blaze[500],
+        dark: primitives.color.blaze[500],
+      },
+      off: {
+        light: semantics.color.light.text.primary,
+        dark: semantics.color.dark.text.primary,
+      },
+    },
+  },
 } as const;
 
 export type ButtonVariant = keyof typeof components.button;

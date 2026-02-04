@@ -1,4 +1,5 @@
 import { supabase } from '@/shared/api';
+import { AppError } from '@/shared/lib/errors';
 
 import { CategoryVerse } from '../model/types';
 
@@ -15,7 +16,7 @@ export async function fetchCategoryVerseContents(
   });
 
   if (error) {
-    throw new Error(error.message);
+    throw new AppError(error.message, error.code, error);
   }
 
   if (!data || data.length === 0) {

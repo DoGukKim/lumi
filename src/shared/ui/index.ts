@@ -1,4 +1,14 @@
 export { AppText, type AppTextProps } from './app-text';
+export type {
+  AssetIconProps,
+  AssetImageProps,
+  AssetLottieProps,
+  AssetTextProps,
+  FrameProps,
+  FrameShapePreset,
+  FrameShapeValue,
+} from './asset';
+export { Asset, Frame, frameShape } from './asset';
 export {
   BottomSheet,
   BottomSheetHandle,

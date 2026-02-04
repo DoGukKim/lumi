@@ -11,9 +11,6 @@ export {
   type TypoWeight,
 } from './config';
 
-// Context
-export { ThemeContext, type ThemeContextType, type ThemeMode, useThemeContext } from './context';
-
 // Hooks
 export { useColorScheme, useResponsiveTypography, useSemanticColor } from './hooks';
 
@@ -24,15 +21,18 @@ export { ExpoSecureStoreAdapter } from './lib';
 export {
   AppText,
   type AppTextProps,
+  Asset,
   BottomSheet,
   BottomSheetHandle,
   type BottomSheetProps,
   createBottomSheetHandleWithTitle,
   ErrorBoundary,
   ExternalLink,
-  HapticTab,
   IconSymbol,
 } from './ui';
 
 // Utils
 export { Logger } from './utils';
+
+// Model
+export { type ThemeMode, useThemeStore } from './model/use-theme-store';

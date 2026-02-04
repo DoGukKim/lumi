@@ -7,14 +7,14 @@ import {
 import React from 'react';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
-import { useThemeContext } from '@/shared';
+import { useColorScheme } from '@/shared/hooks';
 import { ErrorBoundary } from '@/shared/ui';
 
 import { QueryProvider } from './QueryProvider';
 import { ThemeProvider as AppThemeProvider } from './ThemeProvider';
 
 function NavigationThemeWrapper({ children }: { children: React.ReactNode }) {
-  const { theme } = useThemeContext();
+  const theme = useColorScheme();
 
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>

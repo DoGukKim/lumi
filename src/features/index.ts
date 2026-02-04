@@ -1,2 +1,7 @@
-export * from './notification';
-export * from './verse-swipe';
+export {
+  registerForPushNotificationsAsync,
+  setupNotificationHandler,
+  usePushNotifications,
+  type UsePushNotificationsResult,
+} from './notification';
+export { useVerseGestures } from './verse-swipe';

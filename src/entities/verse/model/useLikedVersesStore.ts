@@ -5,11 +5,8 @@ import { createJSONStorage, persist } from 'zustand/middleware';
 import type { CategoryVerse } from './types';
 
 interface LikedVersesState {
-  /** 좋아요한 구절 전체 데이터 */
   likedVerses: CategoryVerse[];
-  /** 구절 좋아요 토글 */
   toggleLike: (verse: CategoryVerse) => void;
-  /** 좋아요한 모든 구절 삭제 */
   clearLikedVerses: () => void;
 }
 
@@ -21,11 +18,9 @@ export const useLikedVersesStore = create<LikedVersesState>()(
         const { likedVerses } = get();
         const existingIndex = likedVerses.findIndex((v) => v.id === verse.id);
         if (existingIndex !== -1) {
-          // 이미 좋아요한 구절이면 제거
           set({ likedVerses: likedVerses.filter((v) => v.id !== verse.id) });
         } else {
-          // 새로운 구절 추가
-          set({ likedVerses: [...likedVerses, verse] });
+          set({ likedVerses: [verse, ...likedVerses] });
         }
       },
       clearLikedVerses: () => {
@@ -33,7 +28,7 @@ export const useLikedVersesStore = create<LikedVersesState>()(
       },
     }),
     {
-      name: 'liked-verses-v2',
+      name: 'lume.storage.liked-category-verses',
       storage: createJSONStorage(() => AsyncStorage),
     },
   ),

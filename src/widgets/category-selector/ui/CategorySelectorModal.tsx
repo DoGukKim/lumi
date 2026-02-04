@@ -1,21 +1,19 @@
 import { Ionicons } from '@expo/vector-icons';
 import { FlashList } from '@shopify/flash-list';
 import React from 'react';
-import { Modal, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Modal, Pressable, StyleSheet, View } from 'react-native';
 
-import { Category } from '@/entities/category';
+import { type Category } from '@/entities/category';
+import { useSemanticColor } from '@/shared/hooks';
+import { AppText } from '@/shared/ui';
 
 interface CategorySelectorModalProps {
   isVisible: boolean;
   onClose: () => void;
-  onSelectCategory: (categoryId: number | null) => void;
+  onSelectCategory: (category: Category | null) => void;
   selectedCategoryId: number | null;
   categories: Category[] | undefined;
 }
-
-const BACKGROUND_COLOR = '#FFF8F0';
-const CONTENT_COLOR = '#2D3436';
-const ACCENT_COLOR = '#FFBE98';
 
 export function CategorySelectorModal({
   isVisible,
@@ -24,42 +22,55 @@ export function CategorySelectorModal({
   selectedCategoryId,
   categories,
 }: CategorySelectorModalProps) {
+  const colors = useSemanticColor();
+
   return (
     <Modal visible={isVisible} animationType="slide" transparent={true} onRequestClose={onClose}>
       <View style={styles.modalOverlay}>
-        <View style={styles.modalContent}>
-          <View style={styles.modalHeader}>
-            <Text style={styles.modalTitle}>카테고리 선택</Text>
-            <Pressable onPress={onClose}>
-              <Ionicons name="close" size={24} color={CONTENT_COLOR} />
+        <View style={[styles.modalContent, { backgroundColor: colors.bg.surface }]}>
+          <View style={[styles.modalHeader, { borderBottomColor: colors.text.muted }]}>
+            <AppText typography="h3">카테고리 선택</AppText>
+            <Pressable onPress={onClose} hitSlop={10}>
+              <Ionicons name="close" size={24} color={colors.text.primary} />
             </Pressable>
           </View>
 
-          <FlashList
-            data={[{ id: -1, name: '전체', slug: 'all' } as Category, ...(categories || [])]}
-            renderItem={({ item }) => {
-              const isAllOption = item.id === -1;
-              const categoryId = isAllOption ? null : item.id;
-              const isSelected = selectedCategoryId === categoryId;
+          <View style={{ flex: 1, minHeight: 200 }}>
+            <FlashList<Category | { id: number; name: string; slug: string }>
+              data={[{ id: -1, name: '전체', slug: 'all' }, ...(categories || [])]}
+              renderItem={({ item }) => {
+                const category = item.id === -1 ? null : (item as Category);
+                const isSelected = selectedCategoryId === (category?.id ?? null);
 
-              return (
-                <Pressable
-                  style={[styles.categoryItem, isSelected && styles.categoryItemSelected]}
-                  onPress={() => onSelectCategory(categoryId)}
-                >
-                  <Text
-                    style={[styles.categoryItemText, isSelected && styles.categoryItemTextSelected]}
+                return (
+                  <Pressable
+                    style={[
+                      styles.categoryItem,
+                      isSelected && [
+                        styles.categoryItemSelected,
+                        { backgroundColor: colors.primary.light },
+                      ],
+                    ]}
+                    onPress={() => onSelectCategory(category)}
                   >
-                    {item.name}
-                  </Text>
-                  {isSelected && <Ionicons name="checkmark" size={20} color={CONTENT_COLOR} />}
-                </Pressable>
-              );
-            }}
-            // @ts-ignore: estimatedItemSize is required by FlashList
-            estimatedItemSize={56}
-            contentContainerStyle={styles.categoryList}
-          />
+                    <AppText
+                      typography={isSelected ? 'bodyBold' : 'body1'}
+                      style={{ color: colors.text.primary }}
+                    >
+                      {item.name}
+                    </AppText>
+                    {isSelected && (
+                      <Ionicons name="checkmark" size={20} color={colors.primary.main} />
+                    )}
+                  </Pressable>
+                );
+              }}
+              // @ts-ignore
+              estimatedItemSize={56}
+              contentContainerStyle={styles.categoryList}
+              showsVerticalScrollIndicator={false}
+            />
+          </View>
         </View>
       </View>
     </Modal>
@@ -73,10 +84,9 @@ const styles = StyleSheet.create({
     justifyContent: 'flex-end',
   },
   modalContent: {
-    backgroundColor: BACKGROUND_COLOR,
     borderTopLeftRadius: 24,
     borderTopRightRadius: 24,
-    maxHeight: '70%',
+    maxHeight: '80%',
     paddingBottom: 40,
   },
   modalHeader: {
@@ -84,13 +94,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     alignItems: 'center',
     padding: 20,
-    borderBottomWidth: 1,
-    borderBottomColor: 'rgba(0,0,0,0.1)',
-  },
-  modalTitle: {
-    fontSize: 18,
-    fontWeight: 'bold',
-    color: CONTENT_COLOR,
+    borderBottomWidth: StyleSheet.hairlineWidth,
   },
   categoryList: {
     paddingVertical: 16,
@@ -100,19 +104,12 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
-    paddingVertical: 16,
+    paddingVertical: 14,
     paddingHorizontal: 16,
     borderRadius: 12,
     marginBottom: 8,
   },
   categoryItemSelected: {
-    backgroundColor: ACCENT_COLOR,
-  },
-  categoryItemText: {
-    fontSize: 16,
-    color: CONTENT_COLOR,
-  },
-  categoryItemTextSelected: {
-    fontWeight: '600',
+    // Background dynamic
   },
 });

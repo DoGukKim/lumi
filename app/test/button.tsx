@@ -1,16 +1,34 @@
 import { Stack } from 'expo-router';
 import React from 'react';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { ActionSheetIOS, Platform, ScrollView, StyleSheet, View } from 'react-native';
 
 import { primitives } from '@/shared/config';
-import { useThemeContext } from '@/shared/context/ThemeContext';
 import { useSemanticColor } from '@/shared/hooks/use-semantic-color';
+import { useThemeStore } from '@/shared/model/use-theme-store';
 import { AppText } from '@/shared/ui/app-text';
 import { Button } from '@/shared/ui/button';
 
 export default function ButtonDemoScreen() {
-  const { toggleTheme, theme } = useThemeContext();
+  const { userTheme, setTheme } = useThemeStore();
   const colors = useSemanticColor();
+
+  const handleToggleTheme = () => {
+    if (Platform.OS === 'ios') {
+      ActionSheetIOS.showActionSheetWithOptions(
+        {
+          options: ['Cancel', 'Light', 'Dark', 'System'],
+          cancelButtonIndex: 0,
+        },
+        (index) => {
+          if (index === 1) setTheme('light');
+          if (index === 2) setTheme('dark');
+          if (index === 3) setTheme('system');
+        },
+      );
+    } else {
+      setTheme(userTheme === 'light' ? 'dark' : 'light');
+    }
+  };
 
   return (
     <>
@@ -23,9 +41,9 @@ export default function ButtonDemoScreen() {
           <AppText typography="h2" style={{ color: colors.text.primary, marginBottom: 16 }}>
             Theme Control
           </AppText>
-          <Button onPress={toggleTheme} display="block" shape="pill">
+          <Button onPress={handleToggleTheme} display="block" shape="pill" variant="primary">
             <AppText typography="bodyBold" style={{ color: colors.primary.onPrimary }}>
-              Toggle Theme (Current: {theme.toUpperCase()})
+              Change Theme (Current: {userTheme.toUpperCase()})
             </AppText>
           </Button>
         </View>
@@ -46,7 +64,7 @@ export default function ButtonDemoScreen() {
                 Inline (Default)
               </AppText>
               <View style={{ flexDirection: 'row', gap: 8 }}>
-                <Button display="inline">
+                <Button display="inline" variant="primary">
                   <AppText typography="bodyBold" style={{ color: 'white' }}>
                     Button A
                   </AppText>
@@ -66,7 +84,7 @@ export default function ButtonDemoScreen() {
               >
                 Block (Width 100%)
               </AppText>
-              <Button display="block">
+              <Button display="block" variant="primary">
                 <AppText typography="bodyBold" style={{ color: 'white' }}>
                   Block Button
                 </AppText>
@@ -80,7 +98,7 @@ export default function ButtonDemoScreen() {
               >
                 Full (Width 100%)
               </AppText>
-              <Button display="full">
+              <Button display="full" variant="primary">
                 <AppText typography="bodyBold" style={{ color: 'white' }}>
                   Full Button
                 </AppText>
@@ -168,7 +186,7 @@ export default function ButtonDemoScreen() {
               <AppText typography="label" style={{ color: primitives.color.slate[400], width: 60 }}>
                 XLarge
               </AppText>
-              <Button size="xlarge">
+              <Button size="xlarge" variant="primary">
                 <AppText typography="h4" style={{ color: 'white' }}>
                   XLarge
                 </AppText>
@@ -179,7 +197,7 @@ export default function ButtonDemoScreen() {
               <AppText typography="label" style={{ color: primitives.color.slate[400], width: 60 }}>
                 Large
               </AppText>
-              <Button size="large">
+              <Button size="large" variant="primary">
                 <AppText typography="bodyBold" style={{ color: 'white' }}>
                   Large
                 </AppText>
@@ -190,7 +208,7 @@ export default function ButtonDemoScreen() {
               <AppText typography="label" style={{ color: primitives.color.slate[400], width: 60 }}>
                 Medium
               </AppText>
-              <Button size="medium">
+              <Button size="medium" variant="primary">
                 <AppText typography="body2" style={{ color: 'white' }}>
                   Medium
                 </AppText>
@@ -201,7 +219,7 @@ export default function ButtonDemoScreen() {
               <AppText typography="label" style={{ color: primitives.color.slate[400], width: 60 }}>
                 Small
               </AppText>
-              <Button size="small">
+              <Button size="small" variant="primary">
                 <AppText typography="captionBold" style={{ color: 'white' }}>
                   Small
                 </AppText>

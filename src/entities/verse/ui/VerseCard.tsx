@@ -1,10 +1,10 @@
-import { Ionicons } from '@expo/vector-icons';
 import React, { memo, useCallback } from 'react';
 import { Pressable, StyleProp, StyleSheet, View, ViewStyle } from 'react-native';
 import Animated from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { AppText, useSemanticColor } from '@/shared';
+import { AppText, Asset, useColorScheme, useSemanticColor } from '@/shared';
+import { components } from '@/shared/config/tokens';
 import { useHaptic } from '@/shared/hooks/use-haptic';
 
 import { CategoryVerse } from '../model/types';
@@ -24,7 +24,10 @@ export const VerseCard = memo(function VerseCard({
   const isLiked = useIsVerseLiked(verse.id);
   const toggleLike = useLikedVersesStore((state) => state.toggleLike);
   const colors = useSemanticColor();
+  const theme = useColorScheme();
   const haptic = useHaptic();
+
+  const likeColor = isLiked ? components.icon.like.on[theme] : components.icon.like.off[theme];
 
   const handleLikePress = useCallback(() => {
     haptic('light');
@@ -59,7 +62,12 @@ export const VerseCard = memo(function VerseCard({
           accessibilityHint="현재 말씀을 공유합니다."
           accessibilityRole="button"
         >
-          <Ionicons name="share-outline" size={36} color={colors.text.primary} />
+          <Asset.Icon
+            name="share-outline"
+            frameShape={Asset.frameShape.SquareLarge}
+            color={colors.text.primary}
+            backgroundColor="transparent"
+          />
         </Pressable>
         <Pressable
           style={styles.actionButton}
@@ -70,10 +78,11 @@ export const VerseCard = memo(function VerseCard({
           }
           accessibilityRole="button"
         >
-          <Ionicons
+          <Asset.Icon
             name={isLiked ? 'heart' : 'heart-outline'}
-            size={36}
-            color={isLiked ? colors.feedback.error : colors.text.primary}
+            frameShape={Asset.frameShape.SquareLarge}
+            color={likeColor}
+            backgroundColor="transparent"
           />
         </Pressable>
       </View>
@@ -103,7 +112,7 @@ const styles = StyleSheet.create({
     gap: 10,
   },
   actionButton: {
-    padding: 10,
+    // Asset.Icon 프레임(56px)이 충분한 터치 영역을 제공하므로 패딩 제거
   },
   verseText: {
     textAlign: 'center',

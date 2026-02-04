@@ -1,1 +1,1 @@
-export * from './providers';
+export { AppProviders, queryClient, QueryProvider, ThemeProvider } from './providers';

@@ -1,2 +1,2 @@
-export * from './EmptyVerseList';
-export * from './VerseCard';
+export { EmptyVerseList } from './EmptyVerseList';
+export { VerseCard } from './VerseCard';

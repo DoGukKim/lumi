@@ -8,6 +8,7 @@ import { useEffect } from 'react';
 import { AppProviders } from '@/app-layer';
 import { usePushNotifications } from '@/features/notification';
 import { useWidgetSync } from '@/shared/hooks/use-widget-sync';
+import { useThemeStore } from '@/shared/model/use-theme-store';
 
 // Prevent the splash screen from auto-hiding before asset loading is complete.
 SplashScreen.preventAutoHideAsync();
@@ -19,13 +20,17 @@ export const unstable_settings = {
 function DefaultLayout() {
   const { expoPushToken } = usePushNotifications();
   const { updateWidgetText } = useWidgetSync();
+  const { _hasHydrated } = useThemeStore();
 
   useEffect(() => {
     updateWidgetText('두려워 말라');
-
-    // Hide splash screen when the navigation layout is mounted (meaning providers are ready)
-    SplashScreen.hideAsync();
   }, [updateWidgetText]);
+
+  useEffect(() => {
+    if (_hasHydrated) {
+      SplashScreen.hideAsync();
+    }
+  }, [_hasHydrated]);
 
   // 개발 중 토큰 확인용 (프로덕션에서는 제거)
   if (__DEV__ && expoPushToken) {
