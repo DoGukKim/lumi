@@ -2,7 +2,7 @@ import { keepPreviousData, useInfiniteQuery } from '@tanstack/react-query';
 import { useCallback, useMemo } from 'react';
 
 import { fetchCategoryVerseContents, PAGE_SIZE } from '../api/fetchVerses';
-import { verseKeys } from './queryKeys';
+import { verseKeys } from '../api/queryKeys';
 
 export function useCategoryVerseContents(categoryId?: number | null) {
   const query = useInfiniteQuery({

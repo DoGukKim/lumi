@@ -1,7 +1,7 @@
 import { useSuspenseQuery } from '@tanstack/react-query';
 
 import { fetchCategories } from '../api/fetchCategories';
-import { categoryKeys } from './queryKeys';
+import { categoryKeys } from '../api/queryKeys';
 
 export function useCategories() {
   return useSuspenseQuery({
