@@ -10,10 +10,11 @@ import { useShallow } from 'zustand/react/shallow';
 
 import { Category, CategoryCard, useCategories } from '@/entities/category';
 import {
-  CategoryVerseContent,
+  CategoryVerse,
   EmptyVerseList,
   useCategoryVerseContents,
   useLikedVerses,
+  useLikedVersesStore,
   useVerseSettingsStore,
   VerseCard,
 } from '@/entities/verse';
@@ -28,13 +29,14 @@ type CategorySelection = { type: 'all' } | { type: 'liked' } | { type: 'category
 const CategoryBottomSheetHandle = createBottomSheetHandleWithTitle('카테고리');
 
 // Fallback verse if data not loaded
-const FALLBACK_VERSE: CategoryVerseContent = {
+const FALLBACK_VERSE: CategoryVerse = {
   id: 0,
   content: '두려워 말라 내가 너와 함께 함이니라',
   book_name: '이사야',
   chapter: 41,
   verse: 10,
-  category_id: 1,
+  category_ids: [1],
+  book_id: 23, // 이사야의 book_id (임시 값, DB와 확인 필요)
 };
 
 export function VerseScreen() {
@@ -73,6 +75,7 @@ export function VerseScreen() {
 
   // 좋아요한 구절 목록
   const likedVerses = useLikedVerses();
+  const clearLikedVerses = useLikedVersesStore((state) => state.clearLikedVerses);
 
   // API에서 가져올 categoryId (all 또는 특정 카테고리일 때만)
   const apiCategoryId = useMemo(() => {
@@ -85,11 +88,13 @@ export function VerseScreen() {
   const {
     verses: apiVerseContents,
     isLoading: isApiLoading,
+    isFetching: isApiFetching,
     fetchMoreIfNeeded,
   } = useCategoryVerseContents(categorySelection.type !== 'liked' ? apiCategoryId : null);
 
-  // 로딩 상태 (liked일 때는 항상 false)
-  const isLoading = categorySelection.type !== 'liked' && isApiLoading;
+  // 로딩 상태 (처음 데이터가 아예 없을 때만 풀스크린 로딩)
+  const isInitialLoading =
+    categorySelection.type !== 'liked' && isApiLoading && apiVerseContents.length === 0;
 
   // Memoized verses list (데이터 소스 분기)
   const verses = useMemo(() => {
@@ -152,8 +157,8 @@ export function VerseScreen() {
   const isCategorySelected = (id: number) =>
     categorySelection.type === 'category' && categorySelection.id === id;
 
-  // Loading state
-  if (isLoading) {
+  // Loading state (Initial only)
+  if (isInitialLoading) {
     return (
       <View style={styles.flex1}>
         <Stack.Screen options={{ headerShown: false }} />
@@ -187,11 +192,18 @@ export function VerseScreen() {
         {verses.length > 0 ? (
           <GestureDetector gesture={gesture}>
             <View style={styles.contentContainer}>
-              <VerseCard
-                verse={currentVerse}
-                formattedReference={formattedReference}
-                animatedStyle={animatedStyle}
-              />
+              <View style={[styles.flex1, styles.centered, isApiFetching && { opacity: 0.3 }]}>
+                <VerseCard
+                  verse={currentVerse}
+                  formattedReference={formattedReference}
+                  animatedStyle={animatedStyle}
+                />
+              </View>
+              {isApiFetching && (
+                <View style={styles.loadingOverlay}>
+                  <ActivityIndicator size="large" color={textColor} />
+                </View>
+              )}
             </View>
           </GestureDetector>
         ) : (
@@ -242,6 +254,15 @@ export function VerseScreen() {
           <Ionicons name="construct-outline" size={24} color={colors.text.muted} />
         </Pressable>
       )}
+
+      {/* Temp Batch Delete Button (Dev Only or Temporary) */}
+      <Pressable
+        style={[styles.trashButton, { top: insets.top + 60 }]}
+        onPress={clearLikedVerses}
+        hitSlop={10}
+      >
+        <Ionicons name="trash-outline" size={24} color={colors.feedback.error} />
+      </Pressable>
 
       <BottomSheet
         isOpen={isBottomSheetOpen}
@@ -397,6 +418,12 @@ const styles = StyleSheet.create({
     zIndex: 10,
     padding: 8,
   },
+  trashButton: {
+    position: 'absolute',
+    left: 20,
+    zIndex: 10,
+    padding: 8,
+  },
 
   bottomSheetScrollView: {
     flex: 1,
@@ -451,5 +478,12 @@ const styles = StyleSheet.create({
   },
   categoryCardWrapper: {
     width: '48%',
+  },
+  loadingOverlay: {
+    ...StyleSheet.absoluteFillObject,
+    backgroundColor: 'transparent',
+    justifyContent: 'center',
+    alignItems: 'center',
+    zIndex: 10,
   },
 });

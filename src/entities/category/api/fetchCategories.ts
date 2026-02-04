@@ -6,7 +6,7 @@ export async function fetchCategories(): Promise<Category[]> {
   const { data, error } = await supabase
     .from('categories')
     .select('id, name, slug')
-    .order('id', { ascending: true });
+    .order('sort_order', { ascending: true });
 
   if (error) {
     throw new Error(error.message);

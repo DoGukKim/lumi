@@ -1,5 +1,5 @@
 import { Ionicons } from '@expo/vector-icons';
-import React, { memo, useCallback } from 'react';
+import React from 'react';
 import { StyleSheet, View } from 'react-native';
 import { TouchableOpacity } from 'react-native-gesture-handler';
 import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
@@ -14,20 +14,6 @@ const CARD_BORDER_RADIUS = 16;
 /** 터치 시 스케일 애니메이션 값 */
 const PRESS_SCALE = 0.96;
 
-/** slug 기반 기본 아이콘 매핑 */
-const CATEGORY_ICON_MAP: Record<string, string> = {
-  comfort: '💝',
-  gratitude: '🙏',
-  love: '❤️',
-  peace: '🕊️',
-  hope: '✨',
-  faith: '🌟',
-  wisdom: '📖',
-  strength: '💪',
-  joy: '😊',
-  blessing: '🙌',
-};
-
 interface CategoryCardProps {
   /** 카테고리 데이터 */
   category: Category;
@@ -41,38 +27,31 @@ interface CategoryCardProps {
  * 벤토 그리드 스타일의 카테고리 카드 컴포넌트
  * 터치 시 스케일 애니메이션으로 피드백 제공
  */
-export const CategoryCard = memo(function CategoryCard({
-  category,
-  isSelected = false,
-  onPress,
-}: CategoryCardProps) {
+export function CategoryCard({ category, isSelected = false, onPress }: CategoryCardProps) {
   const colors = useSemanticColor();
   const scale = useSharedValue(1);
 
-  const handlePressIn = useCallback(() => {
+  function handlePressIn() {
     scale.value = withSpring(PRESS_SCALE, {
       damping: 15,
       stiffness: 300,
     });
-  }, [scale]);
+  }
 
-  const handlePressOut = useCallback(() => {
+  function handlePressOut() {
     scale.value = withSpring(1, {
       damping: 15,
       stiffness: 300,
     });
-  }, [scale]);
+  }
 
-  const handlePress = useCallback(() => {
+  function handlePress() {
     onPress?.(category);
-  }, [onPress, category]);
+  }
 
   const animatedCardStyle = useAnimatedStyle(() => ({
     transform: [{ scale: scale.value }],
   }));
-
-  // 아이콘 결정: category.icon이 있으면 사용, 없으면 slug 기반 매핑
-  const displayIcon = category.icon ?? CATEGORY_ICON_MAP[category.slug] ?? '📌';
 
   return (
     <Animated.View style={[styles.cardWrapper, animatedCardStyle]}>
@@ -105,15 +84,10 @@ export const CategoryCard = memo(function CategoryCard({
             <Ionicons name="checkmark" size={14} color={colors.primary.onPrimary} />
           </View>
         )}
-
-        {/* 카테고리 아이콘 (우하단) */}
-        <View style={styles.iconContainer}>
-          <AppText style={styles.categoryIcon}>{displayIcon}</AppText>
-        </View>
       </TouchableOpacity>
     </Animated.View>
   );
-});
+}
 
 const styles = StyleSheet.create({
   cardWrapper: {
@@ -142,13 +116,5 @@ const styles = StyleSheet.create({
     borderRadius: 11,
     justifyContent: 'center',
     alignItems: 'center',
-  },
-  iconContainer: {
-    position: 'absolute',
-    bottom: 12,
-    right: 14,
-  },
-  categoryIcon: {
-    fontSize: 28,
   },
 });

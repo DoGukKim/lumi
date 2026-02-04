@@ -7,11 +7,11 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { AppText, useSemanticColor } from '@/shared';
 import { useHaptic } from '@/shared/hooks/use-haptic';
 
-import { CategoryVerseContent } from '../model/types';
+import { CategoryVerse } from '../model/types';
 import { useIsVerseLiked, useLikedVersesStore } from '../model/useLikedVersesStore';
 
 interface VerseCardProps {
-  verse: CategoryVerseContent;
+  verse: CategoryVerse;
   formattedReference: string;
   animatedStyle: StyleProp<ViewStyle>;
 }

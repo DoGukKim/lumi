@@ -1,21 +1,24 @@
-import { useInfiniteQuery } from '@tanstack/react-query';
+import { keepPreviousData, useInfiniteQuery } from '@tanstack/react-query';
 import { useCallback, useMemo } from 'react';
 
 import { fetchCategoryVerseContents, PAGE_SIZE } from '../api/fetchVerses';
+import { verseKeys } from './queryKeys';
 
 export function useCategoryVerseContents(categoryId?: number | null) {
   const query = useInfiniteQuery({
-    queryKey: ['categoryVerseContents', categoryId ?? 'all'],
+    queryKey: verseKeys.list(categoryId ?? null),
     queryFn: ({ pageParam }) => fetchCategoryVerseContents(categoryId ?? null, pageParam),
     initialPageParam: 0,
     getNextPageParam: (lastPage, allPages) => {
-      // If the last page has fewer items than PAGE_SIZE, we've reached the end
       if (lastPage.length < PAGE_SIZE) {
         return undefined;
       }
       return allPages.length;
     },
-    staleTime: 1000 * 60 * 30, // 30 minutes
+    staleTime: 0, // Always fetch fresh random data
+    gcTime: 0, // Don't keep cache when unmounted (prevents showing old data)
+    meta: { persist: false }, // Disable persistence for this query
+    placeholderData: keepPreviousData,
   });
 
   // Flatten all pages into a single array
@@ -40,5 +43,6 @@ export function useCategoryVerseContents(categoryId?: number | null) {
     isError: query.isError,
     fetchMoreIfNeeded,
     isFetchingMore: query.isFetchingNextPage,
+    isFetching: query.isFetching,
   };
 }

@@ -1,6 +1,6 @@
 export { fetchCategoryVerseContents, PAGE_SIZE } from './api/fetchVerses';
-export { type CategoryVerseContent } from './model/types';
+export { type CategoryVerse } from './model/types';
 export { useCategoryVerseContents } from './model/useCategoryVerseContents';
-export { useLikedVerses } from './model/useLikedVersesStore';
+export { useLikedVerses, useLikedVersesStore } from './model/useLikedVersesStore';
 export { useVerseSettingsStore } from './model/useVerseSettingsStore';
 export * from './ui';

@@ -1,13 +1,13 @@
 import { supabase } from '@/shared/api';
 
-import { CategoryVerseContent } from '../model/types';
+import { CategoryVerse } from '../model/types';
 
-export const PAGE_SIZE = 5;
+export const PAGE_SIZE = 300;
 
 export async function fetchCategoryVerseContents(
   categoryId: number | null,
   pageParam: number,
-): Promise<CategoryVerseContent[]> {
+): Promise<CategoryVerse[]> {
   // Call RPC function for server-side random ordering
   const { data, error } = await supabase.rpc('get_random_category_verses', {
     p_category_id: categoryId ?? null,
@@ -22,5 +22,5 @@ export async function fetchCategoryVerseContents(
     return [];
   }
 
-  return data as CategoryVerseContent[];
+  return data as CategoryVerse[];
 }

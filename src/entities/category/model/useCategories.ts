@@ -1,10 +1,11 @@
-import { useQuery } from '@tanstack/react-query';
+import { useSuspenseQuery } from '@tanstack/react-query';
 
 import { fetchCategories } from '../api/fetchCategories';
+import { categoryKeys } from './queryKeys';
 
 export function useCategories() {
-  return useQuery({
-    queryKey: ['categories'],
+  return useSuspenseQuery({
+    queryKey: categoryKeys.list(),
     queryFn: fetchCategories,
     staleTime: 1000 * 60 * 60, // 1 hour - categories rarely change
   });

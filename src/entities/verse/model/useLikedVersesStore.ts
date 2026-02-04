@@ -2,20 +2,22 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 
-import type { CategoryVerseContent } from './types';
+import type { CategoryVerse } from './types';
 
 interface LikedVersesState {
   /** 좋아요한 구절 전체 데이터 */
-  likedVerses: CategoryVerseContent[];
+  likedVerses: CategoryVerse[];
   /** 구절 좋아요 토글 */
-  toggleLike: (verse: CategoryVerseContent) => void;
+  toggleLike: (verse: CategoryVerse) => void;
+  /** 좋아요한 모든 구절 삭제 */
+  clearLikedVerses: () => void;
 }
 
 export const useLikedVersesStore = create<LikedVersesState>()(
   persist(
     (set, get) => ({
       likedVerses: [],
-      toggleLike: (verse: CategoryVerseContent) => {
+      toggleLike: (verse: CategoryVerse) => {
         const { likedVerses } = get();
         const existingIndex = likedVerses.findIndex((v) => v.id === verse.id);
         if (existingIndex !== -1) {
@@ -25,6 +27,9 @@ export const useLikedVersesStore = create<LikedVersesState>()(
           // 새로운 구절 추가
           set({ likedVerses: [...likedVerses, verse] });
         }
+      },
+      clearLikedVerses: () => {
+        set({ likedVerses: [] });
       },
     }),
     {

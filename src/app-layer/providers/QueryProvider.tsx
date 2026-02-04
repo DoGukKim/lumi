@@ -35,7 +35,15 @@ export function QueryProvider({ children }: { children: React.ReactNode }) {
   return (
     <PersistQueryClientProvider
       client={queryClient}
-      persistOptions={{ persister: asyncStoragePersister }}
+      persistOptions={{
+        persister: asyncStoragePersister,
+        dehydrateOptions: {
+          shouldDehydrateQuery: (query) => {
+            const persist = query.meta?.persist;
+            return persist !== false;
+          },
+        },
+      }}
     >
       {children}
     </PersistQueryClientProvider>
