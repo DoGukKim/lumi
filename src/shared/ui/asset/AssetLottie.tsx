@@ -15,7 +15,7 @@ import type { AssetLottieProps } from './types';
  *
  * @example
  * ```tsx
- * import { Asset } from '@/shared/ui/asset';
+ * import { Asset } from '.';
  *
  * <Asset.Lottie
  *   src="https://example.com/animation.json"
@@ -25,19 +25,23 @@ import type { AssetLottieProps } from './types';
  * />
  * ```
  */
-export function AssetLottie({
-  src,
-  autoPlay = true,
-  loop = true,
-  frameShape,
-  backgroundColor,
-  scaleType = 'fit',
-  acc,
-  accPosition,
-  accMasking,
-  overlap,
-  style,
-}: AssetLottieProps) {
+export const AssetLottie = React.forwardRef<LottieView, AssetLottieProps>(function AssetLottie(
+  {
+    src,
+    autoPlay = true,
+    loop = true,
+    frameShape,
+    backgroundColor,
+    scaleType = 'fit',
+    acc,
+    accPosition,
+    accMasking,
+    overlap,
+    style,
+    onAnimationFinish,
+  },
+  ref,
+) {
   // lottie-react-native의 resizeMode 매핑
   const resizeMode = scaleType === 'fit' ? 'contain' : 'cover';
 
@@ -56,15 +60,18 @@ export function AssetLottie({
       style={style}
     >
       <LottieView
-        source={source}
+        ref={ref}
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        source={source as any}
         style={styles.lottie}
         autoPlay={autoPlay}
         loop={loop}
         resizeMode={resizeMode}
+        onAnimationFinish={onAnimationFinish}
       />
     </Frame>
   );
-}
+});
 
 // =============================================================================
 // Styles

@@ -121,12 +121,16 @@ export interface AssetIconProps extends BaseWrappedProps {
  * Asset.Lottie Props
  */
 export interface AssetLottieProps extends BaseWrappedProps {
-  /** Lottie JSON 소스 URL 또는 require() 결과 */
-  src: string | { uri: string };
+  /** Lottie JSON 소스 URL, JSON 객체, 또는 require() 결과 */
+  src: string | { uri: string } | number | object;
   /** 자동 재생 여부 (기본값: true) */
   autoPlay?: boolean;
   /** 반복 재생 여부 (기본값: true) */
   loop?: boolean;
+  /** 애니메이션 종료 시 콜백 */
+  onAnimationFinish?: (isCancelled: boolean) => void;
+  /** 추가 스타일 */
+  style?: StyleProp<ViewStyle>;
 }
 
 /**

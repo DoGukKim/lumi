@@ -2,7 +2,7 @@ import { Stack } from 'expo-router';
 import { useState } from 'react';
 import { Button, StyleSheet, Text, View } from 'react-native';
 
-import { BottomSheet } from '@/shared/ui/bottom-sheet';
+import { BottomSheet } from '@/shared/ui';
 
 export default function BottomSheetTestPage() {
   const [isOpen1, setIsOpen1] = useState(false);

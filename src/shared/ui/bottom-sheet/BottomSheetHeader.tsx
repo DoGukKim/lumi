@@ -2,7 +2,8 @@ import React from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { useSemanticColor } from '@/shared/hooks';
-import { AppText } from '@/shared/ui/app-text';
+
+import { AppText } from '../app-text';
 
 interface BottomSheetHeaderProps {
   children: React.ReactNode;

@@ -15,7 +15,7 @@ import type { AssetImageProps } from './types';
  *
  * @example
  * ```tsx
- * import { Asset } from '@/shared/ui/asset';
+ * import { Asset } from '.';
  *
  * <Asset.Image
  *   src="https://example.com/avatar.png"

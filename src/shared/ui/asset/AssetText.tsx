@@ -16,7 +16,7 @@ import type { AssetTextProps } from './types';
  *
  * @example
  * ```tsx
- * import { Asset } from '@/shared/ui/asset';
+ * import { Asset } from '.';
  *
  * <Asset.Text
  *   frameShape={Asset.frameShape.SquareMedium}

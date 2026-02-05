@@ -25,7 +25,7 @@ const ACC_POSITION_STYLES: Record<AccPositionType, object> = {
  *
  * @example
  * ```tsx
- * import { Frame, frameShape } from '@/shared/ui/asset';
+ * import { Frame, frameShape } from '.';
  *
  * <Frame shape={frameShape.SquareMedium} backgroundColor="#f0f0f0">
  *   <Image source={{ uri: 'https://...' }} style={{ flex: 1 }} />

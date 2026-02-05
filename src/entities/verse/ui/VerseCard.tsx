@@ -1,14 +1,14 @@
-import React, { memo, useCallback } from 'react';
+import React, { memo } from 'react';
 import { Pressable, StyleProp, StyleSheet, View, ViewStyle } from 'react-native';
 import Animated from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { AppText, Asset, useColorScheme, useSemanticColor } from '@/shared';
-import { components } from '@/shared/config/tokens';
-import { useHaptic } from '@/shared/hooks/use-haptic';
+import { components } from '@/shared/config';
 
 import { CategoryVerse } from '../model/types';
-import { useIsVerseLiked, useLikedVersesStore } from '../model/useLikedVersesStore';
+import { useVerseLikeInteraction } from '../model/useVerseLikeInteraction';
+import { VerseHeartOverlay } from './VerseHeartOverlay';
 
 interface VerseCardProps {
   verse: CategoryVerse;
@@ -21,20 +21,14 @@ export const VerseCard = memo(function VerseCard({
   formattedReference,
   animatedStyle,
 }: VerseCardProps) {
-  const isLiked = useIsVerseLiked(verse.id);
-  const toggleLike = useLikedVersesStore((state) => state.toggleLike);
+  const { isLiked, showLikeAnimation, toggleLike, handleAnimationFinish } =
+    useVerseLikeInteraction(verse);
+
   const colors = useSemanticColor();
   const theme = useColorScheme() ?? 'light';
-  const haptic = useHaptic();
+  const insets = useSafeAreaInsets();
 
   const likeColor = isLiked ? components.icon.like.on[theme] : components.icon.like.off[theme];
-
-  const handleLikePress = useCallback(() => {
-    haptic('light');
-    toggleLike(verse);
-  }, [toggleLike, verse, haptic]);
-
-  const insets = useSafeAreaInsets();
   const bottomPadding = Math.max(insets.bottom, 20);
 
   return (
@@ -71,7 +65,7 @@ export const VerseCard = memo(function VerseCard({
         </Pressable>
         <Pressable
           style={styles.actionButton}
-          onPress={handleLikePress}
+          onPress={toggleLike}
           accessibilityLabel={isLiked ? '좋아요 취소' : '좋아요'}
           accessibilityHint={
             isLiked ? '보관함에서 말씀을 제거합니다.' : '보관함에 말씀을 저장합니다.'
@@ -86,6 +80,9 @@ export const VerseCard = memo(function VerseCard({
           />
         </Pressable>
       </View>
+
+      {/* Like Animation Overlay */}
+      <VerseHeartOverlay isVisible={showLikeAnimation} onFinish={handleAnimationFinish} />
     </Animated.View>
   );
 });

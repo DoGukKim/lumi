@@ -5,8 +5,7 @@ import { ActionSheetIOS, Platform, ScrollView, StyleSheet, View } from 'react-na
 import { useThemeStore } from '@/features/theme';
 import { primitives } from '@/shared/config';
 import { useSemanticColor } from '@/shared/hooks/use-semantic-color';
-import { AppText } from '@/shared/ui/app-text';
-import { Button } from '@/shared/ui/button';
+import { AppText, Button } from '@/shared/ui';
 
 export default function ButtonDemoScreen() {
   const { userTheme, setTheme } = useThemeStore();

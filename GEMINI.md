@@ -41,7 +41,7 @@ The project follows FSD architecture with unidirectional dependency rules:
   export const MyComponent = () => { ... }
   ```
 
-- **Strict TypeScript**: No `any`. Use proper types.
+- **Strict TypeScript**: **STRICTLY PROHIBIT `any`**. Do not use `any` type under any circumstances. If a type is complex, define it properly or use `unknown` with narrowing.
 
 - **Explicit Exports for Tree-shaking**: Avoid wildcard exports (`export *`). Always use Named Exports to ensure efficient tree-shaking.
 
@@ -93,6 +93,22 @@ The project follows FSD architecture with unidirectional dependency rules:
 ### 5. Workflow Protocols
 
 - **Planning Mode Requirement**: In **PLANNING** mode, you MUST always create an `implementation_plan.md` to document the plan. You must request user review and obtain approval before switching to **EXECUTION** mode.
+
+### 6. Public API & Imports (Strict)
+
+- **Mandatory Public API**: Every slice and segment MUST have an `index.ts` (barrel file).
+- **External Access**: ALWAYS import from the Public API, NEVER from internal files directly.
+
+  ```tsx
+  // GOOD
+  import { Button } from '@/shared/ui';
+
+  // BAD
+  import { Button } from '@/shared/ui/button/Button';
+  ```
+
+- **Internal Access**: Use relative paths (`./`, `../`) within the same slice to avoid circular dependencies and import cycles.
+- **Absolute Paths**: Use `@/` aliases ONLY when importing from a different layer or slice.
 
 ## Development Commands
 

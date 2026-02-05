@@ -1,5 +1,5 @@
 import { supabase } from '@/shared/api';
-import { AppError } from '@/shared/lib/errors';
+import { AppError } from '@/shared/lib';
 
 import { CategoryVerse } from '../model/types';
 

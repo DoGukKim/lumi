@@ -3,6 +3,7 @@ export { supabase } from './api';
 
 // Config
 export {
+  components,
   getTypoConfig,
   primitives,
   type PrimitiveTypoToken,
@@ -15,7 +16,7 @@ export {
 export { useColorScheme, useResponsiveTypography, useSemanticColor } from './hooks';
 
 // Lib
-export { ExpoSecureStoreAdapter } from './lib';
+export { AppError, ExpoSecureStoreAdapter } from './lib';
 
 // UI
 export {

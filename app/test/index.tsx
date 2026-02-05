@@ -3,8 +3,7 @@ import React from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { useSemanticColor } from '@/shared/hooks/use-semantic-color';
-import { AppText } from '@/shared/ui/app-text';
-import { Button } from '@/shared/ui/button';
+import { AppText, Button } from '@/shared/ui';
 
 export default function TestIndexScreen() {
   const colors = useSemanticColor();

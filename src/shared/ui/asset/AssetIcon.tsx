@@ -16,7 +16,7 @@ import type { AssetIconProps } from './types';
  *
  * @example
  * ```tsx
- * import { Asset } from '@/shared/ui/asset';
+ * import { Asset } from '.';
  *
  * <Asset.Icon
  *   name="heart"

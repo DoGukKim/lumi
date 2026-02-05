@@ -6,7 +6,7 @@
  *
  * @example
  * ```tsx
- * import { Asset } from '@/shared/ui/asset';
+ * import { Asset } from '.';
  *
  * // Image 사용
  * <Asset.Image
