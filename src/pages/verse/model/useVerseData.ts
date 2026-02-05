@@ -84,10 +84,6 @@ export function useVerseData() {
     isInitialLoading: verseList.isInitialLoading,
     isApiFetching: verseList.isApiFetching,
 
-    // Bottom sheet state
-    isBottomSheetOpen: categoryState.isBottomSheetOpen,
-    setIsBottomSheetOpen: categoryState.setIsBottomSheetOpen,
-
     // Gesture
     gesture,
     animatedStyle,

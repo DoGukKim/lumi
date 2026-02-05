@@ -10,7 +10,6 @@ import { usePushNotifications } from '@/features/notification';
 import { useThemeStore } from '@/features/theme';
 import { useWidgetSync } from '@/shared/hooks/use-widget-sync';
 
-// Prevent the splash screen from auto-hiding before asset loading is complete.
 SplashScreen.preventAutoHideAsync();
 
 export const unstable_settings = {
@@ -42,6 +41,14 @@ function DefaultLayout() {
       <Stack>
         <Stack.Screen name="index" options={{ headerShown: false }} />
         <Stack.Screen name="profile" options={{ headerShown: false }} />
+        <Stack.Screen
+          name="category-selection"
+          options={{
+            presentation: 'modal',
+            headerTransparent: true,
+            headerTitle: '',
+          }}
+        />
       </Stack>
       <StatusBar style="auto" />
     </>

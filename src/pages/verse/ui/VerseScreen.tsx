@@ -1,4 +1,4 @@
-import { Stack } from 'expo-router';
+import { Stack, useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import React from 'react';
 import { ActivityIndicator, Pressable, View } from 'react-native';
@@ -10,47 +10,34 @@ import { useSemanticColor } from '@/shared/hooks';
 import { Asset } from '@/shared/ui';
 
 import { useVerseData } from '../model';
-import { CategoryBottomSheet } from './CategoryBottomSheet';
 import { VerseLoadingView } from './VerseLoadingView';
 import { styles } from './VerseScreen.styles';
 import { VerseScreenHeader } from './VerseScreenHeader';
 
 export function VerseScreen() {
+  const router = useRouter();
   const insets = useSafeAreaInsets();
   const colors = useSemanticColor();
 
   const {
     // Data
-    categories,
     verses,
-    likedVerses,
     currentVerse,
     formattedReference,
     categorySelection,
     // Loading states
     isInitialLoading,
     isApiFetching,
-    // Bottom sheet state
-    isBottomSheetOpen,
-    setIsBottomSheetOpen,
     // Gesture
     gesture,
     animatedStyle,
-    // Selection state helpers
-    isAllSelected,
-    isLikedSelected,
-    isCategorySelected,
     // Handlers
-    handleAllCategorySelect,
-    handleLikedCategorySelect,
-    handleCategorySelect,
     clearLikedVerses,
   } = useVerseData();
 
   const backgroundColor = colors.bg.base;
   const textColor = colors.text.primary;
 
-  // Loading state (Initial only)
   if (isInitialLoading) {
     return (
       <View style={styles.flex1}>
@@ -72,7 +59,6 @@ export function VerseScreen() {
           { backgroundColor, paddingTop: insets.top, paddingBottom: insets.bottom },
         ]}
       >
-        {/* Swipe Area */}
         {verses.length > 0 ? (
           <GestureDetector gesture={gesture}>
             <View style={styles.contentContainer}>
@@ -105,8 +91,7 @@ export function VerseScreen() {
           />
         )}
 
-        {/* FAB Button */}
-        <Pressable style={styles.fabButton} onPress={() => setIsBottomSheetOpen(true)}>
+        <Pressable style={styles.fabButton} onPress={() => router.push('/category-selection')}>
           <Asset.Icon
             name="grid-outline"
             frameShape={Asset.frameShape.CircleLarge}
@@ -116,22 +101,7 @@ export function VerseScreen() {
         </Pressable>
       </View>
 
-      {/* Header Buttons */}
       <VerseScreenHeader onClearLikedVerses={clearLikedVerses} />
-
-      {/* Category BottomSheet */}
-      <CategoryBottomSheet
-        isOpen={isBottomSheetOpen}
-        onClose={() => setIsBottomSheetOpen(false)}
-        categories={categories}
-        likedCount={likedVerses.length}
-        isAllSelected={isAllSelected}
-        isLikedSelected={isLikedSelected}
-        isCategorySelected={isCategorySelected}
-        onAllCategorySelect={handleAllCategorySelect}
-        onLikedCategorySelect={handleLikedCategorySelect}
-        onCategorySelect={handleCategorySelect}
-      />
     </View>
   );
 }
