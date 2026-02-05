@@ -157,5 +157,14 @@ export function useVerseGestures<T>(verses: T[], initialIndex: number = 0) {
     animatedStyle,
     displayedIndex,
     setDisplayedIndex,
+    resetIndex: useCallback(
+      (index: number = 0) => {
+        setDisplayedIndex(index);
+        currentIndexShared.value = index;
+        translateY.value = 0;
+        opacity.value = 1;
+      },
+      [currentIndexShared, translateY, opacity],
+    ),
   };
 }

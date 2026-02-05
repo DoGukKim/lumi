@@ -34,10 +34,19 @@ export function useVerseData() {
 
   // 6. Gestures & Animation
   // Use custom gesture hook with initial index from store
-  const { gesture, animatedStyle, displayedIndex } = useVerseGestures(
+  const { gesture, animatedStyle, displayedIndex, resetIndex } = useVerseGestures(
     verseList.verses,
     lastViewedIndex,
   );
+
+  // Extract category ID for dependency array
+  const categoryId =
+    categoryState.categorySelection.type === 'category' ? categoryState.categorySelection.id : null;
+
+  // Reset index when category changes
+  useEffect(() => {
+    resetIndex(0);
+  }, [categoryState.categorySelection.type, categoryId, resetIndex]);
 
   // 7. Effects
   // Fetch more verses when approaching the end

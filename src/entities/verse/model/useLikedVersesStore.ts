@@ -12,16 +12,17 @@ interface LikedVersesState {
 
 export const useLikedVersesStore = create<LikedVersesState>()(
   persist(
-    (set, get) => ({
+    (set) => ({
       likedVerses: [],
       toggleLike: (verse: CategoryVerse) => {
-        const { likedVerses } = get();
-        const existingIndex = likedVerses.findIndex((v) => v.id === verse.id);
-        if (existingIndex !== -1) {
-          set({ likedVerses: likedVerses.filter((v) => v.id !== verse.id) });
-        } else {
-          set({ likedVerses: [verse, ...likedVerses] });
-        }
+        set((state) => {
+          const isLiked = state.likedVerses.some((v) => v.id === verse.id);
+          if (isLiked) {
+            return { likedVerses: state.likedVerses.filter((v) => v.id !== verse.id) };
+          } else {
+            return { likedVerses: [...state.likedVerses, verse] };
+          }
+        });
       },
       clearLikedVerses: () => {
         set({ likedVerses: [] });
