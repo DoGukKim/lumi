@@ -1,90 +1,74 @@
-import { Ionicons } from '@expo/vector-icons';
 import React from 'react';
-import { StyleSheet, View } from 'react-native';
-import { TouchableOpacity } from 'react-native-gesture-handler';
-import Animated, { useAnimatedStyle, useSharedValue, withSpring } from 'react-native-reanimated';
+import { Pressable, StyleSheet } from 'react-native';
+import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 
-import { AppText, useSemanticColor } from '@/shared';
+import { AppText, Asset, frameShape, semantics, useHaptic, useSemanticColor } from '@/shared';
 
 import type { Category } from '../model/types';
 
-/** 카테고리 카드 통일 radius 값 */
-const CARD_BORDER_RADIUS = 16;
-
-/** 터치 시 스케일 애니메이션 값 */
 const PRESS_SCALE = 0.96;
 
 interface CategoryCardProps {
-  /** 카테고리 데이터 */
   category: Category;
-  /** 선택 여부 */
-  isSelected?: boolean;
-  /** 카드 클릭 핸들러 */
-  onPress?: (category: Category) => void;
+  isSelected: boolean;
+  onPress: (category: Category) => void;
 }
 
-/**
- * 벤토 그리드 스타일의 카테고리 카드 컴포넌트
- * 터치 시 스케일 애니메이션으로 피드백 제공
- */
 export function CategoryCard({ category, isSelected = false, onPress }: CategoryCardProps) {
+  const triggerHaptic = useHaptic();
   const colors = useSemanticColor();
   const scale = useSharedValue(1);
 
   function handlePressIn() {
-    scale.value = withSpring(PRESS_SCALE, {
-      damping: 15,
-      stiffness: 300,
-    });
+    triggerHaptic('light');
+    scale.value = withTiming(PRESS_SCALE, { duration: 100 });
   }
 
   function handlePressOut() {
-    scale.value = withSpring(1, {
-      damping: 15,
-      stiffness: 300,
-    });
+    scale.value = withTiming(1, { duration: 100 });
   }
 
   function handlePress() {
-    onPress?.(category);
+    onPress(category);
   }
 
-  const animatedCardStyle = useAnimatedStyle(() => ({
+  const animatedStyle = useAnimatedStyle(() => ({
     transform: [{ scale: scale.value }],
   }));
 
   return (
-    <Animated.View style={[styles.cardWrapper, animatedCardStyle]}>
-      <TouchableOpacity
+    <Animated.View style={[styles.cardWrapper, animatedStyle]}>
+      <Pressable
         style={[
           styles.card,
           { backgroundColor: colors.bg.surface },
-          isSelected && [styles.cardSelected, { borderColor: colors.primary.main }],
+          isSelected && [{ borderColor: colors.primary.main }],
         ]}
         onPressIn={handlePressIn}
         onPressOut={handlePressOut}
         onPress={handlePress}
-        activeOpacity={1}
         accessibilityRole="button"
         accessibilityLabel={`${category.name} 카테고리`}
         accessibilityState={{ selected: isSelected }}
       >
-        {/* 카테고리 이름 (좌상단) */}
         <AppText
-          typography="label"
-          style={[styles.categoryName, { color: colors.text.primary }]}
-          numberOfLines={2}
+          typography="bodyBold"
+          style={{ color: colors.text.primary }}
+          allowFontScaling={false}
         >
           {category.name}
         </AppText>
 
-        {/* 선택 표시 아이콘 (우상단) */}
         {isSelected && (
-          <View style={[styles.selectedBadge, { backgroundColor: colors.primary.main }]}>
-            <Ionicons name="checkmark" size={14} color={colors.primary.onPrimary} />
-          </View>
+          <Asset.Icon
+            name="checkmark"
+            frameShape={frameShape.CircleXSmall}
+            backgroundColor={colors.primary.main}
+            color={colors.primary.onPrimary}
+            style={styles.selectedBadge}
+          />
         )}
-      </TouchableOpacity>
+      </Pressable>
     </Animated.View>
   );
 }
@@ -94,27 +78,17 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   card: {
-    flex: 1,
     minHeight: 100,
-    padding: 14,
-    borderRadius: CARD_BORDER_RADIUS,
+    maxHeight: 100,
+    paddingHorizontal: 16,
+    paddingVertical: 14,
+    borderRadius: semantics.radius['2xl'],
     borderWidth: 2,
     borderColor: 'transparent',
   },
-  cardSelected: {
-    borderWidth: 2,
-  },
-  categoryName: {
-    fontWeight: '600',
-  },
   selectedBadge: {
     position: 'absolute',
-    top: 10,
-    right: 10,
-    width: 22,
-    height: 22,
-    borderRadius: 11,
-    justifyContent: 'center',
-    alignItems: 'center',
+    top: 16,
+    right: 14,
   },
 });

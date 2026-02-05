@@ -1,5 +1,5 @@
 import React from 'react';
-import { Pressable, View } from 'react-native';
+import { Pressable } from 'react-native';
 
 import { useSemanticColor } from '@/shared/hooks';
 import { AppText, Asset } from '@/shared/ui';
@@ -26,7 +26,6 @@ export function DefaultCategoryCard({
 
   const isAllType = type === 'all';
   const label = isAllType ? '모든 주제' : '마음에 새긴 말씀';
-  const emoji = isAllType ? '✨' : '❤️';
   const accessibilityLabel = isAllType ? '모든 주제 카테고리' : '마음에 새긴 말씀 카테고리';
 
   return (
@@ -60,10 +59,6 @@ export function DefaultCategoryCard({
           style={styles.selectedBadge}
         />
       )}
-
-      <View style={styles.defaultCategoryIcon}>
-        <AppText style={styles.iconEmoji}>{emoji}</AppText>
-      </View>
     </Pressable>
   );
 }

@@ -3,7 +3,7 @@ import React, { useCallback, useMemo } from 'react';
 import { FlatList, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { Category, CategoryCard, useCategories } from '@/entities/category';
+import { Category, CategoryCard, categoryQueries } from '@/entities/category';
 import { useLikedVersesStore } from '@/entities/verse';
 import { AppText } from '@/shared';
 import { useSemanticColor } from '@/shared/hooks';
@@ -16,7 +16,7 @@ export function CategorySelectionScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const colors = useSemanticColor();
-  const { data: categories } = useCategories();
+  const { data: categories } = categoryQueries.useCategories();
 
   // State from hook
   const {

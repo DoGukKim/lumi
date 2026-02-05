@@ -1,16 +1,24 @@
-import { queryOptions } from '@tanstack/react-query';
+import { useSuspenseQuery, UseSuspenseQueryOptions } from '@tanstack/react-query';
 
+import { Category } from '../model/types';
 import { fetchCategories } from './fetchCategories';
 import { categoryKeys } from './queryKeys';
 
-function list() {
-  return queryOptions({
+type UseCategoriesOptions = Omit<
+  UseSuspenseQueryOptions<Category[], Error, Category[], ReturnType<typeof categoryKeys.list>>,
+  'queryKey' | 'queryFn' | 'staleTime' | 'gcTime'
+>;
+
+export function useCategories(options?: UseCategoriesOptions) {
+  return useSuspenseQuery({
     queryKey: categoryKeys.list(),
     queryFn: fetchCategories,
-    staleTime: 1000 * 60 * 60, // 1 hour - categories rarely change
+    staleTime: Infinity,
+    gcTime: Infinity,
+    ...options,
   });
 }
 
 export const categoryQueries = {
-  list,
+  useCategories,
 };

@@ -13,7 +13,7 @@ export {
 } from './config';
 
 // Hooks
-export { useColorScheme, useResponsiveTypography, useSemanticColor } from './hooks';
+export { useColorScheme, useHaptic, useResponsiveTypography, useSemanticColor } from './hooks';
 
 // Lib
 export { AppError, ExpoSecureStoreAdapter } from './lib';
@@ -29,6 +29,7 @@ export {
   createBottomSheetHandleWithTitle,
   ErrorBoundary,
   ExternalLink,
+  frameShape,
   IconSymbol,
 } from './ui';
 

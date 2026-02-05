@@ -79,12 +79,12 @@ export function VerseScreen() {
         ) : (
           <EmptyVerseList
             message={
-              categorySelection.type === 'liked'
+              categorySelection === 'liked'
                 ? '아직 저장된 말씀이 없어요'
                 : '말씀을 찾을 수 없습니다'
             }
             subMessage={
-              categorySelection.type === 'liked'
+              categorySelection === 'liked'
                 ? '마음에 드는 구절의 하트 버튼을 눌러보세요'
                 : '다른 주제를 선택해보세요'
             }

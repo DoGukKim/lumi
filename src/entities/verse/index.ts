@@ -1,9 +1,9 @@
-export { fetchCategoryVerseContents, PAGE_SIZE } from './api';
+export { fetchCategoryVerseContents, PAGE_SIZE, useCategoryVerses, verseQueries } from './api';
 export {
   type CategoryVerse,
-  useCategoryVerseContents,
+  useCategorySettingStore,
   useLikedVerses,
   useLikedVersesStore,
-  useVerseSettingsStore,
+  useVersesViewStore,
 } from './model';
 export { EmptyVerseList, VerseCard } from './ui';

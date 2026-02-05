@@ -1,15 +1,11 @@
 import { useEffect } from 'react';
-import { useShallow } from 'zustand/react/shallow';
 
-import { useCategories } from '@/entities/category';
-import { useLikedVersesStore, useVerseSettingsStore } from '@/entities/verse';
+import { categoryQueries } from '@/entities/category';
+import { useLikedVersesStore, useVersesViewStore } from '@/entities/verse';
 import { useVerseGestures } from '@/features/verse-swipe';
 
 import { useVerseCategoryState } from './useVerseCategoryState';
 import { useVerseList } from './useVerseList';
-
-// Re-export type for compatibility
-export type { CategorySelection } from './useVerseCategoryState';
 
 export function useVerseData() {
   // 1. Category State Management
@@ -18,16 +14,11 @@ export function useVerseData() {
   // 2. Data Fetching & List Management
   const verseList = useVerseList(categoryState.categorySelection);
 
-  // 3. User Settings (View Index persistence)
-  const { lastViewedIndex, setLastViewedIndex } = useVerseSettingsStore(
-    useShallow((state) => ({
-      lastViewedIndex: state.lastViewedIndex,
-      setLastViewedIndex: state.setLastViewedIndex,
-    })),
-  );
+  // 3. View State (View Index persistence)
+  const { lastViewedIndex, setLastViewedIndex } = useVersesViewStore();
 
   // 4. Categories Data (for Bottom Sheet)
-  const { data: categories } = useCategories();
+  const { data: categories } = categoryQueries.useCategories();
 
   // 5. Liked Verses Actions
   const clearLikedVerses = useLikedVersesStore((state) => state.clearLikedVerses);
@@ -39,14 +30,10 @@ export function useVerseData() {
     lastViewedIndex,
   );
 
-  // Extract category ID for dependency array
-  const categoryId =
-    categoryState.categorySelection.type === 'category' ? categoryState.categorySelection.id : null;
-
   // Reset index when category changes
   useEffect(() => {
     resetIndex(0);
-  }, [categoryState.categorySelection.type, categoryId, resetIndex]);
+  }, [categoryState.categorySelection, resetIndex]);
 
   // 7. Effects
   // Fetch more verses when approaching the end

@@ -1,4 +1,4 @@
+export { useCategorySettingStore } from '../../category/model/useCategorySettingStore';
 export { type CategoryVerse } from './types';
-export { useCategoryVerseContents } from './useCategoryVerseContents';
 export { useLikedVerses, useLikedVersesStore } from './useLikedVersesStore';
-export { useVerseSettingsStore } from './useVerseSettingsStore';
+export { useVersesViewStore } from './useVersesViewStore';

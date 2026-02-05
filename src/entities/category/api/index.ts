@@ -1,1 +1,1 @@
-export { fetchCategories } from './fetchCategories';
+export { categoryQueries } from './queries';

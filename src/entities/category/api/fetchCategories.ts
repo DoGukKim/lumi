@@ -1,4 +1,4 @@
-import { supabase } from '@/shared/api';
+import { AppError, supabase } from '@/shared';
 
 import { Category } from '../model/types';
 
@@ -9,7 +9,7 @@ export async function fetchCategories(): Promise<Category[]> {
     .order('sort_order', { ascending: true });
 
   if (error) {
-    throw new Error(error.message);
+    throw new AppError(error.message);
   }
 
   return data ?? [];
