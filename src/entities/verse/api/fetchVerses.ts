@@ -3,16 +3,24 @@ import { AppError } from '@/shared/lib/errors';
 
 import { CategoryVerse } from '../model/types';
 
-export const PAGE_SIZE = 300;
+export const PAGE_SIZE = 50;
+
+export interface PageParam {
+  pageIndex: number;
+  seed: string;
+}
 
 export async function fetchCategoryVerseContents(
   categoryId: number | null,
-  pageParam: number,
+  pageParam: PageParam,
 ): Promise<CategoryVerse[]> {
-  // Call RPC function for server-side random ordering
-  const { data, error } = await supabase.rpc('get_random_category_verses', {
+  const offset = pageParam.pageIndex * PAGE_SIZE;
+
+  const { data, error } = await supabase.rpc('get_category_verses_random_paginated', {
     p_category_id: categoryId ?? null,
     p_limit: PAGE_SIZE,
+    p_offset: offset,
+    p_seed: pageParam.seed,
   });
 
   if (error) {

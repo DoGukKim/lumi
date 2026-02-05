@@ -1,1 +1,1 @@
-export { useVerseGestures } from './lib/useVerseGestures';
+export { useVerseGestures } from './lib';

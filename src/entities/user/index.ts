@@ -1,2 +1,1 @@
-export { type AuthState, type User } from './model/types';
-export { useAuthStore } from './model/useAuthStore';
+export { type AuthState, useAuthStore, type User } from './model';

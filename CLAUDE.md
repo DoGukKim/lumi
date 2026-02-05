@@ -114,14 +114,21 @@ FSD 레이어별 path alias (tsconfig.json):
 
 ### Data Fetching
 
-Supabase RPC functions with infinite query pagination:
+Use `queries.ts` in API slice for strict type definition and separation of concerns:
 
 ```typescript
-// Example: src/entities/verse/model/useThemeVerseContents.ts
-const { data } = useInfiniteQuery({
-  queryKey: ['themeVerseContents', themeId],
-  queryFn: () => supabase.rpc('get_random_theme_verses', { ... }),
-});
+// src/entities/verse/api/queries.ts
+export const verseQueries = {
+  list: (categoryId: number | null) =>
+    infiniteQueryOptions({
+      queryKey: verseKeys.list(categoryId),
+      queryFn: ({ pageParam }) => fetchCategoryVerseContents(categoryId, pageParam),
+      // ... options
+    }),
+};
+
+// src/entities/verse/model/useVerseList.ts
+const { data } = useInfiniteQuery(verseQueries.list(categoryId));
 ```
 
 ### Animations

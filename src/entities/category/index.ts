@@ -1,4 +1,3 @@
-export { fetchCategories } from './api/fetchCategories';
-export { type Category } from './model/types';
-export { useCategories } from './model/useCategories';
+export { fetchCategories } from './api';
+export { type Category, useCategories } from './model';
 export { CategoryCard } from './ui';

@@ -43,6 +43,16 @@ The project follows FSD architecture with unidirectional dependency rules:
 
 - **Strict TypeScript**: No `any`. Use proper types.
 
+- **Explicit Exports for Tree-shaking**: Avoid wildcard exports (`export *`). Always use Named Exports to ensure efficient tree-shaking.
+
+  ```tsx
+  // GOOD
+  export { MyComponent } from './MyComponent';
+
+  // BAD
+  export * from './MyComponent';
+  ```
+
 ### 2. Theming & Styling
 
 - **Design Tokens**:
@@ -69,13 +79,16 @@ The project follows FSD architecture with unidirectional dependency rules:
 ### 3. State Management
 
 - **Zustand**: For client-only global state (settings, auth session).
-- **React Query**: For all server data fetching. Use `offlineFirst` usage.
+- **React Query**: For all server data fetching.
+  - Use `offlineFirst` usage.
+  - Define Query Options in `api/queries.ts` (using `queryOptions` / `infiniteQueryOptions`).
+  - Use function declarations for query factories to ensure type safety.
 
 ### 4. File Structure
 
 - Place UI components in `ui/` folder within the slice.
 - Place hooks in `model/` (business logic) or `lib/` (utils) within the slice.
-- Place API calls in `api/` within the slice.
+- Place API calls (fetchers) and Query Options (`queries.ts`) in `api/` within the slice.
 
 ### 5. Workflow Protocols
 
