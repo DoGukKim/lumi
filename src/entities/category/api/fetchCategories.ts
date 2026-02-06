@@ -1,6 +1,6 @@
 import { AppError, supabase } from '@/shared';
 
-import { Category } from '../model/types';
+import { Category } from '../model';
 
 export async function fetchCategories(): Promise<Category[]> {
   const { data, error } = await supabase

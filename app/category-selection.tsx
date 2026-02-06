@@ -1,3 +1,3 @@
-import { CategorySelectionScreen } from '@/pages/verse/ui/CategorySelectionScreen';
+import { CategorySelectionScreen } from '@/pages/category-selection';
 
 export default CategorySelectionScreen;

@@ -1,12 +1,9 @@
 import { useRouter } from 'expo-router';
 import React, { useRef } from 'react';
 import { Pressable } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useSemanticColor } from '@/shared/hooks';
 import { Asset } from '@/shared/ui';
-
-import { styles } from './VerseScreen.styles';
 
 interface VerseScreenHeaderProps {
   onClearLikedVerses: () => void;
@@ -16,7 +13,6 @@ interface VerseScreenHeaderProps {
  * VerseScreen 상단 헤더 버튼들 (Profile, Test, Trash)
  */
 export function VerseScreenHeader({ onClearLikedVerses }: VerseScreenHeaderProps) {
-  const insets = useSafeAreaInsets();
   const router = useRouter();
   const colors = useSemanticColor();
   const lastNavTimeRef = useRef(0);
@@ -25,7 +21,7 @@ export function VerseScreenHeader({ onClearLikedVerses }: VerseScreenHeaderProps
     <>
       {/* Profile Button */}
       <Pressable
-        style={[styles.profileButton, { top: insets.top + 10 }]}
+        // style={[styles.profileButton, { top: insets.top + 10 }]}
         onPress={() => {
           const now = Date.now();
           if (now - lastNavTimeRef.current < 500) return;
@@ -44,7 +40,7 @@ export function VerseScreenHeader({ onClearLikedVerses }: VerseScreenHeaderProps
       {/* Dev Test Button */}
       {__DEV__ && (
         <Pressable
-          style={[styles.testButton, { top: insets.top + 10 }]}
+          // style={[styles.testButton, { top: insets.top + 10 }]}
           onPress={() => router.push('/test')}
           hitSlop={10}
         >
@@ -58,7 +54,7 @@ export function VerseScreenHeader({ onClearLikedVerses }: VerseScreenHeaderProps
 
       {/* Temp Batch Delete Button */}
       <Pressable
-        style={[styles.trashButton, { top: insets.top + 60 }]}
+        // style={[styles.trashButton, { top: insets.top + 60 }]}
         onPress={onClearLikedVerses}
         hitSlop={10}
       >

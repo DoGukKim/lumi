@@ -2,25 +2,21 @@ import React from 'react';
 import { Pressable, StyleSheet } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 
-import { AppText, Asset, frameShape, semantics, useHaptic, useSemanticColor } from '@/shared';
-
-import type { Category } from '../model/types';
+import { AppText, Asset, frameShape, semantics, useSemanticColor } from '@/shared';
 
 const PRESS_SCALE = 0.96;
 
 interface CategoryCardProps {
-  category: Category;
+  name: string;
   isSelected: boolean;
-  onPress: (category: Category) => void;
+  onPress: () => void;
 }
 
-export function CategoryCard({ category, isSelected = false, onPress }: CategoryCardProps) {
-  const triggerHaptic = useHaptic();
+export function CategoryCard({ name, isSelected, onPress }: CategoryCardProps) {
   const colors = useSemanticColor();
   const scale = useSharedValue(1);
 
   function handlePressIn() {
-    triggerHaptic('light');
     scale.value = withTiming(PRESS_SCALE, { duration: 100 });
   }
 
@@ -28,27 +24,25 @@ export function CategoryCard({ category, isSelected = false, onPress }: Category
     scale.value = withTiming(1, { duration: 100 });
   }
 
-  function handlePress() {
-    onPress(category);
-  }
-
   const animatedStyle = useAnimatedStyle(() => ({
     transform: [{ scale: scale.value }],
   }));
 
   return (
-    <Animated.View style={[styles.cardWrapper, animatedStyle]}>
+    <Animated.View style={[styles.container, animatedStyle]}>
       <Pressable
         style={[
           styles.card,
-          { backgroundColor: colors.bg.surface },
-          isSelected && [{ borderColor: colors.primary.main }],
+          {
+            backgroundColor: colors.bg.surface,
+            borderColor: isSelected ? colors.primary.main : 'transparent',
+          },
         ]}
         onPressIn={handlePressIn}
         onPressOut={handlePressOut}
-        onPress={handlePress}
+        onPress={onPress}
         accessibilityRole="button"
-        accessibilityLabel={`${category.name} 카테고리`}
+        accessibilityLabel={`${name} 카테고리`}
         accessibilityState={{ selected: isSelected }}
       >
         <AppText
@@ -56,7 +50,7 @@ export function CategoryCard({ category, isSelected = false, onPress }: Category
           style={{ color: colors.text.primary }}
           allowFontScaling={false}
         >
-          {category.name}
+          {name}
         </AppText>
 
         {isSelected && (
@@ -74,21 +68,20 @@ export function CategoryCard({ category, isSelected = false, onPress }: Category
 }
 
 const styles = StyleSheet.create({
-  cardWrapper: {
+  container: {
     flex: 1,
   },
   card: {
     minHeight: 100,
     maxHeight: 100,
     paddingHorizontal: 16,
-    paddingVertical: 14,
+    paddingVertical: 12,
     borderRadius: semantics.radius['2xl'],
     borderWidth: 2,
-    borderColor: 'transparent',
   },
   selectedBadge: {
     position: 'absolute',
-    top: 16,
+    top: 14,
     right: 14,
   },
 });

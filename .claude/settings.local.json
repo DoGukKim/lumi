@@ -16,7 +16,8 @@
       "WebSearch",
       "Bash(find:*)",
       "WebFetch(domain:www.radix-ui.com)",
-      "WebFetch(domain:www.interaction-design.org)"
+      "WebFetch(domain:www.interaction-design.org)",
+      "Bash(npx eslint:*)"
     ]
   },
   "enableAllProjectMcpServers": true,
