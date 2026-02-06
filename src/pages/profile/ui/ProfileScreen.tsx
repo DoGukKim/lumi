@@ -127,6 +127,18 @@ export function ProfileScreen() {
           <ProfileMenuItem icon="shield.fill" label="개인정보 처리방침" />
           <ProfileMenuItem icon="doc.text.fill" label="이용 약관" isLast />
         </ProfileMenuGroup>
+
+        {/* Group 3: Debug (Dev Only) */}
+        {__DEV__ && (
+          <ProfileMenuGroup header="개발자 도구">
+            <ProfileMenuItem
+              icon="folder.fill"
+              label="저장소 탐색기"
+              onPress={() => router.push('/storage-explorer')}
+              isLast
+            />
+          </ProfileMenuGroup>
+        )}
       </ScrollView>
     </View>
   );

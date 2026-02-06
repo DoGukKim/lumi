@@ -6,7 +6,6 @@ import { StatusBar } from 'expo-status-bar';
 import { useEffect } from 'react';
 
 import { AppProviders } from '@/app-layer';
-import { usePushNotifications } from '@/features/notification';
 import { useThemeStore } from '@/features/theme';
 import { useWidgetSync } from '@/shared/hooks/use-widget-sync';
 
@@ -17,7 +16,6 @@ export const unstable_settings = {
 };
 
 function DefaultLayout() {
-  const { expoPushToken } = usePushNotifications();
   const { updateWidgetText } = useWidgetSync();
   const { _hasHydrated } = useThemeStore();
 
@@ -31,10 +29,14 @@ function DefaultLayout() {
     }
   }, [_hasHydrated]);
 
-  // 개발 중 토큰 확인용 (프로덕션에서는 제거)
-  if (__DEV__ && expoPushToken) {
-    console.log('Push Token:', expoPushToken);
-  }
+  useEffect(() => {
+    const timeout = setTimeout(() => {
+      console.warn('Hydration took too long, forcing splash hide.');
+      SplashScreen.hideAsync();
+    }, 3000);
+
+    return () => clearTimeout(timeout);
+  }, []);
 
   return (
     <>
@@ -45,8 +47,6 @@ function DefaultLayout() {
           name="category-selection"
           options={{
             presentation: 'modal',
-            headerTransparent: true,
-            headerTitle: '',
           }}
         />
       </Stack>

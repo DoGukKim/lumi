@@ -8,7 +8,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { EmptyVerseList, VerseCard } from '@/entities/verse';
 import { ThemeToggle } from '@/features/theme';
 import { useSemanticColor } from '@/shared/hooks';
-import { Asset } from '@/shared/ui';
+import { AppText, Asset } from '@/shared/ui';
 
 import { useVerseData } from '../model';
 import { VerseLoadingView } from './VerseLoadingView';
@@ -89,6 +89,24 @@ export function VerseScreen() {
         )}
 
         <ThemeToggle />
+
+        {/* Debug Button (Dev Only) */}
+        {__DEV__ && (
+          <Pressable
+            style={{
+              position: 'absolute',
+              top: 50,
+              left: 20,
+              backgroundColor: 'rgba(0,0,0,0.5)',
+              padding: 8,
+              borderRadius: 8,
+              zIndex: 100,
+            }}
+            onPress={() => router.push('/storage-explorer')}
+          >
+            <AppText style={{ color: 'white', fontSize: 10 }}>DEV: Storage</AppText>
+          </Pressable>
+        )}
 
         <Pressable style={styles.fabButton} onPress={() => router.push('/category-selection')}>
           <Asset.Icon

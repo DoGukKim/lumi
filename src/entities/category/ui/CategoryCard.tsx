@@ -74,8 +74,8 @@ const styles = StyleSheet.create({
   card: {
     minHeight: 100,
     maxHeight: 100,
-    paddingHorizontal: 16,
-    paddingVertical: 12,
+    paddingHorizontal: 14,
+    paddingVertical: 11,
     borderRadius: semantics.radius['2xl'],
     borderWidth: 2,
   },

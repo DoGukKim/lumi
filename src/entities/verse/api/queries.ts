@@ -33,7 +33,6 @@ export function useCategoryVerses(categoryId: number | null, options?: UseCatego
     },
     staleTime: 0,
     gcTime: 0,
-    meta: { persist: false },
     placeholderData: keepPreviousData,
     ...options,
   });

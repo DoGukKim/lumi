@@ -29,12 +29,12 @@ export function CategoryList() {
         { paddingTop: insets.top, paddingBottom: insets.bottom, backgroundColor: colors.bg.base },
       ]}
     >
-      {LOCAL_CATEGORIES.map((cat) => (
-        <View key={cat.selection} style={styles.cardWrapper}>
+      {LOCAL_CATEGORIES.map((category) => (
+        <View key={category.selection} style={styles.cardWrapper}>
           <CategoryCard
-            name={cat.name}
-            isSelected={categorySelection === cat.selection}
-            onPress={() => setCategorySelection(cat.selection)}
+            name={category.name}
+            isSelected={categorySelection === category.selection}
+            onPress={() => setCategorySelection(category.selection)}
           />
         </View>
       ))}
