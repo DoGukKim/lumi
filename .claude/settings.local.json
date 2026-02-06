@@ -17,7 +17,13 @@
       "Bash(find:*)",
       "WebFetch(domain:www.radix-ui.com)",
       "WebFetch(domain:www.interaction-design.org)",
-      "Bash(npx eslint:*)"
+      "Bash(npx eslint:*)",
+      "Bash(git -C /c/Users/Admin/Documents/dev/lume/frontend diff src/entities/verse/api/queries.ts)",
+      "Bash(git -C /c/Users/Admin/Documents/dev/lume/frontend diff src/pages/category-selection/ui/CategoryList.tsx)",
+      "Bash(git -C /c/Users/Admin/Documents/dev/lume/frontend log --oneline -10)",
+      "Bash(git -C /c/Users/Admin/Documents/dev/lume/frontend diff src/entities/category/ui/CategoryCard.tsx)",
+      "Bash(git -C /c/Users/Admin/Documents/dev/lume/frontend diff src/pages/category-selection/ui/CategorySelectionScreen.tsx)",
+      "Bash(git -C /c/Users/Admin/Documents/dev/lume/frontend diff app/_layout.tsx)"
     ]
   },
   "enableAllProjectMcpServers": true,

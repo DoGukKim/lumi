@@ -75,7 +75,7 @@ const styles = StyleSheet.create({
     minHeight: 100,
     maxHeight: 100,
     paddingHorizontal: 14,
-    paddingVertical: 11,
+    paddingVertical: 12,
     borderRadius: semantics.radius['2xl'],
     borderWidth: 2,
   },

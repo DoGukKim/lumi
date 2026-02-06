@@ -1,19 +1,19 @@
-import { useCallback, useMemo } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
+import { useCallback, useEffect, useMemo, useRef } from 'react';
 
 import { CategorySelection } from '@/entities/category';
-import { CategoryVerse, useCategoryVerses, useLikedVerses } from '@/entities/verse';
-
-export const FALLBACK_VERSE: CategoryVerse = {
-  id: 0,
-  content: '두려워 말라 내가 너와 함께 함이니라',
-  book_name: '이사야',
-  chapter: 41,
-  verse: 10,
-  category_ids: [1],
-  book_id: 23,
-};
+import { useCategoryVerses, useLikedVerses, verseKeys } from '@/entities/verse';
 
 export function useVerseList(categorySelection: CategorySelection) {
+  const queryClient = useQueryClient();
+
+  // liked 모드 진입 시 'all' 쿼리 캐시 리셋 → 복귀 시 새 랜덤 시드로 refetch
+  useEffect(() => {
+    if (categorySelection === 'liked') {
+      queryClient.removeQueries({ queryKey: verseKeys.list(null) });
+    }
+  }, [categorySelection, queryClient]);
+
   // 좋아요한 구절 목록
   const likedVerses = useLikedVerses();
 
@@ -24,8 +24,8 @@ export function useVerseList(categorySelection: CategorySelection) {
     return null; // liked일 경우 API 호출 안 함
   }, [categorySelection]);
 
-  // API로 구절 가져오기 (liked가 아닐 때만 사용)
-  const query = useCategoryVerses(categorySelection !== 'liked' ? apiCategoryId : null, {
+  // API로 구절 가져오기
+  const query = useCategoryVerses(apiCategoryId, {
     enabled: categorySelection !== 'liked',
   });
 
@@ -33,15 +33,35 @@ export function useVerseList(categorySelection: CategorySelection) {
     return query.data?.pages.flat() ?? [];
   }, [query.data]);
 
-  const fetchMoreIfNeeded = useCallback(
-    (currentIndex: number) => {
-      const threshold = allVerses.length - 5;
-      if (currentIndex >= threshold && query.hasNextPage && !query.isFetchingNextPage) {
-        query.fetchNextPage();
-      }
-    },
-    [allVerses.length, query],
-  );
+  const { hasNextPage, isFetchingNextPage, fetchNextPage } = query;
+
+  // Ref pattern to decouple fetchMore callback from changing dependencies
+  // This prevents the 'fetchMore' function reference from changing on every new verse
+  const fetchStateRef = useRef({
+    totalCount: allVerses.length,
+    hasNextPage,
+    isFetchingNextPage,
+    fetchNextPage,
+  });
+
+  // Update logic ref on every render
+  useEffect(() => {
+    fetchStateRef.current = {
+      totalCount: allVerses.length,
+      hasNextPage,
+      isFetchingNextPage,
+      fetchNextPage,
+    };
+  });
+
+  const fetchMoreIfNeeded = useCallback((currentIndex: number) => {
+    const { totalCount, hasNextPage, isFetchingNextPage, fetchNextPage } = fetchStateRef.current;
+    const threshold = totalCount - 5;
+
+    if (currentIndex >= threshold && hasNextPage && !isFetchingNextPage) {
+      fetchNextPage();
+    }
+  }, []);
 
   // 로딩 상태 (처음 데이터가 아예 없을 때만 풀스크린 로딩)
   const isInitialLoading =
@@ -54,10 +74,7 @@ export function useVerseList(categorySelection: CategorySelection) {
       return likedVerses;
     }
     // 모든 주제 또는 특정 카테고리: API에서 가져오기
-    if (allVerses && allVerses.length > 0) {
-      return allVerses;
-    }
-    return [FALLBACK_VERSE];
+    return allVerses;
   }, [categorySelection, likedVerses, allVerses]);
 
   return {

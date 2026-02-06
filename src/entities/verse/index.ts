@@ -1,4 +1,10 @@
-export { fetchCategoryVerseContents, PAGE_SIZE, useCategoryVerses, verseQueries } from './api';
+export {
+  fetchCategoryVerseContents,
+  PAGE_SIZE,
+  useCategoryVerses,
+  verseKeys,
+  verseQueries,
+} from './api';
 export {
   type CategoryVerse,
   useCategorySettingStore,

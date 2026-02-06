@@ -1,18 +1,18 @@
 import { Stack, useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
-import React from 'react';
+import React, { useEffect } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
 import { GestureDetector } from 'react-native-gesture-handler';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { EmptyVerseList, VerseCard } from '@/entities/verse';
 import { ThemeToggle } from '@/features/theme';
+import { useVerseGestures } from '@/features/verse-swipe';
 import { useSemanticColor } from '@/shared/hooks';
 import { AppText, Asset } from '@/shared/ui';
 
 import { useVerseData } from '../model';
 import { VerseLoadingView } from './VerseLoadingView';
-import { VerseScreenHeader } from './VerseScreenHeader';
 
 export function VerseScreen() {
   const router = useRouter();
@@ -23,20 +23,42 @@ export function VerseScreen() {
     // Data
     verses,
     currentVerse,
-    formattedReference,
     categorySelection,
+    lastViewedIndex,
     // Loading states
     isInitialLoading,
     isApiFetching,
-    // Gesture
-    gesture,
-    animatedStyle,
-    // Handlers
-    clearLikedVerses,
+    // Actions
+    fetchMore,
+    saveLastViewedIndex,
   } = useVerseData();
+
+  // Gesture & Animation
+  const { gesture, animatedStyle, displayedIndex, resetIndex } = useVerseGestures(
+    verses,
+    lastViewedIndex,
+  );
+
+  // Reset index when category changes
+  useEffect(() => {
+    resetIndex(0);
+  }, [categorySelection, resetIndex]);
+
+  // Handle index changes (Fetch more & Persistence)
+  useEffect(() => {
+    if (verses.length > 0) {
+      fetchMore(displayedIndex);
+      saveLastViewedIndex(displayedIndex);
+    }
+  }, [displayedIndex, verses.length, fetchMore, saveLastViewedIndex]);
 
   const backgroundColor = colors.bg.base;
   const textColor = colors.text.primary;
+
+  // Format reference for display
+  const formattedReference = currentVerse
+    ? `${currentVerse.book_name} ${currentVerse.chapter}:${currentVerse.verse}`
+    : '';
 
   if (isInitialLoading) {
     return (
@@ -56,17 +78,23 @@ export function VerseScreen() {
           { backgroundColor, paddingTop: insets.top, paddingBottom: insets.bottom },
         ]}
       >
-        {verses.length > 0 ? (
+        {verses.length > 0 && currentVerse ? (
           <GestureDetector gesture={gesture}>
             <View style={styles.contentContainer}>
-              <View style={[styles.flex1, styles.centered, isApiFetching && { opacity: 0.3 }]}>
+              <View
+                style={[
+                  styles.flex1,
+                  styles.centered,
+                  isApiFetching ? { opacity: 0.3 } : undefined,
+                ]}
+              >
                 <VerseCard
                   verse={currentVerse}
                   formattedReference={formattedReference}
                   animatedStyle={animatedStyle}
                 />
               </View>
-              {isApiFetching && (
+              {!!isApiFetching && (
                 <View style={styles.loadingOverlay}>
                   <ActivityIndicator size="large" color={textColor} />
                 </View>

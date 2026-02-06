@@ -1,3 +1,5 @@
+import { useQueryClient } from '@tanstack/react-query';
+import { router } from 'expo-router';
 import React from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -8,6 +10,7 @@ import {
   type CategorySelection,
   useCategorySettingStore,
 } from '@/entities/category';
+import { verseQueries } from '@/entities/verse';
 import { useSemanticColor } from '@/shared';
 
 const LOCAL_CATEGORIES: { selection: CategorySelection; name: string }[] = [
@@ -20,6 +23,7 @@ export function CategoryList() {
   const { categorySelection, setCategorySelection } = useCategorySettingStore();
   const insets = useSafeAreaInsets();
   const colors = useSemanticColor();
+  const queryClient = useQueryClient();
 
   return (
     <ScrollView
@@ -34,7 +38,14 @@ export function CategoryList() {
           <CategoryCard
             name={category.name}
             isSelected={categorySelection === category.selection}
-            onPress={() => setCategorySelection(category.selection)}
+            onPress={() => {
+              if (category.selection !== 'liked') {
+                const categoryId = category.selection === 'all' ? null : category.selection;
+                verseQueries.prefetchCategoryVerses(queryClient, categoryId);
+              }
+              setCategorySelection(category.selection);
+              router.back();
+            }}
           />
         </View>
       ))}
@@ -44,7 +55,11 @@ export function CategoryList() {
           <CategoryCard
             name={category.name}
             isSelected={categorySelection === category.id}
-            onPress={() => setCategorySelection(category.id)}
+            onPress={() => {
+              verseQueries.prefetchCategoryVerses(queryClient, category.id);
+              setCategorySelection(category.id);
+              router.back();
+            }}
           />
         </View>
       ))}

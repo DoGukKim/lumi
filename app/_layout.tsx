@@ -26,17 +26,16 @@ function DefaultLayout() {
   useEffect(() => {
     if (_hasHydrated) {
       SplashScreen.hideAsync();
+      return;
     }
-  }, [_hasHydrated]);
 
-  useEffect(() => {
     const timeout = setTimeout(() => {
       console.warn('Hydration took too long, forcing splash hide.');
       SplashScreen.hideAsync();
-    }, 3000);
+    }, 4000);
 
     return () => clearTimeout(timeout);
-  }, []);
+  }, [_hasHydrated]);
 
   return (
     <>
@@ -47,6 +46,8 @@ function DefaultLayout() {
           name="category-selection"
           options={{
             presentation: 'modal',
+            headerShown: false,
+            animation: 'slide_from_bottom',
           }}
         />
       </Stack>
