@@ -3,10 +3,12 @@ import 'react-native-reanimated';
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
+import * as SystemUI from 'expo-system-ui';
 import { useEffect } from 'react';
 
 import { AppProviders } from '@/app-layer';
 import { useThemeStore } from '@/features/theme';
+import { useSemanticColor } from '@/shared/hooks';
 import { useWidgetSync } from '@/shared/hooks/use-widget-sync';
 
 SplashScreen.preventAutoHideAsync();
@@ -19,6 +21,8 @@ function DefaultLayout() {
   const { updateWidgetText } = useWidgetSync();
   const { _hasHydrated } = useThemeStore();
 
+  const colors = useSemanticColor();
+
   useEffect(() => {
     updateWidgetText('두려워 말라');
   }, [updateWidgetText]);
@@ -26,20 +30,26 @@ function DefaultLayout() {
   useEffect(() => {
     if (_hasHydrated) {
       SplashScreen.hideAsync();
+      SystemUI.setBackgroundColorAsync(colors.bg.base);
       return;
     }
 
     const timeout = setTimeout(() => {
       console.warn('Hydration took too long, forcing splash hide.');
       SplashScreen.hideAsync();
+      SystemUI.setBackgroundColorAsync(colors.bg.base);
     }, 4000);
 
     return () => clearTimeout(timeout);
-  }, [_hasHydrated]);
+  }, [_hasHydrated, colors.bg.base]);
 
   return (
     <>
-      <Stack>
+      <Stack
+        screenOptions={{
+          contentStyle: { backgroundColor: colors.bg.base },
+        }}
+      >
         <Stack.Screen name="index" options={{ headerShown: false }} />
         <Stack.Screen name="profile" options={{ headerShown: false }} />
         <Stack.Screen
@@ -47,7 +57,6 @@ function DefaultLayout() {
           options={{
             presentation: 'modal',
             headerShown: false,
-            animation: 'slide_from_bottom',
           }}
         />
       </Stack>

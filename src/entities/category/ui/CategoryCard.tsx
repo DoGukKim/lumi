@@ -8,11 +8,12 @@ const PRESS_SCALE = 0.96;
 
 interface CategoryCardProps {
   name: string;
+  description?: string;
   isSelected: boolean;
   onPress: () => void;
 }
 
-export function CategoryCard({ name, isSelected, onPress }: CategoryCardProps) {
+export function CategoryCard({ name, description, isSelected, onPress }: CategoryCardProps) {
   const colors = useSemanticColor();
   const scale = useSharedValue(1);
 
@@ -52,6 +53,16 @@ export function CategoryCard({ name, isSelected, onPress }: CategoryCardProps) {
         >
           {name}
         </AppText>
+
+        {description && (
+          <AppText
+            typography="caption"
+            style={{ color: colors.text.secondary }}
+            allowFontScaling={false}
+          >
+            {description}
+          </AppText>
+        )}
 
         {isSelected && (
           <Asset.Icon

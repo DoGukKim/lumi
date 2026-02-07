@@ -90,94 +90,84 @@ export function VerseScreen() {
     }
   }, [displayedIndex, verses.length, fetchMore, saveLastViewedIndex]);
 
-  if (isInitialLoading) {
-    return (
-      <View style={styles.flex1}>
-        <VerseLoadingView />
-      </View>
-    );
-  }
-
   return (
-    <View style={styles.flex1}>
-      <Animated.View
-        style={[
-          styles.container,
-          animatedBackgroundStyle,
-          { paddingTop: insets.top, paddingBottom: insets.bottom },
-        ]}
-      >
-        {verses.length > 0 && currentVerse ? (
-          <GestureDetector gesture={gesture}>
-            <View style={styles.contentContainer}>
-              <View
-                style={[
-                  styles.flex1,
-                  styles.centered,
-                  isApiFetching ? { opacity: 0.3 } : undefined,
-                ]}
-              >
-                <VerseCard
-                  verse={currentVerse}
-                  formattedReference={formattedReference}
-                  animatedStyle={animatedStyle}
-                  isLiked={isLiked}
-                  onToggleLike={toggleLike}
-                />
-              </View>
-              {!!isApiFetching && (
-                <View style={styles.loadingOverlay}>
-                  <Loading size="large" accessibilityLabel="추가 로딩 중" />
-                </View>
-              )}
+    <Animated.View
+      style={[
+        styles.container,
+        animatedBackgroundStyle,
+        { paddingTop: insets.top, paddingBottom: insets.bottom },
+      ]}
+    >
+      {isInitialLoading ? (
+        <VerseLoadingView />
+      ) : verses.length > 0 && currentVerse ? (
+        <GestureDetector gesture={gesture}>
+          <View style={styles.contentContainer}>
+            <View
+              style={[styles.flex1, styles.centered, isApiFetching ? { opacity: 0.3 } : undefined]}
+            >
+              <VerseCard
+                verse={currentVerse}
+                formattedReference={formattedReference}
+                animatedStyle={animatedStyle}
+                isLiked={isLiked}
+                onToggleLike={toggleLike}
+              />
             </View>
-          </GestureDetector>
-        ) : (
-          <EmptyVerseList
-            message={
-              categorySelection === 'liked'
-                ? '아직 저장된 말씀이 없어요'
-                : '말씀을 찾을 수 없습니다'
-            }
-            subMessage={
-              categorySelection === 'liked'
-                ? '마음에 드는 구절의 하트 버튼을 눌러보세요'
-                : '다른 주제를 선택해보세요'
-            }
-          />
-        )}
+            {!!isApiFetching && (
+              <View style={styles.loadingOverlay}>
+                <Loading size="large" accessibilityLabel="추가 로딩 중" />
+              </View>
+            )}
+          </View>
+        </GestureDetector>
+      ) : (
+        <EmptyVerseList
+          message={
+            categorySelection === 'liked' ? '아직 저장된 말씀이 없어요' : '말씀을 찾을 수 없습니다'
+          }
+          subMessage={
+            categorySelection === 'liked'
+              ? '마음에 드는 구절의 하트 버튼을 눌러보세요'
+              : '다른 주제를 선택해보세요'
+          }
+        />
+      )}
 
-        <ThemeToggle />
-        <VerseHeartOverlay isVisible={showLikeAnimation} onFinish={handleAnimationFinish} />
+      {!isInitialLoading && (
+        <>
+          <ThemeToggle />
+          <VerseHeartOverlay isVisible={showLikeAnimation} onFinish={handleAnimationFinish} />
 
-        {/* Debug Button (Dev Only) */}
-        {__DEV__ && (
-          <Pressable
-            style={{
-              position: 'absolute',
-              top: 50,
-              left: 20,
-              backgroundColor: 'rgba(0,0,0,0.5)',
-              padding: 8,
-              borderRadius: 8,
-              zIndex: 100,
-            }}
-            onPress={() => router.push('/storage-explorer')}
-          >
-            <AppText style={{ color: 'white', fontSize: 10 }}>DEV: Storage</AppText>
+          {/* Debug Button (Dev Only) */}
+          {__DEV__ && (
+            <Pressable
+              style={{
+                position: 'absolute',
+                top: 50,
+                left: 20,
+                backgroundColor: 'rgba(0,0,0,0.5)',
+                padding: 8,
+                borderRadius: 8,
+                zIndex: 100,
+              }}
+              onPress={() => router.push('/storage-explorer')}
+            >
+              <AppText style={{ color: 'white', fontSize: 10 }}>DEV: Storage</AppText>
+            </Pressable>
+          )}
+
+          <Pressable style={styles.fabButton} onPress={() => router.push('/category-selection')}>
+            <Asset.Icon
+              name="grid-outline"
+              frameShape={Asset.frameShape.CircleLarge}
+              backgroundColor={colors.primary.main}
+              color={colors.text.inverse}
+            />
           </Pressable>
-        )}
-
-        <Pressable style={styles.fabButton} onPress={() => router.push('/category-selection')}>
-          <Asset.Icon
-            name="grid-outline"
-            frameShape={Asset.frameShape.CircleLarge}
-            backgroundColor={colors.primary.main}
-            color={colors.text.inverse}
-          />
-        </Pressable>
-      </Animated.View>
-    </View>
+        </>
+      )}
+    </Animated.View>
   );
 }
 

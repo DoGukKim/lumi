@@ -10,7 +10,7 @@ import {
   type CategorySelection,
   useCategorySettingStore,
 } from '@/entities/category';
-import { verseQueries } from '@/entities/verse';
+import { useLikedVerses, verseQueries } from '@/entities/verse';
 import { useSemanticColor } from '@/shared';
 
 const LOCAL_CATEGORIES: { selection: CategorySelection; name: string }[] = [
@@ -24,6 +24,8 @@ export function CategoryList() {
   const insets = useSafeAreaInsets();
   const colors = useSemanticColor();
   const queryClient = useQueryClient();
+  const likedVerses = useLikedVerses();
+  const likedCount = likedVerses.length;
 
   return (
     <ScrollView
@@ -37,6 +39,7 @@ export function CategoryList() {
         <View key={category.selection} style={styles.cardWrapper}>
           <CategoryCard
             name={category.name}
+            description={category.selection === 'liked' ? `${likedCount}개 말씀 저장됨` : undefined}
             isSelected={categorySelection === category.selection}
             onPress={() => {
               if (category.selection !== 'liked') {
