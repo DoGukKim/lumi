@@ -2,11 +2,4 @@
 export { Asset } from './Asset';
 export { Frame } from './Frame';
 export { frameShape, type FrameShapePreset } from './frame-shapes';
-export type {
-  AssetIconProps,
-  AssetImageProps,
-  AssetLottieProps,
-  AssetTextProps,
-  FrameProps,
-  FrameShapeValue,
-} from './types';
+export type { AssetIconProps, AssetLottieProps, FrameProps, FrameShapeValue } from './types';

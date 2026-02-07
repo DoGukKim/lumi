@@ -15,6 +15,16 @@ Lume is a React Native mobile app built with Expo, featuring daily verses with K
 - **Animations:** React Native Reanimated + Gesture Handler
 - **Storage:** AsyncStorage (cache), Expo Secure Store (auth)
 
+## Project Status (2026-02-07)
+
+- **FSD Architecture**: Strict adherence enforced.
+  - **Public API**: All slices/segments MUST have `index.ts`.
+  - **No Wildcard Exports**: `export *` is strictly prohibited for tree-shaking.
+  - **No Deep Imports**: Accessing internal files (e.g., `entities/verse/model/useVerseLikeInteraction`) is prohibited.
+- **Recent Refactoring**:
+  - `shared/ui/button/Button.tsx`: Converted wildcard exports to named exports.
+  - `VerseScreen` & `useVerseLikeInteraction`: Fixed deep import violations.
+
 ## Architecture (FSD - Feature-Sliced Design)
 
 The project follows FSD architecture with unidirectional dependency rules:

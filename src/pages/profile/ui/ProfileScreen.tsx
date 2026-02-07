@@ -1,12 +1,11 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
-import { SymbolViewProps } from 'expo-symbols';
 import React, { ReactNode } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useSemanticColor } from '@/shared/hooks';
-import { AppText, IconSymbol } from '@/shared/ui';
+import { AppText } from '@/shared/ui';
 
 // Profile Menu Item Component
 function ProfileMenuItem({
@@ -16,7 +15,7 @@ function ProfileMenuItem({
   onPress,
   isLast = false,
 }: {
-  icon?: SymbolViewProps['name'];
+  icon?: string;
   label: string;
   value?: string;
   onPress?: () => void;
@@ -36,7 +35,9 @@ function ProfileMenuItem({
         {/* Left Icon (Optional) */}
         {icon && (
           <View style={styles.iconContainer}>
-            <IconSymbol name={icon} size={22} color={colors.text.primary} />
+            <AppText typography="body2" style={{ color: colors.text.primary }}>
+              {icon}
+            </AppText>
           </View>
         )}
 
@@ -58,7 +59,9 @@ function ProfileMenuItem({
               {value}
             </AppText>
           )}
-          <IconSymbol name="chevron.right" size={16} color={colors.text.muted} />
+          <AppText typography="body2" style={{ color: colors.text.muted }}>
+            {'>'}
+          </AppText>
         </View>
       </View>
     </Pressable>

@@ -10,8 +10,12 @@ import Animated, {
 } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { EmptyVerseList, VerseCard, VerseHeartOverlay } from '@/entities/verse';
-import { useVerseLikeInteraction } from '@/entities/verse/model/useVerseLikeInteraction';
+import {
+  EmptyVerseList,
+  useVerseLikeInteraction,
+  VerseCard,
+  VerseHeartOverlay,
+} from '@/entities/verse';
 import { ThemeToggle } from '@/features/theme';
 import { useVerseGestures } from '@/features/verse-swipe';
 import { semantics } from '@/shared/config';

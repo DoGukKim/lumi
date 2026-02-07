@@ -28,9 +28,7 @@ export {
   type BottomSheetProps,
   createBottomSheetHandleWithTitle,
   ErrorBoundary,
-  ExternalLink,
   frameShape,
-  IconSymbol,
 } from './ui';
 
 // Utils

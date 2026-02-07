@@ -94,18 +94,6 @@ export interface BaseWrappedProps extends Omit<FrameProps, 'shape' | 'children'>
 }
 
 /**
- * Asset.Image Props
- */
-export interface AssetImageProps extends BaseWrappedProps {
-  /** 이미지 소스 URL */
-  src: string;
-  /** 대체 텍스트 (접근성) */
-  alt?: string;
-  /** 콘텐츠 스케일 타입 (기본값: 'fit') */
-  scaleType?: 'fit' | 'crop';
-}
-
-/**
  * Asset.Icon Props
  */
 export interface AssetIconProps extends BaseWrappedProps {
@@ -131,14 +119,4 @@ export interface AssetLottieProps extends BaseWrappedProps {
   onAnimationFinish?: (isCancelled: boolean) => void;
   /** 추가 스타일 */
   style?: StyleProp<ViewStyle>;
-}
-
-/**
- * Asset.Text Props
- */
-export interface AssetTextProps extends BaseWrappedProps {
-  /** 텍스트 콘텐츠 */
-  children: ReactNode;
-  /** 텍스트 색상 */
-  color?: string;
 }

@@ -27,6 +27,16 @@ Pre-commit hooks (Husky + lint-staged) automatically run ESLint and Prettier on 
 - **Animations:** React Native Reanimated + Gesture Handler
 - **Storage:** AsyncStorage (cache), Expo Secure Store (auth)
 
+## Project Status (2026-02-07)
+
+- **FSD Architecture**: Strict adherence enforced.
+  - **Public API**: All slices/segments MUST have `index.ts`.
+  - **No Wildcard Exports**: `export *` is strictly prohibited.
+  - **No Deep Imports**: Internal file access is prohibited.
+- **Recent Refactoring**:
+  - `shared/ui/button`: Wildcard exports removed.
+  - `entities/verse`: Deep imports fixed.
+
 ## Architecture (FSD - Feature-Sliced Design)
 
 프로젝트는 FSD 아키텍처를 따르며, 단방향 의존성 규칙을 적용합니다:

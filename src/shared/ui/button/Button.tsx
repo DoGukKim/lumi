@@ -8,7 +8,13 @@ import { Loading } from '../loading/Loading';
 import { ButtonProps } from './types';
 import { useButtonTokens } from './use-button-tokens';
 
-export * from './types';
+export {
+  type ButtonDisplay,
+  type ButtonProps,
+  type ButtonShape,
+  type ButtonSize,
+  type ButtonVariant,
+} from './types';
 
 const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
 
