@@ -1,7 +1,7 @@
 import { Stack, useRouter } from 'expo-router';
 import { StatusBar } from 'expo-status-bar';
 import React, { useEffect } from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import { GestureDetector } from 'react-native-gesture-handler';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -9,7 +9,7 @@ import { EmptyVerseList, VerseCard } from '@/entities/verse';
 import { ThemeToggle } from '@/features/theme';
 import { useVerseGestures } from '@/features/verse-swipe';
 import { useSemanticColor } from '@/shared/hooks';
-import { AppText, Asset } from '@/shared/ui';
+import { AppText, Asset, Loading } from '@/shared/ui';
 
 import { useVerseData } from '../model';
 import { VerseLoadingView } from './VerseLoadingView';
@@ -53,7 +53,6 @@ export function VerseScreen() {
   }, [displayedIndex, verses.length, fetchMore, saveLastViewedIndex]);
 
   const backgroundColor = colors.bg.base;
-  const textColor = colors.text.primary;
 
   // Format reference for display
   const formattedReference = currentVerse
@@ -96,7 +95,7 @@ export function VerseScreen() {
               </View>
               {!!isApiFetching && (
                 <View style={styles.loadingOverlay}>
-                  <ActivityIndicator size="large" color={textColor} />
+                  <Loading size="large" accessibilityLabel="추가 로딩 중" />
                 </View>
               )}
             </View>
@@ -246,6 +245,7 @@ export const styles = StyleSheet.create({
     width: '48%',
   },
   loadingOverlay: {
+    ...StyleSheet.absoluteFillObject,
     backgroundColor: 'transparent',
     justifyContent: 'center',
     alignItems: 'center',

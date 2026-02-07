@@ -1,9 +1,10 @@
 import React from 'react';
-import { ActivityIndicator, Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 
 import { components } from '../../config/tokens/components';
 import { useHaptic } from '../../hooks/use-haptic';
+import { Loading } from '../loading/Loading';
 import { ButtonProps } from './types';
 import { useButtonTokens } from './use-button-tokens';
 
@@ -84,9 +85,10 @@ export function Button({
       {({ pressed }) => (
         <>
           {loading ? (
-            <ActivityIndicator
+            <Loading
               size="small"
               color={isDisabled ? tokens.textDisabled : tokens.text}
+              accessibilityLabel="로딩 중"
             />
           ) : (
             <View style={styles.contentContainer}>{children}</View>

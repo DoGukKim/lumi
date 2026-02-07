@@ -19,4 +19,5 @@ export { Button } from './button';
 export { ErrorBoundary } from './error-boundary';
 export { ExternalLink } from './external-link';
 export { IconSymbol } from './icon-symbol';
+export { Loading } from './loading/Loading';
 export { Switch } from './switch/Switch';
