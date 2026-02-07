@@ -3,12 +3,19 @@ import { StatusBar } from 'expo-status-bar';
 import React, { useEffect } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { GestureDetector } from 'react-native-gesture-handler';
+import Animated, {
+  interpolateColor,
+  useAnimatedStyle,
+  useDerivedValue,
+  withTiming,
+} from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { EmptyVerseList, VerseCard } from '@/entities/verse';
 import { ThemeToggle } from '@/features/theme';
 import { useVerseGestures } from '@/features/verse-swipe';
-import { useSemanticColor } from '@/shared/hooks';
+import { semantics } from '@/shared/config';
+import { useColorScheme, useSemanticColor } from '@/shared/hooks';
 import { AppText, Asset, Loading } from '@/shared/ui';
 
 import { useVerseData } from '../model';
@@ -33,18 +40,15 @@ export function VerseScreen() {
     saveLastViewedIndex,
   } = useVerseData();
 
-  // Gesture & Animation
   const { gesture, animatedStyle, displayedIndex, resetIndex } = useVerseGestures(
     verses,
     lastViewedIndex,
   );
 
-  // Reset index when category changes
   useEffect(() => {
     resetIndex(0);
   }, [categorySelection, resetIndex]);
 
-  // Handle index changes (Fetch more & Persistence)
   useEffect(() => {
     if (verses.length > 0) {
       fetchMore(displayedIndex);
@@ -52,9 +56,23 @@ export function VerseScreen() {
     }
   }, [displayedIndex, verses.length, fetchMore, saveLastViewedIndex]);
 
-  const backgroundColor = colors.bg.base;
+  // Theme Transition Animation
+  const theme = useColorScheme();
+  const isDark = theme === 'dark';
 
-  // Format reference for display
+  const progress = useDerivedValue(() => {
+    return withTiming(isDark ? 1 : 0, { duration: 300 });
+  }, [isDark]);
+
+  const animatedBackgroundStyle = useAnimatedStyle(() => {
+    const backgroundColor = interpolateColor(
+      progress.value,
+      [0, 1],
+      [semantics.color.light.bg.base, semantics.color.dark.bg.base],
+    );
+    return { backgroundColor };
+  });
+
   const formattedReference = currentVerse
     ? `${currentVerse.book_name} ${currentVerse.chapter}:${currentVerse.verse}`
     : '';
@@ -71,10 +89,11 @@ export function VerseScreen() {
 
   return (
     <View style={styles.flex1}>
-      <View
+      <Animated.View
         style={[
           styles.container,
-          { backgroundColor, paddingTop: insets.top, paddingBottom: insets.bottom },
+          animatedBackgroundStyle,
+          { paddingTop: insets.top, paddingBottom: insets.bottom },
         ]}
       >
         {verses.length > 0 && currentVerse ? (
@@ -143,7 +162,7 @@ export function VerseScreen() {
             color={colors.text.inverse}
           />
         </Pressable>
-      </View>
+      </Animated.View>
     </View>
   );
 }
