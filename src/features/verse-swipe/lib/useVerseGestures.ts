@@ -60,6 +60,7 @@ export function useVerseGestures<T>(verses: T[], initialIndex: number = 0) {
   const gesture = useMemo(
     () =>
       Gesture.Pan()
+        .minDistance(10)
         .onUpdate((event) => {
           'worklet';
           // Smooth damping for natural feel

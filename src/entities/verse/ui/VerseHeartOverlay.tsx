@@ -16,7 +16,7 @@ export const VerseHeartOverlay = memo(function VerseHeartOverlay({
   if (!isVisible) return null;
 
   return (
-    <View style={StyleSheet.absoluteFill} pointerEvents="none">
+    <View style={[StyleSheet.absoluteFill, styles.overlay]} pointerEvents="none">
       <View style={styles.animationContainer}>
         <Asset.Lottie
           src={heartAnimation}
@@ -33,6 +33,9 @@ export const VerseHeartOverlay = memo(function VerseHeartOverlay({
 });
 
 const styles = StyleSheet.create({
+  overlay: {
+    zIndex: 9999,
+  },
   animationContainer: {
     flex: 1,
     alignItems: 'center',

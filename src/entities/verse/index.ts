@@ -12,4 +12,4 @@ export {
   useLikedVersesStore,
   useVersesViewStore,
 } from './model';
-export { EmptyVerseList, VerseCard } from './ui';
+export { EmptyVerseList, VerseCard, VerseHeartOverlay } from './ui';

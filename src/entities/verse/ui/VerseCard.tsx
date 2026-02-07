@@ -7,23 +7,22 @@ import { AppText, Asset, useColorScheme, useSemanticColor } from '@/shared';
 import { components } from '@/shared/config';
 
 import { CategoryVerse } from '../model/types';
-import { useVerseLikeInteraction } from '../model/useVerseLikeInteraction';
-import { VerseHeartOverlay } from './VerseHeartOverlay';
 
 interface VerseCardProps {
   verse: CategoryVerse;
   formattedReference: string;
   animatedStyle: StyleProp<ViewStyle>;
+  isLiked: boolean;
+  onToggleLike: () => void;
 }
 
 export const VerseCard = memo(function VerseCard({
   verse,
   formattedReference,
   animatedStyle,
+  isLiked,
+  onToggleLike,
 }: VerseCardProps) {
-  const { isLiked, showLikeAnimation, toggleLike, handleAnimationFinish } =
-    useVerseLikeInteraction(verse);
-
   const colors = useSemanticColor();
   const theme = useColorScheme() ?? 'light';
   const insets = useSafeAreaInsets();
@@ -65,7 +64,7 @@ export const VerseCard = memo(function VerseCard({
         </Pressable>
         <Pressable
           style={styles.actionButton}
-          onPress={toggleLike}
+          onPress={onToggleLike}
           accessibilityLabel={isLiked ? '좋아요 취소' : '좋아요'}
           accessibilityHint={
             isLiked ? '보관함에서 말씀을 제거합니다.' : '보관함에 말씀을 저장합니다.'
@@ -80,9 +79,6 @@ export const VerseCard = memo(function VerseCard({
           />
         </Pressable>
       </View>
-
-      {/* Like Animation Overlay */}
-      <VerseHeartOverlay isVisible={showLikeAnimation} onFinish={handleAnimationFinish} />
     </Animated.View>
   );
 });

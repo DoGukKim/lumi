@@ -1,6 +1,5 @@
-import { Stack, useRouter } from 'expo-router';
-import { StatusBar } from 'expo-status-bar';
-import React, { useEffect } from 'react';
+import { useRouter } from 'expo-router';
+import React, { useEffect, useMemo } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { GestureDetector } from 'react-native-gesture-handler';
 import Animated, {
@@ -11,7 +10,8 @@ import Animated, {
 } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { EmptyVerseList, VerseCard } from '@/entities/verse';
+import { EmptyVerseList, VerseCard, VerseHeartOverlay } from '@/entities/verse';
+import { useVerseLikeInteraction } from '@/entities/verse/model/useVerseLikeInteraction';
 import { ThemeToggle } from '@/features/theme';
 import { useVerseGestures } from '@/features/verse-swipe';
 import { semantics } from '@/shared/config';
@@ -25,7 +25,6 @@ export function VerseScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
   const colors = useSemanticColor();
-
   const {
     // Data
     verses,
@@ -39,11 +38,46 @@ export function VerseScreen() {
     fetchMore,
     saveLastViewedIndex,
   } = useVerseData();
-
   const { gesture, animatedStyle, displayedIndex, resetIndex } = useVerseGestures(
     verses,
     lastViewedIndex,
   );
+
+  const safeCurrentVerse = useMemo(() => {
+    return (
+      currentVerse ??
+      verses[0] ?? {
+        id: 0,
+        content: '',
+        book_name: '',
+        chapter: 0,
+        verse: 0,
+        category_ids: [],
+        book_id: 0,
+      }
+    );
+  }, [currentVerse, verses]);
+
+  const formattedReference = currentVerse
+    ? `${currentVerse.book_name} ${currentVerse.chapter}:${currentVerse.verse}`
+    : '';
+
+  const { isLiked, showLikeAnimation, toggleLike, handleAnimationFinish } =
+    useVerseLikeInteraction(safeCurrentVerse);
+
+  const theme = useColorScheme();
+  const isDark = theme === 'dark';
+  const progress = useDerivedValue(() => {
+    return withTiming(isDark ? 1 : 0, { duration: 300 });
+  }, [isDark]);
+  const animatedBackgroundStyle = useAnimatedStyle(() => {
+    const backgroundColor = interpolateColor(
+      progress.value,
+      [0, 1],
+      [semantics.color.light.bg.base, semantics.color.dark.bg.base],
+    );
+    return { backgroundColor };
+  });
 
   useEffect(() => {
     resetIndex(0);
@@ -56,32 +90,9 @@ export function VerseScreen() {
     }
   }, [displayedIndex, verses.length, fetchMore, saveLastViewedIndex]);
 
-  // Theme Transition Animation
-  const theme = useColorScheme();
-  const isDark = theme === 'dark';
-
-  const progress = useDerivedValue(() => {
-    return withTiming(isDark ? 1 : 0, { duration: 300 });
-  }, [isDark]);
-
-  const animatedBackgroundStyle = useAnimatedStyle(() => {
-    const backgroundColor = interpolateColor(
-      progress.value,
-      [0, 1],
-      [semantics.color.light.bg.base, semantics.color.dark.bg.base],
-    );
-    return { backgroundColor };
-  });
-
-  const formattedReference = currentVerse
-    ? `${currentVerse.book_name} ${currentVerse.chapter}:${currentVerse.verse}`
-    : '';
-
   if (isInitialLoading) {
     return (
       <View style={styles.flex1}>
-        <Stack.Screen options={{ headerShown: false }} />
-        <StatusBar style="auto" />
         <VerseLoadingView />
       </View>
     );
@@ -110,6 +121,8 @@ export function VerseScreen() {
                   verse={currentVerse}
                   formattedReference={formattedReference}
                   animatedStyle={animatedStyle}
+                  isLiked={isLiked}
+                  onToggleLike={toggleLike}
                 />
               </View>
               {!!isApiFetching && (
@@ -135,6 +148,7 @@ export function VerseScreen() {
         )}
 
         <ThemeToggle />
+        <VerseHeartOverlay isVisible={showLikeAnimation} onFinish={handleAnimationFinish} />
 
         {/* Debug Button (Dev Only) */}
         {__DEV__ && (

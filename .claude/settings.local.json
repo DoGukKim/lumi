@@ -23,7 +23,10 @@
       "Bash(git -C /c/Users/Admin/Documents/dev/lume/frontend log --oneline -10)",
       "Bash(git -C /c/Users/Admin/Documents/dev/lume/frontend diff src/entities/category/ui/CategoryCard.tsx)",
       "Bash(git -C /c/Users/Admin/Documents/dev/lume/frontend diff src/pages/category-selection/ui/CategorySelectionScreen.tsx)",
-      "Bash(git -C /c/Users/Admin/Documents/dev/lume/frontend diff app/_layout.tsx)"
+      "Bash(git -C /c/Users/Admin/Documents/dev/lume/frontend diff app/_layout.tsx)",
+      "Bash(npx react-native-gesture-handler:*)",
+      "Bash(git log:*)",
+      "Bash(git add:*)"
     ]
   },
   "enableAllProjectMcpServers": true,
