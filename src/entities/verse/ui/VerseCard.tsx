@@ -1,3 +1,4 @@
+import { useRouter } from 'expo-router';
 import React, { memo } from 'react';
 import { Pressable, StyleProp, StyleSheet, View, ViewStyle } from 'react-native';
 import Animated from 'react-native-reanimated';
@@ -23,6 +24,7 @@ export const VerseCard = memo(function VerseCard({
   isLiked,
   onToggleLike,
 }: VerseCardProps) {
+  const router = useRouter();
   const colors = useSemanticColor();
   const theme = useColorScheme() ?? 'light';
   const insets = useSafeAreaInsets();
@@ -50,7 +52,16 @@ export const VerseCard = memo(function VerseCard({
       <View style={[styles.actionButtons, { paddingBottom: bottomPadding }]}>
         <Pressable
           style={styles.actionButton}
-          onPress={() => alert('Shared!')}
+          onPress={() => {
+            router.push({
+              pathname: '/share-verse',
+              params: {
+                verseId: verse.id.toString(),
+                content: verse.content,
+                reference: formattedReference,
+              },
+            });
+          }}
           accessibilityLabel="공유하기"
           accessibilityHint="현재 말씀을 공유합니다."
           accessibilityRole="button"

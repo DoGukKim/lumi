@@ -26,7 +26,11 @@
       "Bash(git -C /c/Users/Admin/Documents/dev/lume/frontend diff app/_layout.tsx)",
       "Bash(npx react-native-gesture-handler:*)",
       "Bash(git log:*)",
-      "Bash(git add:*)"
+      "Bash(git add:*)",
+      "Bash(grep:*)",
+      "Bash(npm install:*)",
+      "Bash(npm run type-check:*)",
+      "Bash(npm ls:*)"
     ]
   },
   "enableAllProjectMcpServers": true,

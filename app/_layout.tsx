@@ -5,6 +5,7 @@ import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import * as SystemUI from 'expo-system-ui';
 import { useEffect } from 'react';
+import { Platform } from 'react-native';
 
 import { AppProviders } from '@/app-layer';
 import { useThemeStore } from '@/features/theme';
@@ -57,6 +58,15 @@ function DefaultLayout() {
           options={{
             presentation: 'modal',
             headerShown: false,
+            animation: Platform.OS === 'android' ? 'slide_from_bottom' : 'default',
+          }}
+        />
+        <Stack.Screen
+          name="share-verse"
+          options={{
+            presentation: 'modal',
+            headerShown: false,
+            animation: Platform.OS === 'android' ? 'slide_from_bottom' : 'default',
           }}
         />
       </Stack>
