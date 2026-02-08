@@ -20,7 +20,7 @@ export {
 export { useColorScheme, useHaptic, useResponsiveTypography, useSemanticColor } from './hooks';
 
 // Lib
-export { AppError, ExpoSecureStoreAdapter } from './lib';
+export { AppError, ExpoSecureStoreAdapter, formatNumber } from './lib';
 
 // UI
 export {

@@ -19,7 +19,14 @@ import {
   useCategorySettingStore,
 } from '@/entities/category';
 import { useLikedVerses, verseQueries } from '@/entities/verse';
-import { AppText, getCategoryIcon, logoV2_300, semantics, useSemanticColor } from '@/shared';
+import {
+  AppText,
+  formatNumber,
+  getCategoryIcon,
+  logoV2_300,
+  semantics,
+  useSemanticColor,
+} from '@/shared';
 
 const LOCAL_CATEGORIES: { selection: CategorySelection; name: string }[] = [
   { selection: 'all', name: '전체 주제' },
@@ -81,7 +88,11 @@ export function CategoryList({ contentContainerStyle }: CategoryListProps) {
         <View key={category.selection} style={styles.cardWrapper}>
           <CategoryCard
             name={category.name}
-            description={category.selection === 'liked' ? `${likedCount}개 말씀 저장됨` : undefined}
+            description={
+              category.selection === 'liked'
+                ? `${formatNumber(likedCount)}개 말씀 저장됨`
+                : undefined
+            }
             isSelected={categorySelection === category.selection}
             icon={getCategoryIcon(category.selection)}
             onPress={() => {
@@ -96,7 +107,7 @@ export function CategoryList({ contentContainerStyle }: CategoryListProps) {
         </View>
       ))}
 
-      <View style={{ marginTop: semantics.spacing['md'] }}>
+      <View style={{ marginTop: semantics.spacing['sm'] }}>
         <AppText typography="h4" allowFontScaling={false}>
           어떤 말씀을 들려드릴까요?
         </AppText>
@@ -134,7 +145,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   logo: {
-    width: 210,
-    height: 210,
+    width: '55%',
+    maxWidth: 220,
+    aspectRatio: 1,
   },
 });

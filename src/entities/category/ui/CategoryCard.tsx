@@ -56,23 +56,18 @@ export function CategoryCard({
         accessibilityLabel={`${name} 카테고리`}
         accessibilityState={{ selected: isSelected }}
       >
-        <AppText
-          typography="bodyBold"
-          style={{ color: colors.text.primary }}
-          allowFontScaling={false}
-        >
-          {name}
-        </AppText>
-
-        {description && (
+        <View style={styles.header}>
           <AppText
-            typography="caption"
-            style={{ color: colors.text.secondary }}
+            typography="bodyBold"
+            style={[{ color: colors.text.primary }, styles.title]}
             allowFontScaling={false}
+            numberOfLines={1}
           >
-            {description}
+            {name}
           </AppText>
-        )}
+
+          <View style={styles.checkPlaceholder} />
+        </View>
 
         {isSelected && (
           <Asset.Icon
@@ -82,6 +77,20 @@ export function CategoryCard({
             color={colors.primary.onPrimary}
             style={styles.selectedBadge}
           />
+        )}
+
+        {description && (
+          <View style={styles.footer}>
+            <AppText
+              typography="caption"
+              style={[{ color: colors.text.secondary }, styles.description]}
+              allowFontScaling={false}
+              numberOfLines={1}
+            >
+              {description}
+            </AppText>
+            <View style={styles.iconPlaceholder} />
+          </View>
         )}
 
         {Icon && (
@@ -101,10 +110,20 @@ const styles = StyleSheet.create({
   card: {
     minHeight: 100,
     maxHeight: 100,
-    paddingHorizontal: 14,
-    paddingVertical: 12,
+    paddingHorizontal: 13,
+    paddingVertical: 11,
     borderRadius: semantics.radius['xl'],
     boxShadow: '0 1px 1px rgba(0, 0, 0, 0.01)',
+  },
+  header: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  title: {
+    flex: 1,
+  },
+  checkPlaceholder: {
+    width: 10,
   },
   selectedBadge: {
     position: 'absolute',
@@ -115,5 +134,15 @@ const styles = StyleSheet.create({
     position: 'absolute',
     bottom: 12,
     right: 14,
+  },
+  footer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+  },
+  description: {
+    flex: 1,
+  },
+  iconPlaceholder: {
+    width: 10,
   },
 });
