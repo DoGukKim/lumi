@@ -33,9 +33,6 @@ Pre-commit hooks (Husky + lint-staged) automatically run ESLint and Prettier on 
   - **Public API**: All slices/segments MUST have `index.ts`.
   - **No Wildcard Exports**: `export *` is strictly prohibited.
   - **No Deep Imports**: Internal file access is prohibited.
-- **Recent Refactoring**:
-  - `shared/ui/button`: Wildcard exports removed.
-  - `entities/verse`: Deep imports fixed.
 
 ## Architecture (FSD - Feature-Sliced Design)
 
@@ -88,25 +85,6 @@ src/
 - **Zustand** for simple global state (`@/entities/user`) with Expo Secure Store persistence
 - **React Query** for server data with offline-first network mode and AsyncStorage persistence (`@/app/providers`)
 
-### FSD Import Rules
-
-각 레이어는 자신보다 하위 레이어만 import 가능:
-
-```typescript
-// pages에서 entities, features, widgets, shared 사용 가능
-import { useThemes } from '@/entities/theme';
-import { useVerseGestures } from '@/features/verse-swipe';
-import { ThemeSelectorModal } from '@/widgets/theme-selector';
-import { ThemedView } from '@/shared';
-
-// entities에서 shared만 사용 가능 (다른 entities X)
-import { supabase } from '@/shared';
-```
-
-### Platform-Specific Code
-
-Use file extensions: `.ios.tsx`, `.android.tsx`, `.web.ts`
-
 ### Path Aliases
 
 FSD 레이어별 path alias (tsconfig.json):
@@ -122,35 +100,6 @@ FSD 레이어별 path alias (tsconfig.json):
 @/assets/*   -> ./assets/*
 ```
 
-### Data Fetching
-
-Use `queries.ts` in API slice for strict type definition and separation of concerns:
-
-```typescript
-// src/entities/verse/api/queries.ts
-export const verseQueries = {
-  list: (categoryId: number | null) =>
-    infiniteQueryOptions({
-      queryKey: verseKeys.list(categoryId),
-      queryFn: ({ pageParam }) => fetchCategoryVerseContents(categoryId, pageParam),
-      // ... options
-    }),
-};
-
-// src/entities/verse/model/useVerseList.ts
-const { data } = useInfiniteQuery(verseQueries.list(categoryId));
-```
-
-### Animations
-
-Use Reanimated worklets for gesture-driven animations (`@/features/verse-swipe`):
-
-```typescript
-// Shared values for native thread execution
-const translateY = useSharedValue(0);
-const animatedStyle = useAnimatedStyle(() => ({ transform: [{ translateY: translateY.value }] }));
-```
-
 ## Environment Variables
 
 Required in `.env`:
@@ -159,12 +108,3 @@ Required in `.env`:
 EXPO_PUBLIC_SUPABASE_URL=...
 EXPO_PUBLIC_SUPABASE_ANON_KEY=...
 ```
-
-## Code Style
-
-- Strict TypeScript enabled
-- Prettier: 2 spaces, single quotes, trailing commas, 100 char width
-- ESLint with simple-import-sort plugin for import ordering
-- **Component Style:** Prefer Function Declarations (`export function Component() {}`) over Arrow Functions for components and top-level functions.
-- **Theming:** Use `useSemanticColor()` hook for colors. Avoid hardcoded hex values in components.
-- **Typography:** Use `AppText` component with `variant` props (e.g., `variant="t1"`).

@@ -3,7 +3,6 @@ import 'react-native-reanimated';
 import { Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
-import * as SystemUI from 'expo-system-ui';
 import { useEffect } from 'react';
 import { Platform } from 'react-native';
 
@@ -31,18 +30,16 @@ function DefaultLayout() {
   useEffect(() => {
     if (_hasHydrated) {
       SplashScreen.hideAsync();
-      SystemUI.setBackgroundColorAsync(colors.bg.base);
       return;
     }
 
     const timeout = setTimeout(() => {
       console.warn('Hydration took too long, forcing splash hide.');
       SplashScreen.hideAsync();
-      SystemUI.setBackgroundColorAsync(colors.bg.base);
     }, 4000);
 
     return () => clearTimeout(timeout);
-  }, [_hasHydrated, colors.bg.base]);
+  }, [_hasHydrated]);
 
   return (
     <>

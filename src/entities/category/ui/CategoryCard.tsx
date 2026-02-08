@@ -36,6 +36,7 @@ export function CategoryCard({ name, description, isSelected, onPress }: Categor
           styles.card,
           {
             backgroundColor: colors.bg.surface,
+            borderWidth: isSelected ? 2 : 0,
             borderColor: isSelected ? colors.primary.main : 'transparent',
           },
         ]}
@@ -88,7 +89,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     paddingVertical: 12,
     borderRadius: semantics.radius['2xl'],
-    borderWidth: 2,
+    boxShadow: '0 1px 1px rgba(0, 0, 0, 0.01)',
   },
   selectedBadge: {
     position: 'absolute',

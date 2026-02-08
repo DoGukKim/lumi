@@ -1,7 +1,7 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { router } from 'expo-router';
 import React from 'react';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { ScrollView, StyleSheet, View, type ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import {
@@ -18,7 +18,11 @@ const LOCAL_CATEGORIES: { selection: CategorySelection; name: string }[] = [
   { selection: 'liked', name: '마음에 새긴 말씀' },
 ];
 
-export function CategoryList() {
+interface CategoryListProps {
+  contentContainerStyle?: ViewStyle;
+}
+
+export function CategoryList({ contentContainerStyle }: CategoryListProps) {
   const { data: categories } = categoryQueries.useCategories();
   const { categorySelection, setCategorySelection } = useCategorySettingStore();
   const insets = useSafeAreaInsets();
@@ -32,7 +36,12 @@ export function CategoryList() {
       showsVerticalScrollIndicator={false}
       contentContainerStyle={[
         styles.container,
-        { paddingTop: insets.top, paddingBottom: insets.bottom, backgroundColor: colors.bg.base },
+        {
+          paddingTop: insets.top,
+          paddingBottom: insets.bottom + 30,
+          backgroundColor: colors.bg.base,
+        },
+        contentContainerStyle,
       ]}
     >
       {LOCAL_CATEGORIES.map((category) => (
