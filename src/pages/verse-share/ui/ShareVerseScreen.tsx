@@ -43,21 +43,6 @@ export function ShareVerseScreen() {
 
   return (
     <View style={[styles.screen, { backgroundColor: colors.bg.base }]}>
-      <View style={[styles.header, { paddingTop: insets.top + 8 }]}>
-        <Pressable
-          onPress={() => router.back()}
-          accessibilityLabel="닫기"
-          accessibilityRole="button"
-        >
-          <Asset.Icon
-            name="close"
-            frameShape={Asset.frameShape.SquareLarge}
-            color={colors.text.primary}
-            backgroundColor="transparent"
-          />
-        </Pressable>
-      </View>
-
       <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
         <View style={styles.cardWrapper}>
           <ShareableCard

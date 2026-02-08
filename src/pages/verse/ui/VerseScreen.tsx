@@ -1,6 +1,7 @@
+import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import React, { useEffect, useMemo } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Platform, Pressable, StyleSheet, View } from 'react-native';
 import { GestureDetector } from 'react-native-gesture-handler';
 import Animated, {
   interpolateColor,
@@ -18,9 +19,9 @@ import {
 } from '@/entities/verse';
 import { ThemeToggle } from '@/features/theme';
 import { useVerseGestures } from '@/features/verse-swipe';
-import { semantics } from '@/shared/config';
-import { useColorScheme, useSemanticColor } from '@/shared/hooks';
-import { AppText, Asset, Loading } from '@/shared/ui';
+import { primitives, semantics } from '@/shared/config';
+import { useColorScheme } from '@/shared/hooks';
+import { Loading } from '@/shared/ui';
 
 import { useVerseData } from '../model';
 import { VerseLoadingView } from './VerseLoadingView';
@@ -28,7 +29,6 @@ import { VerseLoadingView } from './VerseLoadingView';
 export function VerseScreen() {
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const colors = useSemanticColor();
   const {
     // Data
     verses,
@@ -82,6 +82,9 @@ export function VerseScreen() {
     );
     return { backgroundColor };
   });
+
+  const closeButtonBg = isDark ? primitives.color.gray[700] : primitives.color.base.white;
+  const closeIconColor = isDark ? primitives.color.base.white : primitives.color.slate[700];
 
   useEffect(() => {
     resetIndex(0);
@@ -143,8 +146,7 @@ export function VerseScreen() {
           <ThemeToggle />
           <VerseHeartOverlay isVisible={showLikeAnimation} onFinish={handleAnimationFinish} />
 
-          {/* Debug Button (Dev Only) */}
-          {__DEV__ && (
+          {/* {__DEV__ && (
             <Pressable
               style={{
                 position: 'absolute',
@@ -159,16 +161,34 @@ export function VerseScreen() {
             >
               <AppText style={{ color: 'white', fontSize: 10 }}>DEV: Storage</AppText>
             </Pressable>
-          )}
+          )} */}
 
-          <Pressable style={styles.fabButton} onPress={() => router.push('/category-selection')}>
-            <Asset.Icon
-              name="grid-outline"
-              frameShape={Asset.frameShape.CircleLarge}
-              backgroundColor={colors.primary.main}
-              color={colors.text.inverse}
-            />
-          </Pressable>
+          <View
+            style={{
+              position: 'absolute',
+              bottom: Platform.OS === 'android' ? Math.max(insets.bottom, 20) : insets.bottom,
+              left: 20,
+              zIndex: 10,
+            }}
+          >
+            <View>
+              <Pressable onPress={() => router.push('/category-selection')} hitSlop={10}>
+                <View
+                  style={{
+                    width: 56,
+                    height: 56,
+                    borderRadius: 9999,
+                    backgroundColor: closeButtonBg,
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    boxShadow: '0 1px 1px rgba(0, 0, 0, 0.1)',
+                  }}
+                >
+                  <Ionicons name="grid" size={24} color={closeIconColor} />
+                </View>
+              </Pressable>
+            </View>
+          </View>
         </>
       )}
     </Animated.View>

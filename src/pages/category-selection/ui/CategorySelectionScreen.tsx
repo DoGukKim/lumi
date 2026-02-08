@@ -1,10 +1,10 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import React, { Suspense } from 'react';
-import { Platform, Pressable, useColorScheme, View } from 'react-native';
+import { Platform, Pressable, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { useSemanticColor } from '@/shared';
+import { useColorScheme, useSemanticColor } from '@/shared';
 import { primitives } from '@/shared/config/tokens/primitives';
 import { Loading } from '@/shared/ui';
 
@@ -19,7 +19,7 @@ export function CategorySelectionScreen() {
   const insets = useSafeAreaInsets();
   const router = useRouter();
 
-  const closeButtonBg = isDark ? primitives.color.gray[400] : primitives.color.base.white;
+  const closeButtonBg = isDark ? primitives.color.gray[700] : primitives.color.base.white;
   const closeIconColor = isDark ? primitives.color.base.white : primitives.color.slate[700];
 
   return (
@@ -41,16 +41,16 @@ export function CategorySelectionScreen() {
             <Pressable onPress={() => router.back()} hitSlop={10}>
               <View
                 style={{
-                  width: 40,
-                  height: 40,
-                  borderRadius: 20,
+                  width: 46,
+                  height: 46,
+                  borderRadius: 9999,
                   backgroundColor: closeButtonBg,
                   alignItems: 'center',
                   justifyContent: 'center',
                   boxShadow: '0 1px 1px rgba(0, 0, 0, 0.06)',
                 }}
               >
-                <Ionicons name="close" size={22} color={closeIconColor} />
+                <Ionicons name="close" size={24} color={closeIconColor} />
               </View>
             </Pressable>
           </View>

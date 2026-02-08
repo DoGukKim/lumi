@@ -73,7 +73,14 @@ function DefaultLayout() {
           name="share-verse"
           options={{
             presentation: 'modal',
-            headerShown: false,
+            headerShown: Platform.OS === 'ios',
+            headerTransparent: Platform.OS === 'ios',
+            headerTitle: '',
+            headerLeft: () => (
+              <Pressable onPress={() => router.back()} style={styles.closeButton}>
+                <Ionicons name="close" size={24} color={colors.text.primary} />
+              </Pressable>
+            ),
             animation: Platform.OS === 'android' ? 'slide_from_bottom' : 'default',
           }}
         />
