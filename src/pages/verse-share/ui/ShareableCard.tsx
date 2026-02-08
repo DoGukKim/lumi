@@ -36,7 +36,7 @@ export function ShareableCard({ viewRef, verse }: ShareableCardProps) {
       </View>
 
       <Image
-        source={require('@/assets/images/splash.png')}
+        source={require('@/assets/images/logo-v2-200.png')}
         style={styles.brandImage}
         resizeMode="contain"
       />

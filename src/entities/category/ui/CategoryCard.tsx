@@ -1,19 +1,28 @@
+import type { LucideIcon } from 'lucide-react-native';
 import React from 'react';
-import { Pressable, StyleSheet } from 'react-native';
+import { Pressable, StyleSheet, View } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 
 import { AppText, Asset, frameShape, semantics, useSemanticColor } from '@/shared';
 
 const PRESS_SCALE = 0.96;
+const ICON_SIZE = 22;
 
 interface CategoryCardProps {
   name: string;
   description?: string;
   isSelected: boolean;
   onPress: () => void;
+  icon?: LucideIcon;
 }
 
-export function CategoryCard({ name, description, isSelected, onPress }: CategoryCardProps) {
+export function CategoryCard({
+  name,
+  description,
+  isSelected,
+  onPress,
+  icon: Icon,
+}: CategoryCardProps) {
   const colors = useSemanticColor();
   const scale = useSharedValue(1);
 
@@ -74,6 +83,12 @@ export function CategoryCard({ name, description, isSelected, onPress }: Categor
             style={styles.selectedBadge}
           />
         )}
+
+        {Icon && (
+          <View style={styles.iconContainer}>
+            <Icon size={ICON_SIZE} color={colors.primary.main} strokeWidth={2} />
+          </View>
+        )}
       </Pressable>
     </Animated.View>
   );
@@ -88,12 +103,17 @@ const styles = StyleSheet.create({
     maxHeight: 100,
     paddingHorizontal: 14,
     paddingVertical: 12,
-    borderRadius: semantics.radius['2xl'],
+    borderRadius: semantics.radius['xl'],
     boxShadow: '0 1px 1px rgba(0, 0, 0, 0.01)',
   },
   selectedBadge: {
     position: 'absolute',
     top: 14,
+    right: 14,
+  },
+  iconContainer: {
+    position: 'absolute',
+    bottom: 12,
     right: 14,
   },
 });

@@ -11,3 +11,6 @@ export {
   type ThemeColors,
   type TypoToken,
 } from './tokens';
+
+// Category Icons
+export { CATEGORY_ICONS, getCategoryIcon } from './categoryIcons';

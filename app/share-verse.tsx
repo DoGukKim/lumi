@@ -1,3 +1,5 @@
 import { ShareVerseScreen } from '@/pages/verse-share';
 
-export default ShareVerseScreen;
+export default function ShareVerse() {
+  return <ShareVerseScreen />;
+}
