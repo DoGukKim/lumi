@@ -88,7 +88,7 @@ export function Button({
       accessibilityState={{ disabled: isDisabled, busy: loading }}
       {...props}
     >
-      {({ pressed }) => (
+      {({ pressed: _pressed }) => (
         <>
           {loading ? (
             <Loading

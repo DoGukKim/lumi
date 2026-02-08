@@ -7,10 +7,10 @@ export {
 } from './api';
 export {
   type CategoryVerse,
-  useCategorySettingStore,
   useLikedVerses,
   useLikedVersesStore,
   useVerseLikeInteraction,
   useVersesViewStore,
+  useVerseTruncation,
 } from './model';
 export { EmptyVerseList, VerseCard, VerseHeartOverlay } from './ui';

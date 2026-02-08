@@ -2,6 +2,8 @@ import { useRef, useState } from 'react';
 import { Alert, View } from 'react-native';
 import { captureRef } from 'react-native-view-shot';
 
+import { Logger } from '@/shared/utils';
+
 export function useShareImageCapture() {
   const viewRef = useRef<View>(null);
   const [isCapturing, setIsCapturing] = useState(false);
@@ -18,7 +20,7 @@ export function useShareImageCapture() {
       });
       return uri;
     } catch (error) {
-      console.error('Capture failed:', error);
+      Logger.error('Capture failed:', error);
       Alert.alert('오류', '이미지 캡처에 실패했습니다. 다시 시도해주세요.');
       return null;
     } finally {

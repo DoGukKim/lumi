@@ -1,6 +1,8 @@
 import React, { Component, ErrorInfo, ReactNode } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
+import { Logger } from '@/shared/utils';
+
 interface Props {
   children: ReactNode;
   fallback?: ReactNode;
@@ -22,7 +24,7 @@ export class ErrorBoundary extends Component<Props, State> {
   }
 
   public componentDidCatch(error: Error, errorInfo: ErrorInfo) {
-    console.error('Uncaught error:', error, errorInfo);
+    Logger.error('Uncaught error:', error, errorInfo);
   }
 
   public render() {

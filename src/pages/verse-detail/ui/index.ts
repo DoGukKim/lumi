@@ -1,0 +1,1 @@
+export { VerseDetailScreen } from './VerseDetailScreen';

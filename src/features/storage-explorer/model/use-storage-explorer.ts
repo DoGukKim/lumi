@@ -1,6 +1,8 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useCallback, useEffect, useState } from 'react';
 
+import { Logger } from '@/shared/utils';
+
 export type StorageItem = {
   key: string;
   value: string | null;
@@ -26,7 +28,7 @@ export function useStorageExplorer() {
 
       setItems(storageItems);
     } catch (error) {
-      console.error('Failed to load storage items:', error);
+      Logger.error('Failed to load storage items:', error);
     } finally {
       setIsLoading(false);
     }
@@ -38,7 +40,7 @@ export function useStorageExplorer() {
         await AsyncStorage.removeItem(key);
         await loadItems();
       } catch (error) {
-        console.error(`Failed to delete item ${key}:`, error);
+        Logger.error(`Failed to delete item ${key}:`, error);
       }
     },
     [loadItems],
@@ -49,7 +51,7 @@ export function useStorageExplorer() {
       await AsyncStorage.clear();
       await loadItems();
     } catch (error) {
-      console.error('Failed to clear storage:', error);
+      Logger.error('Failed to clear storage:', error);
     }
   }, [loadItems]);
 

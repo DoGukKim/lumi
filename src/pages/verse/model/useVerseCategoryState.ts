@@ -1,8 +1,7 @@
 import { useCallback } from 'react';
 import { useShallow } from 'zustand/react/shallow';
 
-import { Category } from '@/entities/category';
-import { useCategorySettingStore } from '@/entities/verse';
+import { Category, useCategorySettingStore } from '@/entities/category';
 
 export function useVerseCategoryState() {
   // Category selection state (restore from store)

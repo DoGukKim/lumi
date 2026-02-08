@@ -1,4 +1,4 @@
-import { VerseScreen } from '@/pages/verse/ui/VerseScreen';
+import { VerseScreen } from '@/pages/verse';
 
 export default function Index() {
   return <VerseScreen />;

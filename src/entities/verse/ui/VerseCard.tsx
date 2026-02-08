@@ -1,6 +1,14 @@
 import { useRouter } from 'expo-router';
 import React, { memo } from 'react';
-import { Pressable, StyleProp, StyleSheet, View, ViewStyle } from 'react-native';
+import {
+  NativeSyntheticEvent,
+  Pressable,
+  StyleProp,
+  StyleSheet,
+  TextLayoutEventData,
+  View,
+  ViewStyle,
+} from 'react-native';
 import Animated from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -15,6 +23,8 @@ interface VerseCardProps {
   animatedStyle: StyleProp<ViewStyle>;
   isLiked: boolean;
   onToggleLike: () => void;
+  maxLines?: number;
+  onTextLayout?: (e: NativeSyntheticEvent<TextLayoutEventData>) => void;
 }
 
 export const VerseCard = memo(function VerseCard({
@@ -23,6 +33,8 @@ export const VerseCard = memo(function VerseCard({
   animatedStyle,
   isLiked,
   onToggleLike,
+  maxLines,
+  onTextLayout,
 }: VerseCardProps) {
   const router = useRouter();
   const colors = useSemanticColor();
@@ -40,6 +52,8 @@ export const VerseCard = memo(function VerseCard({
           style={styles.verseText}
           lineBreakStrategyIOS="hangul-word"
           allowFontScaling={false}
+          numberOfLines={maxLines}
+          onTextLayout={onTextLayout}
         >
           {verse.content}
         </AppText>
@@ -106,6 +120,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     gap: 16,
+    paddingHorizontal: 20,
   },
   actionButtons: {
     position: 'absolute',

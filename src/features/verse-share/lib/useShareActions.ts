@@ -5,6 +5,7 @@ import { useState } from 'react';
 import { Alert } from 'react-native';
 
 import { useHaptic } from '@/shared/hooks';
+import { Logger } from '@/shared/utils';
 
 import { requestMediaLibraryPermission } from './permissions';
 
@@ -37,7 +38,7 @@ export function useShareActions({
       haptic('success');
       Alert.alert('저장 완료', '이미지가 갤러리에 저장되었습니다.');
     } catch (error) {
-      console.error('Save to gallery failed:', error);
+      Logger.error('Save to gallery failed:', error);
       Alert.alert('오류', '이미지 저장에 실패했습니다.');
     } finally {
       setIsLoading(false);
@@ -53,7 +54,7 @@ export function useShareActions({
       haptic('light');
       Alert.alert('복사 완료', '말씀이 클립보드에 복사되었습니다.');
     } catch (error) {
-      console.error('Copy to clipboard failed:', error);
+      Logger.error('Copy to clipboard failed:', error);
       Alert.alert('오류', '텍스트 복사에 실패했습니다.');
     }
   };
@@ -78,7 +79,7 @@ export function useShareActions({
       });
       haptic('light');
     } catch (error) {
-      console.error('Native share failed:', error);
+      Logger.error('Native share failed:', error);
     } finally {
       setIsLoading(false);
     }

@@ -2,6 +2,8 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 
+import { Logger } from '@/shared/utils';
+
 export type ThemeMode = 'light' | 'dark' | 'system';
 
 interface ThemeState {
@@ -24,7 +26,7 @@ export const useThemeStore = create<ThemeState>()(
       storage: createJSONStorage(() => AsyncStorage),
       onRehydrateStorage: () => (state, error) => {
         if (error) {
-          console.error('Failed to rehydrate theme preference:', error);
+          Logger.error('Failed to rehydrate theme preference:', error);
         }
 
         state?.setHasHydrated(true);

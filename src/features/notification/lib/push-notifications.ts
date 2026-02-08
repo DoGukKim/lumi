@@ -3,6 +3,8 @@ import * as Device from 'expo-device';
 import * as Notifications from 'expo-notifications';
 import { Platform } from 'react-native';
 
+import { Logger } from '@/shared/utils';
+
 /**
  * 푸시 알림 권한을 요청하고 Expo Push Token을 반환합니다.
  * 실제 물리 기기에서만 작동합니다.
@@ -20,9 +22,7 @@ export async function registerForPushNotificationsAsync(): Promise<string | unde
 
   // 실제 기기 여부 확인
   if (!Device.isDevice) {
-    if (__DEV__) {
-      console.warn('[Push Notifications] 물리 기기에서만 작동합니다.');
-    }
+    Logger.warn('[Push Notifications] 물리 기기에서만 작동합니다.');
     return undefined;
   }
 
@@ -36,9 +36,7 @@ export async function registerForPushNotificationsAsync(): Promise<string | unde
   }
 
   if (finalStatus !== 'granted') {
-    if (__DEV__) {
-      console.warn('[Push Notifications] 알림 권한이 허용되지 않았습니다.');
-    }
+    Logger.warn('[Push Notifications] 알림 권한이 허용되지 않았습니다.');
     return undefined;
   }
 
@@ -47,13 +45,11 @@ export async function registerForPushNotificationsAsync(): Promise<string | unde
     const projectId = Constants.expoConfig?.extra?.eas?.projectId ?? Constants.easConfig?.projectId;
 
     if (!projectId) {
-      if (__DEV__) {
-        console.warn(
-          '[Push Notifications] projectId가 없습니다. ' +
-            'Expo Go에서는 푸시 알림이 제한됩니다. ' +
-            'Development Build를 사용하거나 `eas build:configure`를 실행하세요.',
-        );
-      }
+      Logger.warn(
+        '[Push Notifications] projectId가 없습니다. ' +
+          'Expo Go에서는 푸시 알림이 제한됩니다. ' +
+          'Development Build를 사용하거나 `eas build:configure`를 실행하세요.',
+      );
       return undefined;
     }
 

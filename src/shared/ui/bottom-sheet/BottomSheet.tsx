@@ -54,10 +54,10 @@ export function BottomSheetComponent({
   children,
   snapPoints: customSnapPoints,
   enableDynamicSizing = false,
-  handleComponent = BottomSheetHandle,
+  handleComponent: _handleComponent = BottomSheetHandle,
   header,
-  enableContentPanningGesture = false, // 콘텐츠 영역 드래그로 닫히지 않도록 기본값 false
-  enableHandlePanningGesture = true, // 핸들(상단 바) 드래그로만 닫기 가능
+  enableContentPanningGesture: _enableContentPanningGesture = false, // 콘텐츠 영역 드래그로 닫히지 않도록 기본값 false
+  enableHandlePanningGesture: _enableHandlePanningGesture = true, // 핸들(상단 바) 드래그로만 닫기 가능
   ...rest
 }: BottomSheetProps) {
   const bottomSheetModalRef = useRef<BottomSheetModal>(null);
@@ -74,7 +74,7 @@ export function BottomSheetComponent({
 
   useAnimatedReaction(
     () => animatedIndex.value,
-    (current, previous) => {
+    (current, _previous) => {
       // 열림 상태(0 이상)에 도달하면 애니메이션 허용
       if (current >= 0 && isScaleAllowed.value === 0) {
         isScaleAllowed.value = 1;
@@ -139,15 +139,7 @@ export function BottomSheetComponent({
       onDismiss={handleDismiss}
       {...rest}
     >
-      <BottomSheetView
-        style={[
-          contentContainerStyle,
-          {
-            paddingHorizontal: 0,
-            paddingBottom: 0, // 내부 Card에서 처리
-          },
-        ]}
-      >
+      <BottomSheetView style={[contentContainerStyle, styles.bottomSheetContent]}>
         <Animated.View style={containerAnimatedStyle}>
           {/* 1. Visual Background */}
           <View
@@ -163,7 +155,7 @@ export function BottomSheetComponent({
           />
 
           {/* 2. Visual Handle & Header */}
-          <View style={{ alignItems: 'center', paddingTop: 8, paddingBottom: 12 }}>
+          <View style={styles.handleArea}>
             <View
               style={{
                 width: tokens.handle.width,
@@ -174,7 +166,7 @@ export function BottomSheetComponent({
               }}
             />
             {header && (
-              <View style={{ width: '100%', paddingHorizontal: contentPaddingHorizontal }}>
+              <View style={[styles.headerWrapper, { paddingHorizontal: contentPaddingHorizontal }]}>
                 {header}
               </View>
             )}
@@ -194,6 +186,12 @@ export function BottomSheetComponent({
     </BottomSheetModal>
   );
 }
+
+const styles = RestyleSheet.create({
+  bottomSheetContent: { paddingHorizontal: 0, paddingBottom: 0 },
+  handleArea: { alignItems: 'center', paddingTop: 8, paddingBottom: 12 },
+  headerWrapper: { width: '100%' },
+});
 
 export const BottomSheet = Object.assign(BottomSheetComponent, {
   Header: BottomSheetHeader,

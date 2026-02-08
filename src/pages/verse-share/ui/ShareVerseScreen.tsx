@@ -1,10 +1,10 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import React from 'react';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+// import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useShareActions, useShareImageCapture } from '@/features/verse-share';
-import { AppText, Asset, useSemanticColor } from '@/shared';
+import { AppText, useSemanticColor } from '@/shared';
 
 import { ShareableCard } from './ShareableCard';
 import { ShareActions } from './ShareActions';
@@ -17,7 +17,7 @@ export function ShareVerseScreen() {
   }>();
   const router = useRouter();
   const colors = useSemanticColor();
-  const insets = useSafeAreaInsets();
+  // const insets = useSafeAreaInsets();
 
   const { viewRef, captureImage, isCapturing } = useShareImageCapture();
   const { saveToGallery, copyToClipboard, openNativeShare, isLoading } = useShareActions({

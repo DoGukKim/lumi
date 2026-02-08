@@ -4,7 +4,7 @@ import React, { Suspense } from 'react';
 import { Platform, Pressable, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { useColorScheme, useSemanticColor } from '@/shared';
+import { useColorScheme, useHaptic, useSemanticColor } from '@/shared';
 import { primitives } from '@/shared/config/tokens/primitives';
 import { Loading } from '@/shared/ui';
 
@@ -18,6 +18,7 @@ export function CategorySelectionScreen() {
   const headerHeight = isAndroid ? 56 : 60; // Approximate or exact
   const insets = useSafeAreaInsets();
   const router = useRouter();
+  const haptic = useHaptic();
 
   const closeButtonBg = isDark ? primitives.color.gray[700] : primitives.color.base.white;
   const closeIconColor = isDark ? primitives.color.base.white : primitives.color.slate[700];
@@ -38,7 +39,13 @@ export function CategorySelectionScreen() {
               justifyContent: 'center',
             }}
           >
-            <Pressable onPress={() => router.back()} hitSlop={10}>
+            <Pressable
+              onPress={() => {
+                haptic('light');
+                router.back();
+              }}
+              hitSlop={10}
+            >
               <View
                 style={{
                   width: 46,

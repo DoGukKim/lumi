@@ -1,5 +1,7 @@
 import { NativeModules, Platform } from 'react-native';
 
+import { Logger } from '@/shared/utils';
+
 const { LumeWidgetModule } = NativeModules;
 
 export function useWidgetSync() {
@@ -9,8 +11,8 @@ export function useWidgetSync() {
 
     if (LumeWidgetModule?.updateWidgetText) {
       LumeWidgetModule.updateWidgetText(text);
-    } else if (__DEV__) {
-      console.warn('LumeWidgetModule is not available');
+    } else {
+      Logger.warn('LumeWidgetModule is not available');
     }
   };
 

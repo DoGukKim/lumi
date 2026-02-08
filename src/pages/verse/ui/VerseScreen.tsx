@@ -1,6 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
-import React, { useEffect, useMemo } from 'react';
+import React, { useCallback, useEffect, useMemo } from 'react';
 import { Platform, Pressable, StyleSheet, View } from 'react-native';
 import { GestureDetector } from 'react-native-gesture-handler';
 import Animated, {
@@ -14,13 +14,14 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
   EmptyVerseList,
   useVerseLikeInteraction,
+  useVerseTruncation,
   VerseCard,
   VerseHeartOverlay,
 } from '@/entities/verse';
 import { ThemeToggle } from '@/features/theme';
 import { useVerseGestures } from '@/features/verse-swipe';
+import { AppText, useColorScheme, useHaptic } from '@/shared';
 import { primitives, semantics } from '@/shared/config';
-import { useColorScheme } from '@/shared/hooks';
 import { Loading } from '@/shared/ui';
 
 import { useVerseData } from '../model';
@@ -69,6 +70,19 @@ export function VerseScreen() {
   const { isLiked, showLikeAnimation, toggleLike, handleAnimationFinish } =
     useVerseLikeInteraction(safeCurrentVerse);
 
+  const { isTruncated, numberOfLines, onTextLayout, resetTruncation } = useVerseTruncation();
+
+  const handleShowFullVerse = useCallback(() => {
+    if (!currentVerse) return;
+    router.push({
+      pathname: '/verse-detail',
+      params: {
+        content: currentVerse.content,
+        reference: formattedReference,
+      },
+    });
+  }, [currentVerse, formattedReference, router]);
+
   const theme = useColorScheme();
   const isDark = theme === 'dark';
   const progress = useDerivedValue(() => {
@@ -83,6 +97,8 @@ export function VerseScreen() {
     return { backgroundColor };
   });
 
+  const haptic = useHaptic();
+
   const closeButtonBg = isDark ? primitives.color.gray[700] : primitives.color.base.white;
   const closeIconColor = isDark ? primitives.color.base.white : primitives.color.slate[700];
 
@@ -95,7 +111,8 @@ export function VerseScreen() {
       fetchMore(displayedIndex);
       saveLastViewedIndex(displayedIndex);
     }
-  }, [displayedIndex, verses.length, fetchMore, saveLastViewedIndex]);
+    resetTruncation();
+  }, [displayedIndex, verses.length, fetchMore, saveLastViewedIndex, resetTruncation]);
 
   return (
     <Animated.View
@@ -119,6 +136,8 @@ export function VerseScreen() {
                 animatedStyle={animatedStyle}
                 isLiked={isLiked}
                 onToggleLike={toggleLike}
+                maxLines={numberOfLines}
+                onTextLayout={onTextLayout}
               />
             </View>
             {!!isApiFetching && (
@@ -146,6 +165,14 @@ export function VerseScreen() {
           <ThemeToggle />
           <VerseHeartOverlay isVisible={showLikeAnimation} onFinish={handleAnimationFinish} />
 
+          {isTruncated && (
+            <Pressable style={styles.showMoreIndicator} onPress={handleShowFullVerse} hitSlop={12}>
+              <AppText typography="label" style={styles.showMoreText}>
+                더보기
+              </AppText>
+            </Pressable>
+          )}
+
           {/* {__DEV__ && (
             <Pressable
               style={{
@@ -164,26 +191,20 @@ export function VerseScreen() {
           )} */}
 
           <View
-            style={{
-              position: 'absolute',
-              bottom: Platform.OS === 'android' ? Math.max(insets.bottom, 20) : insets.bottom,
-              left: 20,
-              zIndex: 10,
-            }}
+            style={[
+              styles.categoryButton,
+              { bottom: Platform.OS === 'android' ? Math.max(insets.bottom, 20) : insets.bottom },
+            ]}
           >
             <View>
-              <Pressable onPress={() => router.push('/category-selection')} hitSlop={10}>
-                <View
-                  style={{
-                    width: 56,
-                    height: 56,
-                    borderRadius: 9999,
-                    backgroundColor: closeButtonBg,
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    boxShadow: '0 1px 1px rgba(0, 0, 0, 0.1)',
-                  }}
-                >
+              <Pressable
+                onPress={() => {
+                  haptic('light');
+                  router.push('/category-selection');
+                }}
+                hitSlop={10}
+              >
+                <View style={[styles.categoryButtonCircle, { backgroundColor: closeButtonBg }]}>
                   <Ionicons name="grid" size={24} color={closeIconColor} />
                 </View>
               </Pressable>
@@ -214,82 +235,17 @@ export const styles = StyleSheet.create({
     alignItems: 'center',
     paddingHorizontal: 30,
   },
-  loadingText: {
-    fontSize: 16,
-    opacity: 0.7,
-  },
-  fabButton: {
+  showMoreIndicator: {
     position: 'absolute',
-    bottom: '5%',
-    left: '5%',
-  },
-  profileButton: {
-    position: 'absolute',
-    right: 20,
-    zIndex: 10,
-    padding: 8,
-  },
-  testButton: {
-    position: 'absolute',
-    left: 20,
-    zIndex: 10,
-    padding: 8,
-  },
-  trashButton: {
-    position: 'absolute',
-    left: 20,
-    zIndex: 10,
-    padding: 8,
-  },
-
-  bottomSheetScrollView: {
-    flex: 1,
-  },
-  bottomSheetContentContainer: {
+    bottom: '3%',
+    alignSelf: 'center',
+    zIndex: 20,
+    paddingVertical: 6,
     paddingHorizontal: 16,
-    paddingBottom: 24,
   },
-  // 상단 기본 카테고리 섹션
-  defaultCategorySection: {
-    flexDirection: 'row',
-    gap: 12,
-    marginBottom: 16,
-  },
-  defaultCategoryCard: {
-    flex: 1,
-    minHeight: 100,
-    padding: 14,
-    borderRadius: 16,
-    borderWidth: 2,
-    borderColor: 'transparent',
-  },
-  defaultCategoryCardSelected: {
-    borderWidth: 2,
-  },
-  selectedBadge: {
-    position: 'absolute',
-    top: 10,
-    right: 10,
-  },
-  defaultCategoryIcon: {
-    position: 'absolute',
-    bottom: 12,
-    right: 14,
-  },
-  iconEmoji: {
-    fontSize: 28,
-  },
-  // 구분선
-  sectionDivider: {
-    height: 1,
-    marginBottom: 16,
-  },
-  // 기존 카테고리 그리드
-  categoryGrid: {
-    gap: 12,
-  },
-  categoryCardWrapper: {
-    width: '48%',
+  showMoreText: {
+    opacity: 0.5,
+    textDecorationLine: 'underline',
   },
   loadingOverlay: {
     ...StyleSheet.absoluteFillObject,
@@ -297,5 +253,18 @@ export const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     zIndex: 10,
+  },
+  categoryButton: {
+    position: 'absolute',
+    left: 20,
+    zIndex: 10,
+  },
+  categoryButtonCircle: {
+    width: 56,
+    height: 56,
+    borderRadius: 9999,
+    alignItems: 'center',
+    justifyContent: 'center',
+    boxShadow: '0 1px 1px rgba(0, 0, 0, 0.1)',
   },
 });
