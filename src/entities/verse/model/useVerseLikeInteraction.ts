@@ -13,15 +13,14 @@ interface UseVerseLikeInteractionReturn {
 }
 
 export function useVerseLikeInteraction(verse: CategoryVerse): UseVerseLikeInteractionReturn {
+  const [showLikeAnimation, setShowLikeAnimation] = useState(false);
   const isLiked = useIsVerseLiked(verse.id);
   const toggleLikeStore = useLikedVersesStore((state) => state.toggleLike);
   const haptic = useHaptic();
-  const [showLikeAnimation, setShowLikeAnimation] = useState(false);
 
   const toggleLike = useCallback(() => {
     haptic('light');
 
-    // 좋아요가 되지 않은 상태에서 누를 때만 애니메이션 노출
     if (!isLiked) {
       setShowLikeAnimation(true);
     }

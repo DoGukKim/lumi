@@ -1,2 +1,2 @@
+export type { UseVerseDataReturn } from './useVerseData';
 export { useVerseData } from './useVerseData';
-export type { CategorySelection } from '@/entities/category';

@@ -20,12 +20,16 @@ type UseCategoryVersesOptions = Omit<
   'queryKey' | 'queryFn' | 'initialPageParam' | 'getNextPageParam' | 'staleTime' | 'gcTime'
 >;
 
-type categoryId = number | null;
+type categoryId = number | 'all' | 'liked';
 
 export const verseQueryOptions = (categoryId: categoryId) =>
   infiniteQueryOptions({
     queryKey: verseKeys.list(categoryId),
-    queryFn: ({ pageParam }) => fetchCategoryVerseContents(categoryId, pageParam),
+    queryFn: ({ pageParam }) =>
+      fetchCategoryVerseContents(
+        categoryId === 'liked' || categoryId === 'all' ? null : categoryId,
+        pageParam,
+      ),
     initialPageParam: { pageIndex: 0, seed: Math.random().toString() },
     getNextPageParam: (lastPage, _allPages, lastPageParam) => {
       if (lastPage.length < PAGE_SIZE) {
