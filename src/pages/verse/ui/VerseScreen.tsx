@@ -1,4 +1,5 @@
 import { FontAwesome5, Ionicons } from '@expo/vector-icons';
+import { useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
 import React, { useCallback, useEffect, useMemo } from 'react';
 import { Platform, Pressable, StyleSheet, View } from 'react-native';
@@ -11,6 +12,7 @@ import Animated, {
 } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { categoryQueries } from '@/entities/category';
 import {
   EmptyVerseList,
   useVerseLikeInteraction,
@@ -29,6 +31,7 @@ import { VerseLoadingView } from './VerseLoadingView';
 
 export function VerseScreen() {
   const router = useRouter();
+  const queryClient = useQueryClient();
   const insets = useSafeAreaInsets();
   const {
     // Data
@@ -101,6 +104,10 @@ export function VerseScreen() {
 
   const closeButtonBg = isDark ? primitives.color.gray[700] : primitives.color.base.white;
   const closeIconColor = isDark ? primitives.color.base.white : primitives.color.slate[700];
+
+  useEffect(() => {
+    categoryQueries.prefetchCategories(queryClient);
+  }, [queryClient]);
 
   useEffect(() => {
     resetIndex(0);

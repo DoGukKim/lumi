@@ -27,9 +27,5 @@ export async function fetchCategoryVerseContents(
     throw new AppError(error.message, error.code, error);
   }
 
-  if (!data || data.length === 0) {
-    return [];
-  }
-
-  return data as CategoryVerse[];
+  return (data as CategoryVerse[]) ?? [];
 }

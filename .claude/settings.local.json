@@ -32,7 +32,10 @@
       "Bash(npm run type-check:*)",
       "Bash(npm ls:*)",
       "Bash(npm outdated:*)",
-      "Bash(git -C:*)"
+      "Bash(git -C:*)",
+      "Bash(dir:*)",
+      "Bash(npx supabase:*)",
+      "Bash(ls:*)"
     ]
   },
   "enableAllProjectMcpServers": true,

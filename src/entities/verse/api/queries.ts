@@ -1,8 +1,6 @@
 import {
   InfiniteData,
   infiniteQueryOptions,
-  keepPreviousData,
-  QueryClient,
   useInfiniteQuery,
   UseInfiniteQueryOptions,
 } from '@tanstack/react-query';
@@ -19,10 +17,12 @@ type UseCategoryVersesOptions = Omit<
     ReturnType<typeof verseKeys.list>,
     PageParam
   >,
-  'queryKey' | 'queryFn' | 'initialPageParam' | 'getNextPageParam'
+  'queryKey' | 'queryFn' | 'initialPageParam' | 'getNextPageParam' | 'staleTime' | 'gcTime'
 >;
 
-export const verseQueryOptions = (categoryId: number | null) =>
+type categoryId = number | null;
+
+export const verseQueryOptions = (categoryId: categoryId) =>
   infiniteQueryOptions({
     queryKey: verseKeys.list(categoryId),
     queryFn: ({ pageParam }) => fetchCategoryVerseContents(categoryId, pageParam),
@@ -35,21 +35,15 @@ export const verseQueryOptions = (categoryId: number | null) =>
     },
     staleTime: 0,
     gcTime: 0,
-    placeholderData: keepPreviousData,
   });
 
-export function useCategoryVerses(categoryId: number | null, options?: UseCategoryVersesOptions) {
+export function useCategoryVerses(categoryId: categoryId, options?: UseCategoryVersesOptions) {
   return useInfiniteQuery({
     ...verseQueryOptions(categoryId),
     ...options,
   });
 }
 
-export function prefetchCategoryVerses(queryClient: QueryClient, categoryId: number | null) {
-  return queryClient.prefetchInfiniteQuery(verseQueryOptions(categoryId));
-}
-
 export const verseQueries = {
   useCategoryVerses,
-  prefetchCategoryVerses,
 };

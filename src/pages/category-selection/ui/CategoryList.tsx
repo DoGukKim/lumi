@@ -1,4 +1,3 @@
-import { useQueryClient } from '@tanstack/react-query';
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import React, { useEffect } from 'react';
@@ -18,7 +17,7 @@ import {
   type CategorySelection,
   useCategorySettingStore,
 } from '@/entities/category';
-import { useLikedVerses, verseQueries } from '@/entities/verse';
+import { useLikedVerses } from '@/entities/verse';
 import {
   AppText,
   formatNumber,
@@ -43,7 +42,6 @@ export function CategoryList({ contentContainerStyle }: CategoryListProps) {
 
   const insets = useSafeAreaInsets();
   const colors = useSemanticColor();
-  const queryClient = useQueryClient();
   const likedVerses = useLikedVerses();
   const likedCount = likedVerses.length;
 
@@ -96,10 +94,6 @@ export function CategoryList({ contentContainerStyle }: CategoryListProps) {
             isSelected={categorySelection === category.selection}
             icon={getCategoryIcon(category.selection)}
             onPress={() => {
-              if (category.selection !== 'liked') {
-                const categoryId = category.selection === 'all' ? null : category.selection;
-                verseQueries.prefetchCategoryVerses(queryClient, categoryId);
-              }
               setCategorySelection(category.selection);
               router.back();
             }}
@@ -119,7 +113,6 @@ export function CategoryList({ contentContainerStyle }: CategoryListProps) {
             isSelected={categorySelection === category.id}
             icon={getCategoryIcon(category.slug)}
             onPress={() => {
-              verseQueries.prefetchCategoryVerses(queryClient, category.id);
               setCategorySelection(category.id);
               router.back();
             }}
