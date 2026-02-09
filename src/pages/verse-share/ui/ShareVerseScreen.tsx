@@ -1,10 +1,19 @@
+import { Ionicons } from '@expo/vector-icons';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import React from 'react';
-import { ActivityIndicator, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import {
+  ActivityIndicator,
+  Platform,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  useColorScheme,
+  View,
+} from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-// import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { useShareActions, useShareImageCapture } from '@/features/verse-share';
-import { AppText, useSemanticColor } from '@/shared';
+import { AppText, primitives, useSemanticColor } from '@/shared';
 
 import { ShareableCard } from './ShareableCard';
 import { ShareActions } from './ShareActions';
@@ -17,7 +26,10 @@ export function ShareVerseScreen() {
   }>();
   const router = useRouter();
   const colors = useSemanticColor();
-  // const insets = useSafeAreaInsets();
+  const insets = useSafeAreaInsets();
+  const colorScheme = useColorScheme();
+  const isDark = colorScheme === 'dark';
+  const isAndroid = Platform.OS === 'android';
 
   const { viewRef, captureImage, isCapturing } = useShareImageCapture();
   const { saveToGallery, copyToClipboard, openNativeShare, isLoading } = useShareActions({
@@ -40,9 +52,43 @@ export function ShareVerseScreen() {
   }
 
   const loading = isLoading || isCapturing;
-
+  const closeButtonBg = isDark ? primitives.color.gray[700] : primitives.color.base.white;
+  const closeIconColor = isDark ? primitives.color.base.white : primitives.color.slate[700];
   return (
     <View style={[styles.screen, { backgroundColor: colors.bg.base }]}>
+      {isAndroid ? (
+        <View style={{ position: 'absolute', top: 0, left: 0, right: 0, zIndex: 10 }}>
+          <View
+            style={{
+              paddingTop: insets.top,
+              height: 56 + insets.top,
+              paddingHorizontal: 16,
+              justifyContent: 'center',
+            }}
+          >
+            <Pressable
+              onPress={() => {
+                router.back();
+              }}
+              hitSlop={10}
+            >
+              <View
+                style={{
+                  width: 46,
+                  height: 46,
+                  borderRadius: 9999,
+                  backgroundColor: closeButtonBg,
+                  alignItems: 'center',
+                  justifyContent: 'center',
+                  boxShadow: '0 1px 1px rgba(0, 0, 0, 0.06)',
+                }}
+              >
+                <Ionicons name="close" size={24} color={closeIconColor} />
+              </View>
+            </Pressable>
+          </View>
+        </View>
+      ) : null}
       <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
         <View style={styles.cardWrapper}>
           <ShareableCard

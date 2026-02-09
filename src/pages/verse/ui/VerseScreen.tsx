@@ -1,4 +1,4 @@
-import { Ionicons } from '@expo/vector-icons';
+import { FontAwesome5, Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import React, { useCallback, useEffect, useMemo } from 'react';
 import { Platform, Pressable, StyleSheet, View } from 'react-native';
@@ -173,23 +173,6 @@ export function VerseScreen() {
             </Pressable>
           )}
 
-          {/* {__DEV__ && (
-            <Pressable
-              style={{
-                position: 'absolute',
-                top: 50,
-                left: 20,
-                backgroundColor: 'rgba(0,0,0,0.5)',
-                padding: 8,
-                borderRadius: 8,
-                zIndex: 100,
-              }}
-              onPress={() => router.push('/storage-explorer')}
-            >
-              <AppText style={{ color: 'white', fontSize: 10 }}>DEV: Storage</AppText>
-            </Pressable>
-          )} */}
-
           <View
             style={[
               styles.categoryButton,
@@ -210,8 +193,70 @@ export function VerseScreen() {
               </Pressable>
             </View>
           </View>
+
+          <View
+            style={[
+              styles.profileButton,
+              {
+                bottom:
+                  Platform.OS === 'android' ? Math.max(insets.bottom, 20) : insets.bottom + 70,
+              },
+            ]}
+          >
+            <View>
+              <Pressable
+                onPress={() => {
+                  haptic('light');
+                  router.push('/profile');
+                }}
+                hitSlop={10}
+              >
+                <View style={[styles.categoryButtonCircle, { backgroundColor: closeButtonBg }]}>
+                  <FontAwesome5 name="user-alt" size={22} color={closeIconColor} />
+                </View>
+              </Pressable>
+            </View>
+          </View>
+
+          <View
+            style={[
+              styles.flameButton,
+              { bottom: Platform.OS === 'android' ? Math.max(insets.bottom, 20) : insets.bottom },
+            ]}
+          >
+            <View>
+              <Pressable
+                onPress={() => {
+                  haptic('light');
+                  router.push('/profile');
+                }}
+                hitSlop={10}
+              >
+                <View style={[styles.flameButtonCircle, { backgroundColor: closeButtonBg }]}>
+                  <Ionicons name="flame" size={27} color={closeIconColor} />
+                </View>
+              </Pressable>
+            </View>
+          </View>
         </>
       )}
+
+      {/* {__DEV__ && (
+            <Pressable
+              style={{
+                position: 'absolute',
+                top: 50,
+                left: 20,
+                backgroundColor: 'rgba(0,0,0,0.5)',
+                padding: 8,
+                borderRadius: 8,
+                zIndex: 100,
+              }}
+              onPress={() => router.push('/storage-explorer')}
+            >
+              <AppText style={{ color: 'white', fontSize: 10 }}>DEV: Storage</AppText>
+            </Pressable>
+          )} */}
     </Animated.View>
   );
 }
@@ -259,7 +304,33 @@ export const styles = StyleSheet.create({
     left: 20,
     zIndex: 10,
   },
+  profileButton: {
+    position: 'absolute',
+    right: 20,
+    zIndex: 10,
+  },
+  flameButton: {
+    position: 'absolute',
+    right: 20,
+    zIndex: 10,
+  },
   categoryButtonCircle: {
+    width: 56,
+    height: 56,
+    borderRadius: 9999,
+    alignItems: 'center',
+    justifyContent: 'center',
+    boxShadow: '0 1px 1px rgba(0, 0, 0, 0.1)',
+  },
+  profileButtonCircle: {
+    width: 56,
+    height: 56,
+    borderRadius: 9999,
+    alignItems: 'center',
+    justifyContent: 'center',
+    boxShadow: '0 1px 1px rgba(0, 0, 0, 0.1)',
+  },
+  flameButtonCircle: {
     width: 56,
     height: 56,
     borderRadius: 9999,

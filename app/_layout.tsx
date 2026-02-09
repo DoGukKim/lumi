@@ -18,6 +18,21 @@ export const unstable_settings = {
   initialRouteName: 'index',
 };
 
+function getModalScreenOptions(colors: ReturnType<typeof useSemanticColor>) {
+  return {
+    presentation: 'modal',
+    headerShown: Platform.OS === 'ios',
+    headerTransparent: Platform.OS === 'ios',
+    headerTitle: '',
+    headerLeft: () => (
+      <Pressable onPress={() => router.back()} style={styles.closeButton}>
+        <Ionicons name="close" size={24} color={colors.text.primary} />
+      </Pressable>
+    ),
+    animation: Platform.OS === 'android' ? 'slide_from_bottom' : 'default',
+  } as const;
+}
+
 function DefaultLayout() {
   const { updateWidgetText } = useWidgetSync();
   const { _hasHydrated } = useThemeStore();
@@ -51,30 +66,14 @@ function DefaultLayout() {
         }}
       >
         <Stack.Screen name="index" options={{ headerShown: false }} />
-
         <Stack.Screen name="profile" options={modalOptions} />
         <Stack.Screen name="verse-detail/[id]" options={modalOptions} />
-        <Stack.Screen name="verse-share/index" options={modalOptions} />
+        <Stack.Screen name="share-verse" options={modalOptions} />
         <Stack.Screen name="category-selection" options={modalOptions} />
       </Stack>
       <StatusBar style="auto" />
     </>
   );
-}
-
-function getModalScreenOptions(colors: ReturnType<typeof useSemanticColor>) {
-  return {
-    presentation: 'modal' as const,
-    headerShown: Platform.OS === 'ios',
-    headerTransparent: Platform.OS === 'ios',
-    headerTitle: '',
-    headerLeft: () => (
-      <Pressable onPress={() => router.back()} style={styles.closeButton}>
-        <Ionicons name="close" size={24} color={colors.text.primary} />
-      </Pressable>
-    ),
-    animation: Platform.OS === 'android' ? ('slide_from_bottom' as const) : ('default' as const),
-  };
 }
 
 export default function RootLayout() {
