@@ -1,12 +1,11 @@
 import { useRouter } from 'expo-router';
 import React, { memo } from 'react';
 import {
-  NativeSyntheticEvent,
   Platform,
   Pressable,
   StyleProp,
   StyleSheet,
-  TextLayoutEventData,
+  TextLayoutEvent,
   View,
   ViewStyle,
 } from 'react-native';
@@ -17,7 +16,6 @@ import { AppText, Asset, useColorScheme, useSemanticColor } from '@/shared';
 import { components } from '@/shared/config';
 
 import { CategoryVerse } from '../model/types';
-import { ReadMoreGradient } from './ReadMoreGradient';
 
 interface VerseCardProps {
   verse: CategoryVerse;
@@ -26,7 +24,7 @@ interface VerseCardProps {
   isLiked: boolean;
   onToggleLike: () => void;
   maxLines?: number;
-  onTextLayout?: (e: NativeSyntheticEvent<TextLayoutEventData>) => void;
+  onTextLayout?: (e: TextLayoutEvent) => void;
   isTruncated?: boolean;
   onShowMore?: () => void;
 }
@@ -55,10 +53,10 @@ export const VerseCard = memo(function VerseCard({
       style={[styles.card, animatedStyle, { paddingTop: insets.top, paddingBottom: insets.bottom }]}
     >
       <View style={styles.verseContainer}>
-        <View style={styles.verseTextWrapper}>
+        <View>
           <AppText
             typography="h2"
-            style={styles.verseText}
+            style={[styles.verseText, { letterSpacing: Platform.OS === 'ios' ? 0.5 : 0 }]}
             lineBreakStrategyIOS="hangul-word"
             allowFontScaling={false}
             numberOfLines={maxLines}
@@ -66,17 +64,27 @@ export const VerseCard = memo(function VerseCard({
           >
             {verse.content}
           </AppText>
-          {isTruncated && onShowMore && <ReadMoreGradient onPress={onShowMore} />}
         </View>
-        <AppText typography={Platform.OS === 'ios' ? 'h3' : 'h4'} allowFontScaling={false}>
+
+        {isTruncated && onShowMore && (
+          <Pressable onPress={onShowMore}>
+            <AppText typography="body1" style={styles.readMoreButtonText} allowFontScaling={false}>
+              더보기
+            </AppText>
+          </Pressable>
+        )}
+
+        <AppText
+          typography={Platform.OS === 'ios' ? 'h3' : 'h4'}
+          allowFontScaling={false}
+          style={styles.referenceText}
+        >
           - {formattedReference} -
         </AppText>
       </View>
 
-      {/* Action Buttons */}
       <View style={[styles.actionButtons, { paddingBottom: bottomPadding }]}>
         <Pressable
-          style={styles.actionButton}
           onPress={() => {
             router.push({
               pathname: '/share-verse',
@@ -99,7 +107,6 @@ export const VerseCard = memo(function VerseCard({
           />
         </Pressable>
         <Pressable
-          style={styles.actionButton}
           onPress={onToggleLike}
           accessibilityLabel={isLiked ? '좋아요 취소' : '좋아요'}
           accessibilityHint={
@@ -127,28 +134,25 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   verseContainer: {
-    flex: 1,
-    justifyContent: 'center',
     alignItems: 'center',
-    gap: 16,
     paddingHorizontal: 20,
   },
   actionButtons: {
     position: 'absolute',
-    bottom: '10%',
-    width: '100%',
+    bottom: '13%',
     flexDirection: 'row',
-    justifyContent: 'center',
     gap: 10,
-  },
-  actionButton: {
-    // Asset.Icon 프레임(56px)이 충분한 터치 영역을 제공하므로 패딩 제거
-  },
-  verseTextWrapper: {
-    position: 'relative',
   },
   verseText: {
     textAlign: 'center',
     fontWeight: '600',
+  },
+  referenceText: {
+    marginTop: 8,
+    textAlign: 'center',
+  },
+  readMoreButtonText: {
+    opacity: 0.6,
+    textDecorationLine: 'underline',
   },
 });

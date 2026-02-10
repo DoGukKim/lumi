@@ -2,7 +2,7 @@ import { FontAwesome5, Ionicons } from '@expo/vector-icons';
 import { useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
 import React, { useCallback, useEffect, useMemo } from 'react';
-import { Platform, StyleSheet, View } from 'react-native';
+import { Platform, StyleSheet, useWindowDimensions, View } from 'react-native';
 import { GestureDetector } from 'react-native-gesture-handler';
 import Animated from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -64,7 +64,10 @@ export function VerseScreen() {
   const { isLiked, showLikeAnimation, toggleLike, handleAnimationFinish } =
     useVerseLikeInteraction(safeCurrentVerse);
 
-  const { isTruncated, numberOfLines, onTextLayout, resetTruncation } = useVerseTruncation();
+  const { fontScale } = useWindowDimensions();
+  const { isTruncated, onTextLayout, numberOfLines, resetTruncation } = useVerseTruncation(
+    fontScale >= 1.2 ? 5 : 7,
+  );
 
   const { animatedBackgroundStyle } = useThemeAnimatedBackground();
 
