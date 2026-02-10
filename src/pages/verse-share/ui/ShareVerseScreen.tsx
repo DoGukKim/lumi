@@ -40,7 +40,7 @@ export function ShareVerseScreen() {
   const paddingTop = headerHeight > 0 ? headerHeight + 10 : insets.top + 80;
 
   const { viewRef, captureImage } = useShareImageCapture();
-  const { saveToGallery, copyToClipboard, openNativeShare, isLoading } = useShareActions({
+  const { saveToGallery, copyToClipboard, openNativeShare } = useShareActions({
     verseContent: content ?? '',
     verseReference: reference ?? '',
     captureImage,
@@ -82,7 +82,6 @@ export function ShareVerseScreen() {
           onSaveToGallery={saveToGallery}
           onCopyToClipboard={copyToClipboard}
           onOpenShare={openNativeShare}
-          isLoading={isLoading}
         />
       </ScrollView>
     </View>

@@ -7,14 +7,12 @@ interface ShareActionsProps {
   onSaveToGallery: () => void;
   onCopyToClipboard: () => void;
   onOpenShare: () => void;
-  isLoading?: boolean;
 }
 
 export function ShareActions({
   onSaveToGallery,
   onCopyToClipboard,
   onOpenShare,
-  isLoading,
 }: ShareActionsProps) {
   const theme = useColorScheme();
   const isDark = theme === 'dark';
@@ -27,7 +25,6 @@ export function ShareActions({
       <Pressable
         onPress={onSaveToGallery}
         style={styles.button}
-        disabled={isLoading}
         accessibilityLabel="이미지 저장"
         accessibilityRole="button"
       >
@@ -46,7 +43,6 @@ export function ShareActions({
       <Pressable
         onPress={onCopyToClipboard}
         style={styles.button}
-        disabled={isLoading}
         accessibilityLabel="텍스트 복사"
         accessibilityRole="button"
       >
@@ -65,7 +61,6 @@ export function ShareActions({
       <Pressable
         onPress={onOpenShare}
         style={styles.button}
-        disabled={isLoading}
         accessibilityLabel="공유하기"
         accessibilityRole="button"
       >
