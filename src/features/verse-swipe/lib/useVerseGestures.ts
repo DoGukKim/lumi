@@ -1,5 +1,5 @@
 import { useCallback, useMemo, useState } from 'react';
-import { Gesture } from 'react-native-gesture-handler';
+import { Gesture, PanGesture } from 'react-native-gesture-handler';
 import {
   Easing,
   useAnimatedStyle,
@@ -9,34 +9,35 @@ import {
 } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 
-/** Gesture configuration constants for verse swipe interactions */
 const GESTURE_CONFIG = {
-  /** Minimum translation distance to trigger swipe (in pixels) */
   SWIPE_THRESHOLD: 100,
-  /** Minimum velocity to trigger swipe (in pixels/second) */
   VELOCITY_THRESHOLD: 500,
-  /** Translation distance for exit animation (in pixels) */
   EXIT_DISTANCE: 400,
-  /** Damping factor for gesture translation (0-1) */
   DAMPING_FACTOR: 0.8,
-  /** Maximum opacity reduction during drag */
   OPACITY_DIVISOR: 400,
   ANIMATION: {
-    /** Duration for swipe exit animation (in ms) */
     SWIPE_DURATION: 250,
-    /** Duration for fade out animation (in ms) */
     FADE_OUT_DURATION: 200,
-    /** Duration for fade in animation (in ms) */
     FADE_IN_DURATION: 300,
-    /** Delay before fade in starts (in ms) */
     FADE_IN_DELAY: 150,
-    /** Duration for spring back animation (in ms) */
     SPRING_BACK_DURATION: 300,
   },
 } as const;
 
-export function useVerseGestures<T>(verses: T[], initialIndex: number = 0) {
-  // Track displayed index
+export interface UseVerseGesturesReturn {
+  gesture: PanGesture;
+  animatedStyle: {
+    transform: {
+      translateY: number;
+    }[];
+    opacity: number;
+  };
+  displayedIndex: number;
+  setDisplayedIndex: React.Dispatch<React.SetStateAction<number>>;
+  resetIndex: (index?: number) => void;
+}
+
+export function useVerseGestures<T>(verses: T[], initialIndex: number = 0): UseVerseGesturesReturn {
   const [displayedIndex, setDisplayedIndex] = useState(initialIndex);
 
   // Shared values

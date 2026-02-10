@@ -15,5 +15,6 @@ export {
 } from './bottom-sheet';
 export { Button } from './button';
 export { ErrorBoundary } from './error-boundary';
+export { FloatingActionButton } from './floating-action-button';
 export { Loading } from './loading/Loading';
 export { Switch } from './switch/Switch';

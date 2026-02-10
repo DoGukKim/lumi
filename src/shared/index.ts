@@ -17,7 +17,13 @@ export {
 } from './config';
 
 // Hooks
-export { useColorScheme, useHaptic, useResponsiveTypography, useSemanticColor } from './hooks';
+export {
+  useColorScheme,
+  useHaptic,
+  useResponsiveTypography,
+  useSemanticColor,
+  useThemeAnimatedBackground,
+} from './hooks';
 
 // Lib
 export { AppError, ExpoSecureStoreAdapter, formatNumber } from './lib';
@@ -32,6 +38,7 @@ export {
   type BottomSheetProps,
   createBottomSheetHandleWithTitle,
   ErrorBoundary,
+  FloatingActionButton,
   frameShape,
 } from './ui';
 

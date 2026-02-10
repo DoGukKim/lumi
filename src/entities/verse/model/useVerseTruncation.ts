@@ -1,7 +1,7 @@
 import { useCallback, useRef, useState } from 'react';
 import { NativeSyntheticEvent, TextLayoutEventData } from 'react-native';
 
-const DEFAULT_MAX_LINES = 6;
+const DEFAULT_MAX_LINES = 7;
 
 export function useVerseTruncation(maxLines: number = DEFAULT_MAX_LINES) {
   const [isTruncated, setIsTruncated] = useState(false);

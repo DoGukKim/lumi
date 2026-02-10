@@ -21,13 +21,13 @@ Pre-commit hooks (Husky + lint-staged) automatically run ESLint and Prettier on 
 
 ## Tech Stack
 
-- **Framework:** React Native 0.81 + Expo 54 + Expo Router 6 (typed routes)
+- **Framework:** React Native 0.81.5 + Expo 54 + Expo Router 6 (typed routes)
 - **State:** Zustand (global), React Query (server state with offline persistence)
 - **Backend:** Supabase with RPC functions
 - **Animations:** React Native Reanimated + Gesture Handler
 - **Storage:** AsyncStorage (cache), Expo Secure Store (auth)
 
-## Project Status (2026-02-07)
+## Project Status (2026-02-10)
 
 - **FSD Architecture**: Strict adherence enforced.
   - **Public API**: All slices/segments MUST have `index.ts`.
@@ -48,7 +48,7 @@ app/                         # Expo Router (라우팅 진입점만)
 └── _layout.tsx             # Root layout with providers
 
 src/
-├── app/                    # [App Layer] 앱 초기화
+├── app-layer/              # [App Layer] 앱 초기화 (Renamed from app)
 │   └── providers/         # QueryProvider
 │
 ├── pages/                  # [Pages Layer] 페이지 컴포지션
@@ -56,21 +56,20 @@ src/
 │   ├── explore/           # ExploreScreen
 │   └── verse/             # VerseScreen
 │
-├── widgets/                # [Widgets Layer] 독립적 UI 청크
-│   ├── theme-selector/    # ThemeSelectorModal
-│   └── parallax-header/   # ParallaxScrollView
-│
 ├── features/               # [Features Layer] 비즈니스 기능
 │   ├── verse-swipe/       # useVerseGestures
-│   └── notification/      # usePushNotifications
+│   ├── notification/      # usePushNotifications
+│   ├── theme/             # Theme switching logic
+│   ├── verse-share/       # Share functionality
+│   └── storage-explorer/  # Debug tool
 │
 ├── entities/               # [Entities Layer] 비즈니스 엔티티
 │   ├── verse/             # 말씀 (types, api, hooks, ui)
-│   ├── theme/             # 테마 (types, api, hooks)
+│   ├── category/          # 카테고리 (types, api)
 │   └── user/              # 사용자 (types, auth store)
 │
 └── shared/                 # [Shared Layer] 재사용 가능 코드
-    ├── api/               # Supabase client
+    ├── api/               # Supabase client, queryKeys
     ├── config/            # colors, theme, fonts
     ├── hooks/             # use-color-scheme, use-theme-color
     ├── lib/               # supabase-adapter
@@ -91,9 +90,8 @@ FSD 레이어별 path alias (tsconfig.json):
 
 ```
 @/*          -> ./src/*
-@/app/*      -> ./src/app/*
+@/app-layer/* -> ./src/app-layer/*
 @/pages/*    -> ./src/pages/*
-@/widgets/*  -> ./src/widgets/*
 @/features/* -> ./src/features/*
 @/entities/* -> ./src/entities/*
 @/shared/*   -> ./src/shared/*

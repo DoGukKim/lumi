@@ -2,6 +2,7 @@ import { useRouter } from 'expo-router';
 import React, { memo } from 'react';
 import {
   NativeSyntheticEvent,
+  Platform,
   Pressable,
   StyleProp,
   StyleSheet,
@@ -16,6 +17,7 @@ import { AppText, Asset, useColorScheme, useSemanticColor } from '@/shared';
 import { components } from '@/shared/config';
 
 import { CategoryVerse } from '../model/types';
+import { ReadMoreGradient } from './ReadMoreGradient';
 
 interface VerseCardProps {
   verse: CategoryVerse;
@@ -25,6 +27,8 @@ interface VerseCardProps {
   onToggleLike: () => void;
   maxLines?: number;
   onTextLayout?: (e: NativeSyntheticEvent<TextLayoutEventData>) => void;
+  isTruncated?: boolean;
+  onShowMore?: () => void;
 }
 
 export const VerseCard = memo(function VerseCard({
@@ -35,6 +39,8 @@ export const VerseCard = memo(function VerseCard({
   onToggleLike,
   maxLines,
   onTextLayout,
+  isTruncated,
+  onShowMore,
 }: VerseCardProps) {
   const router = useRouter();
   const colors = useSemanticColor();
@@ -45,19 +51,24 @@ export const VerseCard = memo(function VerseCard({
   const bottomPadding = Math.max(insets.bottom, 20);
 
   return (
-    <Animated.View style={[styles.card, animatedStyle]}>
+    <Animated.View
+      style={[styles.card, animatedStyle, { paddingTop: insets.top, paddingBottom: insets.bottom }]}
+    >
       <View style={styles.verseContainer}>
-        <AppText
-          typography="h2"
-          style={styles.verseText}
-          lineBreakStrategyIOS="hangul-word"
-          allowFontScaling={false}
-          numberOfLines={maxLines}
-          onTextLayout={onTextLayout}
-        >
-          {verse.content}
-        </AppText>
-        <AppText typography="h3" allowFontScaling={false}>
+        <View style={styles.verseTextWrapper}>
+          <AppText
+            typography="h2"
+            style={styles.verseText}
+            lineBreakStrategyIOS="hangul-word"
+            allowFontScaling={false}
+            numberOfLines={maxLines}
+            onTextLayout={onTextLayout}
+          >
+            {verse.content}
+          </AppText>
+          {isTruncated && onShowMore && <ReadMoreGradient onPress={onShowMore} />}
+        </View>
+        <AppText typography={Platform.OS === 'ios' ? 'h3' : 'h4'} allowFontScaling={false}>
           - {formattedReference} -
         </AppText>
       </View>
@@ -133,9 +144,11 @@ const styles = StyleSheet.create({
   actionButton: {
     // Asset.Icon 프레임(56px)이 충분한 터치 영역을 제공하므로 패딩 제거
   },
+  verseTextWrapper: {
+    position: 'relative',
+  },
   verseText: {
     textAlign: 'center',
     fontWeight: '600',
-    letterSpacing: 1,
   },
 });

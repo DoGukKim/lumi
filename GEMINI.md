@@ -8,14 +8,14 @@ Lume is a React Native mobile app built with Expo, featuring daily verses with K
 
 ## Tech Stack
 
-- **Framework:** React Native 0.81 + Expo 54 + Expo Router 6 (typed routes)
+- **Framework:** React Native 0.81.5 + Expo 54 + Expo Router 6 (typed routes)
 - **Language:** TypeScript
 - **State:** Zustand (global), React Query (server state with offline persistence)
 - **Backend:** Supabase with RPC functions
 - **Animations:** React Native Reanimated + Gesture Handler
 - **Storage:** AsyncStorage (cache), Expo Secure Store (auth)
 
-## Project Status (2026-02-07)
+## Project Status (2026-02-10)
 
 - **FSD Architecture**: Strict adherence enforced.
   - **Public API**: All slices/segments MUST have `index.ts`.
@@ -24,16 +24,17 @@ Lume is a React Native mobile app built with Expo, featuring daily verses with K
 - **Recent Refactoring**:
   - `shared/ui/button/Button.tsx`: Converted wildcard exports to named exports.
   - `VerseScreen` & `useVerseLikeInteraction`: Fixed deep import violations.
+  - **Structure Update**: Renamed `app` slice to `app-layer` to avoid conflict with Expo Router `app` directory. Removed unused `widgets` layer. Moved `theme` from entities to features.
 
 ## Architecture (FSD - Feature-Sliced Design)
 
 The project follows FSD architecture with unidirectional dependency rules:
 `shared <- entities <- features <- widgets <- pages <- app`
 
-- **app/**: App initialization & providers
+- **app/**: App initialization & providers (Expo Router root)
+- **app-layer/**: App configuration & global providers (FSD Layer)
 - **pages/**: Page composition (Home, Explore, Verse)
-- **widgets/**: Independent UI chunks (ParallaxHeader)
-- **features/**: Business features (VerseSwipe, Notifications)
+- **features/**: Business features (VerseSwipe, Notifications, Theme, VerseShare, StorageExplorer)
 - **entities/**: Business entities (Verse, User, Category)
 - **shared/**: Reusable code (UI, hooks, config)
 
@@ -118,7 +119,7 @@ The project follows FSD architecture with unidirectional dependency rules:
   ```
 
 - **Internal Access**: Use relative paths (`./`, `../`) within the same slice to avoid circular dependencies and import cycles.
-- **Absolute Paths**: Use `@/` aliases ONLY when importing from a different layer or slice.
+- **Absolute Paths**: Use `@/` aliases for FSD layers (e.g., `@/app-layer`, `@/entities`).
 
 ## Development Commands
 
