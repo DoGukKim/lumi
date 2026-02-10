@@ -24,6 +24,8 @@ export function useShareActions({
   const haptic = useHaptic();
 
   const saveToGallery = async () => {
+    haptic('light');
+
     if (isLoading) return;
 
     const hasPermission = await requestMediaLibraryPermission();
@@ -46,6 +48,8 @@ export function useShareActions({
   };
 
   const copyToClipboard = async () => {
+    haptic('light');
+
     if (isLoading) return;
 
     try {
@@ -60,6 +64,8 @@ export function useShareActions({
   };
 
   const openNativeShare = async () => {
+    haptic('light');
+
     if (isLoading) return;
 
     const isAvailable = await Sharing.isAvailableAsync();

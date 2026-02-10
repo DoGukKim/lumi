@@ -41,6 +41,7 @@ export {
   ErrorBoundary,
   FloatingActionButton,
   frameShape,
+  Loading,
 } from './ui';
 
 // Utils

@@ -154,5 +154,6 @@ const styles = StyleSheet.create({
   readMoreButtonText: {
     opacity: 0.6,
     textDecorationLine: 'underline',
+    marginTop: 3,
   },
 });

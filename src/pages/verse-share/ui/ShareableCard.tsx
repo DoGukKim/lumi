@@ -1,5 +1,6 @@
+import { Image } from 'expo-image';
 import React, { type RefObject } from 'react';
-import { Image, StyleSheet, View } from 'react-native';
+import { Platform, StyleSheet, View } from 'react-native';
 
 import { AppText, useSemanticColor } from '@/shared';
 
@@ -22,23 +23,26 @@ export function ShareableCard({ viewRef, verse }: ShareableCardProps) {
     >
       <View style={styles.content}>
         <AppText
-          typography="h2"
-          style={styles.verseText}
-          numberOfLines={15}
-          ellipsizeMode="tail"
+          style={{ letterSpacing: Platform.OS === 'ios' ? 0.5 : 0, textAlign: 'center' }}
+          typography="h3"
           lineBreakStrategyIOS="hangul-word"
+          allowFontScaling={false}
         >
           {verse.content}
         </AppText>
-        <AppText typography="h3" style={styles.reference}>
+        <AppText
+          typography={Platform.OS === 'ios' ? 'bodyBold' : 'h4'}
+          allowFontScaling={false}
+          style={styles.reference}
+        >
           - {verse.reference} -
         </AppText>
       </View>
 
       <Image
         source={require('@/assets/images/logo-v2-200.png')}
+        contentFit="contain"
         style={styles.brandImage}
-        resizeMode="contain"
       />
     </View>
   );
@@ -46,32 +50,26 @@ export function ShareableCard({ viewRef, verse }: ShareableCardProps) {
 
 const styles = StyleSheet.create({
   card: {
-    aspectRatio: 9 / 16,
-    width: '100%',
-    borderRadius: 16,
-    padding: 48,
-    overflow: 'hidden',
+    borderRadius: 20,
+    paddingTop: 30,
+    paddingBottom: '33%',
+    paddingHorizontal: 30,
+    boxShadow: '0 1px 1px rgba(0, 0, 0, 0.03)',
   },
   content: {
-    flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    gap: 16,
-  },
-  verseText: {
-    textAlign: 'center',
-    fontWeight: '600',
-    letterSpacing: 1,
   },
   reference: {
-    textAlign: 'center',
+    marginTop: 8,
+    opacity: 0.7,
   },
   brandImage: {
     position: 'absolute',
-    bottom: 24,
-    right: 24,
-    width: 120,
-    height: 120,
-    opacity: 0.2,
+    bottom: 20,
+    right: 0,
+    width: '42%',
+    aspectRatio: 1,
+    maxWidth: 150,
   },
 });
