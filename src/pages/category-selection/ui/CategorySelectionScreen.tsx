@@ -11,22 +11,28 @@ import { Loading } from '@/shared/ui';
 import { CategoryList } from './CategoryList';
 
 export function CategorySelectionScreen() {
+  const router = useRouter();
+
   const colors = useSemanticColor();
   const colorScheme = useColorScheme();
   const isDark = colorScheme === 'dark';
   const isAndroid = Platform.OS === 'android';
-  const headerHeight = isAndroid ? 56 : 60; // Approximate or exact
   const insets = useSafeAreaInsets();
-  const router = useRouter();
-  const haptic = useHaptic();
 
   const closeButtonBg = isDark ? primitives.color.gray[700] : primitives.color.base.white;
   const closeIconColor = isDark ? primitives.color.base.white : primitives.color.slate[700];
 
+  const haptic = useHaptic();
+
   return (
-    <View style={{ flex: 1, backgroundColor: colors.bg.base }}>
+    <View
+      style={{
+        flex: 1,
+        backgroundColor: colors.bg.base,
+      }}
+    >
       <Suspense fallback={<Loading fullScreen size="large" />}>
-        <CategoryList contentContainerStyle={{ paddingTop: headerHeight + (isAndroid ? 0 : 0) }} />
+        <CategoryList />
       </Suspense>
 
       {isAndroid ? (

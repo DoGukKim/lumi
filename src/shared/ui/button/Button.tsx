@@ -64,6 +64,8 @@ export function Button({
     opacity: overlayOpacity.value,
   }));
 
+  const { style, ...rest } = props;
+
   const containerStyle = [
     styles.container,
     display === 'inline' ? styles.displayInline : styles.displayBlock,
@@ -75,6 +77,7 @@ export function Button({
       borderColor: tokens.border,
       borderWidth: 0,
     },
+    style,
     animatedStyle,
   ];
 
@@ -86,7 +89,7 @@ export function Button({
       style={containerStyle}
       accessibilityRole="button"
       accessibilityState={{ disabled: isDisabled, busy: loading }}
-      {...props}
+      {...rest}
     >
       {({ pressed: _pressed }) => (
         <>

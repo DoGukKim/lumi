@@ -67,7 +67,7 @@ function DefaultLayout() {
       >
         <Stack.Screen name="index" options={{ headerShown: false }} />
         <Stack.Screen name="profile" options={modalOptions} />
-        <Stack.Screen name="verse-detail/[id]" options={modalOptions} />
+        <Stack.Screen name="verse-detail" options={modalOptions} />
         <Stack.Screen name="share-verse" options={modalOptions} />
         <Stack.Screen name="category-selection" options={modalOptions} />
       </Stack>

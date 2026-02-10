@@ -1,5 +1,5 @@
 import { ReactNode } from 'react';
-import { PressableProps } from 'react-native';
+import { PressableProps, StyleProp, ViewStyle } from 'react-native';
 
 export type ButtonVariant = 'primary' | 'dark';
 export type ButtonSize = 'xlarge' | 'large' | 'medium' | 'small';
@@ -15,4 +15,5 @@ export interface ButtonProps extends Omit<PressableProps, 'style'> {
   loading?: boolean;
   disabled?: boolean;
   haptic?: boolean;
+  style?: StyleProp<ViewStyle>;
 }

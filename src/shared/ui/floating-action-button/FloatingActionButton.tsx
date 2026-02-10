@@ -9,6 +9,7 @@ interface FloatingActionButtonProps {
   onPress: () => void;
   positionStyle: StyleProp<ViewStyle>;
   size?: number;
+  style?: StyleProp<ViewStyle>;
 }
 
 export function FloatingActionButton({
@@ -16,6 +17,7 @@ export function FloatingActionButton({
   onPress,
   positionStyle,
   size = 56,
+  style,
 }: FloatingActionButtonProps) {
   const haptic = useHaptic();
   const theme = useColorScheme();
@@ -25,7 +27,7 @@ export function FloatingActionButton({
   const iconColor = isDark ? primitives.color.base.white : primitives.color.slate[700];
 
   return (
-    <View style={positionStyle}>
+    <View style={[positionStyle, style]}>
       <Pressable
         onPress={() => {
           haptic('light');

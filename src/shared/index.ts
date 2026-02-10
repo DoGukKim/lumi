@@ -36,6 +36,7 @@ export {
   BottomSheet,
   BottomSheetHandle,
   type BottomSheetProps,
+  Button,
   createBottomSheetHandleWithTitle,
   ErrorBoundary,
   FloatingActionButton,

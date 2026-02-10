@@ -1,38 +1,73 @@
+import { Ionicons } from '@expo/vector-icons';
+import { useHeaderHeight } from '@react-navigation/elements';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import React from 'react';
-import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Platform, ScrollView, StyleSheet, View } from 'react-native';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { AppText, useSemanticColor } from '@/shared';
+import { AppText, Button, FloatingActionButton, useSemanticColor } from '@/shared';
 
 export function VerseDetailScreen() {
-  const params = useLocalSearchParams<{
+  const { content, reference } = useLocalSearchParams<{
     content: string;
     reference: string;
   }>();
   const router = useRouter();
-  const colors = useSemanticColor();
+  const isAndroid = Platform.OS === 'android';
 
-  if (!params.content || !params.reference) {
+  const colors = useSemanticColor();
+  const insets = useSafeAreaInsets();
+  const headerHeight = useHeaderHeight();
+  const paddingTop = headerHeight > 0 ? headerHeight : insets.top + 80;
+
+  if (!content || !reference) {
     return (
       <View style={[styles.errorContainer, { backgroundColor: colors.bg.base }]}>
-        <AppText typography="body1">말씀 데이터를 찾을 수 없습니다.</AppText>
-        <Pressable onPress={() => router.back()} style={styles.errorButton}>
-          <AppText typography="label" colorToken="inverse" style={styles.errorButtonText}>
+        <AppText typography="h4" style={[{ color: colors.text.primary }]}>
+          말씀 데이터를 찾을 수 없습니다.
+        </AppText>
+        <Button
+          size="medium"
+          onPress={() => router.back()}
+          variant="dark"
+          style={{ alignSelf: 'center' }}
+        >
+          <AppText typography="label" style={[{ color: colors.text.inverse }]}>
             돌아가기
           </AppText>
-        </Pressable>
+        </Button>
       </View>
     );
   }
 
   return (
-    <View style={[styles.screen, { backgroundColor: colors.bg.base }]}>
-      <ScrollView contentContainerStyle={styles.scrollContent} showsVerticalScrollIndicator={false}>
-        <AppText typography="h2" style={styles.verseText} lineBreakStrategyIOS="hangul-word">
-          {params.content}
+    <View style={styles.screen}>
+      {isAndroid ? (
+        <FloatingActionButton
+          icon={(color) => <Ionicons name="close" size={24} color={color} />}
+          onPress={() => router.back()}
+          size={46}
+          positionStyle={{ position: 'absolute', top: insets.top + 20, left: 20, zIndex: 10 }}
+        />
+      ) : null}
+
+      <ScrollView
+        contentContainerStyle={[
+          styles.scrollContent,
+          { paddingTop, paddingBottom: insets.bottom + 20 },
+        ]}
+        showsVerticalScrollIndicator={false}
+      >
+        <AppText
+          typography="h2"
+          style={[styles.verseText, { letterSpacing: Platform.OS === 'ios' ? 0.5 : 0 }]}
+          lineBreakStrategyIOS="hangul-word"
+          allowFontScaling={false}
+        >
+          {content}
         </AppText>
-        <AppText typography="h3" style={styles.referenceText}>
-          - {params.reference} -
+        <AppText typography="h3" style={styles.referenceText} allowFontScaling={false}>
+          {reference}
         </AppText>
       </ScrollView>
     </View>
@@ -44,32 +79,20 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   scrollContent: {
-    paddingHorizontal: 32,
-    paddingVertical: 40,
-    alignItems: 'center',
-    gap: 20,
+    paddingHorizontal: 20,
   },
   verseText: {
-    textAlign: 'center',
+    textAlign: 'left',
     fontWeight: '600',
-    letterSpacing: 1,
   },
   referenceText: {
-    textAlign: 'center',
+    marginTop: 8,
+    opacity: 0.7,
   },
   errorContainer: {
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    gap: 16,
-  },
-  errorButton: {
-    backgroundColor: '#333',
-    paddingHorizontal: 20,
-    paddingVertical: 10,
-    borderRadius: 8,
-  },
-  errorButtonText: {
-    textAlign: 'center',
+    gap: 10,
   },
 });

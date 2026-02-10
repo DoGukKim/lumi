@@ -1,7 +1,8 @@
+import { useHeaderHeight } from '@react-navigation/elements';
 import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import React, { useEffect } from 'react';
-import { ScrollView, StyleSheet, View, type ViewStyle } from 'react-native';
+import { Platform, ScrollView, StyleSheet, View } from 'react-native';
 import Animated, {
   Easing,
   useAnimatedStyle,
@@ -18,34 +19,20 @@ import {
   useCategorySettingStore,
 } from '@/entities/category';
 import { useLikedVerses } from '@/entities/verse';
-import {
-  AppText,
-  formatNumber,
-  getCategoryIcon,
-  logoV2_300,
-  semantics,
-  useSemanticColor,
-} from '@/shared';
+import { AppText, formatNumber, getCategoryIcon, logoV2_300, semantics } from '@/shared';
 
 const LOCAL_CATEGORIES: { selection: CategorySelection; name: string }[] = [
   { selection: 'all', name: '전체 주제' },
   { selection: 'liked', name: '마음에 새긴 말씀' },
 ];
 
-interface CategoryListProps {
-  contentContainerStyle?: ViewStyle;
-}
-
-export function CategoryList({ contentContainerStyle }: CategoryListProps) {
+export function CategoryList() {
   const { data: categories } = categoryQueries.useCategories();
   const { categorySelection, setCategorySelection } = useCategorySettingStore();
 
-  const insets = useSafeAreaInsets();
-  const colors = useSemanticColor();
   const likedVerses = useLikedVerses();
   const likedCount = likedVerses.length;
 
-  // 둥실둥실 떠다니는 애니메이션
   const floatY = useSharedValue(0);
   useEffect(() => {
     floatY.value = withRepeat(
@@ -62,16 +49,17 @@ export function CategoryList({ contentContainerStyle }: CategoryListProps) {
     transform: [{ translateY: floatY.value }],
   }));
 
+  const isAndroid = Platform.OS === 'android';
+  const insets = useSafeAreaInsets();
+  const headerHeight = useHeaderHeight();
+  const paddingTop = headerHeight > 0 ? headerHeight : insets.top + 60;
+
   return (
     <ScrollView
       showsVerticalScrollIndicator={false}
       contentContainerStyle={[
         styles.container,
-        {
-          paddingBottom: insets.bottom + semantics.spacing['lg'],
-          backgroundColor: colors.bg.base,
-        },
-        contentContainerStyle,
+        { paddingTop, paddingBottom: isAndroid ? insets.bottom + 40 : insets.bottom },
       ]}
     >
       <View style={[styles.logoContainer, { marginTop: semantics.spacing['sm'] }]}>
@@ -80,7 +68,7 @@ export function CategoryList({ contentContainerStyle }: CategoryListProps) {
         </Animated.View>
       </View>
 
-      {/* TODO: 주에 얼만큼 들어왔는지 표시하는 ui */}
+      {/* TODO: 주에 얼만큼 들어왔는지 표시하는 ui 또는 배너 영역*/}
 
       {LOCAL_CATEGORIES.map((category) => (
         <View key={category.selection} style={styles.cardWrapper}>
