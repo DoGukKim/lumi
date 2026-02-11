@@ -53,14 +53,12 @@ export function CategoryList() {
   const insets = useSafeAreaInsets();
   const headerHeight = useHeaderHeight();
   const paddingTop = headerHeight > 0 ? headerHeight - 10 : insets.top + 70;
+  const paddingBottom = isAndroid ? insets.bottom + 20 : insets.bottom;
 
   return (
     <ScrollView
       showsVerticalScrollIndicator={false}
-      contentContainerStyle={[
-        styles.container,
-        { paddingTop, paddingBottom: isAndroid ? insets.bottom + 40 : insets.bottom },
-      ]}
+      contentContainerStyle={[styles.container, { paddingTop, paddingBottom }]}
     >
       <View style={[styles.logoContainer, { marginTop: semantics.spacing['sm'] }]}>
         <Animated.View style={floatingStyle}>
@@ -126,7 +124,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   logo: {
-    width: '48%',
+    width: '50%',
     maxWidth: 110,
     aspectRatio: 1,
   },

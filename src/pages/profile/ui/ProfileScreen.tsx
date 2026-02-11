@@ -25,8 +25,9 @@ export function ProfileScreen() {
   const colors = useSemanticColor();
   const insets = useSafeAreaInsets();
   const headerHeight = useHeaderHeight();
-  const paddingTop = headerHeight > 0 ? headerHeight - 10 : insets.top + 70;
   const isAndroid = Platform.OS === 'android';
+  const paddingTop = headerHeight > 0 ? headerHeight - 10 : insets.top + 70;
+  const paddingBottom = isAndroid ? insets.bottom + 20 : insets.bottom;
 
   const floatY = useSharedValue(0);
   useEffect(() => {
@@ -56,11 +57,7 @@ export function ProfileScreen() {
       )}
 
       <ScrollView
-        style={{ paddingTop }}
-        contentContainerStyle={[
-          styles.contentContainer,
-          { paddingBottom: isAndroid ? insets.bottom + 40 : insets.bottom },
-        ]}
+        contentContainerStyle={[styles.contentContainer, { paddingTop, paddingBottom }]}
         showsVerticalScrollIndicator={false}
       >
         <View style={[styles.logoContainer, { marginTop: semantics.spacing['sm'] }]}>

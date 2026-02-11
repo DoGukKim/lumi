@@ -23,9 +23,14 @@ export const PROFILE_MENU_GROUPS: ProfileMenuGroup[] = [
   {
     id: 'settings',
     items: [
-      { id: 'theme', label: '화면 테마', route: '/settings/theme', icon: 'theme' },
-      { id: 'notification', label: '알림', route: '/settings/notification', icon: 'notification' },
-      { id: 'widget', label: '위젯', route: '/settings/widget', icon: 'widget' },
+      { id: 'theme', label: '화면 테마', route: '/profile/settings/theme', icon: 'theme' },
+      {
+        id: 'notification',
+        label: '알림',
+        route: '/profile/settings/notification',
+        icon: 'notification',
+      },
+      { id: 'widget', label: '위젯', route: '/profile/settings/widget', icon: 'widget' },
       {
         id: 'saved-verses',
         label: '마음에 새긴 말씀',
