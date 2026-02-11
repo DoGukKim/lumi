@@ -1,7 +1,8 @@
-import { ActionSheetIOS, Platform, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
+import { ActionSheetIOS, Platform, Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { useSemanticColor } from '@/shared/hooks';
+import { useHaptic, useSemanticColor } from '@/shared/hooks';
 
 import { useThemeStore } from '../model/use-theme-store';
 
@@ -12,8 +13,10 @@ export function ThemeToggle() {
   const insets = useSafeAreaInsets();
   const isDark = userTheme === 'dark';
   const colors = useSemanticColor();
+  const haptic = useHaptic();
 
   const handleToggleTheme = () => {
+    haptic('light');
     if (Platform.OS === 'ios') {
       ActionSheetIOS.showActionSheetWithOptions(
         {
@@ -32,7 +35,6 @@ export function ThemeToggle() {
         },
       );
     } else {
-      // For Android and other platforms, simply toggle between light and dark
       setTheme(isDark ? 'light' : 'dark');
     }
   };
@@ -46,13 +48,14 @@ export function ThemeToggle() {
           {
             backgroundColor: colors.bg.surface,
             opacity: pressed ? 0.8 : 1,
-            // Add border for contrast in light mode if background matches
-            borderWidth: isDark ? 0 : 1,
-            borderColor: colors.secondary.disabled,
           },
         ]}
       >
-        <Text style={[styles.text, { color: colors.text.primary }]}>{isDark ? '🌙' : '☀️'}</Text>
+        {isDark ? (
+          <Ionicons name="moon" size={28} color={colors.text.primary} />
+        ) : (
+          <Ionicons name="sunny" size={30} color={colors.text.primary} />
+        )}
       </Pressable>
     </View>
   );
@@ -65,17 +68,11 @@ const styles = StyleSheet.create({
     zIndex: Z_INDEX_FLOATING,
   },
   button: {
-    padding: 10,
-    borderRadius: 20,
+    width: 56,
+    height: 56,
+    borderRadius: 9999,
     alignItems: 'center',
     justifyContent: 'center',
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.25,
-    shadowRadius: 3.84,
-    elevation: 5,
-  },
-  text: {
-    fontSize: 20,
+    boxShadow: '0 1px 1px rgba(0, 0, 0, 0.1)',
   },
 });

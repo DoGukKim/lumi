@@ -12,7 +12,7 @@ import {
 import Animated from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { AppText, Asset, useColorScheme, useSemanticColor } from '@/shared';
+import { AppText, Asset, useColorScheme, useHaptic, useSemanticColor } from '@/shared';
 import { components } from '@/shared/config';
 
 import { CategoryVerse } from '../model/types';
@@ -41,6 +41,7 @@ export const VerseCard = memo(function VerseCard({
   onShowMore,
 }: VerseCardProps) {
   const router = useRouter();
+  const haptic = useHaptic();
   const colors = useSemanticColor();
   const theme = useColorScheme() ?? 'light';
   const insets = useSafeAreaInsets();
@@ -86,6 +87,7 @@ export const VerseCard = memo(function VerseCard({
       <View style={[styles.actionButtons, { paddingBottom: bottomPadding }]}>
         <Pressable
           onPress={() => {
+            haptic('light');
             router.push({
               pathname: '/share-verse',
               params: {

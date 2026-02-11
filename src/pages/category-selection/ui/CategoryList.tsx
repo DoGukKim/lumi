@@ -126,8 +126,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   logo: {
-    width: '55%',
-    maxWidth: 220,
+    width: '45%',
+    maxWidth: 110,
     aspectRatio: 1,
   },
 });

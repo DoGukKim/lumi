@@ -38,7 +38,7 @@ export function FloatingActionButton({
         <View
           style={[
             styles.circle,
-            { width: size, height: size, borderRadius: size / 2, backgroundColor: bg },
+            { width: size, height: size, borderRadius: 9999, backgroundColor: bg },
           ]}
         >
           {icon(iconColor)}
