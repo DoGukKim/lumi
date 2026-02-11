@@ -76,7 +76,7 @@ export function useVerseData(): UseVerseDataReturn {
     categorySelection,
     lastViewedIndex,
     isLoading,
-    isApiFetching: query.isFetching,
+    isApiFetching: query.isFetchingNextPage,
     fetchMore,
     saveLastViewedIndex: setLastViewedIndex,
   };

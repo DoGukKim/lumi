@@ -132,22 +132,13 @@ export function VerseScreen() {
           </View>
         </GestureDetector>
       ) : (
-        <EmptyVerseList
-          message={
-            categorySelection === 'liked' ? '아직 저장된 말씀이 없어요' : '말씀을 찾을 수 없습니다'
-          }
-          subMessage={
-            categorySelection === 'liked'
-              ? '마음에 드는 구절의 하트 버튼을 눌러보세요'
-              : '다른 주제를 선택해보세요'
-          }
-        />
+        <EmptyVerseList categorySelection={categorySelection} />
       )}
 
+      <VerseHeartOverlay isVisible={showLikeAnimation} onFinish={handleAnimationFinish} />
       {!isLoading && (
         <>
           <ThemeToggle />
-          <VerseHeartOverlay isVisible={showLikeAnimation} onFinish={handleAnimationFinish} />
 
           <FloatingActionButton
             icon={(color) => <Ionicons name="grid" size={24} color={color} />}
