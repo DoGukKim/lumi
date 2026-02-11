@@ -2,35 +2,40 @@ import { Ionicons } from '@expo/vector-icons';
 import { ActionSheetIOS, Platform, Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { useHaptic, useSemanticColor } from '@/shared/hooks';
+import { useColorScheme, useHaptic, useSemanticColor } from '@/shared/hooks';
 
 import { useThemeStore } from '../model/use-theme-store';
 
 const Z_INDEX_FLOATING = 100;
 
 export function ThemeToggle() {
-  const { setTheme, userTheme } = useThemeStore();
+  const { setTheme } = useThemeStore();
   const insets = useSafeAreaInsets();
-  const isDark = userTheme === 'dark';
+  const scheme = useColorScheme();
+  const isDark = scheme === 'dark';
   const colors = useSemanticColor();
   const haptic = useHaptic();
 
   const handleToggleTheme = () => {
     haptic('light');
+
     if (Platform.OS === 'ios') {
       ActionSheetIOS.showActionSheetWithOptions(
         {
-          options: ['Cancel', 'Light', 'Dark', 'System'],
-          cancelButtonIndex: 0,
-          userInterfaceStyle: userTheme === 'dark' ? 'dark' : 'light',
+          options: ['Light', 'Dark', 'System'],
+          userInterfaceStyle: isDark ? 'dark' : 'light',
         },
         (buttonIndex) => {
-          if (buttonIndex === 1) {
-            setTheme('light');
-          } else if (buttonIndex === 2) {
-            setTheme('dark');
-          } else if (buttonIndex === 3) {
-            setTheme('system');
+          switch (buttonIndex) {
+            case 0:
+              setTheme('light');
+              break;
+            case 1:
+              setTheme('dark');
+              break;
+            case 2:
+              setTheme('system');
+              break;
           }
         },
       );
