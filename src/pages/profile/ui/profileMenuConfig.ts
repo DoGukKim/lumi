@@ -1,3 +1,5 @@
+import { openStoreReview } from '@/features/store-review';
+
 export type ProfileMenuIconName =
   | 'theme'
   | 'notification'
@@ -7,12 +9,22 @@ export type ProfileMenuIconName =
   | 'privacy'
   | 'flame';
 
-export interface ProfileMenuItem {
+export interface ProfileMenuRouteItem {
   id: string;
   label: string;
-  route: string;
   icon: ProfileMenuIconName;
+  route: string;
 }
+
+export interface ProfileMenuActionItem {
+  id: string;
+  label: string;
+  icon: ProfileMenuIconName;
+  type: 'action';
+  action: () => void;
+}
+
+export type ProfileMenuItem = ProfileMenuRouteItem | ProfileMenuActionItem;
 
 export interface ProfileMenuGroup {
   id: string;
@@ -40,8 +52,9 @@ export const PROFILE_MENU_GROUPS: ProfileMenuGroup[] = [
       {
         id: 'feedback',
         label: '서비스 응원하기',
-        route: '/settings/feedback',
         icon: 'flame',
+        type: 'action',
+        action: openStoreReview,
       },
     ],
   },

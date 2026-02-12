@@ -1,3 +1,4 @@
+import { Ionicons } from '@expo/vector-icons';
 import { useHeaderHeight } from '@react-navigation/elements';
 import { router } from 'expo-router';
 import { ChevronLeft } from 'lucide-react-native';
@@ -26,6 +27,7 @@ export function SavedVersesScreen() {
 
   const renderEmpty = () => (
     <View style={styles.emptyContainer}>
+      <Ionicons name="heart-outline" size={64} color={colors.text.muted} />
       <AppText typography="body1" colorToken="muted" style={styles.emptyText}>
         아직 저장된 말씀이 없습니다
       </AppText>
@@ -92,13 +94,11 @@ const styles = StyleSheet.create({
     flexGrow: 1,
   },
   emptyContainer: {
-    flex: 1,
-    alignItems: 'center',
     justifyContent: 'center',
-    paddingTop: semantics.spacing['3xl'],
+    alignItems: 'center',
+    marginTop: semantics.spacing['2xl'],
   },
   emptyText: {
     textAlign: 'center',
-    marginTop: semantics.spacing.xs,
   },
 });

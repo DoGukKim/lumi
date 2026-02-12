@@ -33,7 +33,13 @@ export function MenuGroup({ group }: MenuGroupProps) {
               key={item.id}
               label={item.label}
               icon={item.icon}
-              onPress={() => router.push(item.route as Href)}
+              onPress={() => {
+                if ('action' in item) {
+                  item.action();
+                } else {
+                  router.push(item.route as Href);
+                }
+              }}
               showSeparator={!isLastItem}
             />
           );

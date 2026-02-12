@@ -14,3 +14,6 @@ export {
 
 // Category Icons
 export { CATEGORY_ICONS, getCategoryIcon } from './categoryIcons';
+
+// App Store
+export { STORE_URL } from './appStore';
