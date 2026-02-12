@@ -1,1 +1,1 @@
-export { openStoreReview } from './lib/openStoreReview';
+export { openStoreReview } from './lib';

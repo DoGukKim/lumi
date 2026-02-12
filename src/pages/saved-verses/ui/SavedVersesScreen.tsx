@@ -1,27 +1,19 @@
 import { Ionicons } from '@expo/vector-icons';
-import { useHeaderHeight } from '@react-navigation/elements';
-import { router } from 'expo-router';
-import { ChevronLeft } from 'lucide-react-native';
 import React from 'react';
-import { FlatList, Platform, StyleSheet, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { FlatList, StyleSheet, View } from 'react-native';
 
 import { type CategoryVerse, useLikedVerses } from '@/entities/verse';
 import { semantics } from '@/shared/config';
-import { useSemanticColor } from '@/shared/hooks';
-import { AppText, FloatingActionButton } from '@/shared/ui';
+import { useScreenPadding, useSemanticColor } from '@/shared/hooks';
+import { AndroidBackButton, AppText } from '@/shared/ui';
 
 import { SavedVerseCard } from './SavedVerseCard';
 
 export function SavedVersesScreen() {
   const colors = useSemanticColor();
-  const insets = useSafeAreaInsets();
-  const headerHeight = useHeaderHeight();
-  const isAndroid = Platform.OS === 'android';
+  const { paddingTop, insets } = useScreenPadding({ headerOffset: 10, topFallback: 70 });
 
   const likedVerses = useLikedVerses();
-
-  const paddingTop = headerHeight > 0 ? headerHeight + 10 : insets.top + 70;
 
   const renderItem = ({ item }: { item: CategoryVerse }) => <SavedVerseCard verse={item} />;
 
@@ -39,14 +31,7 @@ export function SavedVersesScreen() {
 
   return (
     <View style={[styles.screen, { backgroundColor: colors.bg.base }]}>
-      {isAndroid && (
-        <FloatingActionButton
-          icon={(color) => <ChevronLeft size={24} color={color} />}
-          onPress={() => router.back()}
-          size={46}
-          positionStyle={{ position: 'absolute', top: insets.top + 20, left: 20, zIndex: 10 }}
-        />
-      )}
+      <AndroidBackButton />
 
       <FlatList
         data={likedVerses}

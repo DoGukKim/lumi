@@ -1,11 +1,10 @@
-import { Ionicons } from '@expo/vector-icons';
-import { useHeaderHeight } from '@react-navigation/elements';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import React from 'react';
 import { Platform, ScrollView, StyleSheet, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { AppText, Button, FloatingActionButton, useSemanticColor } from '@/shared';
+import { AppText, Button, useSemanticColor } from '@/shared';
+import { useScreenPadding } from '@/shared/hooks';
+import { AndroidBackButton } from '@/shared/ui';
 
 export function VerseDetailScreen() {
   const { content, reference } = useLocalSearchParams<{
@@ -13,12 +12,9 @@ export function VerseDetailScreen() {
     reference: string;
   }>();
   const router = useRouter();
-  const isAndroid = Platform.OS === 'android';
 
   const colors = useSemanticColor();
-  const insets = useSafeAreaInsets();
-  const headerHeight = useHeaderHeight();
-  const paddingTop = headerHeight > 0 ? headerHeight : insets.top + 80;
+  const { paddingTop, insets } = useScreenPadding({ headerOffset: 0, topFallback: 80 });
 
   if (!content || !reference) {
     return (
@@ -42,14 +38,7 @@ export function VerseDetailScreen() {
 
   return (
     <View style={styles.screen}>
-      {isAndroid ? (
-        <FloatingActionButton
-          icon={(color) => <Ionicons name="close" size={24} color={color} />}
-          onPress={() => router.back()}
-          size={46}
-          positionStyle={{ position: 'absolute', top: insets.top + 20, left: 20, zIndex: 10 }}
-        />
-      ) : null}
+      <AndroidBackButton variant="close" />
 
       <ScrollView
         contentContainerStyle={[

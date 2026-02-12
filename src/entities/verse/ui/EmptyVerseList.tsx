@@ -2,7 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { CategorySelection } from '@/entities/category/model/types';
+import { type CategorySelection } from '@/entities/category';
 import { AppText, useSemanticColor } from '@/shared';
 
 interface EmptyVerseListProps {

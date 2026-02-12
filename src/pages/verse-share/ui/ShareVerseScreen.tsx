@@ -1,12 +1,11 @@
-import { Ionicons } from '@expo/vector-icons';
-import { useHeaderHeight } from '@react-navigation/elements';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import React from 'react';
-import { Platform, ScrollView, StyleSheet, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { ScrollView, StyleSheet, View } from 'react-native';
 
 import { useShareActions, useShareImageCapture } from '@/features/verse-share';
-import { AppText, Button, FloatingActionButton, useSemanticColor } from '@/shared';
+import { AppText, Button, useSemanticColor } from '@/shared';
+import { useScreenPadding } from '@/shared/hooks';
+import { AndroidBackButton } from '@/shared/ui';
 
 import { ShareableCard } from './ShareableCard';
 import { ShareActions } from './ShareActions';
@@ -35,9 +34,7 @@ export function ShareVerseScreen() {
   const { content, reference } = useLocalSearchParams<ShareVerseSearchParams>();
   const router = useRouter();
   const colors = useSemanticColor();
-  const insets = useSafeAreaInsets();
-  const headerHeight = useHeaderHeight();
-  const paddingTop = headerHeight > 0 ? headerHeight + 10 : insets.top + 80;
+  const { paddingTop, insets } = useScreenPadding({ headerOffset: 10, topFallback: 80 });
 
   const { viewRef, captureImage } = useShareImageCapture();
   const { saveToGallery, copyToClipboard, openNativeShare } = useShareActions({
@@ -46,22 +43,13 @@ export function ShareVerseScreen() {
     captureImage,
   });
 
-  const isAndroid = Platform.OS === 'android';
-
   if (!content || !reference) {
     return <ShareVerseErrorView onBack={() => router.back()} />;
   }
 
   return (
     <View style={[styles.screen, { backgroundColor: colors.bg.base }]}>
-      {isAndroid && (
-        <FloatingActionButton
-          icon={(color) => <Ionicons name="close" size={24} color={color} />}
-          onPress={() => router.back()}
-          size={46}
-          positionStyle={{ position: 'absolute', top: insets.top + 20, left: 20, zIndex: 10 }}
-        />
-      )}
+      <AndroidBackButton variant="close" />
 
       <ScrollView
         contentContainerStyle={[

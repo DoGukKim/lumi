@@ -1,3 +1,4 @@
+export { AndroidBackButton } from './android-back-button';
 export { AppText, type AppTextProps } from './app-text';
 export type {
   AssetIconProps,

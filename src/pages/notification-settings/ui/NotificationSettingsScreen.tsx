@@ -1,10 +1,8 @@
 import DateTimePicker, { type DateTimePickerEvent } from '@react-native-community/datetimepicker';
-import { useHeaderHeight } from '@react-navigation/elements';
 import * as Notifications from 'expo-notifications';
-import { router } from 'expo-router';
-import { ChevronLeft, Minus, Plus } from 'lucide-react-native';
+import { Minus, Plus } from 'lucide-react-native';
 import React, { useCallback, useState } from 'react';
-import { Platform, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import {
@@ -12,8 +10,14 @@ import {
   useNotificationSettingsStore,
 } from '@/features/notification';
 import { primitives, semantics } from '@/shared/config';
-import { useColorScheme, useHaptic, useSemanticColor } from '@/shared/hooks';
-import { AppText, FloatingActionButton, Switch } from '@/shared/ui';
+import {
+  IS_ANDROID,
+  useColorScheme,
+  useHaptic,
+  useScreenPadding,
+  useSemanticColor,
+} from '@/shared/hooks';
+import { AndroidBackButton, AppText, Switch } from '@/shared/ui';
 
 const MIN_COUNT = 1;
 const MAX_COUNT = 10;
@@ -35,9 +39,8 @@ function createDateFromTime(hour: number, minute: number): Date {
 export function NotificationSettingsScreen() {
   const colors = useSemanticColor();
   const insets = useSafeAreaInsets();
-  const headerHeight = useHeaderHeight();
+  const { paddingTop } = useScreenPadding({ headerOffset: 10, topFallback: 70 });
   const haptic = useHaptic();
-  const isAndroid = Platform.OS === 'android';
   const theme = useColorScheme();
   const timeBadgeBg = theme === 'dark' ? primitives.color.gray[700] : primitives.color.slate[700];
 
@@ -56,8 +59,6 @@ export function NotificationSettingsScreen() {
 
   const [showStartPicker, setShowStartPicker] = useState(false);
   const [showEndPicker, setShowEndPicker] = useState(false);
-
-  const paddingTop = headerHeight > 0 ? headerHeight + 10 : insets.top + 70;
 
   // 알림 권한 확인 및 요청
   const requestPermissionAndEnable = useCallback(async () => {
@@ -122,14 +123,7 @@ export function NotificationSettingsScreen() {
 
   return (
     <View style={[styles.screen, { backgroundColor: colors.bg.base }]}>
-      {isAndroid && (
-        <FloatingActionButton
-          icon={(color) => <ChevronLeft size={24} color={color} />}
-          onPress={() => router.back()}
-          size={46}
-          positionStyle={{ position: 'absolute', top: insets.top + 20, left: 20, zIndex: 10 }}
-        />
-      )}
+      <AndroidBackButton />
 
       <ScrollView
         contentContainerStyle={[
@@ -189,7 +183,7 @@ export function NotificationSettingsScreen() {
           {/* 시작 시간 */}
           <View style={styles.timeRow}>
             <AppText typography="bodyBold">시작 시간</AppText>
-            {isAndroid ? (
+            {IS_ANDROID ? (
               <Pressable
                 onPress={() => setShowStartPicker(true)}
                 style={[styles.timeBadge, { backgroundColor: timeBadgeBg }]}
@@ -209,7 +203,7 @@ export function NotificationSettingsScreen() {
             )}
           </View>
 
-          {isAndroid && showStartPicker && (
+          {IS_ANDROID && showStartPicker && (
             <DateTimePicker
               value={createDateFromTime(startHour, startMinute)}
               mode="time"
@@ -223,7 +217,7 @@ export function NotificationSettingsScreen() {
           {/* 종료 시간 */}
           <View style={styles.timeRow}>
             <AppText typography="bodyBold">종료 시간</AppText>
-            {isAndroid ? (
+            {IS_ANDROID ? (
               <Pressable
                 onPress={() => setShowEndPicker(true)}
                 style={[styles.timeBadge, { backgroundColor: timeBadgeBg }]}
@@ -243,7 +237,7 @@ export function NotificationSettingsScreen() {
             )}
           </View>
 
-          {isAndroid && showEndPicker && (
+          {IS_ANDROID && showEndPicker && (
             <DateTimePicker
               value={createDateFromTime(endHour, endMinute)}
               mode="time"

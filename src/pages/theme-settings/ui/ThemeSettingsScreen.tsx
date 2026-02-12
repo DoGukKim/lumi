@@ -1,14 +1,10 @@
-import { useHeaderHeight } from '@react-navigation/elements';
-import { router } from 'expo-router';
-import { ChevronLeft } from 'lucide-react-native';
 import React from 'react';
-import { Platform, ScrollView, StyleSheet, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { ScrollView, StyleSheet, View } from 'react-native';
 
 import { type ThemeMode, useThemeStore } from '@/features/theme';
 import { semantics } from '@/shared/config';
-import { useHaptic, useSemanticColor } from '@/shared/hooks';
-import { AppText, FloatingActionButton } from '@/shared/ui';
+import { IS_ANDROID, useHaptic, useScreenPadding, useSemanticColor } from '@/shared/hooks';
+import { AndroidBackButton, AppText } from '@/shared/ui';
 
 import { ThemeOptionCard } from './ThemeOptionCard';
 
@@ -30,16 +26,12 @@ const ANDROID_OPTIONS: ThemeOption[] = [
 
 export function ThemeSettingsScreen() {
   const colors = useSemanticColor();
-  const insets = useSafeAreaInsets();
-  const headerHeight = useHeaderHeight();
+  const { paddingTop, insets } = useScreenPadding({ headerOffset: 10, topFallback: 70 });
   const haptic = useHaptic();
-  const isAndroid = Platform.OS === 'android';
 
   const { userTheme, setTheme } = useThemeStore();
 
-  const options = isAndroid ? ANDROID_OPTIONS : ALL_OPTIONS;
-
-  const paddingTop = headerHeight > 0 ? headerHeight + 10 : insets.top + 70;
+  const options = IS_ANDROID ? ANDROID_OPTIONS : ALL_OPTIONS;
 
   const handleSelect = (mode: ThemeMode) => {
     haptic('light');
@@ -48,14 +40,7 @@ export function ThemeSettingsScreen() {
 
   return (
     <View style={[styles.screen, { backgroundColor: colors.bg.base }]}>
-      {isAndroid && (
-        <FloatingActionButton
-          icon={(color) => <ChevronLeft size={24} color={color} />}
-          onPress={() => router.back()}
-          size={46}
-          positionStyle={{ position: 'absolute', top: insets.top + 20, left: 20, zIndex: 10 }}
-        />
-      )}
+      <AndroidBackButton />
 
       <ScrollView
         contentContainerStyle={[

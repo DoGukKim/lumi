@@ -1,14 +1,10 @@
-import { useHeaderHeight } from '@react-navigation/elements';
 import { LinearGradient } from 'expo-linear-gradient';
-import { router } from 'expo-router';
-import { ChevronLeft } from 'lucide-react-native';
 import React from 'react';
-import { Platform, StyleSheet, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { StyleSheet, View } from 'react-native';
 
 import { primitives, semantics } from '@/shared/config';
-import { useSemanticColor } from '@/shared/hooks';
-import { AppText, FloatingActionButton } from '@/shared/ui';
+import { useScreenPadding, useSemanticColor } from '@/shared/hooks';
+import { AndroidBackButton, AppText } from '@/shared/ui';
 
 import { PhoneFrame } from './PhoneFrame';
 import { WidgetCard } from './WidgetCard';
@@ -32,27 +28,11 @@ const STEPS: StepItem[] = [
 
 export function WidgetSettingsScreen() {
   const colors = useSemanticColor();
-  const insets = useSafeAreaInsets();
-  const headerHeight = useHeaderHeight();
-  const isAndroid = Platform.OS === 'android';
-
-  const paddingTop = headerHeight > 0 ? headerHeight + 10 : insets.top + 80;
+  const { paddingTop, insets } = useScreenPadding({ headerOffset: 10, topFallback: 80 });
 
   return (
     <View style={[styles.screen, { backgroundColor: colors.bg.base }]}>
-      {isAndroid && (
-        <FloatingActionButton
-          icon={(color) => <ChevronLeft size={24} color={color} />}
-          onPress={() => router.back()}
-          size={46}
-          positionStyle={{
-            position: 'absolute',
-            top: insets.top + 20,
-            left: 20,
-            zIndex: 10,
-          }}
-        />
-      )}
+      <AndroidBackButton />
 
       <View style={[styles.phoneSection, { paddingTop }]}>
         <PhoneFrame>
