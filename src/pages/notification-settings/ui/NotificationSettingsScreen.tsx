@@ -138,7 +138,7 @@ export function NotificationSettingsScreen() {
             <View style={styles.cardTextGroup}>
               <AppText typography="bodyBold">매일 알림</AppText>
               <AppText typography="caption" colorToken="secondary">
-                하루 종일 말씀을 받아보세요
+                일상 속에서도 말씀을 받아요
               </AppText>
             </View>
             <Switch checked={enabled} onChange={handleToggle} />
@@ -248,7 +248,7 @@ export function NotificationSettingsScreen() {
 
           {/* 안내 텍스트 */}
           <AppText typography="caption" colorToken="secondary" style={styles.descriptionText}>
-            {`매일 ${formatTime(startHour, startMinute)}부터 ${formatTime(endHour, endMinute)}까지\n${count}번의 알림을 받게 됩니다`}
+            {`매일 ${formatTime(startHour, startMinute)}부터 ${formatTime(endHour, endMinute)}까지\n${count}번의 말씀 알림을 받아요`}
           </AppText>
         </View>
       </ScrollView>
