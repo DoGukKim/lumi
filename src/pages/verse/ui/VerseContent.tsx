@@ -1,12 +1,13 @@
 import React from 'react';
 import {
   type NativeSyntheticEvent,
+  type StyleProp,
   StyleSheet,
   type TextLayoutEventData,
   View,
+  type ViewStyle,
 } from 'react-native';
 import { GestureDetector, type GestureType } from 'react-native-gesture-handler';
-import { type AnimatedStyle } from 'react-native-reanimated';
 
 import { type CategoryVerse, VerseCard } from '@/entities/verse';
 import { Loading } from '@/shared/ui';
@@ -15,10 +16,10 @@ interface VerseContentProps {
   gesture: GestureType;
   verse: CategoryVerse;
   formattedReference: string;
-  animatedStyle: AnimatedStyle;
+  animatedStyle: StyleProp<ViewStyle>;
   isLiked: boolean;
   onToggleLike: () => void;
-  maxLines: number;
+  maxLines: number | undefined;
   onTextLayout: (e: NativeSyntheticEvent<TextLayoutEventData>) => void;
   isTruncated: boolean;
   onShowMore: () => void;

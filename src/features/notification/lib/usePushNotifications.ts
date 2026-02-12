@@ -1,10 +1,9 @@
 import * as Notifications from 'expo-notifications';
 import { useEffect, useRef, useState } from 'react';
 
-import { registerForPushNotificationsAsync, setupNotificationHandler } from './push-notifications';
+import { Logger } from '@/shared/utils';
 
-// 앱 로드 시 알림 핸들러 설정
-setupNotificationHandler();
+import { registerForPushNotificationsAsync, setupNotificationHandler } from './push-notifications';
 
 export interface UsePushNotificationsResult {
   expoPushToken: string | undefined;
@@ -26,14 +25,15 @@ export function usePushNotifications(): UsePushNotificationsResult {
   const responseListener = useRef<Notifications.EventSubscription | null>(null);
 
   useEffect(() => {
+    // 앱 로드 시 알림 핸들러 설정 (멱등성 보장)
+    setupNotificationHandler();
+
     // 푸시 토큰 등록
     registerForPushNotificationsAsync()
       .then((token) => {
         if (token) {
           setExpoPushToken(token);
-          if (__DEV__) {
-            console.debug('Expo Push Token:', token);
-          }
+          Logger.info('[Push Notifications] Expo Push Token:', token);
         }
       })
       .catch((err) => {
@@ -48,9 +48,7 @@ export function usePushNotifications(): UsePushNotificationsResult {
     // 알림 반응 리스너: 사용자가 알림을 탭했을 때
     responseListener.current = Notifications.addNotificationResponseReceivedListener((response) => {
       const data = response.notification.request.content.data;
-      if (__DEV__) {
-        console.debug('Notification tapped:', data);
-      }
+      Logger.info('[Push Notifications] Notification tapped:', data);
       // TODO: 딥링크 처리 또는 특정 화면으로 이동
     });
 

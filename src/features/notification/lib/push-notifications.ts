@@ -60,9 +60,7 @@ export async function registerForPushNotificationsAsync(): Promise<string | unde
     return token.data;
   } catch (error) {
     // Expo Go에서 발생하는 오류는 경고로만 처리
-    if (__DEV__) {
-      console.debug('[Push Notifications] Token fetch failed:', error);
-    }
+    Logger.info('[Push Notifications] Token fetch failed:', error);
     return undefined;
   }
 }

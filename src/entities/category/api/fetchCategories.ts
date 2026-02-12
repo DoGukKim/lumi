@@ -9,7 +9,7 @@ export async function fetchCategories(): Promise<Category[]> {
     .order('sort_order', { ascending: true });
 
   if (error) {
-    throw new AppError(error.message);
+    throw new AppError(error.message, error.code, error);
   }
 
   return data ?? [];

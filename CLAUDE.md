@@ -4,7 +4,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project Overview
 
-Lume is a React Native mobile app built with Expo, featuring daily verses with Korean spiritual verses. The app uses file-based routing with Expo Router, Zustand for state management, React Query for server state with offline-first support, and Supabase as the backend.
+Lume is a React Native mobile app built with Expo, featuring daily verses with Korean spiritual verses. The app uses file-based routing with Expo Router, Zustand for state management, React Query for server state, and Supabase as the backend.
 
 ## Development Commands
 
@@ -22,7 +22,7 @@ Pre-commit hooks (Husky + lint-staged) automatically run ESLint and Prettier on 
 ## Tech Stack
 
 - **Framework:** React Native 0.81.5 + Expo 54 + Expo Router 6 (typed routes)
-- **State:** Zustand (global), React Query (server state with offline persistence)
+- **State:** Zustand (global), React Query (server state with caching)
 - **Backend:** Supabase with RPC functions
 - **Animations:** React Native Reanimated + Gesture Handler
 - **Storage:** AsyncStorage (cache), Expo Secure Store (auth)
@@ -82,7 +82,7 @@ src/
 ### State Management
 
 - **Zustand** for simple global state (`@/entities/user`) with Expo Secure Store persistence
-- **React Query** for server data with offline-first network mode and AsyncStorage persistence (`@/app/providers`)
+- **React Query** for server data with staleTime/gcTime caching (`@/app-layer/providers`)
 
 ### Path Aliases
 

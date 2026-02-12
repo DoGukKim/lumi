@@ -5,20 +5,14 @@ import {
   BottomSheetView,
 } from '@gorhom/bottom-sheet';
 import React, { useCallback, useEffect, useRef } from 'react';
-import { StyleSheet as RestyleSheet, View } from 'react-native';
-import { type StyleProp, type ViewStyle } from 'react-native';
-import Animated, {
-  Extrapolation,
-  interpolate,
-  useAnimatedReaction,
-  useAnimatedStyle,
-  useSharedValue,
-} from 'react-native-reanimated';
+import { type StyleProp, StyleSheet, View, type ViewStyle } from 'react-native';
+import Animated, { useSharedValue } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { Backdrop } from './Backdrop';
 import { BottomSheetHandle } from './BottomSheetHandle';
 import { BottomSheetHeader } from './BottomSheetHeader';
+import { useBottomSheetScale } from './use-bottom-sheet-scale';
 import { useBottomSheetTokens } from './use-bottom-sheet-tokens';
 
 interface CustomBottomSheetProps {
@@ -70,38 +64,7 @@ export function BottomSheetComponent({
   const snapPoints = customSnapPoints ?? ['30%', '50%', '80%', '100%'];
 
   const animatedIndex = useSharedValue(0);
-  const isScaleAllowed = useSharedValue(0); // 0: Scale Fixed (1), 1: Animation Allowed
-
-  useAnimatedReaction(
-    () => animatedIndex.value,
-    (current, _previous) => {
-      // 열림 상태(0 이상)에 도달하면 애니메이션 허용
-      if (current >= 0 && isScaleAllowed.value === 0) {
-        isScaleAllowed.value = 1;
-      }
-      // 완전히 닫힘 상태(-1 이하)에 도달하면 다시 비활성화 (다음 열림을 위해 reset)
-      else if (current <= -1 && isScaleAllowed.value === 1) {
-        isScaleAllowed.value = 0;
-      }
-    },
-  );
-
-  const containerAnimatedStyle = useAnimatedStyle(() => {
-    // isScaleAllowed가 1일 때만 스케일 애니메이션 적용, 그 외에는 1 유지
-    const scale =
-      isScaleAllowed.value === 1
-        ? interpolate(
-            animatedIndex.value,
-            [-1, -0.05, 0, 1], // 0에서 조금만 내려가도(-0.05) 바로 축소됨 (Press 효과)
-            [0.98, 0.98, 1, 1],
-            Extrapolation.CLAMP,
-          )
-        : 1;
-
-    return {
-      transform: [{ scale }],
-    };
-  });
+  const { containerAnimatedStyle } = useBottomSheetScale(animatedIndex);
 
   useEffect(() => {
     if (isOpen) {
@@ -145,7 +108,7 @@ export function BottomSheetComponent({
           <View
             style={[
               {
-                ...RestyleSheet.absoluteFillObject,
+                ...StyleSheet.absoluteFillObject,
                 backgroundColor: tokens.container.backgroundColor,
                 borderTopLeftRadius: activeBorderRadius,
                 borderTopRightRadius: activeBorderRadius,
@@ -187,7 +150,7 @@ export function BottomSheetComponent({
   );
 }
 
-const styles = RestyleSheet.create({
+const styles = StyleSheet.create({
   bottomSheetContent: { paddingHorizontal: 0, paddingBottom: 0 },
   handleArea: { alignItems: 'center', paddingTop: 8, paddingBottom: 12 },
   headerWrapper: { width: '100%' },

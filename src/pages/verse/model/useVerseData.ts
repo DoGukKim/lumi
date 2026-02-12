@@ -20,6 +20,8 @@ export interface UseVerseDataReturn {
   saveLastViewedIndex: (index: number) => void;
 }
 
+const PREFETCH_THRESHOLD = 5;
+
 export function useVerseData(): UseVerseDataReturn {
   const { categorySelection } = useCategorySettingStore();
   const { lastViewedIndex, setLastViewedIndex } = useVersesViewStore();
@@ -63,7 +65,7 @@ export function useVerseData(): UseVerseDataReturn {
 
   const fetchMore = useCallback((currentIndex: number) => {
     const { totalCount, hasNextPage, isFetchingNextPage, fetchNextPage } = fetchStateRef.current;
-    const threshold = totalCount - 5;
+    const threshold = totalCount - PREFETCH_THRESHOLD;
 
     if (currentIndex >= threshold && hasNextPage && !isFetchingNextPage) {
       fetchNextPage();
