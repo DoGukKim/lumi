@@ -18,7 +18,7 @@ export const semantics = {
         secondary: primitives.color.slate[500],
         muted: primitives.color.slate[400],
         inverse: primitives.color.base.white,
-        disabled: primitives.color.cream[400],
+        disabled: primitives.color.slate[300],
       },
 
       primary: {

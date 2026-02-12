@@ -4,3 +4,4 @@ export {
   usePushNotifications,
   type UsePushNotificationsResult,
 } from './lib';
+export { useNotificationSettingsStore } from './model';

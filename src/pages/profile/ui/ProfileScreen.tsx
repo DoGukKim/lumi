@@ -26,7 +26,7 @@ export function ProfileScreen() {
   const insets = useSafeAreaInsets();
   const headerHeight = useHeaderHeight();
   const isAndroid = Platform.OS === 'android';
-  const paddingTop = headerHeight > 0 ? headerHeight - 10 : insets.top + 70;
+  const paddingTop = headerHeight > 0 ? headerHeight - 10 : insets.top + 80;
   const paddingBottom = isAndroid ? insets.bottom + 20 : insets.bottom;
 
   const floatY = useSharedValue(0);
