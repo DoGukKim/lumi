@@ -21,11 +21,11 @@ export function EmptyVerseList({ categorySelection = 'all' }: EmptyVerseListProp
         color={colors.text.muted}
       />
       <View style={styles.textContainer}>
-        <AppText typography="h4" style={{ color: colors.text.muted }}>
-          {isCategoryLiked ? '아직 저장된 말씀이 없어요' : '말씀을 찾을 수 없습니다'}
+        <AppText typography="bodyBold" style={{ color: colors.text.muted }}>
+          {isCategoryLiked ? '아직 저장한 말씀이 없어요' : '말씀을 찾을 수 없어요'}
         </AppText>
         <AppText typography="bodyBold" style={[styles.centeredText, { color: colors.text.muted }]}>
-          {isCategoryLiked ? '하트 버튼을 누르면 저장할 수 있어요' : '다른 주제를 선택해보세요'}
+          {isCategoryLiked ? '하트를 눌러 말씀을 저장해 보세요' : '다른 주제를 선택해보세요'}
         </AppText>
       </View>
     </View>

@@ -3,6 +3,7 @@ import React from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import Animated from 'react-native-reanimated';
 
+import { StreakBoard } from '@/features/streak';
 import { logoV3_300 } from '@/shared/assets';
 import { semantics } from '@/shared/config';
 import {
@@ -35,6 +36,8 @@ export function ProfileScreen() {
             <Image source={logoV3_300} style={styles.logo} contentFit="contain" />
           </Animated.View>
         </View>
+
+        <StreakBoard />
 
         {PROFILE_MENU_GROUPS.map((group) => (
           <MenuGroup key={group.id} group={group} />

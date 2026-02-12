@@ -4,7 +4,7 @@ import { FlatList, StyleSheet, View } from 'react-native';
 
 import { type CategoryVerse, useLikedVerses } from '@/entities/verse';
 import { semantics } from '@/shared/config';
-import { useScreenPadding, useSemanticColor } from '@/shared/hooks';
+import { IS_IOS, useScreenPadding, useSemanticColor } from '@/shared/hooks';
 import { AndroidBackButton, AppText } from '@/shared/ui';
 
 import { SavedVerseCard } from './SavedVerseCard';
@@ -21,10 +21,10 @@ export function SavedVersesScreen() {
     <View style={styles.emptyContainer}>
       <Ionicons name="heart-outline" size={60} color={colors.text.muted} />
       <AppText typography="body2" colorToken="muted" style={styles.emptyText}>
-        아직 저장된 말씀이 없어요
+        아직 저장한 말씀이 없어요
       </AppText>
-      <AppText typography="caption" colorToken="muted" style={[styles.emptyText, { marginTop: 1 }]}>
-        말씀 카드에서 하트 버튼을 눌러 저장할 수 있어요
+      <AppText typography="body2" colorToken="muted" style={[styles.emptyText, { marginTop: 1 }]}>
+        하트를 눌러 마음에 새길 말씀을 저장해 보세요
       </AppText>
     </View>
   );
@@ -39,11 +39,11 @@ export function SavedVersesScreen() {
         renderItem={renderItem}
         ListHeaderComponent={
           <View style={[styles.header, { paddingTop }]}>
-            <AppText typography="h1" style={styles.headerText}>
+            <AppText typography={IS_IOS ? 'h1' : 'h2'} style={styles.headerText}>
               마음에 새긴 말씀
             </AppText>
-            <AppText typography="caption" colorToken="muted" style={styles.subtitle}>
-              좋아요한 말씀을 모아볼 수 있어요
+            <AppText typography="label" colorToken="muted" style={styles.subtitle}>
+              좋아요한 말씀이 여기 모여요
             </AppText>
           </View>
         }

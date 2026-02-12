@@ -32,7 +32,7 @@ export function SavedVerseCard({ verse }: SavedVerseCardProps) {
   }, [router, verse.content, reference]);
 
   const handleDelete = useCallback(() => {
-    Alert.alert('즐겨찾기에서 삭제하시겠습니까?', '이 말씀이 즐겨찾기에서 삭제됩니다.', [
+    Alert.alert('말씀을 삭제하시겠습니까?', '보관함에서 말씀이 삭제됩니다.', [
       { text: '취소', style: 'cancel' },
       { text: '삭제', style: 'destructive', onPress: () => toggleLike(verse) },
     ]);
@@ -70,6 +70,7 @@ const styles = StyleSheet.create({
     borderRadius: semantics.radius.lg,
     paddingHorizontal: 20,
     paddingVertical: 18,
+    boxShadow: '0 1px 1px rgba(0, 0, 0, 0.01)',
   },
   topRow: {
     flexDirection: 'row',

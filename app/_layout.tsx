@@ -8,6 +8,7 @@ import { useEffect } from 'react';
 import { Platform, Pressable, StyleSheet } from 'react-native';
 
 import { AppProviders } from '@/app-layer';
+import { useStreakStore } from '@/features/streak';
 import { useThemeStore } from '@/features/theme';
 import { useSemanticColor, useWidgetSync } from '@/shared/hooks';
 import { Logger } from '@/shared/utils';
@@ -36,6 +37,7 @@ function getModalScreenOptions(colors: ReturnType<typeof useSemanticColor>) {
 function DefaultLayout() {
   const { updateWidgetText } = useWidgetSync();
   const { _hasHydrated } = useThemeStore();
+  useStreakStore(); // Ensures streak store hydrates and records daily visit on app start
 
   const colors = useSemanticColor();
   const modalOptions = getModalScreenOptions(colors);

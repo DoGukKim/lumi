@@ -3,7 +3,7 @@ import { ScrollView, StyleSheet, View } from 'react-native';
 
 import { type ThemeMode, useThemeStore } from '@/features/theme';
 import { semantics } from '@/shared/config';
-import { IS_ANDROID, useHaptic, useScreenPadding, useSemanticColor } from '@/shared/hooks';
+import { IS_ANDROID, IS_IOS, useHaptic, useScreenPadding, useSemanticColor } from '@/shared/hooks';
 import { AndroidBackButton, AppText } from '@/shared/ui';
 
 import { ThemeOptionCard } from './ThemeOptionCard';
@@ -50,9 +50,9 @@ export function ThemeSettingsScreen() {
         showsVerticalScrollIndicator={false}
       >
         <View style={styles.header}>
-          <AppText typography="h1">화면 테마</AppText>
-          <AppText typography="caption" colorToken="muted" style={[styles.subtitle]}>
-            기기에서 루미가 보이는 방식을 선택해요
+          <AppText typography={IS_IOS ? 'h1' : 'h2'}>화면 테마</AppText>
+          <AppText typography="label" colorToken="muted" style={[styles.subtitle]}>
+            루미가 보이는 방식을 선택해요
           </AppText>
         </View>
 
@@ -83,7 +83,7 @@ const styles = StyleSheet.create({
     marginBottom: semantics.spacing.xl,
   },
   subtitle: {
-    marginTop: semantics.spacing.xs,
+    textAlign: 'center',
   },
   optionList: {
     gap: 14,
