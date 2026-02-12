@@ -17,17 +17,15 @@ export function EmptyVerseList({ categorySelection = 'all' }: EmptyVerseListProp
     <View style={styles.container}>
       <Ionicons
         name={isCategoryLiked ? 'heart-outline' : 'documents-outline'}
-        size={64}
+        size={60}
         color={colors.text.muted}
       />
       <View style={styles.textContainer}>
-        <AppText typography="h3" style={{ color: colors.text.secondary }}>
+        <AppText typography="h4" style={{ color: colors.text.muted }}>
           {isCategoryLiked ? '아직 저장된 말씀이 없어요' : '말씀을 찾을 수 없습니다'}
         </AppText>
-        <AppText typography="body2" style={[styles.centeredText, { color: colors.text.muted }]}>
-          {isCategoryLiked
-            ? '마음에 드는 구절의 하트 버튼을 눌러보세요'
-            : '다른 주제를 선택해보세요'}
+        <AppText typography="bodyBold" style={[styles.centeredText, { color: colors.text.muted }]}>
+          {isCategoryLiked ? '하트 버튼을 누르면 저장할 수 있어요' : '다른 주제를 선택해보세요'}
         </AppText>
       </View>
     </View>
@@ -37,14 +35,12 @@ export function EmptyVerseList({ categorySelection = 'all' }: EmptyVerseListProp
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    height: 300,
     justifyContent: 'center',
     alignItems: 'center',
-    gap: 14,
+    gap: 4,
   },
   textContainer: {
     alignItems: 'center',
-    gap: 8,
   },
   centeredText: {
     textAlign: 'center',

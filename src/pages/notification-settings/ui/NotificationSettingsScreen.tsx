@@ -39,7 +39,7 @@ function createDateFromTime(hour: number, minute: number): Date {
 export function NotificationSettingsScreen() {
   const colors = useSemanticColor();
   const insets = useSafeAreaInsets();
-  const { paddingTop } = useScreenPadding({ headerOffset: 10, topFallback: 70 });
+  const { paddingTop } = useScreenPadding({ headerOffset: 10, topFallback: 90 });
   const haptic = useHaptic();
   const theme = useColorScheme();
   const timeBadgeBg = theme === 'dark' ? primitives.color.gray[700] : primitives.color.slate[700];
@@ -138,7 +138,7 @@ export function NotificationSettingsScreen() {
             <View style={styles.cardTextGroup}>
               <AppText typography="bodyBold">매일 알림</AppText>
               <AppText typography="caption" colorToken="secondary">
-                일상 속에서도 말씀을 받아요
+                일상에서도 말씀을 받아요
               </AppText>
             </View>
             <Switch checked={enabled} onChange={handleToggle} />

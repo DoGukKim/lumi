@@ -19,12 +19,12 @@ export function SavedVersesScreen() {
 
   const renderEmpty = () => (
     <View style={styles.emptyContainer}>
-      <Ionicons name="heart-outline" size={64} color={colors.text.muted} />
-      <AppText typography="body1" colorToken="muted" style={styles.emptyText}>
-        아직 저장된 말씀이 없습니다
-      </AppText>
+      <Ionicons name="heart-outline" size={60} color={colors.text.muted} />
       <AppText typography="body2" colorToken="muted" style={styles.emptyText}>
-        말씀 카드에서 하트를 눌러 저장해 보세요
+        아직 저장된 말씀이 없어요
+      </AppText>
+      <AppText typography="caption" colorToken="muted" style={[styles.emptyText, { marginTop: 1 }]}>
+        말씀 카드에서 하트 버튼을 눌러 저장할 수 있어요
       </AppText>
     </View>
   );
@@ -39,18 +39,16 @@ export function SavedVersesScreen() {
         renderItem={renderItem}
         ListHeaderComponent={
           <View style={[styles.header, { paddingTop }]}>
-            <AppText typography="h1">마음에 새긴 말씀</AppText>
-            <AppText typography="body2" colorToken="secondary" style={styles.subtitle}>
+            <AppText typography="h1" style={styles.headerText}>
+              마음에 새긴 말씀
+            </AppText>
+            <AppText typography="caption" colorToken="muted" style={styles.subtitle}>
               좋아요한 말씀을 모아볼 수 있어요
             </AppText>
           </View>
         }
         ListEmptyComponent={renderEmpty}
-        contentContainerStyle={[
-          styles.contentContainer,
-          { paddingBottom: insets.bottom + 20 },
-          likedVerses.length === 0 && styles.emptyList,
-        ]}
+        contentContainerStyle={[styles.contentContainer, { paddingBottom: insets.bottom + 20 }]}
         showsVerticalScrollIndicator={false}
         ItemSeparatorComponent={() => <View style={styles.separator} />}
       />
@@ -66,17 +64,16 @@ const styles = StyleSheet.create({
     paddingHorizontal: 20,
   },
   header: {
-    alignItems: 'center',
     marginBottom: semantics.spacing.xl,
   },
+  headerText: {
+    textAlign: 'center',
+  },
   subtitle: {
-    marginTop: semantics.spacing.xs,
+    textAlign: 'center',
   },
   separator: {
     height: semantics.spacing.md,
-  },
-  emptyList: {
-    flexGrow: 1,
   },
   emptyContainer: {
     justifyContent: 'center',

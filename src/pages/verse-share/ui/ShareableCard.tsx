@@ -66,10 +66,10 @@ const styles = StyleSheet.create({
   },
   brandImage: {
     position: 'absolute',
-    bottom: 20,
-    right: 0,
-    width: '42%',
+    bottom: 10,
+    right: 10,
+    width: '43%',
     aspectRatio: 1,
-    maxWidth: 150,
+    maxWidth: 80,
   },
 });
