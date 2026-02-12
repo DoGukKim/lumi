@@ -34,7 +34,7 @@ export const PROFILE_MENU_GROUPS: ProfileMenuGroup[] = [
       {
         id: 'saved-verses',
         label: '마음에 새긴 말씀',
-        route: '/settings/saved-verses',
+        route: '/profile/settings/saved-verses',
         icon: 'saved-verses',
       },
       {

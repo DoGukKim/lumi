@@ -66,7 +66,14 @@ function DefaultLayout() {
         }}
       >
         <Stack.Screen name="index" options={{ headerShown: false }} />
-        <Stack.Screen name="profile" options={modalOptions} />
+        <Stack.Screen
+          name="profile"
+          options={{
+            presentation: 'modal',
+            headerShown: false,
+            animation: Platform.OS === 'android' ? 'slide_from_bottom' : 'default',
+          }}
+        />
         <Stack.Screen name="verse-detail" options={modalOptions} />
         <Stack.Screen name="share-verse" options={modalOptions} />
         <Stack.Screen name="category-selection" options={modalOptions} />

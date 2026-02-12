@@ -48,7 +48,7 @@ const styles = StyleSheet.create({
     gap: semantics.spacing.xs,
   },
   card: {
-    paddingVertical: semantics.spacing.xs,
+    padding: semantics.spacing.xs,
     boxShadow: '0 1px 1px rgba(0, 0, 0, 0.01)',
   },
 });
