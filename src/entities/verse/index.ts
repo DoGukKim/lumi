@@ -7,6 +7,7 @@ export {
 } from './api';
 export {
   type CategoryVerse,
+  CategoryVerseSchema,
   useLikedVerses,
   useLikedVersesStore,
   useVerseLikeInteraction,

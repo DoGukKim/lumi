@@ -1,7 +1,8 @@
-import { supabase } from '@/shared/api';
-import { AppError } from '@/shared/lib';
+import { z } from 'zod';
 
-import { CategoryVerse } from '../model/types';
+import { AppError, parseResponse, supabase } from '@/shared';
+
+import { CategoryVerse, CategoryVerseSchema } from '../model';
 
 export const PAGE_SIZE = 50;
 
@@ -27,5 +28,5 @@ export async function fetchCategoryVerseContents(
     throw new AppError(error.message, error.code, error);
   }
 
-  return (data as CategoryVerse[]) ?? [];
+  return parseResponse(z.array(CategoryVerseSchema), data ?? [], 'fetchCategoryVerseContents');
 }

@@ -1,2 +1,2 @@
-export { type AuthState, type User } from './types';
+export { type AuthState, type User, UserSchema } from './types';
 export { useAuthStore } from './useAuthStore';

@@ -1,9 +1,12 @@
-export interface CategoryVerse {
-  id: number;
-  content: string;
-  book_name: string;
-  chapter: number;
-  verse: number;
-  category_ids: number[];
-  book_id: number;
-}
+import { z } from 'zod';
+
+export const CategoryVerseSchema = z.object({
+  id: z.number(),
+  content: z.string(),
+  book_name: z.string(),
+  chapter: z.number(),
+  verse: z.number(),
+  category_ids: z.array(z.number()),
+  book_id: z.number(),
+});
+export type CategoryVerse = z.infer<typeof CategoryVerseSchema>;
