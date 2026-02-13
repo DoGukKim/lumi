@@ -15,6 +15,7 @@ import {
 import { useVerseGestures } from '@/features/verse-swipe';
 import { useThemeAnimatedBackground } from '@/shared';
 import { IS_ANDROID } from '@/shared/hooks';
+import { preloadLogoImages } from '@/shared/utils';
 
 import { useVerseData } from '../model';
 import { VerseContent } from './VerseContent';
@@ -86,6 +87,10 @@ export function VerseScreen() {
       },
     });
   }, [currentVerse, formattedReference, router]);
+
+  useEffect(() => {
+    preloadLogoImages().catch(() => {});
+  }, []);
 
   useEffect(() => {
     categoryQueries.prefetchCategories(queryClient);
