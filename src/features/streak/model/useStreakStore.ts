@@ -47,7 +47,6 @@ export const useStreakStore = create<StreakState>()(
         const weekSet = new Set(getWeekDateStrings());
         const { visitedDates } = get();
 
-        // Keep only current week dates (auto-reset on new week)
         const filtered = visitedDates.filter((d) => weekSet.has(d));
 
         if (!filtered.includes(today)) {
@@ -61,8 +60,20 @@ export const useStreakStore = create<StreakState>()(
       name: 'lume.storage.streak',
       storage: createJSONStorage(() => AsyncStorage),
       onRehydrateStorage: () => (state) => {
-        // Record today's visit right after hydration
-        state?.recordVisit();
+        if (!state) return;
+
+        const today = getTodayString();
+        const weekSet = new Set(getWeekDateStrings());
+
+        const merged = [...new Set([...state.visitedDates])];
+
+        const filtered = merged.filter((d) => weekSet.has(d));
+
+        if (!filtered.includes(today)) {
+          filtered.push(today);
+        }
+
+        useStreakStore.setState({ visitedDates: filtered });
       },
     },
   ),
