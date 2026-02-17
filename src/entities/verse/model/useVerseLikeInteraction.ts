@@ -1,6 +1,6 @@
 import { useCallback, useState } from 'react';
 
-import { useHaptic } from '@/shared/hooks';
+import { useHaptic } from '@/shared';
 
 import { CategoryVerse } from './types';
 import { useIsVerseLiked, useLikedVersesStore } from './useLikedVersesStore';

@@ -1,8 +1,7 @@
 import React, { Suspense } from 'react';
 import { View } from 'react-native';
 
-import { useSemanticColor } from '@/shared';
-import { AndroidBackButton, Loading } from '@/shared/ui';
+import { AndroidBackButton, Loading, useSemanticColor } from '@/shared';
 
 import { CategoryList } from './CategoryList';
 

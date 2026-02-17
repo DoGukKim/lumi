@@ -1,12 +1,27 @@
 import { Ionicons } from '@expo/vector-icons';
 import { router, Stack } from 'expo-router';
 import { ChevronLeft } from 'lucide-react-native';
-import { Platform, Pressable, StyleSheet } from 'react-native';
+import { Platform } from 'react-native';
 
-import { useSemanticColor } from '@/shared/hooks';
+import { HeaderButton, useSemanticColor } from '@/shared';
+
+function getSettingsScreenOptions(colors: ReturnType<typeof useSemanticColor>) {
+  return {
+    headerShown: Platform.OS === 'ios',
+    headerTransparent: true,
+    headerTitle: '',
+    headerLeft: () => (
+      <HeaderButton
+        onPress={() => router.back()}
+        icon={<ChevronLeft size={24} color={colors.text.primary} />}
+      />
+    ),
+  } as const;
+}
 
 export default function ProfileLayout() {
   const colors = useSemanticColor();
+  const settingsOptions = getSettingsScreenOptions(colors);
 
   return (
     <Stack
@@ -21,81 +36,17 @@ export default function ProfileLayout() {
           headerTransparent: Platform.OS === 'ios',
           headerTitle: '',
           headerLeft: () => (
-            <Pressable onPress={() => router.back()} style={styles.closeButton}>
-              <Ionicons name="close" size={24} color={colors.text.primary} />
-            </Pressable>
+            <HeaderButton
+              onPress={() => router.back()}
+              icon={<Ionicons name="close" size={24} color={colors.text.primary} />}
+            />
           ),
         }}
       />
-      <Stack.Screen
-        name="settings/theme"
-        options={{
-          headerShown: Platform.OS === 'ios',
-          headerTransparent: true,
-          headerTitle: '',
-          headerLeft: () => (
-            <Pressable onPress={() => router.back()} style={styles.backButton}>
-              <ChevronLeft size={24} color={colors.text.primary} />
-            </Pressable>
-          ),
-        }}
-      />
-      <Stack.Screen
-        name="settings/saved-verses"
-        options={{
-          headerShown: Platform.OS === 'ios',
-          headerTransparent: true,
-          headerTitle: '',
-          headerLeft: () => (
-            <Pressable onPress={() => router.back()} style={styles.backButton}>
-              <ChevronLeft size={24} color={colors.text.primary} />
-            </Pressable>
-          ),
-        }}
-      />
-      <Stack.Screen
-        name="settings/widget"
-        options={{
-          headerShown: Platform.OS === 'ios',
-          headerTransparent: true,
-          headerTitle: '',
-          headerLeft: () => (
-            <Pressable onPress={() => router.back()} style={styles.backButton}>
-              <ChevronLeft size={24} color={colors.text.primary} />
-            </Pressable>
-          ),
-        }}
-      />
-      <Stack.Screen
-        name="settings/notification"
-        options={{
-          headerShown: Platform.OS === 'ios',
-          headerTransparent: true,
-          headerTitle: '',
-          headerLeft: () => (
-            <Pressable onPress={() => router.back()} style={styles.backButton}>
-              <ChevronLeft size={24} color={colors.text.primary} />
-            </Pressable>
-          ),
-        }}
-      />
+      <Stack.Screen name="settings/theme" options={settingsOptions} />
+      <Stack.Screen name="settings/saved-verses" options={settingsOptions} />
+      <Stack.Screen name="settings/widget" options={settingsOptions} />
+      <Stack.Screen name="settings/notification" options={settingsOptions} />
     </Stack>
   );
 }
-
-const styles = StyleSheet.create({
-  closeButton: {
-    width: 36,
-    height: 36,
-    backgroundColor: 'transparent',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  backButton: {
-    width: 36,
-    height: 36,
-    backgroundColor: 'transparent',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-});

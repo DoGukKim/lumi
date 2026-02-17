@@ -10,7 +10,7 @@ import {
 import { GestureDetector, type GestureType } from 'react-native-gesture-handler';
 
 import { type CategoryVerse, VerseCard } from '@/entities/verse';
-import { Loading } from '@/shared/ui';
+import { Loading } from '@/shared';
 
 interface VerseContentProps {
   gesture: GestureType;

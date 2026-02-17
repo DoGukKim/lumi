@@ -2,9 +2,16 @@ import React from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 
 import { type ThemeMode, useThemeStore } from '@/features/theme';
-import { semantics } from '@/shared/config';
-import { IS_ANDROID, IS_IOS, useHaptic, useScreenPadding, useSemanticColor } from '@/shared/hooks';
-import { AndroidBackButton, AppText } from '@/shared/ui';
+import {
+  AndroidBackButton,
+  AppText,
+  IS_ANDROID,
+  IS_IOS,
+  semantics,
+  useHaptic,
+  useScreenPadding,
+  useSemanticColor,
+} from '@/shared';
 
 import { ThemeOptionCard } from './ThemeOptionCard';
 

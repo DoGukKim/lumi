@@ -3,8 +3,7 @@ import * as MediaLibrary from 'expo-media-library';
 import * as Sharing from 'expo-sharing';
 import { Alert } from 'react-native';
 
-import { useHaptic } from '@/shared/hooks';
-import { Logger } from '@/shared/utils';
+import { Logger, useHaptic } from '@/shared';
 
 import { requestMediaLibraryPermission } from './permissions';
 

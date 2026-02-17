@@ -2,8 +2,9 @@ import React from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 
-import { components } from '../../config/tokens/components';
-import { useHaptic } from '../../hooks/use-haptic';
+import { components } from '@/shared/config';
+import { useHaptic } from '@/shared/hooks';
+
 import { Loading } from '../loading/Loading';
 import { ButtonProps } from './types';
 import { useButtonTokens } from './use-button-tokens';

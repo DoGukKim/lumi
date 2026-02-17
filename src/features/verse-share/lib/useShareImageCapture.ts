@@ -2,7 +2,7 @@ import { useRef, useState } from 'react';
 import { Alert, View } from 'react-native';
 import { captureRef } from 'react-native-view-shot';
 
-import { Logger } from '@/shared/utils';
+import { Logger } from '@/shared';
 
 export function useShareImageCapture() {
   const viewRef = useRef<View>(null);

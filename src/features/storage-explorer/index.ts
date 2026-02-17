@@ -1,1 +1,1 @@
-export { StorageExplorerScreen } from './ui/StorageExplorerScreen';
+export { StorageExplorerScreen } from './ui';

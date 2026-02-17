@@ -4,15 +4,15 @@ import { ScrollView, StyleSheet, View } from 'react-native';
 import Animated from 'react-native-reanimated';
 
 import { StreakBoard } from '@/features/streak';
-import { logoV3_300 } from '@/shared/assets';
-import { semantics } from '@/shared/config';
 import {
+  AndroidBackButton,
   IS_ANDROID,
+  logoV3_300,
+  semantics,
   useFloatingAnimation,
   useScreenPadding,
   useSemanticColor,
-} from '@/shared/hooks';
-import { AndroidBackButton } from '@/shared/ui';
+} from '@/shared';
 
 import { MenuGroup } from './MenuGroup';
 import { PROFILE_MENU_GROUPS } from './profileMenuConfig';

@@ -1,5 +1,13 @@
 // Assets
-export { logoV1_100, logoV1_200, logoV1_300, logoV2_100, logoV2_200, logoV2_300 } from './assets';
+export {
+  logoV1_100,
+  logoV1_200,
+  logoV1_300,
+  logoV2_100,
+  logoV2_200,
+  logoV2_300,
+  logoV3_300,
+} from './assets';
 
 // API
 export { supabase } from './api';
@@ -12,17 +20,24 @@ export {
   primitives,
   type PrimitiveTypoToken,
   semantics,
+  STORE_URL,
   type TypoToken,
   type TypoWeight,
 } from './config';
 
 // Hooks
 export {
+  IS_ANDROID,
+  IS_IOS,
   useColorScheme,
+  useComponentTokens,
+  useFloatingAnimation,
   useHaptic,
   useResponsiveTypography,
+  useScreenPadding,
   useSemanticColor,
   useThemeAnimatedBackground,
+  useWidgetSync,
 } from './hooks';
 
 // Lib
@@ -30,6 +45,7 @@ export { AppError, env, ExpoSecureStoreAdapter, formatNumber, parseResponse } fr
 
 // UI
 export {
+  AndroidBackButton,
   AppText,
   type AppTextProps,
   Asset,
@@ -41,11 +57,13 @@ export {
   ErrorBoundary,
   FloatingActionButton,
   frameShape,
+  HeaderButton,
   Loading,
+  Switch,
 } from './ui';
 
 // Utils
-export { Logger } from './utils';
+export { Logger, preloadLogoImages } from './utils';
 
 // Context
 export { ThemeContext } from './context';

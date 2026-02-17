@@ -3,8 +3,7 @@ import { Stack } from 'expo-router';
 import { Alert, FlatList, Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { useSemanticColor } from '@/shared/hooks';
-import { AppText } from '@/shared/ui';
+import { AppText, useSemanticColor } from '@/shared';
 
 import { useStorageExplorer } from '../model/use-storage-explorer';
 

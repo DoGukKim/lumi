@@ -3,9 +3,14 @@ import React from 'react';
 import { FlatList, StyleSheet, View } from 'react-native';
 
 import { type CategoryVerse, useLikedVerses } from '@/entities/verse';
-import { semantics } from '@/shared/config';
-import { IS_IOS, useScreenPadding, useSemanticColor } from '@/shared/hooks';
-import { AndroidBackButton, AppText } from '@/shared/ui';
+import {
+  AndroidBackButton,
+  AppText,
+  IS_IOS,
+  semantics,
+  useScreenPadding,
+  useSemanticColor,
+} from '@/shared';
 
 import { SavedVerseCard } from './SavedVerseCard';
 

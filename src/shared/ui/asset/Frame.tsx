@@ -1,7 +1,8 @@
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { primitives } from '../../config/tokens/primitives';
+import { primitives } from '@/shared/config';
+
 import type { AccPositionType, FrameProps } from './types';
 
 // =============================================================================

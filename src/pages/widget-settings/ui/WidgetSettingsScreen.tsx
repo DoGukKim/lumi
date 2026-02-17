@@ -1,8 +1,7 @@
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { useSemanticColor } from '@/shared/hooks';
-import { AndroidBackButton } from '@/shared/ui';
+import { AndroidBackButton, useSemanticColor } from '@/shared';
 
 // const BLAZE_500 = primitives.color.blaze[500];
 

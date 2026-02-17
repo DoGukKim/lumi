@@ -1,6 +1,6 @@
 import { NativeModules, Platform } from 'react-native';
 
-import { Logger } from '@/shared/utils';
+import { Logger } from '../utils';
 
 const { LumeWidgetModule } = NativeModules;
 

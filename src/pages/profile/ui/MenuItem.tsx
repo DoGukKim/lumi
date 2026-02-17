@@ -2,9 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import React from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import { semantics } from '@/shared/config';
-import { useSemanticColor } from '@/shared/hooks';
-import { AppText } from '@/shared/ui';
+import { AppText, semantics, useSemanticColor } from '@/shared';
 
 import type { ProfileMenuIconName } from './profileMenuConfig';
 

@@ -9,15 +9,18 @@ import {
   registerForPushNotificationsAsync,
   useNotificationSettingsStore,
 } from '@/features/notification';
-import { primitives, semantics } from '@/shared/config';
 import {
+  AndroidBackButton,
+  AppText,
   IS_ANDROID,
+  primitives,
+  semantics,
+  Switch,
   useColorScheme,
   useHaptic,
   useScreenPadding,
   useSemanticColor,
-} from '@/shared/hooks';
-import { AndroidBackButton, AppText, Switch } from '@/shared/ui';
+} from '@/shared';
 
 const MIN_COUNT = 1;
 const MAX_COUNT = 10;

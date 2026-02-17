@@ -2,7 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { ActionSheetIOS, Platform, Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { useColorScheme, useHaptic, useSemanticColor } from '@/shared/hooks';
+import { useColorScheme, useHaptic, useSemanticColor } from '@/shared';
 
 import { useThemeStore } from '../model/use-theme-store';
 

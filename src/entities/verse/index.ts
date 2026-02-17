@@ -14,4 +14,4 @@ export {
   useVersesViewStore,
   useVerseTruncation,
 } from './model';
-export { EmptyVerseList, VerseCard, VerseHeartOverlay } from './ui';
+export { EmptyVerseList, VerseCard, VerseHeartOverlay, VerseNotFoundView } from './ui';

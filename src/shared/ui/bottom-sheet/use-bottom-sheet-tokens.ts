@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 
-import { components } from '../../config/tokens/components';
-import { useColorScheme } from '../../hooks/use-color-scheme';
+import { components } from '@/shared/config';
+import { useColorScheme } from '@/shared/hooks';
 
 export function useBottomSheetTokens() {
   const colorScheme = useColorScheme();

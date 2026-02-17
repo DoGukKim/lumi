@@ -7,8 +7,7 @@ import {
 import React from 'react';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
-import { useColorScheme } from '@/shared/hooks';
-import { ErrorBoundary } from '@/shared/ui';
+import { ErrorBoundary, useColorScheme } from '@/shared';
 
 import { QueryProvider } from './QueryProvider';
 import { ThemeProvider as AppThemeProvider } from './ThemeProvider';

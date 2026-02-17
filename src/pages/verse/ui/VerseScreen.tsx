@@ -13,9 +13,7 @@ import {
   VerseHeartOverlay,
 } from '@/entities/verse';
 import { useVerseGestures } from '@/features/verse-swipe';
-import { useThemeAnimatedBackground } from '@/shared';
-import { IS_ANDROID } from '@/shared/hooks';
-import { preloadLogoImages } from '@/shared/utils';
+import { IS_ANDROID, preloadLogoImages, useThemeAnimatedBackground } from '@/shared';
 
 import { useVerseData } from '../model';
 import { VerseContent } from './VerseContent';

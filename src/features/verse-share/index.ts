@@ -1,3 +1,3 @@
-export { requestMediaLibraryPermission } from './lib/permissions';
-export { useShareActions } from './lib/useShareActions';
-export { useShareImageCapture } from './lib/useShareImageCapture';
+export { requestMediaLibraryPermission } from './lib';
+export { useShareActions } from './lib';
+export { useShareImageCapture } from './lib';

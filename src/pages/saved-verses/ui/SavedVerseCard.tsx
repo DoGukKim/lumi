@@ -4,9 +4,7 @@ import React, { useCallback } from 'react';
 import { Alert, Pressable, StyleSheet, View } from 'react-native';
 
 import { type CategoryVerse, useLikedVersesStore } from '@/entities/verse';
-import { primitives, semantics } from '@/shared/config';
-import { useSemanticColor } from '@/shared/hooks';
-import { AppText } from '@/shared/ui';
+import { AppText, primitives, semantics, useSemanticColor } from '@/shared';
 
 const BLAZE_500 = primitives.color.blaze[500];
 

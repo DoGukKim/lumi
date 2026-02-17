@@ -1,7 +1,7 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useCallback, useEffect, useState } from 'react';
 
-import { Logger } from '@/shared/utils';
+import { Logger } from '@/shared';
 
 export type StorageItem = {
   key: string;

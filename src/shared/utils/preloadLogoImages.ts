@@ -1,6 +1,6 @@
 import { Image } from 'expo-image';
 
-import { logoV2_200, logoV2_300, logoV3_300 } from '@/shared/assets';
+import { logoV2_200, logoV2_300, logoV3_300 } from '../assets';
 
 /**
  * category-selection, profile, share 화면에 사용되는 로고 이미지를 네이티브 메모리에 preload합니다.

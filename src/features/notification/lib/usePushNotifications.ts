@@ -1,7 +1,7 @@
 import * as Notifications from 'expo-notifications';
 import { useEffect, useRef, useState } from 'react';
 
-import { Logger } from '@/shared/utils';
+import { Logger } from '@/shared';
 
 import { registerForPushNotificationsAsync, setupNotificationHandler } from './push-notifications';
 

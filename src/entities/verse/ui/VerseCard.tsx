@@ -12,8 +12,7 @@ import {
 import Animated from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { AppText, Asset, useColorScheme, useHaptic, useSemanticColor } from '@/shared';
-import { components } from '@/shared/config';
+import { AppText, Asset, components, useColorScheme, useHaptic, useSemanticColor } from '@/shared';
 
 import { CategoryVerse } from '../model/types';
 

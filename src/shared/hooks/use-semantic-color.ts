@@ -1,5 +1,4 @@
-import { semantics } from '@/shared/config';
-
+import { semantics } from '../config';
 import { useColorScheme } from './use-color-scheme';
 
 export function useSemanticColor() {

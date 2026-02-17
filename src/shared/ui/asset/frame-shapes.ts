@@ -1,4 +1,5 @@
-import { primitives } from '../../config/tokens/primitives';
+import { primitives } from '@/shared/config';
+
 import type { FrameShapeType, FrameShapeValue, FrameSizeType } from './types';
 
 // =============================================================================

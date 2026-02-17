@@ -2,10 +2,9 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import React from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 
+import { VerseNotFoundView } from '@/entities/verse';
 import { useShareActions, useShareImageCapture } from '@/features/verse-share';
-import { AppText, Button, useSemanticColor } from '@/shared';
-import { useScreenPadding } from '@/shared/hooks';
-import { AndroidBackButton } from '@/shared/ui';
+import { AndroidBackButton, useScreenPadding, useSemanticColor } from '@/shared';
 
 import { ShareableCard } from './ShareableCard';
 import { ShareActions } from './ShareActions';
@@ -14,21 +13,6 @@ type ShareVerseSearchParams = {
   content: string;
   reference: string;
 };
-
-function ShareVerseErrorView({ onBack }: { onBack: () => void }) {
-  const colors = useSemanticColor();
-
-  return (
-    <View style={[styles.errorContainer, { backgroundColor: colors.bg.base }]}>
-      <AppText typography="h4">말씀 데이터를 찾을 수 없습니다.</AppText>
-      <Button size="medium" onPress={onBack} variant="dark" style={{ alignSelf: 'center' }}>
-        <AppText typography="label" style={[{ color: colors.text.inverse }]}>
-          돌아가기
-        </AppText>
-      </Button>
-    </View>
-  );
-}
 
 export function ShareVerseScreen() {
   const { content, reference } = useLocalSearchParams<ShareVerseSearchParams>();
@@ -44,7 +28,7 @@ export function ShareVerseScreen() {
   });
 
   if (!content || !reference) {
-    return <ShareVerseErrorView onBack={() => router.back()} />;
+    return <VerseNotFoundView onBack={() => router.back()} />;
   }
 
   return (
@@ -82,11 +66,5 @@ const styles = StyleSheet.create({
   },
   scrollContent: {
     paddingHorizontal: 20,
-  },
-  errorContainer: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    gap: 10,
   },
 });

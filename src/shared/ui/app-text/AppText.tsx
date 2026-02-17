@@ -1,7 +1,7 @@
 import React from 'react';
 import { Text, TextProps, TextStyle } from 'react-native';
 
-import { primitives, TextColorToken, TypoToken } from '@/shared/config';
+import { primitives, type TextColorToken, type TypoToken } from '@/shared/config';
 import { useResponsiveTypography, useSemanticColor } from '@/shared/hooks';
 
 export interface AppTextProps extends TextProps {

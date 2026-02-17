@@ -1,4 +1,5 @@
 export { useColorScheme } from './use-color-scheme';
+export { useComponentTokens } from './use-component-tokens';
 export { useFloatingAnimation } from './use-floating-animation';
 export { type HapticFeedbackType, useHaptic } from './use-haptic';
 export { IS_ANDROID, IS_IOS } from './use-platform';

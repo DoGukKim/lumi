@@ -4,7 +4,7 @@ import React from 'react';
 import { StyleSheet } from 'react-native';
 
 import { ThemeToggle } from '@/features/theme';
-import { FloatingActionButton } from '@/shared/ui';
+import { FloatingActionButton } from '@/shared';
 
 interface VerseFloatingButtonsProps {
   adjustedBottom: number;
@@ -29,7 +29,7 @@ export function VerseFloatingButtons({ adjustedBottom }: VerseFloatingButtonsPro
       />
       <FloatingActionButton
         icon={(color) => <Ionicons name="flame" size={27} color={color} />}
-        onPress={() => router.push('/profile')}
+        onPress={() => router.push('/ai-chat')}
         positionStyle={[styles.flameButton, { bottom: adjustedBottom }]}
       />
     </>

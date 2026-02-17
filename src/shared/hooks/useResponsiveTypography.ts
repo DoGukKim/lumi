@@ -1,12 +1,7 @@
 import { useMemo } from 'react';
 import { useWindowDimensions } from 'react-native';
 
-import {
-  getTypoConfig,
-  type SemanticTypoConfig,
-  type TypoToken,
-  type TypoWeight,
-} from '@/shared/config';
+import { getTypoConfig, type SemanticTypoConfig, type TypoToken, type TypoWeight } from '../config';
 
 export interface ResponsiveTypography {
   fontSize: number;

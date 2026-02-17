@@ -1,1 +1,1 @@
-export { ProfileScreen } from './ui/ProfileScreen';
+export { ProfileScreen } from './ui';

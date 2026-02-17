@@ -11,8 +11,16 @@ import {
   useCategorySettingStore,
 } from '@/entities/category';
 import { useLikedVerses } from '@/entities/verse';
-import { AppText, formatNumber, getCategoryIcon, logoV2_300, semantics } from '@/shared';
-import { IS_ANDROID, useFloatingAnimation, useScreenPadding } from '@/shared/hooks';
+import {
+  AppText,
+  formatNumber,
+  getCategoryIcon,
+  IS_ANDROID,
+  logoV2_300,
+  semantics,
+  useFloatingAnimation,
+  useScreenPadding,
+} from '@/shared';
 
 const LOCAL_CATEGORIES: { selection: CategorySelection; name: string }[] = [
   { selection: 'all', name: '전체 주제' },

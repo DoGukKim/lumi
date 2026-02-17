@@ -4,14 +4,14 @@ import { Ionicons } from '@expo/vector-icons';
 import { router, Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
+import { Clock } from 'lucide-react-native';
 import { useEffect } from 'react';
-import { Platform, Pressable, StyleSheet } from 'react-native';
+import { Platform } from 'react-native';
 
 import { AppProviders } from '@/app-layer';
 import { useStreakStore } from '@/features/streak';
 import { useThemeStore } from '@/features/theme';
-import { useSemanticColor, useWidgetSync } from '@/shared/hooks';
-import { Logger } from '@/shared/utils';
+import { HeaderButton, Logger, useSemanticColor, useWidgetSync } from '@/shared';
 
 SplashScreen.preventAutoHideAsync();
 
@@ -26,9 +26,10 @@ function getModalScreenOptions(colors: ReturnType<typeof useSemanticColor>) {
     headerTransparent: Platform.OS === 'ios',
     headerTitle: '',
     headerLeft: () => (
-      <Pressable onPress={() => router.back()} style={styles.closeButton}>
-        <Ionicons name="close" size={24} color={colors.text.primary} />
-      </Pressable>
+      <HeaderButton
+        onPress={() => router.back()}
+        icon={<Ionicons name="close" size={24} color={colors.text.primary} />}
+      />
     ),
     animation: Platform.OS === 'android' ? 'slide_from_bottom' : 'default',
   } as const;
@@ -79,6 +80,19 @@ function DefaultLayout() {
         <Stack.Screen name="verse-detail" options={modalOptions} />
         <Stack.Screen name="share-verse" options={modalOptions} />
         <Stack.Screen name="category-selection" options={modalOptions} />
+        <Stack.Screen
+          name="ai-chat"
+          options={{
+            ...modalOptions,
+            headerRight: () => (
+              <HeaderButton
+                onPress={() => router.push('/ai-chat-history')}
+                icon={<Clock size={22} color={colors.text.primary} />}
+              />
+            ),
+          }}
+        />
+        <Stack.Screen name="ai-chat-history" options={modalOptions} />
       </Stack>
       <StatusBar style="auto" />
     </>
@@ -92,13 +106,3 @@ export default function RootLayout() {
     </AppProviders>
   );
 }
-
-const styles = StyleSheet.create({
-  closeButton: {
-    width: 36,
-    height: 36,
-    backgroundColor: 'transparent',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-});

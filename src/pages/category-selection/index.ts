@@ -1,1 +1,1 @@
-export { CategorySelectionScreen } from './ui/CategorySelectionScreen';
+export { CategorySelectionScreen } from './ui';
