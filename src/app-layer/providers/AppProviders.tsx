@@ -7,10 +7,17 @@ import {
 import React from 'react';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
-import { ErrorBoundary, useColorScheme } from '@/shared';
+import { ErrorBoundary, ToastProvider, useColorScheme } from '@/shared';
 
+import { useAnonymousAuth, useRevenueCatInit } from '../hooks';
 import { QueryProvider } from './QueryProvider';
 import { ThemeProvider as AppThemeProvider } from './ThemeProvider';
+
+function AuthGate({ children }: { children: React.ReactNode }) {
+  useAnonymousAuth();
+  useRevenueCatInit();
+  return <>{children}</>;
+}
 
 function NavigationThemeWrapper({ children }: { children: React.ReactNode }) {
   const theme = useColorScheme();
@@ -19,7 +26,7 @@ function NavigationThemeWrapper({ children }: { children: React.ReactNode }) {
     <GestureHandlerRootView style={{ flex: 1 }}>
       <BottomSheetModalProvider>
         <NavigationThemeProvider value={theme === 'dark' ? DarkTheme : DefaultTheme}>
-          {children}
+          <ToastProvider>{children}</ToastProvider>
         </NavigationThemeProvider>
       </BottomSheetModalProvider>
     </GestureHandlerRootView>
@@ -31,7 +38,9 @@ export function AppProviders({ children }: { children: React.ReactNode }) {
     <ErrorBoundary>
       <QueryProvider>
         <AppThemeProvider>
-          <NavigationThemeWrapper>{children}</NavigationThemeWrapper>
+          <AuthGate>
+            <NavigationThemeWrapper>{children}</NavigationThemeWrapper>
+          </AuthGate>
         </AppThemeProvider>
       </QueryProvider>
     </ErrorBoundary>

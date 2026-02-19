@@ -5,6 +5,9 @@ const simpleImportSort = require('eslint-plugin-simple-import-sort');
 const prettierConfig = require('eslint-config-prettier');
 
 module.exports = defineConfig([
+  {
+    ignores: ['supabase/functions/**'],
+  },
   expoConfig,
   {
     plugins: {

@@ -21,8 +21,10 @@ export const useAuthStore = create<AuthState>()(
     (set) => ({
       user: null,
       isAuthenticated: false,
-      login: (user) => set({ user, isAuthenticated: true }),
-      logout: () => set({ user: null, isAuthenticated: false }),
+      isAnonymous: false,
+      login: (user) => set({ user, isAuthenticated: true, isAnonymous: false }),
+      loginAnonymous: (user) => set({ user, isAuthenticated: true, isAnonymous: true }),
+      logout: () => set({ user: null, isAuthenticated: false, isAnonymous: false }),
     }),
     {
       name: 'auth-storage',

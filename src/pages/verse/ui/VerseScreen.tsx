@@ -129,7 +129,21 @@ export function VerseScreen() {
       )}
 
       <VerseHeartOverlay isVisible={showLikeAnimation} onFinish={handleAnimationFinish} />
-      {!isLoading && <VerseFloatingButtons adjustedBottom={adjustedBottom} />}
+      {!isLoading && (
+        <VerseFloatingButtons
+          adjustedBottom={adjustedBottom}
+          verseContext={
+            currentVerse
+              ? {
+                  bookName: currentVerse.book_name,
+                  chapter: currentVerse.chapter,
+                  verse: currentVerse.verse,
+                  content: currentVerse.content,
+                }
+              : null
+          }
+        />
+      )}
     </Animated.View>
   );
 }

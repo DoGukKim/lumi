@@ -1,0 +1,140 @@
+import { env, Logger, supabase } from '@/shared';
+
+interface StreamQuestionParams {
+  question: string;
+  conversationHistory?: { role: string; content: string }[];
+  summary?: string | null;
+  signal?: AbortSignal;
+  onChunk: (text: string) => void;
+  onDone: () => void;
+  onError: (error: Error) => void;
+}
+
+async function getAccessToken(): Promise<string | null> {
+  const { data } = await supabase.auth.getSession();
+  if (data?.session?.access_token) return data.session.access_token;
+
+  Logger.log('[Auth] Session missing, attempting anonymous sign-in');
+  const { data: anonData, error } = await supabase.auth.signInAnonymously();
+  if (error || !anonData.session) return null;
+  return anonData.session.access_token;
+}
+
+async function fetchWithAuthRetry(
+  url: string,
+  body: string,
+  signal?: AbortSignal,
+): Promise<Response> {
+  let accessToken = await getAccessToken();
+  if (!accessToken) throw new Error('인증이 필요합니다.');
+
+  const buildOptions = (token: string): RequestInit => ({
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${token}`,
+      'Content-Type': 'application/json',
+      apikey: env.EXPO_PUBLIC_SUPABASE_ANON_KEY,
+    },
+    body,
+    signal,
+    // @ts-expect-error -- React Native specific option to enable streaming
+    reactNative: { textStreaming: true },
+  });
+
+  let response = await fetch(url, buildOptions(accessToken));
+
+  if (response.status === 401) {
+    Logger.log('[Auth] Token expired, refreshing session');
+    const { data: anonData, error } = await supabase.auth.signInAnonymously();
+    if (error || !anonData.session) throw new Error('인증이 필요합니다.');
+
+    accessToken = anonData.session.access_token;
+    response = await fetch(url, buildOptions(accessToken));
+  }
+
+  return response;
+}
+
+export async function streamQuestion({
+  question,
+  conversationHistory,
+  summary,
+  signal,
+  onChunk,
+  onDone,
+  onError,
+}: StreamQuestionParams): Promise<void> {
+  try {
+    const url = `${env.EXPO_PUBLIC_SUPABASE_URL}/functions/v1/ask-question`;
+    const body = JSON.stringify({ question, conversationHistory, summary });
+
+    const response = await fetchWithAuthRetry(url, body, signal);
+
+    if (!response.ok) {
+      const errorData = await response.json().catch(() => ({}));
+      const typedError = errorData as { error?: string };
+
+      if (response.status === 429) {
+        onError(
+          new Error(typedError.error ?? '요청 한도를 초과했습니다. 잠시 후 다시 시도해주세요.'),
+        );
+        return;
+      }
+
+      onError(new Error(typedError.error ?? 'AI 응답 요청에 실패했습니다.'));
+      return;
+    }
+
+    const reader = response.body?.getReader();
+
+    if (reader) {
+      const decoder = new TextDecoder();
+      let buffer = '';
+
+      while (true) {
+        const { done, value } = await reader.read();
+        if (done) break;
+
+        buffer += decoder.decode(value, { stream: true });
+        const lines = buffer.split('\n');
+        buffer = lines.pop() ?? '';
+
+        for (const line of lines) {
+          const trimmed = line.trim();
+          if (!trimmed || !trimmed.startsWith('data: ')) continue;
+
+          const data = trimmed.slice(6);
+          if (data === '[DONE]') {
+            onDone();
+            return;
+          }
+
+          onChunk(data);
+        }
+      }
+
+      onDone();
+    } else {
+      Logger.log('[StreamChat] ReadableStream not available, falling back to text()');
+      const text = await response.text();
+      const lines = text.split('\n');
+
+      for (const line of lines) {
+        const trimmed = line.trim();
+        if (!trimmed || !trimmed.startsWith('data: ')) continue;
+
+        const data = trimmed.slice(6);
+        if (data === '[DONE]') break;
+
+        onChunk(data);
+      }
+
+      onDone();
+    }
+  } catch (error) {
+    if ((error as Error).name === 'AbortError') {
+      return;
+    }
+    onError(error instanceof Error ? error : new Error('알 수 없는 오류가 발생했습니다.'));
+  }
+}

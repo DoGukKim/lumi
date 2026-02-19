@@ -3,14 +3,16 @@ import { useRouter } from 'expo-router';
 import React from 'react';
 import { StyleSheet } from 'react-native';
 
+import { useChatStore, type VerseContext } from '@/features/ai-chat';
 import { ThemeToggle } from '@/features/theme';
 import { FloatingActionButton } from '@/shared';
 
 interface VerseFloatingButtonsProps {
   adjustedBottom: number;
+  verseContext?: VerseContext | null;
 }
 
-export function VerseFloatingButtons({ adjustedBottom }: VerseFloatingButtonsProps) {
+export function VerseFloatingButtons({ adjustedBottom, verseContext }: VerseFloatingButtonsProps) {
   const router = useRouter();
 
   return (
@@ -29,7 +31,20 @@ export function VerseFloatingButtons({ adjustedBottom }: VerseFloatingButtonsPro
       />
       <FloatingActionButton
         icon={(color) => <Ionicons name="flame" size={27} color={color} />}
-        onPress={() => router.push('/ai-chat')}
+        onPress={() => {
+          useChatStore.getState().createRoom();
+          router.push({
+            pathname: '/ai-chat',
+            params: verseContext
+              ? {
+                  bookName: verseContext.bookName,
+                  chapter: String(verseContext.chapter),
+                  verse: String(verseContext.verse),
+                  content: verseContext.content,
+                }
+              : undefined,
+          });
+        }}
         positionStyle={[styles.flameButton, { bottom: adjustedBottom }]}
       />
     </>

@@ -1,0 +1,53 @@
+// --- Input ---
+export const MAX_INPUT_CHARS = 1000;
+
+// --- Streaming ---
+export const STREAM_TIMEOUT_MS = 30_000;
+export const MIN_SEND_INTERVAL_MS = 2_000;
+
+// --- Loading phases ---
+export const LOADING_PHASE_1_MS = 2000;
+export const LOADING_PHASE_2_MS = 5000;
+
+// --- Conversation context ---
+export const SUMMARY_INITIAL_THRESHOLD = 30; // 최초 요약: 15턴(30메시지)
+export const SUMMARY_UPDATE_INTERVAL = 20; // 이후 갱신: 10턴(20메시지)마다
+export const MAX_CONTEXT_MESSAGES = 10;
+
+// --- Scroll ---
+export const SCROLL_THRESHOLD = 100;
+
+// --- Loading messages ---
+export const LOADING_MESSAGE_1 = '마음을 담아 답변을 준비하고 있어요';
+export const LOADING_MESSAGE_2 = '조금만 더 기다려주세요. 곧 답변드릴게요 🙏';
+
+// --- Error messages ---
+export const ERROR_TIMEOUT = '응답 시간이 초과되었습니다. 다시 시도해 주세요.';
+export const ERROR_NETWORK = '네트워크 연결을 확인해 주세요.';
+export const ERROR_GENERIC = '오류가 발생했습니다. 다시 시도해 주세요.';
+export const ERROR_RATE_LIMIT = '요청 한도를 초과했습니다. 잠시 후 다시 시도해 주세요.';
+
+// --- Feedback ---
+export const FEEDBACK_TOAST = '피드백 감사해요! 더 따뜻한 루미가 될게요🕯️';
+export const COPY_TOAST = '클립보드에 응답을 복사했어요';
+
+// --- Interrupted ---
+export const INTERRUPTED_MESSAGE = '대화가 중단되었습니다';
+
+// --- Early Chatroom ---
+export const EARLY_CHAT_TITLE = '샬롬, 무엇을 도와드릴까요?';
+
+export const EARLY_CHAT_ACTIONS = [
+  {
+    id: 'core-meaning' as const,
+    label: '핵심 의미가 궁금해요',
+    buildPrompt: (bookName: string, chapter: number, verse: number, content: string) =>
+      `${bookName} ${chapter}장 ${verse}절 "${content}"의 핵심 의미를 알려주세요.`,
+  },
+  {
+    id: 'life-application' as const,
+    label: '내 삶에 어떻게 적용할 수 있을까요?',
+    buildPrompt: (bookName: string, chapter: number, verse: number, content: string) =>
+      `${bookName} ${chapter}장 ${verse}절 "${content}"을 내 삶에 어떻게 적용할 수 있을까요?`,
+  },
+] as const;

@@ -37,7 +37,20 @@
       "Bash(npx supabase:*)",
       "Bash(ls:*)",
       "Bash(git grep:*)",
-      "WebFetch(domain:zod.dev)"
+      "WebFetch(domain:zod.dev)",
+      "Bash(SUPABASE_ACCESS_TOKEN=sbp_c8a69db94d03d9da2eb1f751cdb1a31245761dc6 npx supabase:*)",
+      "mcp__ide__getDiagnostics",
+      "Bash(xxd:*)",
+      "Bash(powershell -Command \"Get-ChildItem ''C:\\\\Users\\\\Admin\\\\Documents\\\\dev\\\\lume\\\\frontend\\\\src\\\\features\\\\ai-chat\\\\lib''\")",
+      "Bash(powershell -Command \"Remove-Item -Recurse -Force ''$env:TEMP\\\\metro-*'' 2>$null; Remove-Item -Recurse -Force ''$env:TEMP\\\\haste-map-*'' 2>$null; echo ''Metro cache cleared''\")",
+      "Bash(powershell -Command:*)",
+      "mcp__supabase__list_projects",
+      "mcp__supabase__execute_sql",
+      "mcp__supabase__apply_migration",
+      "mcp__supabase__get_advisors",
+      "WebFetch(domain:docs.expo.dev)",
+      "Bash(node -e:*)",
+      "Bash(test:*)"
     ]
   },
   "enableAllProjectMcpServers": true,

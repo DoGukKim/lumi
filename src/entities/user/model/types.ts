@@ -9,6 +9,8 @@ export type User = z.infer<typeof UserSchema>;
 export interface AuthState {
   user: User | null;
   isAuthenticated: boolean;
+  isAnonymous: boolean;
   login: (user: User) => void;
+  loginAnonymous: (user: User) => void;
   logout: () => void;
 }

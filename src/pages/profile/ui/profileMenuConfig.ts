@@ -1,6 +1,7 @@
 import { openStoreReview } from '@/features/store-review';
 
 export type ProfileMenuIconName =
+  | 'premium'
   | 'theme'
   | 'notification'
   | 'widget'
@@ -35,6 +36,7 @@ export const PROFILE_MENU_GROUPS: ProfileMenuGroup[] = [
   {
     id: 'settings',
     items: [
+      { id: 'premium', label: '루미 프리미엄', route: '/paywall', icon: 'premium' },
       { id: 'theme', label: '화면 테마', route: '/profile/settings/theme', icon: 'theme' },
       {
         id: 'notification',

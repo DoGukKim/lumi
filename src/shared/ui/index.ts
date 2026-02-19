@@ -20,3 +20,4 @@ export { FloatingActionButton } from './floating-action-button';
 export { HeaderButton } from './header-button';
 export { Loading } from './loading';
 export { Switch } from './switch';
+export { ToastProvider, useToast } from './toast';

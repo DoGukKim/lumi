@@ -93,6 +93,7 @@ function DefaultLayout() {
           }}
         />
         <Stack.Screen name="ai-chat-history" options={modalOptions} />
+        <Stack.Screen name="paywall" options={modalOptions} />
       </Stack>
       <StatusBar style="auto" />
     </>

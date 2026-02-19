@@ -48,3 +48,6 @@ app-example
 
 # mcp
 .mcp.json
+
+# supabase
+supabase/.env

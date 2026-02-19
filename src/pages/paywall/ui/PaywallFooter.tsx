@@ -1,0 +1,52 @@
+import { router } from 'expo-router';
+import React from 'react';
+import { Pressable, StyleSheet, View } from 'react-native';
+
+import { PAYWALL_COPY, useRestorePurchases } from '@/features/subscription';
+import { semantics } from '@/shared';
+import { AppText } from '@/shared/ui';
+
+export function PaywallFooter() {
+  const { restore, loading } = useRestorePurchases();
+
+  return (
+    <View style={styles.container}>
+      <View style={styles.links}>
+        <Pressable onPress={restore} disabled={loading}>
+          <AppText typography="caption" colorToken="muted">
+            {loading ? '복원 중...' : PAYWALL_COPY.restorePurchases}
+          </AppText>
+        </Pressable>
+        <AppText typography="caption" colorToken="disabled">
+          ·
+        </AppText>
+        <Pressable onPress={() => router.push('/legal/terms')}>
+          <AppText typography="caption" colorToken="muted">
+            {PAYWALL_COPY.terms}
+          </AppText>
+        </Pressable>
+        <AppText typography="caption" colorToken="disabled">
+          ·
+        </AppText>
+        <Pressable onPress={() => router.push('/legal/privacy')}>
+          <AppText typography="caption" colorToken="muted">
+            {PAYWALL_COPY.privacy}
+          </AppText>
+        </Pressable>
+      </View>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: {
+    marginTop: semantics.spacing.xl,
+    paddingBottom: semantics.spacing.xl,
+  },
+  links: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+    alignItems: 'center',
+    gap: semantics.spacing.sm,
+  },
+});

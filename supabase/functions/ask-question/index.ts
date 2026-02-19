@@ -1,0 +1,266 @@
+import '@supabase/functions-js/edge-runtime.d.ts';
+
+import { createClient } from '@supabase/supabase-js';
+
+const MAX_QUESTION_LENGTH = 1000;
+const MAX_HISTORY_LENGTH = 10;
+const MAX_MESSAGE_CONTENT_LENGTH = 2000;
+const MAX_CONTEXT_LENGTH = 3000;
+const ALLOWED_ROLES = ['user', 'assistant'];
+const RATE_LIMIT_MAX_REQUESTS = 20;
+const RATE_LIMIT_WINDOW_SECONDS = 3600;
+
+const SYSTEM_PROMPT = `당신은 기독교 신학 전문가입니다. 성경 말씀에 대한 질문에 한국어로 친절하고 정확하게 답변합니다.
+답변 시 다음을 지켜주세요:
+- 성경적 근거를 바탕으로 답변하세요
+- 이해하기 쉬운 한국어로 설명하세요
+- 필요한 경우 관련 성경 구절을 인용하세요
+- 답변은 간결하되 충분한 설명을 포함하세요
+- 답변은 최대 500자 이내로 작성하세요
+- 메튜 헨리 주석을 참조해 답변하세요`;
+
+interface ConversationMessage {
+  role: 'user' | 'assistant';
+  content: string;
+}
+
+function jsonResponse(body: object, status: number) {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { 'Content-Type': 'application/json' },
+  });
+}
+
+Deno.serve(async (req) => {
+  if (req.method === 'OPTIONS') {
+    return new Response(null, { status: 204 });
+  }
+
+  try {
+    // --- JWT 인증 검증 ---
+    const authHeader = req.headers.get('Authorization');
+    if (!authHeader) {
+      return jsonResponse({ error: '인증이 필요합니다.' }, 401);
+    }
+
+    const supabase = createClient(
+      Deno.env.get('SUPABASE_URL') ?? '',
+      Deno.env.get('SUPABASE_ANON_KEY') ?? '',
+      { global: { headers: { Authorization: authHeader } } },
+    );
+
+    const {
+      data: { user },
+      error: authError,
+    } = await supabase.auth.getUser();
+    if (authError || !user) {
+      return jsonResponse({ error: '유효하지 않은 인증입니다.' }, 401);
+    }
+
+    // --- Rate Limit 체크 ---
+    const { data: allowed, error: rlError } = await supabase.rpc('check_rate_limit', {
+      p_user_id: user.id,
+      p_endpoint: 'ask-question',
+      p_max_requests: RATE_LIMIT_MAX_REQUESTS,
+      p_window_seconds: RATE_LIMIT_WINDOW_SECONDS,
+    });
+
+    if (rlError || !allowed) {
+      return jsonResponse({ error: '요청 한도를 초과했습니다. 잠시 후 다시 시도해주세요.' }, 429);
+    }
+
+    // --- JSON 파싱 ---
+    let body;
+    try {
+      body = await req.json();
+    } catch {
+      return jsonResponse({ error: '잘못된 요청 형식입니다.' }, 400);
+    }
+
+    const { question, verseContext, conversationHistory, summary, isSummaryRequest } = body;
+
+    // --- 입력 검증: question ---
+    if (!question || typeof question !== 'string' || question.trim().length === 0) {
+      return jsonResponse({ error: '질문을 입력해주세요.' }, 400);
+    }
+
+    if (question.length > MAX_QUESTION_LENGTH) {
+      return jsonResponse({ error: `질문은 ${MAX_QUESTION_LENGTH}자 이내로 입력해주세요.` }, 400);
+    }
+
+    // --- 입력 검증: conversationHistory ---
+    if (conversationHistory !== undefined && conversationHistory !== null) {
+      if (!Array.isArray(conversationHistory)) {
+        return jsonResponse({ error: '잘못된 대화 히스토리 형식입니다.' }, 400);
+      }
+      if (conversationHistory.length > MAX_HISTORY_LENGTH) {
+        return jsonResponse({ error: '대화 히스토리가 너무 깁니다.' }, 400);
+      }
+      for (const msg of conversationHistory) {
+        if (!msg.role || !msg.content) continue;
+        if (!ALLOWED_ROLES.includes(msg.role)) {
+          return jsonResponse({ error: '잘못된 메시지 형식입니다.' }, 400);
+        }
+        if (typeof msg.content !== 'string' || msg.content.length > MAX_MESSAGE_CONTENT_LENGTH) {
+          return jsonResponse({ error: '메시지 내용이 너무 깁니다.' }, 400);
+        }
+      }
+    }
+
+    // --- 입력 검증: verseContext ---
+    if (verseContext !== undefined && verseContext !== null) {
+      if (typeof verseContext !== 'string' || verseContext.length > MAX_CONTEXT_LENGTH) {
+        return jsonResponse({ error: '말씀 컨텍스트가 너무 깁니다.' }, 400);
+      }
+    }
+
+    // --- 입력 검증: summary ---
+    if (summary !== undefined && summary !== null) {
+      if (typeof summary !== 'string' || summary.length > MAX_CONTEXT_LENGTH) {
+        return jsonResponse({ error: '요약 내용이 너무 깁니다.' }, 400);
+      }
+    }
+
+    // --- 입력 검증: isSummaryRequest ---
+    if (isSummaryRequest !== undefined && typeof isSummaryRequest !== 'boolean') {
+      return jsonResponse({ error: '잘못된 요청 형식입니다.' }, 400);
+    }
+
+    // --- OpenAI API 키 확인 ---
+    const openaiApiKey = Deno.env.get('OPENAI_API_KEY');
+    if (!openaiApiKey) {
+      return jsonResponse({ error: '서버 설정 오류가 발생했습니다.' }, 500);
+    }
+
+    // --- 시스템 프롬프트 구성 ---
+    let systemMessage = SYSTEM_PROMPT;
+    if (verseContext && typeof verseContext === 'string') {
+      systemMessage += `\n\n현재 사용자가 보고 있는 말씀:\n${verseContext}`;
+    }
+    if (summary && typeof summary === 'string') {
+      systemMessage += `\n\n이전 대화 요약:\n${summary}`;
+    }
+
+    // --- OpenAI messages 배열 구성 ---
+    const messages: Array<{ role: string; content: string }> = [
+      { role: 'system', content: systemMessage },
+    ];
+
+    if (Array.isArray(conversationHistory)) {
+      for (const msg of conversationHistory as ConversationMessage[]) {
+        if (msg.role && msg.content && ALLOWED_ROLES.includes(msg.role)) {
+          messages.push({ role: msg.role, content: msg.content });
+        }
+      }
+    }
+
+    messages.push({ role: 'user', content: question });
+
+    // --- 비스트리밍 경로 (요약 요청용) ---
+    if (isSummaryRequest) {
+      const openaiResponse = await fetch('https://api.openai.com/v1/chat/completions', {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${openaiApiKey}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          model: 'gpt-5-mini',
+          messages,
+          max_completion_tokens: 1024,
+        }),
+      });
+
+      if (!openaiResponse.ok) {
+        const errorData = await openaiResponse.json().catch(() => ({}));
+        console.error('OpenAI API error:', JSON.stringify(errorData));
+        return jsonResponse({ error: 'AI 응답 생성 중 오류가 발생했습니다.' }, 502);
+      }
+
+      const openaiData = await openaiResponse.json();
+      const answer = openaiData.choices?.[0]?.message?.content ?? '';
+
+      return jsonResponse({ answer }, 200);
+    }
+
+    // --- 스트리밍 경로 ---
+    const openaiResponse = await fetch('https://api.openai.com/v1/chat/completions', {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${openaiApiKey}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        model: 'gpt-5-mini',
+        messages,
+        max_completion_tokens: 1024,
+        stream: true,
+      }),
+    });
+
+    if (!openaiResponse.ok) {
+      const errorData = await openaiResponse.json().catch(() => ({}));
+      console.error('OpenAI API error:', JSON.stringify(errorData));
+      return jsonResponse({ error: 'AI 응답 생성 중 오류가 발생했습니다.' }, 502);
+    }
+
+    const encoder = new TextEncoder();
+    const reader = openaiResponse.body!.getReader();
+    const decoder = new TextDecoder();
+
+    const stream = new ReadableStream({
+      async start(controller) {
+        let buffer = '';
+        try {
+          while (true) {
+            const { done, value } = await reader.read();
+            if (done) break;
+
+            buffer += decoder.decode(value, { stream: true });
+            const lines = buffer.split('\n');
+            buffer = lines.pop() ?? '';
+
+            for (const line of lines) {
+              const trimmed = line.trim();
+              if (!trimmed || !trimmed.startsWith('data: ')) continue;
+
+              const data = trimmed.slice(6);
+              if (data === '[DONE]') {
+                controller.enqueue(encoder.encode('data: [DONE]\n\n'));
+                continue;
+              }
+
+              try {
+                const parsed = JSON.parse(data);
+                const content = parsed.choices?.[0]?.delta?.content;
+                if (content) {
+                  controller.enqueue(encoder.encode(`data: ${content}\n\n`));
+                }
+              } catch {
+                // skip malformed JSON
+              }
+            }
+          }
+          controller.close();
+        } catch (error) {
+          console.error('Stream error:', error);
+          controller.error(error);
+        }
+      },
+      cancel() {
+        reader.cancel();
+      },
+    });
+
+    return new Response(stream, {
+      headers: {
+        'Content-Type': 'text/event-stream',
+        'Cache-Control': 'no-cache',
+        Connection: 'keep-alive',
+      },
+    });
+  } catch (error) {
+    console.error('Unexpected error:', error);
+    return jsonResponse({ error: '예기치 않은 오류가 발생했습니다.' }, 500);
+  }
+});
