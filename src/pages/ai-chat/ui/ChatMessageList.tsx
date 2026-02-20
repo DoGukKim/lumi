@@ -107,7 +107,6 @@ export function ChatMessageList({
         onScroll={handleScroll}
         onContentSizeChange={handleContentSizeChange}
         scrollEventThrottle={16}
-        estimatedItemSize={100}
         contentContainerStyle={[styles.contentContainer, { paddingTop }]}
       />
       <ScrollToBottomButton visible={showScrollButton} onPress={scrollToBottom} />

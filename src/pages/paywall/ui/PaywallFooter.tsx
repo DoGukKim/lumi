@@ -1,4 +1,4 @@
-import { router } from 'expo-router';
+import { router, type Href } from 'expo-router';
 import React from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
@@ -20,7 +20,7 @@ export function PaywallFooter() {
         <AppText typography="caption" colorToken="disabled">
           ·
         </AppText>
-        <Pressable onPress={() => router.push('/legal/terms')}>
+        <Pressable onPress={() => router.push('/legal/terms' as Href)}>
           <AppText typography="caption" colorToken="muted">
             {PAYWALL_COPY.terms}
           </AppText>
@@ -28,7 +28,7 @@ export function PaywallFooter() {
         <AppText typography="caption" colorToken="disabled">
           ·
         </AppText>
-        <Pressable onPress={() => router.push('/legal/privacy')}>
+        <Pressable onPress={() => router.push('/legal/privacy' as Href)}>
           <AppText typography="caption" colorToken="muted">
             {PAYWALL_COPY.privacy}
           </AppText>

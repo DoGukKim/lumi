@@ -34,7 +34,7 @@ async function fetchWithAuthRetry(
   let accessToken = await getAccessToken();
   if (!accessToken) throw new Error('인증이 필요합니다.');
 
-  const buildOptions = (token: string): RequestInit => ({
+  const buildOptions = (token: string) => ({
     method: 'POST',
     headers: {
       Authorization: `Bearer ${token}`,
