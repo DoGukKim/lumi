@@ -1,44 +1,108 @@
-import { useEffect, useRef } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { useAuthStore } from '@/entities/user';
 import { Logger, supabase } from '@/shared';
 
-export function useAnonymousAuth() {
-  const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
-  const loginAnonymous = useAuthStore((s) => s.loginAnonymous);
-  const initRef = useRef(false);
+const MAX_RETRY_COUNT = 3;
+const RETRY_DELAY_MS = 2000;
 
+function wait(ms: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+export function useAnonymousAuth() {
+  const isHydrated = useAuthStore((s) => s.isHydrated);
+  const loginAnonymous = useAuthStore((s) => s.loginAnonymous);
+  const logout = useAuthStore((s) => s.logout);
+  const initRef = useRef(false);
+  const [isAuthReady, setIsAuthReady] = useState(false);
+
+  const syncAuthState = useCallback(
+    (userId: string, email: string) => {
+      loginAnonymous({ id: userId, email });
+    },
+    [loginAnonymous],
+  );
+
+  // onAuthStateChange 리스너: Supabase 세션 변경 시 Zustand store 동기화
   useEffect(() => {
+    const { data: subscription } = supabase.auth.onAuthStateChange((event, session) => {
+      if (event === 'SIGNED_IN' || event === 'TOKEN_REFRESHED') {
+        if (session?.user) {
+          syncAuthState(session.user.id, session.user.email ?? '');
+        }
+      }
+
+      if (event === 'SIGNED_OUT') {
+        logout();
+      }
+    });
+
+    return () => {
+      subscription.subscription.unsubscribe();
+    };
+  }, [syncAuthState, logout]);
+
+  // 인증 초기화
+  useEffect(() => {
+    if (!isHydrated) return;
     if (initRef.current) return;
     initRef.current = true;
 
     async function initAuth() {
       try {
+        // 기존 세션 확인
         const { data: sessionData } = await supabase.auth.getSession();
 
         if (sessionData?.session?.user) {
-          const user = sessionData.session.user;
-          loginAnonymous({ id: user.id, email: user.email ?? '' });
+          syncAuthState(sessionData.session.user.id, sessionData.session.user.email ?? '');
+          setIsAuthReady(true);
           return;
         }
 
-        const { data, error } = await supabase.auth.signInAnonymously();
+        // 세션이 없으면 refresh 시도
+        const { data: refreshData } = await supabase.auth.refreshSession();
 
-        if (error) {
-          Logger.error('[Auth] Anonymous sign-in failed', error);
+        if (refreshData?.session?.user) {
+          syncAuthState(refreshData.session.user.id, refreshData.session.user.email ?? '');
+          setIsAuthReady(true);
           return;
         }
 
-        if (data.user) {
-          loginAnonymous({ id: data.user.id, email: data.user.email ?? '' });
-        }
+        // refresh도 실패하면 새 익명 세션 생성 (재시도 포함)
+        await signInWithRetry();
       } catch (error) {
         Logger.error('[Auth] Auth initialization failed', error);
+        setIsAuthReady(true);
       }
     }
 
-    if (!isAuthenticated) {
-      initAuth();
+    async function signInWithRetry() {
+      for (let attempt = 1; attempt <= MAX_RETRY_COUNT; attempt++) {
+        const { data, error } = await supabase.auth.signInAnonymously();
+
+        if (!error && data.user) {
+          syncAuthState(data.user.id, data.user.email ?? '');
+          setIsAuthReady(true);
+          return;
+        }
+
+        Logger.error(
+          `[Auth] Anonymous sign-in attempt ${attempt}/${MAX_RETRY_COUNT} failed`,
+          error,
+        );
+
+        if (attempt < MAX_RETRY_COUNT) {
+          await wait(RETRY_DELAY_MS * attempt);
+        }
+      }
+
+      Logger.error('[Auth] All sign-in attempts exhausted');
+      setIsAuthReady(true);
     }
-  }, [isAuthenticated, loginAnonymous]);
+
+    initAuth();
+  }, [isHydrated, syncAuthState]);
+
+  return { isAuthReady };
 }

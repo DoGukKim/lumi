@@ -10,7 +10,9 @@ export interface AuthState {
   user: User | null;
   isAuthenticated: boolean;
   isAnonymous: boolean;
+  isHydrated: boolean;
   login: (user: User) => void;
   loginAnonymous: (user: User) => void;
   logout: () => void;
+  setHydrated: () => void;
 }

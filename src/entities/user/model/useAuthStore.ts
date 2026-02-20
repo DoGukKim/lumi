@@ -22,13 +22,23 @@ export const useAuthStore = create<AuthState>()(
       user: null,
       isAuthenticated: false,
       isAnonymous: false,
+      isHydrated: false,
       login: (user) => set({ user, isAuthenticated: true, isAnonymous: false }),
       loginAnonymous: (user) => set({ user, isAuthenticated: true, isAnonymous: true }),
       logout: () => set({ user: null, isAuthenticated: false, isAnonymous: false }),
+      setHydrated: () => set({ isHydrated: true }),
     }),
     {
       name: 'auth-storage',
       storage: createJSONStorage(() => secureStorage),
+      onRehydrateStorage: () => (state) => {
+        state?.setHydrated();
+      },
+      partialize: (state) => ({
+        user: state.user,
+        isAuthenticated: state.isAuthenticated,
+        isAnonymous: state.isAnonymous,
+      }),
     },
   ),
 );

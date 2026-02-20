@@ -7,7 +7,7 @@ import { ENTITLEMENT_ID } from '../model';
 
 const API_KEY = process.env.EXPO_PUBLIC_REVENUECAT_API_KEY;
 
-export function configureRevenueCat(): void {
+export function configureRevenueCat(appUserID?: string): void {
   if (!API_KEY) {
     Logger.warn('[RevenueCat] API key not set — skipping configuration');
     return;
@@ -15,10 +15,11 @@ export function configureRevenueCat(): void {
 
   Purchases.configure({
     apiKey: API_KEY,
+    appUserID: appUserID ?? undefined,
     useAmazon: Platform.OS === 'android' ? false : undefined,
   });
 
-  Logger.log('[RevenueCat] Configured successfully');
+  Logger.log(`[RevenueCat] Configured successfully (appUserID: ${appUserID ?? 'anonymous'})`);
 }
 
 export async function getMonthlyPackage(): Promise<PurchasesPackage | null> {

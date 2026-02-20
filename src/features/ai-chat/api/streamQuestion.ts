@@ -16,7 +16,11 @@ async function getAccessToken(): Promise<string | null> {
   const { data } = await supabase.auth.getSession();
   if (data?.session?.access_token) return data.session.access_token;
 
-  Logger.log('[Auth] Session missing, attempting anonymous sign-in');
+  Logger.log('[Auth] Session missing, attempting session refresh');
+  const { data: refreshData } = await supabase.auth.refreshSession();
+  if (refreshData?.session?.access_token) return refreshData.session.access_token;
+
+  Logger.log('[Auth] Refresh failed, attempting anonymous sign-in');
   const { data: anonData, error } = await supabase.auth.signInAnonymously();
   if (error || !anonData.session) return null;
   return anonData.session.access_token;
@@ -45,10 +49,17 @@ async function fetchWithAuthRetry(
 
   if (response.status === 401) {
     Logger.log('[Auth] Token expired, refreshing session');
-    const { data: anonData, error } = await supabase.auth.signInAnonymously();
-    if (error || !anonData.session) throw new Error('인증이 필요합니다.');
+    const { data: refreshData } = await supabase.auth.refreshSession();
 
-    accessToken = anonData.session.access_token;
+    if (refreshData?.session) {
+      accessToken = refreshData.session.access_token;
+    } else {
+      Logger.log('[Auth] Refresh failed, creating new anonymous session');
+      const { data: anonData, error } = await supabase.auth.signInAnonymously();
+      if (error || !anonData.session) throw new Error('인증이 필요합니다.');
+      accessToken = anonData.session.access_token;
+    }
+
     response = await expoFetch(url, buildOptions(accessToken));
   }
 

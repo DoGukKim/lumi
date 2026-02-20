@@ -7,15 +7,20 @@ import {
 import React from 'react';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
-import { ErrorBoundary, ToastProvider, useColorScheme } from '@/shared';
+import { ErrorBoundary, Loading, ToastProvider, useColorScheme } from '@/shared';
 
 import { useAnonymousAuth, useRevenueCatInit } from '../hooks';
 import { QueryProvider } from './QueryProvider';
 import { ThemeProvider as AppThemeProvider } from './ThemeProvider';
 
-function AuthGate({ children }: { children: React.ReactNode }) {
-  useAnonymousAuth();
+function AppInit({ children }: { children: React.ReactNode }) {
+  const { isAuthReady } = useAnonymousAuth();
   useRevenueCatInit();
+
+  if (!isAuthReady) {
+    return <Loading fullScreen accessibilityLabel="인증 초기화 중" />;
+  }
+
   return <>{children}</>;
 }
 
@@ -38,9 +43,9 @@ export function AppProviders({ children }: { children: React.ReactNode }) {
     <ErrorBoundary>
       <QueryProvider>
         <AppThemeProvider>
-          <AuthGate>
+          <AppInit>
             <NavigationThemeWrapper>{children}</NavigationThemeWrapper>
-          </AuthGate>
+          </AppInit>
         </AppThemeProvider>
       </QueryProvider>
     </ErrorBoundary>
