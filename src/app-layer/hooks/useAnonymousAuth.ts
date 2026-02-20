@@ -9,7 +9,6 @@ const RETRY_DELAY_MS = 2000;
 function wait(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
-
 export function useAnonymousAuth() {
   const isHydrated = useAuthStore((s) => s.isHydrated);
   const loginAnonymous = useAuthStore((s) => s.loginAnonymous);
