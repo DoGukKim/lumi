@@ -1,0 +1,168 @@
+/* global __dirname */
+const {
+  withDangerousMod,
+  withAndroidManifest,
+  withAppBuildGradle,
+  withMainApplication,
+} = require('@expo/config-plugins');
+const fs = require('fs');
+const path = require('path');
+
+const WIDGET_SRC_DIR = path.resolve(__dirname, 'android-widget');
+
+function copyDirRecursive(src, dest) {
+  fs.mkdirSync(dest, { recursive: true });
+  for (const entry of fs.readdirSync(src, { withFileTypes: true })) {
+    const srcPath = path.join(src, entry.name);
+    const destPath = path.join(dest, entry.name);
+    if (entry.isDirectory()) {
+      copyDirRecursive(srcPath, destPath);
+    } else {
+      fs.copyFileSync(srcPath, destPath);
+    }
+  }
+}
+
+// 1 & 2. Kotlin 소스 + XML 리소스 복사
+function withWidgetFiles(config) {
+  return withDangerousMod(config, [
+    'android',
+    (cfg) => {
+      const projectRoot = cfg.modRequest.projectRoot;
+      const androidRoot = path.join(projectRoot, 'android', 'app', 'src', 'main');
+
+      const kotlinDest = path.join(androidRoot, 'java', 'com', 'doguk', 'lume', 'widget');
+      copyDirRecursive(path.join(WIDGET_SRC_DIR, 'widget'), kotlinDest);
+
+      const xmlDest = path.join(androidRoot, 'res', 'xml');
+      fs.mkdirSync(xmlDest, { recursive: true });
+      fs.copyFileSync(
+        path.join(WIDGET_SRC_DIR, 'res', 'xml', 'lume_widget_info.xml'),
+        path.join(xmlDest, 'lume_widget_info.xml'),
+      );
+
+      return cfg;
+    },
+  ]);
+}
+
+// 3. AndroidManifest.xml 에 위젯 receiver 등록
+function withWidgetManifest(config) {
+  return withAndroidManifest(config, (cfg) => {
+    const manifest = cfg.modResults;
+    const app = manifest.manifest.application?.[0];
+    if (!app) return cfg;
+
+    if (!app.receiver) {
+      app.receiver = [];
+    }
+
+    const alreadyExists = app.receiver.some(
+      (r) => r.$?.['android:name'] === '.widget.LumeWidgetReceiver',
+    );
+    if (alreadyExists) return cfg;
+
+    app.receiver.push({
+      $: {
+        'android:name': '.widget.LumeWidgetReceiver',
+        'android:exported': 'true',
+      },
+      'intent-filter': [
+        {
+          action: [{ $: { 'android:name': 'android.appwidget.action.APPWIDGET_UPDATE' } }],
+        },
+      ],
+      'meta-data': [
+        {
+          $: {
+            'android:name': 'android.appwidget.provider',
+            'android:resource': '@xml/lume_widget_info',
+          },
+        },
+      ],
+    });
+
+    return cfg;
+  });
+}
+
+// 4. app/build.gradle 수정 (Compose plugin, buildFeatures, Glance 의존성)
+function withWidgetBuildGradle(config) {
+  return withAppBuildGradle(config, (cfg) => {
+    let contents = cfg.modResults.contents;
+
+    // 4a. apply plugin: "org.jetbrains.kotlin.plugin.compose"
+    if (!contents.includes('org.jetbrains.kotlin.plugin.compose')) {
+      contents = contents.replace(
+        'apply plugin: "com.facebook.react"',
+        'apply plugin: "com.facebook.react"\napply plugin: "org.jetbrains.kotlin.plugin.compose"',
+      );
+    }
+
+    // 4b. buildFeatures { compose true } inside android {}
+    if (!contents.includes('compose true') && !contents.includes('compose = true')) {
+      contents = contents.replace(
+        /android\s*\{/,
+        'android {\n    buildFeatures {\n        compose true\n    }\n',
+      );
+    }
+
+    // 4c. Glance 의존성
+    if (!contents.includes('glance-appwidget')) {
+      contents = contents.replace(
+        /dependencies\s*\{/,
+        'dependencies {\n    implementation "androidx.glance:glance-appwidget:1.1.1"',
+      );
+    }
+
+    cfg.modResults.contents = contents;
+    return cfg;
+  });
+}
+
+// 5. MainApplication.kt 에 LumeWidgetPackage 등록
+function withWidgetMainApplication(config) {
+  return withMainApplication(config, (cfg) => {
+    let contents = cfg.modResults.contents;
+
+    // 5a. import 추가
+    const importLine = 'import com.doguk.lume.widget.LumeWidgetPackage';
+    if (!contents.includes(importLine)) {
+      contents = contents.replace(
+        /import com\.facebook\.react\.PackageList/,
+        `import com.facebook.react.PackageList\n${importLine}`,
+      );
+    }
+
+    // 5b. packages.add(LumeWidgetPackage()) 추가
+    const addLine = 'LumeWidgetPackage()';
+    if (!contents.includes(addLine)) {
+      // Expo 54+ 템플릿: PackageList(this).packages.apply { ... }
+      const applyPattern = /(PackageList\(this\)\.packages\.apply\s*\{)/;
+      // 이전 템플릿: val packages = PackageList(this).packages
+      const valPattern = /val packages = PackageList\(this\)\.packages/;
+
+      if (applyPattern.test(contents)) {
+        contents = contents.replace(applyPattern, `$1\n              add(LumeWidgetPackage())`);
+      } else if (valPattern.test(contents)) {
+        contents = contents.replace(
+          valPattern,
+          `val packages = PackageList(this).packages\n          packages.add(LumeWidgetPackage())`,
+        );
+      }
+    }
+
+    cfg.modResults.contents = contents;
+    return cfg;
+  });
+}
+
+function withLumeWidget(config) {
+  config = withWidgetFiles(config);
+  config = withWidgetManifest(config);
+  config = withWidgetBuildGradle(config);
+  config = withWidgetMainApplication(config);
+  return config;
+}
+
+module.exports = withLumeWidget;

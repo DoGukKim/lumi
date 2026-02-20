@@ -1,3 +1,5 @@
+import { fetch as expoFetch } from 'expo/fetch';
+
 import { env, Logger, supabase } from '@/shared';
 
 interface StreamQuestionParams {
@@ -37,11 +39,9 @@ async function fetchWithAuthRetry(
     },
     body,
     signal,
-    // @ts-expect-error -- React Native specific option to enable streaming
-    reactNative: { textStreaming: true },
   });
 
-  let response = await fetch(url, buildOptions(accessToken));
+  let response = await expoFetch(url, buildOptions(accessToken));
 
   if (response.status === 401) {
     Logger.log('[Auth] Token expired, refreshing session');
@@ -49,7 +49,7 @@ async function fetchWithAuthRetry(
     if (error || !anonData.session) throw new Error('인증이 필요합니다.');
 
     accessToken = anonData.session.access_token;
-    response = await fetch(url, buildOptions(accessToken));
+    response = await expoFetch(url, buildOptions(accessToken));
   }
 
   return response;
@@ -132,7 +132,8 @@ export async function streamQuestion({
       onDone();
     }
   } catch (error) {
-    if ((error as Error).name === 'AbortError') {
+    const err = error as Error;
+    if (err.name === 'AbortError' || err.message?.includes('aborted')) {
       return;
     }
     onError(error instanceof Error ? error : new Error('알 수 없는 오류가 발생했습니다.'));
