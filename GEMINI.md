@@ -1,30 +1,31 @@
-﻿# GEMINI.md
+# GEMINI.md
 
 This file provides guidance to Google Gemini when working with code in this repository.
 
 ## Project Overview
 
-Lume is a React Native mobile app built with Expo, featuring daily verses with Korean spiritual verses. The app uses file-based routing with Expo Router, Zustand for state management, React Query for server state with offline-first support, and Supabase as the backend.
+Lume is a React Native mobile app built with Expo, featuring daily verses with Korean spiritual verses. The app uses file-based routing with Expo Router, Zustand for state management, React Query for server state, and Supabase as the backend.
 
 ## Tech Stack
 
 - **Framework:** React Native 0.81.5 + Expo 54 + Expo Router 6 (typed routes)
-- **Language:** TypeScript
-- **State:** Zustand (global), React Query (server state with offline persistence)
+- **Language:** TypeScript (strict, no `any`)
+- **State:** Zustand 5 (global), React Query 5 (server state with caching)
 - **Backend:** Supabase with RPC functions
-- **Animations:** React Native Reanimated + Gesture Handler
+- **Animations:** React Native Reanimated 4 + Gesture Handler + Lottie
 - **Storage:** AsyncStorage (cache), Expo Secure Store (auth)
+- **IAP:** RevenueCat (`react-native-purchases`)
+- **Validation:** Zod
+- **Icons:** Lucide React Native + Expo Symbols
+- **Lists:** FlashList (`@shopify/flash-list`)
+- **Bottom Sheet:** `@gorhom/bottom-sheet`
 
-## Project Status (2026-02-10)
+## Project Status (2026-02-20)
 
 - **FSD Architecture**: Strict adherence enforced.
   - **Public API**: All slices/segments MUST have `index.ts`.
   - **No Wildcard Exports**: `export *` is strictly prohibited for tree-shaking.
   - **No Deep Imports**: Accessing internal files (e.g., `entities/verse/model/useVerseLikeInteraction`) is prohibited.
-- **Recent Refactoring**:
-  - `shared/ui/button/Button.tsx`: Converted wildcard exports to named exports.
-  - `VerseScreen` & `useVerseLikeInteraction`: Fixed deep import violations.
-  - **Structure Update**: Renamed `app` slice to `app-layer` to avoid conflict with Expo Router `app` directory. Removed unused `widgets` layer. Moved `theme` from entities to features.
 
 ## Architecture (FSD - Feature-Sliced Design)
 
@@ -32,48 +33,90 @@ The project follows FSD architecture with unidirectional dependency rules:
 `shared <- entities <- features <- widgets <- pages <- app`
 
 ```
-app/                         # Expo Router (라우팅 진입점만)
-├── (tabs)/                 # Tab navigation
-│   ├── index.tsx          # -> pages/home
-│   └── explore.tsx        # -> pages/explore
-├── verses.tsx              # -> pages/verse
-└── _layout.tsx             # Root layout with providers
+app/                              # Expo Router (라우팅 진입점만)
+├── _layout.tsx                  # Root layout with providers
+├── index.tsx                    # -> pages/verse (메인 홈)
+├── ai-chat.tsx                  # -> pages/ai-chat
+├── ai-chat-history.tsx          # -> pages/ai-chat-history
+├── category-selection.tsx       # -> pages/category-selection
+├── paywall.tsx                  # -> pages/paywall
+├── share-verse.tsx              # -> pages/verse-share
+├── storage-explorer.tsx         # Debug only
+├── verse-detail.tsx             # -> pages/verse-detail
+└── profile/
+    ├── _layout.tsx
+    ├── index.tsx                # -> pages/profile
+    └── settings/
+        ├── notification.tsx     # -> pages/notification-settings
+        ├── saved-verses.tsx     # -> pages/saved-verses
+        ├── theme.tsx            # -> pages/theme-settings
+        └── widget.tsx           # -> pages/widget-settings
 
 src/
-├── app-layer/              # [App Layer] 앱 초기화 (Renamed from app)
-│   └── providers/         # QueryProvider
+├── app-layer/                   # [App Layer] 앱 초기화 (Renamed from app)
+│   ├── hooks/                  # 앱 레벨 훅
+│   └── providers/              # QueryProvider 등
 │
-├── pages/                  # [Pages Layer] 페이지 컴포지션
-│   ├── home/              # HomeScreen
-│   ├── explore/           # ExploreScreen
-│   └── verse/             # VerseScreen
+├── pages/                       # [Pages Layer] 페이지 컴포지션
+│   ├── verse/                  # 메인 말씀 화면
+│   ├── verse-detail/           # 말씀 상세
+│   ├── verse-share/            # 말씀 공유 화면
+│   ├── ai-chat/                # AI 채팅
+│   ├── ai-chat-history/        # AI 채팅 히스토리
+│   ├── category-selection/     # 카테고리 선택
+│   ├── paywall/                # 결제 화면
+│   ├── profile/                # 프로필
+│   ├── saved-verses/           # 저장된 말씀
+│   ├── notification-settings/  # 알림 설정
+│   ├── theme-settings/         # 테마 설정
+│   ├── widget-settings/        # 위젯 설정
+│   ├── legal-privacy/          # 개인정보처리방침
+│   └── legal-terms/            # 이용약관
 │
-├── features/               # [Features Layer] 비즈니스 기능
-│   ├── verse-swipe/       # useVerseGestures
-│   ├── notification/      # usePushNotifications
-│   ├── theme/             # Theme switching logic
-│   ├── verse-share/       # Share functionality
-│   └── storage-explorer/  # Debug tool
+├── features/                    # [Features Layer] 비즈니스 기능
+│   ├── ai-chat/                # AI 채팅 기능 (api, lib, model)
+│   ├── notification/           # 푸시 알림 (lib, model)
+│   ├── store-review/           # 앱스토어 리뷰 (lib)
+│   ├── streak/                 # 연속 출석 (model, ui)
+│   ├── subscription/           # 구독/결제 RevenueCat (api, lib, model)
+│   ├── theme/                  # 테마 전환 (model, ui)
+│   ├── verse-share/            # 말씀 공유 (lib)
+│   ├── verse-swipe/            # 말씀 스와이프 제스처 (lib)
+│   └── storage-explorer/       # Debug tool (model, ui)
 │
-├── entities/               # [Entities Layer] 비즈니스 엔티티
-│   ├── verse/             # 말씀 (types, api, hooks, ui)
-│   ├── category/          # 카테고리 (types, api)
-│   └── user/              # 사용자 (types, auth store)
+├── entities/                    # [Entities Layer] 비즈니스 엔티티
+│   ├── verse/                  # 말씀 (types, api, hooks, ui)
+│   ├── category/               # 카테고리 (types, api, ui)
+│   └── user/                   # 사용자 (types, auth store)
 │
-└── shared/                 # [Shared Layer] 재사용 가능 코드
-    ├── api/               # Supabase client, queryKeys
-    ├── config/            # colors, theme, fonts
-    ├── hooks/             # use-color-scheme, use-theme-color
-    ├── lib/               # supabase-adapter
-    ├── ui/                # ThemedText, ThemedView, IconSymbol 등
-    └── utils/             # logger
+└── shared/                      # [Shared Layer] 재사용 가능 코드
+    ├── api/                    # Supabase client, queryKeys
+    ├── assets/                 # 정적 에셋
+    ├── config/
+    │   └── tokens/             # 디자인 토큰 (primitives, semantics)
+    ├── context/                # React Context
+    ├── hooks/                  # 공통 훅
+    ├── lib/                    # supabase-adapter 등
+    ├── ui/                     # 공통 UI 컴포넌트
+    │   ├── android-back-button/
+    │   ├── app-text/
+    │   ├── asset/
+    │   ├── bottom-sheet/
+    │   ├── button/
+    │   ├── error-boundary/
+    │   ├── floating-action-button/
+    │   ├── header-button/
+    │   ├── loading/
+    │   ├── switch/
+    │   └── toast/
+    └── utils/                  # logger 등
 ```
 
 ## Key Patterns & Rules
 
 ### 1. Code Style
 
-- **Prohibit Arrow Functions for Components**: ALWAYS use Function Declarations for components an top-level functions.
+- **Prohibit Arrow Functions for Components**: ALWAYS use Function Declarations for components and top-level functions.
 
   ```tsx
   // GOOD
@@ -85,7 +128,7 @@ src/
 
 - **Strict TypeScript**: **STRICTLY PROHIBIT `any`**. Do not use `any` type under any circumstances. If a type is complex, define it properly or use `unknown` with narrowing.
 
-- **Explicit Exports for Tree-shaking**: Avoid wildcard exports (`export *`). Always use Named Exports to ensure efficient tree-shaking.
+- **Explicit Exports for Tree-shaking**: Avoid wildcard exports (`export *`). Always use Named Exports.
 
   ```tsx
   // GOOD
@@ -97,12 +140,12 @@ src/
 
 ### 2. Theming & Styling
 
-- **Design Tokens**:
+- **Design Tokens** (`shared/config/tokens`):
   - **Primitives**:
-    - `yellow`: Updated to vibrant Pantone Yellow C (#FEDD00) for better visibility.
+    - `yellow`: Vibrant Pantone Yellow C (#FEDD00).
     - `gold`: REMOVED (use `yellow` instead).
   - **Semantics**:
-    - `secondary`: REMOVED (do not use semantics.color.secondary).
+    - `secondary`: REMOVED (do not use `semantics.color.secondary`).
     - `bookmark`: Uses `yellow`.
   - **Components**:
     - Buttons: Primary buttons use `cream.50` for text in Dark mode.
@@ -116,15 +159,14 @@ src/
   ```tsx
   <AppText variant="t1">Title</AppText>
   ```
-- **Components**: Use `ThemedView` for background color automatic handling.
+- **Background**: Use `ThemedView` for automatic background color handling.
 
 ### 3. State Management
 
 - **Zustand**: For client-only global state (settings, auth session).
 - **React Query**: For all server data fetching.
-  - Use `offlineFirst` usage.
   - Define Query Options in `api/queries.ts` (using `queryOptions` / `infiniteQueryOptions`).
-  - Use function declarations for query factories to ensure type safety.
+  - Use function declarations for query factories.
 
 ### 4. File Structure
 
@@ -135,13 +177,13 @@ src/
 - **Path Aliases** (tsconfig.json):
 
   ```
-  @/*          -> ./src/*
+  @/*           -> ./src/*
   @/app-layer/* -> ./src/app-layer/*
-  @/pages/*    -> ./src/pages/*
-  @/features/* -> ./src/features/*
-  @/entities/* -> ./src/entities/*
-  @/shared/*   -> ./src/shared/*
-  @/assets/*   -> ./assets/*
+  @/pages/*     -> ./src/pages/*
+  @/features/*  -> ./src/features/*
+  @/entities/*  -> ./src/entities/*
+  @/shared/*    -> ./src/shared/*
+  @/assets/*    -> ./assets/*
   ```
 
 ### 5. Workflow Protocols
@@ -161,7 +203,7 @@ src/
   import { Button } from '@/shared/ui/button/Button';
   ```
 
-- **Internal Access**: Use relative paths (`./`, `../`) within the same slice to avoid circular dependencies and import cycles.
+- **Internal Access**: Use relative paths (`./`, `../`) within the same slice to avoid circular dependencies.
 - **Absolute Paths**: Use `@/` aliases for FSD layers (e.g., `@/app-layer`, `@/entities`).
 
 ## Environment Variables
@@ -181,6 +223,7 @@ npm run ios        # Start on iOS simulator
 npm run android    # Start on Android emulator
 npm run web        # Start web version
 npm run lint       # Run ESLint
+npm run type-check # TypeScript type checking
 npm run format     # Format with Prettier
 ```
 

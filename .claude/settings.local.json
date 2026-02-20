@@ -50,9 +50,13 @@
       "mcp__supabase__get_advisors",
       "WebFetch(domain:docs.expo.dev)",
       "Bash(node -e:*)",
-      "Bash(test:*)"
+      "Bash(test:*)",
+      "WebFetch(domain:github.com)",
+      "mcp__supabase__list_tables"
     ]
   },
   "enableAllProjectMcpServers": true,
-  "enabledMcpjsonServers": ["supabase"]
+  "enabledMcpjsonServers": [
+    "supabase"
+  ]
 }

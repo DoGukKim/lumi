@@ -14,6 +14,7 @@ npm run ios        # Start on iOS simulator
 npm run android    # Start on Android emulator
 npm run web        # Start web version
 npm run lint       # Run ESLint
+npm run type-check # TypeScript type checking
 npm run format     # Format with Prettier
 ```
 
@@ -22,12 +23,18 @@ Pre-commit hooks (Husky + lint-staged) automatically run ESLint and Prettier on 
 ## Tech Stack
 
 - **Framework:** React Native 0.81.5 + Expo 54 + Expo Router 6 (typed routes)
-- **State:** Zustand (global), React Query (server state with caching)
+- **Language:** TypeScript (strict, no `any`)
+- **State:** Zustand 5 (global), React Query 5 (server state with caching)
 - **Backend:** Supabase with RPC functions
-- **Animations:** React Native Reanimated + Gesture Handler
+- **Animations:** React Native Reanimated 4 + Gesture Handler + Lottie
 - **Storage:** AsyncStorage (cache), Expo Secure Store (auth)
+- **IAP:** RevenueCat (`react-native-purchases`)
+- **Validation:** Zod
+- **Icons:** Lucide React Native + Expo Symbols
+- **Lists:** FlashList (`@shopify/flash-list`)
+- **Bottom Sheet:** `@gorhom/bottom-sheet`
 
-## Project Status (2026-02-10)
+## Project Status (2026-02-20)
 
 - **FSD Architecture**: Strict adherence enforced.
   - **Public API**: All slices/segments MUST have `index.ts`.
@@ -40,63 +47,112 @@ Pre-commit hooks (Husky + lint-staged) automatically run ESLint and Prettier on 
 `shared <- entities <- features <- widgets <- pages <- app`
 
 ```
-app/                         # Expo Router (라우팅 진입점만)
-├── (tabs)/                 # Tab navigation
-│   ├── index.tsx          # -> pages/home
-│   └── explore.tsx        # -> pages/explore
-├── verses.tsx              # -> pages/verse
-└── _layout.tsx             # Root layout with providers
+app/                              # Expo Router (라우팅 진입점만)
+├── _layout.tsx                  # Root layout with providers
+├── index.tsx                    # -> pages/verse (메인 홈)
+├── ai-chat.tsx                  # -> pages/ai-chat
+├── ai-chat-history.tsx          # -> pages/ai-chat-history
+├── category-selection.tsx       # -> pages/category-selection
+├── paywall.tsx                  # -> pages/paywall
+├── share-verse.tsx              # -> pages/verse-share
+├── storage-explorer.tsx         # Debug only
+├── verse-detail.tsx             # -> pages/verse-detail
+└── profile/
+    ├── _layout.tsx
+    ├── index.tsx                # -> pages/profile
+    └── settings/
+        ├── notification.tsx     # -> pages/notification-settings
+        ├── saved-verses.tsx     # -> pages/saved-verses
+        ├── theme.tsx            # -> pages/theme-settings
+        └── widget.tsx           # -> pages/widget-settings
 
 src/
-├── app-layer/              # [App Layer] 앱 초기화 (Renamed from app)
-│   └── providers/         # QueryProvider
+├── app-layer/                   # [App Layer] 앱 초기화
+│   ├── hooks/                  # 앱 레벨 훅
+│   └── providers/              # QueryProvider 등
 │
-├── pages/                  # [Pages Layer] 페이지 컴포지션
-│   ├── home/              # HomeScreen
-│   ├── explore/           # ExploreScreen
-│   └── verse/             # VerseScreen
+├── pages/                       # [Pages Layer] 페이지 컴포지션
+│   ├── verse/                  # 메인 말씀 화면
+│   ├── verse-detail/           # 말씀 상세
+│   ├── verse-share/            # 말씀 공유 화면
+│   ├── ai-chat/                # AI 채팅
+│   ├── ai-chat-history/        # AI 채팅 히스토리
+│   ├── category-selection/     # 카테고리 선택
+│   ├── paywall/                # 결제 화면
+│   ├── profile/                # 프로필
+│   ├── saved-verses/           # 저장된 말씀
+│   ├── notification-settings/  # 알림 설정
+│   ├── theme-settings/         # 테마 설정
+│   ├── widget-settings/        # 위젯 설정
+│   ├── legal-privacy/          # 개인정보처리방침
+│   └── legal-terms/            # 이용약관
 │
-├── features/               # [Features Layer] 비즈니스 기능
-│   ├── verse-swipe/       # useVerseGestures
-│   ├── notification/      # usePushNotifications
-│   ├── theme/             # Theme switching logic
-│   ├── verse-share/       # Share functionality
-│   └── storage-explorer/  # Debug tool
+├── features/                    # [Features Layer] 비즈니스 기능
+│   ├── ai-chat/                # AI 채팅 기능
+│   ├── notification/           # 푸시 알림
+│   ├── store-review/           # 앱스토어 리뷰
+│   ├── streak/                 # 연속 출석
+│   ├── subscription/           # 구독 (RevenueCat)
+│   ├── theme/                  # 테마 전환
+│   ├── verse-share/            # 말씀 공유
+│   ├── verse-swipe/            # 말씀 스와이프 제스처
+│   └── storage-explorer/       # Debug tool
 │
-├── entities/               # [Entities Layer] 비즈니스 엔티티
-│   ├── verse/             # 말씀 (types, api, hooks, ui)
-│   ├── category/          # 카테고리 (types, api)
-│   └── user/              # 사용자 (types, auth store)
+├── entities/                    # [Entities Layer] 비즈니스 엔티티
+│   ├── verse/                  # 말씀 (types, api, hooks, ui)
+│   ├── category/               # 카테고리 (types, api, ui)
+│   └── user/                   # 사용자 (types, auth store)
 │
-└── shared/                 # [Shared Layer] 재사용 가능 코드
-    ├── api/               # Supabase client, queryKeys
-    ├── config/            # colors, theme, fonts
-    ├── hooks/             # use-color-scheme, use-theme-color
-    ├── lib/               # supabase-adapter
-    ├── ui/                # ThemedText, ThemedView, IconSymbol 등
-    └── utils/             # logger
+└── shared/                      # [Shared Layer] 재사용 가능 코드
+    ├── api/                    # Supabase client, queryKeys
+    ├── assets/                 # 정적 에셋
+    ├── config/
+    │   └── tokens/             # 디자인 토큰 (primitives, semantics)
+    ├── context/                # React Context
+    ├── hooks/                  # 공통 훅
+    ├── lib/                    # supabase-adapter 등
+    ├── ui/                     # 공통 UI 컴포넌트
+    └── utils/                  # logger 등
 ```
 
 ## Key Patterns
 
+### Code Style
+
+- **Function Declarations**: 컴포넌트와 최상위 함수는 반드시 function declaration 사용 (arrow function 금지)
+- **No `any`**: TypeScript `any` 타입 사용 금지. `unknown` + type narrowing 사용
+- **Named Exports Only**: `export *` 금지, 항상 named export 사용
+
+### Theming & Styling
+
+- **Semantic Colors**: hardcoded hex 금지. `useSemanticColor()` 사용
+- **Typography**: `AppText` 컴포넌트 + `variant` prop 사용
+- **Design Tokens**: `shared/config/tokens`에서 primitives → semantics 계층 구조
+
 ### State Management
 
-- **Zustand** for simple global state (`@/entities/user`) with Expo Secure Store persistence
-- **React Query** for server data with staleTime/gcTime caching (`@/app-layer/providers`)
+- **Zustand**: 클라이언트 전용 전역 상태 (설정, 인증 세션)
+- **React Query**: 모든 서버 데이터 페칭. `api/queries.ts`에 Query Options 정의
 
 ### Path Aliases
 
 FSD 레이어별 path alias (tsconfig.json):
 
 ```
-@/*          -> ./src/*
+@/*           -> ./src/*
 @/app-layer/* -> ./src/app-layer/*
-@/pages/*    -> ./src/pages/*
-@/features/* -> ./src/features/*
-@/entities/* -> ./src/entities/*
-@/shared/*   -> ./src/shared/*
-@/assets/*   -> ./assets/*
+@/pages/*     -> ./src/pages/*
+@/features/*  -> ./src/features/*
+@/entities/*  -> ./src/entities/*
+@/shared/*    -> ./src/shared/*
+@/assets/*    -> ./assets/*
 ```
+
+### Public API & Imports
+
+- 모든 슬라이스/세그먼트는 `index.ts` 필수
+- 항상 Public API에서 임포트, 내부 파일 직접 접근 금지
+- 같은 슬라이스 내에서는 상대 경로(`./`, `../`) 사용
 
 ## Environment Variables
 

@@ -3,6 +3,7 @@ const {
   withDangerousMod,
   withAndroidManifest,
   withAppBuildGradle,
+  withProjectBuildGradle,
   withMainApplication,
 } = require('@expo/config-plugins');
 const fs = require('fs');
@@ -86,7 +87,24 @@ function withWidgetManifest(config) {
   });
 }
 
-// 4. app/build.gradle 수정 (Compose plugin, buildFeatures, Glance 의존성)
+// 4. 루트 build.gradle 에 compose-compiler-gradle-plugin classpath 추가
+function withWidgetProjectBuildGradle(config) {
+  return withProjectBuildGradle(config, (cfg) => {
+    let contents = cfg.modResults.contents;
+
+    if (!contents.includes('compose-compiler-gradle-plugin')) {
+      contents = contents.replace(
+        "classpath('org.jetbrains.kotlin:kotlin-gradle-plugin')",
+        "classpath('org.jetbrains.kotlin:kotlin-gradle-plugin')\n    classpath('org.jetbrains.kotlin:compose-compiler-gradle-plugin')",
+      );
+    }
+
+    cfg.modResults.contents = contents;
+    return cfg;
+  });
+}
+
+// 5. app/build.gradle 수정 (Compose plugin, buildFeatures, Glance 의존성)
 function withWidgetBuildGradle(config) {
   return withAppBuildGradle(config, (cfg) => {
     let contents = cfg.modResults.contents;
@@ -160,6 +178,7 @@ function withWidgetMainApplication(config) {
 function withLumeWidget(config) {
   config = withWidgetFiles(config);
   config = withWidgetManifest(config);
+  config = withWidgetProjectBuildGradle(config);
   config = withWidgetBuildGradle(config);
   config = withWidgetMainApplication(config);
   return config;
