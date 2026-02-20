@@ -57,12 +57,16 @@ Deno.serve(async (req) => {
       return jsonResponse({ error: '유효하지 않은 인증입니다.' }, 401);
     }
 
+    // --- IP 주소 추출 ---
+    const ip = req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ?? null;
+
     // --- Rate Limit 체크 ---
     const { data: allowed, error: rlError } = await supabase.rpc('check_rate_limit', {
       p_user_id: user.id,
       p_endpoint: 'ask-question',
       p_max_requests: RATE_LIMIT_MAX_REQUESTS,
       p_window_seconds: RATE_LIMIT_WINDOW_SECONDS,
+      p_ip_address: ip,
     });
 
     if (rlError || !allowed) {
