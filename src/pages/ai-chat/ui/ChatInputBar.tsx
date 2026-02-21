@@ -1,10 +1,11 @@
-import { ArrowUp, Square } from 'lucide-react-native';
+import { ArrowUp, Crown, Square } from 'lucide-react-native';
 import React, { useCallback, useRef, useState } from 'react';
 import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 
-import { MAX_INPUT_CHARS } from '@/features/ai-chat/model';
+import { MAX_INPUT_CHARS } from '@/features/ai-chat';
 import { semantics } from '@/shared/config';
 import { useSemanticColor } from '@/shared/hooks';
+import { AppText } from '@/shared/ui';
 
 import { CharLimitWarning } from './CharLimitWarning';
 
@@ -13,16 +14,25 @@ interface ChatInputBarProps {
   onStop: () => void;
   isStreaming: boolean;
   paddingBottom?: number;
+  isQuotaExhausted?: boolean;
+  onPaywallPress?: () => void;
 }
 
-export function ChatInputBar({ onSend, onStop, isStreaming, paddingBottom }: ChatInputBarProps) {
+export function ChatInputBar({
+  onSend,
+  onStop,
+  isStreaming,
+  paddingBottom,
+  isQuotaExhausted,
+  onPaywallPress,
+}: ChatInputBarProps) {
   const [text, setText] = useState('');
   const inputRef = useRef<TextInput>(null);
   const colors = useSemanticColor();
 
   const trimmed = text.trim();
   const isOverLimit = text.length > MAX_INPUT_CHARS;
-  const canSend = trimmed.length > 0 && !isOverLimit && !isStreaming;
+  const canSend = trimmed.length > 0 && !isOverLimit && !isStreaming && !isQuotaExhausted;
 
   const handleSend = useCallback(() => {
     if (!canSend) return;
@@ -37,6 +47,25 @@ export function ChatInputBar({ onSend, onStop, isStreaming, paddingBottom }: Cha
       handleSend();
     }
   }, [isStreaming, onStop, handleSend]);
+
+  if (isQuotaExhausted) {
+    return (
+      <View style={[styles.wrapper, paddingBottom != null && { paddingBottom }]}>
+        <Pressable
+          onPress={onPaywallPress}
+          style={({ pressed }) => [
+            styles.paywallButton,
+            { backgroundColor: colors.primary.main, opacity: pressed ? 0.8 : 1 },
+          ]}
+        >
+          <Crown size={18} color="#FFFFFF" />
+          <AppText typography="body1" style={styles.paywallText}>
+            프리미엄 구독하기
+          </AppText>
+        </Pressable>
+      </View>
+    );
+  }
 
   const buttonActive = isStreaming || canSend;
   const buttonBg = buttonActive ? colors.primary.main : colors.text.disabled;
@@ -107,5 +136,18 @@ const styles = StyleSheet.create({
     borderRadius: semantics.radius.lg,
     justifyContent: 'center',
     alignItems: 'center',
+  },
+  paywallButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 8,
+    borderRadius: semantics.radius['2xl'],
+    paddingVertical: 14,
+    marginHorizontal: 4,
+  },
+  paywallText: {
+    color: '#FFFFFF',
+    fontWeight: '600',
   },
 });

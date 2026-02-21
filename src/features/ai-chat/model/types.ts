@@ -38,6 +38,21 @@ export interface FeedbackPayload {
   messageId: string;
 }
 
+// --- Quota Error ---
+export class QuotaExhaustedError extends Error {
+  code: string;
+  usage: number;
+  limit: number;
+
+  constructor(usage: number, limit: number) {
+    super('무료 사용 횟수를 모두 사용했습니다.');
+    this.name = 'QuotaExhaustedError';
+    this.code = 'QUOTA_EXHAUSTED';
+    this.usage = usage;
+    this.limit = limit;
+  }
+}
+
 // --- Summary Request (non-streaming, kept for requestSummary) ---
 export const AskQuestionRequestSchema = z.object({
   question: z

@@ -18,7 +18,7 @@ export function ShareVerseScreen() {
   const { content, reference } = useLocalSearchParams<ShareVerseSearchParams>();
   const router = useRouter();
   const colors = useSemanticColor();
-  const { paddingTop, paddingBottom } = useScreenLayout({ topFallback: 80 });
+  const { paddingTop, paddingBottom } = useScreenLayout();
 
   const { viewRef, captureImage } = useShareImageCapture();
   const { saveToGallery, copyToClipboard, openNativeShare } = useShareActions({

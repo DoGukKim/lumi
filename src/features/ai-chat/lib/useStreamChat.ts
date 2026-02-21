@@ -4,6 +4,7 @@ import { AppState } from 'react-native';
 import { requestSummary, streamQuestion } from '../api';
 import {
   ERROR_GENERIC,
+  ERROR_QUOTA_EXHAUSTED,
   ERROR_RATE_LIMIT,
   ERROR_TIMEOUT,
   MAX_CONTEXT_MESSAGES,
@@ -13,7 +14,7 @@ import {
   SUMMARY_UPDATE_INTERVAL,
 } from '../model/constants';
 import type { ChatRoom, Message } from '../model/types';
-import { AskQuestionRequestSchema } from '../model/types';
+import { AskQuestionRequestSchema, QuotaExhaustedError } from '../model/types';
 import { useChatStore } from '../model/useChatStore';
 
 function buildConversationContext(room: ChatRoom) {
@@ -28,10 +29,17 @@ function getActions() {
   return useChatStore.getState();
 }
 
-export function useStreamChat() {
+interface UseStreamChatOptions {
+  onQuotaExhausted?: () => void;
+  onMessageSent?: () => void;
+}
+
+export function useStreamChat(options?: UseStreamChatOptions) {
   const abortRef = useRef<AbortController | null>(null);
   const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const lastSendRef = useRef<number>(0);
+  const optionsRef = useRef(options);
+  optionsRef.current = options;
 
   const isStreaming = useChatStore((s) => s.isStreaming);
 
@@ -98,17 +106,26 @@ export function useStreamChat() {
         onChunk: (text) => {
           getActions().appendToAssistantMessage(assistantMsgId, text);
         },
-        onDone: () => {
+        onDone: (headers) => {
           getActions().setMessageStatus(assistantMsgId, 'sent');
           cleanup();
+          if (headers) {
+            optionsRef.current?.onMessageSent?.();
+          }
           // Check summary after response
           const updatedRoom = getActions().getActiveRoom();
           if (updatedRoom) triggerSummaryIfNeeded(updatedRoom);
         },
         onError: (error) => {
           let msg = ERROR_GENERIC;
-          if (error.message.includes('시간')) msg = ERROR_TIMEOUT;
-          else if (error.message.includes('한도')) msg = ERROR_RATE_LIMIT;
+          if (error instanceof QuotaExhaustedError) {
+            msg = ERROR_QUOTA_EXHAUSTED;
+            optionsRef.current?.onQuotaExhausted?.();
+          } else if (error.message.includes('시간')) {
+            msg = ERROR_TIMEOUT;
+          } else if (error.message.includes('한도')) {
+            msg = ERROR_RATE_LIMIT;
+          }
           const currentRoom = getActions().getActiveRoom();
           const currentMsg = currentRoom?.messages.find((m: Message) => m.id === assistantMsgId);
           if (currentMsg && !currentMsg.content) {

@@ -2,7 +2,7 @@ import { Copy, ThumbsDown, ThumbsUp } from 'lucide-react-native';
 import React from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import { type Message } from '@/features/ai-chat/model';
+import { type Message } from '@/features/ai-chat';
 import { haptic, useSemanticColor } from '@/shared/hooks';
 
 interface MessageActionsProps {

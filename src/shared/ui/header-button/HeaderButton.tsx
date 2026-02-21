@@ -8,13 +8,11 @@ interface HeaderButtonProps {
 
 export function HeaderButton({ icon, onPress }: HeaderButtonProps) {
   return (
-    <Pressable onPress={onPress} style={styles.button} hitSlop={HIT_SLOP}>
+    <Pressable onPress={onPress} style={styles.button} hitSlop={10}>
       {icon}
     </Pressable>
   );
 }
-
-const HIT_SLOP = { top: 4, bottom: 4, left: 4, right: 4 };
 
 const styles = StyleSheet.create({
   button: {

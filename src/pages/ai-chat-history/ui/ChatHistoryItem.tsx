@@ -4,7 +4,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 
 import { semantics } from '@/shared/config';
 import { haptic, useSemanticColor } from '@/shared/hooks';
-import { AppText } from '@/shared/ui/app-text';
+import { AppText } from '@/shared/ui';
 
 import { formatRelativeDate } from '../lib/formatRelativeDate';
 

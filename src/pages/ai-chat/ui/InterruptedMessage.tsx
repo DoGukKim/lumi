@@ -3,9 +3,9 @@ import React from 'react';
 import { Pressable, StyleSheet } from 'react-native';
 import Animated, { FadeOut } from 'react-native-reanimated';
 
-import { INTERRUPTED_MESSAGE } from '@/features/ai-chat/model';
+import { INTERRUPTED_MESSAGE } from '@/features/ai-chat';
 import { useSemanticColor } from '@/shared/hooks';
-import { AppText } from '@/shared/ui/app-text';
+import { AppText } from '@/shared/ui';
 
 interface InterruptedMessageProps {
   onRetry: () => void;

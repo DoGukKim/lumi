@@ -41,7 +41,14 @@ export {
 } from './hooks';
 
 // Lib
-export { AppError, env, ExpoSecureStoreAdapter, formatNumber, parseResponse } from './lib';
+export {
+  AppError,
+  env,
+  ExpoSecureStoreAdapter,
+  formatNumber,
+  getDeviceFingerprint,
+  parseResponse,
+} from './lib';
 
 // UI
 export {

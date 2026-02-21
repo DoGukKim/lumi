@@ -1,5 +1,5 @@
 export { aiChatKeys, deleteFeedback, requestSummary, streamQuestion, submitFeedback } from './api';
-export { useCopyMessage, useFeedback, useStreamChat } from './lib';
+export { useChatQuota, useCopyMessage, useFeedback, useStreamChat } from './lib';
 export {
   type AskQuestionRequest,
   AskQuestionRequestSchema,
@@ -11,9 +11,11 @@ export {
   EARLY_CHAT_TITLE,
   ERROR_GENERIC,
   ERROR_NETWORK,
+  ERROR_QUOTA_EXHAUSTED,
   ERROR_TIMEOUT,
   FEEDBACK_TOAST,
   type FeedbackPayload,
+  FREE_CHAT_LIMIT,
   INTERRUPTED_MESSAGE,
   LOADING_MESSAGE_1,
   LOADING_MESSAGE_2,
@@ -22,6 +24,7 @@ export {
   MAX_CONTEXT_MESSAGES,
   MAX_INPUT_CHARS,
   type Message,
+  QuotaExhaustedError,
   SCROLL_THRESHOLD,
   STREAM_TIMEOUT_MS,
   SUMMARY_INITIAL_THRESHOLD,

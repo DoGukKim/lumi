@@ -1,29 +1,39 @@
 import { Image } from 'expo-image';
+import { router } from 'expo-router';
+import { X } from 'lucide-react-native';
 import React from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import Animated from 'react-native-reanimated';
 
 import { StreakBoard } from '@/features/streak';
 import {
-  AndroidBackButton,
   logoV3_300,
   semantics,
   useFloatingAnimation,
   useScreenLayout,
   useSemanticColor,
 } from '@/shared';
+import { AndroidHeaderButton, AndroidModalHeader } from '@/shared/ui';
 
 import { MenuGroup } from './MenuGroup';
 import { PROFILE_MENU_GROUPS } from './profileMenuConfig';
 
 export function ProfileScreen() {
   const colors = useSemanticColor();
-  const { paddingTop, paddingBottom } = useScreenLayout({ headerOffset: -10, topFallback: 80 });
+  const { paddingTop, paddingBottom } = useScreenLayout();
   const { floatingStyle } = useFloatingAnimation();
 
   return (
     <View style={[styles.screen, { backgroundColor: colors.bg.base }]}>
-      <AndroidBackButton variant="close" />
+      <AndroidModalHeader
+        left={
+          <AndroidHeaderButton
+            icon={<X size={24} color={colors.text.primary} />}
+            onPress={() => router.back()}
+            accessibilityLabel="닫기"
+          />
+        }
+      />
 
       <ScrollView
         contentContainerStyle={[styles.contentContainer, { paddingTop, paddingBottom }]}
@@ -58,7 +68,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   logo: {
-    width: '48%',
+    width: '50%',
     maxWidth: 110,
     aspectRatio: 1,
   },

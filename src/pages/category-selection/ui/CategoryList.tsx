@@ -34,58 +34,59 @@ export function CategoryList() {
   const likedCount = likedVerses.length;
 
   const { floatingStyle } = useFloatingAnimation();
-  const { paddingTop, paddingBottom } = useScreenLayout({ headerOffset: -10, topFallback: 80 });
+  const { paddingTop, paddingBottom } = useScreenLayout();
 
   return (
     <ScrollView
       showsVerticalScrollIndicator={false}
       contentContainerStyle={[styles.container, { paddingTop, paddingBottom }]}
     >
-      <View style={[styles.logoContainer, { marginTop: semantics.spacing['sm'] }]}>
+      <View style={[styles.logoContainer]}>
         <Animated.View style={floatingStyle}>
           <Image source={logoV2_300} style={styles.logo} contentFit="contain" />
         </Animated.View>
       </View>
 
-      {/* TODO: 주에 얼만큼 들어왔는지 표시하는 ui 또는 배너 영역*/}
-
-      {LOCAL_CATEGORIES.map((category) => (
-        <View key={category.selection} style={styles.cardWrapper}>
-          <CategoryCard
-            name={category.name}
-            description={
-              category.selection === 'liked'
-                ? `${formatNumber(likedCount)}개 말씀 저장됨`
-                : undefined
-            }
-            isSelected={categorySelection === category.selection}
-            icon={getCategoryIcon(category.selection)}
-            onPress={() => {
-              setCategorySelection(category.selection);
-              router.back();
-            }}
-          />
-        </View>
-      ))}
-
-      <View style={{ marginTop: semantics.spacing['sm'] }}>
-        <AppText typography="h4" allowFontScaling={false}>
-          어떤 말씀을 들려드릴까요?
-        </AppText>
+      <View style={styles.selectionContainer}>
+        {LOCAL_CATEGORIES.map((category) => (
+          <View key={category.selection} style={styles.cardWrapper}>
+            <CategoryCard
+              name={category.name}
+              description={
+                category.selection === 'liked'
+                  ? `${formatNumber(likedCount)}개 말씀 저장됨`
+                  : undefined
+              }
+              isSelected={categorySelection === category.selection}
+              icon={getCategoryIcon(category.selection)}
+              onPress={() => {
+                setCategorySelection(category.selection);
+                router.back();
+              }}
+            />
+          </View>
+        ))}
       </View>
-      {categories.map((category) => (
-        <View key={category.id} style={styles.cardWrapper}>
-          <CategoryCard
-            name={category.name}
-            isSelected={categorySelection === category.id}
-            icon={getCategoryIcon(category.slug)}
-            onPress={() => {
-              setCategorySelection(category.id);
-              router.back();
-            }}
-          />
-        </View>
-      ))}
+
+      <View style={styles.titleContainer}>
+        <AppText typography="h4">어떤 말씀을 들려드릴까요?</AppText>
+      </View>
+
+      <View style={styles.selectionContainer}>
+        {categories.map((category) => (
+          <View key={category.id} style={styles.cardWrapper}>
+            <CategoryCard
+              name={category.name}
+              isSelected={categorySelection === category.id}
+              icon={getCategoryIcon(category.slug)}
+              onPress={() => {
+                setCategorySelection(category.id);
+                router.back();
+              }}
+            />
+          </View>
+        ))}
+      </View>
     </ScrollView>
   );
 }
@@ -93,12 +94,19 @@ export function CategoryList() {
 const styles = StyleSheet.create({
   container: {
     paddingHorizontal: 20,
+  },
+  titleContainer: {
+    marginTop: semantics.spacing['sm'],
+    marginBottom: semantics.spacing['sm'],
+  },
+  selectionContainer: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: 12,
+    justifyContent: 'space-between',
   },
   cardWrapper: {
-    width: '48%',
+    width: '48.5%',
+    marginBottom: 10,
   },
   logoContainer: {
     width: '100%',

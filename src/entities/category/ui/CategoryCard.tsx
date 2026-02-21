@@ -6,7 +6,7 @@ import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-na
 import { AppText, Asset, frameShape, semantics, useSemanticColor } from '@/shared';
 
 const PRESS_SCALE = 0.96;
-const ICON_SIZE = 22;
+const ICON_SIZE = 24;
 
 interface CategoryCardProps {
   name: string;
@@ -60,7 +60,6 @@ export function CategoryCard({
           <AppText
             typography="bodyBold"
             style={[{ color: colors.text.primary }, styles.title]}
-            allowFontScaling={false}
             numberOfLines={1}
           >
             {name}
@@ -84,7 +83,6 @@ export function CategoryCard({
             <AppText
               typography="caption"
               style={[{ color: colors.text.secondary }, styles.description]}
-              allowFontScaling={false}
               numberOfLines={1}
             >
               {description}
@@ -108,10 +106,10 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   card: {
-    minHeight: 100,
-    maxHeight: 100,
+    minHeight: 96,
+    maxHeight: 96,
     paddingHorizontal: 13,
-    paddingVertical: 11,
+    paddingVertical: 10,
     borderRadius: semantics.radius['xl'],
     boxShadow: semantics.shadow.card,
   },

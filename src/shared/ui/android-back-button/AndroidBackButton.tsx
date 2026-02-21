@@ -1,6 +1,5 @@
-import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
-import { ChevronLeft } from 'lucide-react-native';
+import { ChevronLeft, X } from 'lucide-react-native';
 import React from 'react';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -24,7 +23,7 @@ export function AndroidBackButton({ variant = 'back', onPress }: AndroidBackButt
   const icon =
     variant === 'back'
       ? (color: string) => <ChevronLeft size={24} color={color} />
-      : (color: string) => <Ionicons name="close" size={24} color={color} />;
+      : (color: string) => <X size={24} color={color} />;
 
   return (
     <FloatingActionButton

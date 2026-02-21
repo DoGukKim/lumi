@@ -2,8 +2,13 @@ import { FlashList, FlashListRef } from '@shopify/flash-list';
 import React, { useCallback, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { useCopyMessage, useFeedback } from '@/features/ai-chat/lib';
-import { type Message, SCROLL_THRESHOLD, useChatStore } from '@/features/ai-chat/model';
+import {
+  type Message,
+  SCROLL_THRESHOLD,
+  useChatStore,
+  useCopyMessage,
+  useFeedback,
+} from '@/features/ai-chat';
 
 import { AssistantMessage } from './AssistantMessage';
 import { ScrollToBottomButton } from './ScrollToBottomButton';

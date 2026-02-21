@@ -146,26 +146,18 @@ export const semantics = {
   },
   safeArea: {
     header: {
-      /** 상단 safe area 이후 추가 간격 (커스텀 헤더/콘텐츠) */
-      offset: primitives.spacing[8],
-      /** floating 버튼의 상단 여백 */
+      offset: primitives.spacing[10],
       floatingOffset: primitives.spacing[16],
     },
     content: {
-      /** 스크롤 콘텐츠 하단 여백 */
-      bottomOffset: primitives.spacing[20],
-      /** 하단 최소 패딩 (non-safe-area 기기 대응) */
-      bottomMin: primitives.spacing[20],
+      bottomOffset: primitives.spacing[10],
+      bottomMin: primitives.spacing[10],
     },
   },
   shadow: {
-    /** 카드, 메뉴 그룹 등 미세한 입체감 */
     card: primitives.shadow.xs,
-    /** card보다 약간 강한 그림자 (공유 카드 등) */
     cardProminent: primitives.shadow.sm,
-    /** FAB, 토글 버튼 등 떠있는 요소 */
     floating: primitives.shadow.sm,
-    /** 강조된 입체감 (스크롤 하단 버튼 등) */
     elevated: primitives.shadow.lg,
   },
 } as const;

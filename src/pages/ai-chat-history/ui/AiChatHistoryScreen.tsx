@@ -17,7 +17,7 @@ import { ChatHistoryItem } from './ChatHistoryItem';
 
 export function AiChatHistoryScreen() {
   const colors = useSemanticColor();
-  const { paddingTop, paddingBottom } = useScreenLayout({ topFallback: 70 });
+  const { paddingTop, paddingBottom } = useScreenLayout();
 
   const rooms = useChatStore((s) => s.rooms);
   const setActiveRoom = useChatStore((s) => s.setActiveRoom);

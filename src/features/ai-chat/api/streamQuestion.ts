@@ -1,6 +1,8 @@
 import { fetch as expoFetch } from 'expo/fetch';
 
-import { env, Logger, supabase } from '@/shared';
+import { env, getDeviceFingerprint, Logger, supabase } from '@/shared';
+
+import { QuotaExhaustedError } from '../model/types';
 
 interface StreamQuestionParams {
   question: string;
@@ -8,7 +10,7 @@ interface StreamQuestionParams {
   summary?: string | null;
   signal?: AbortSignal;
   onChunk: (text: string) => void;
-  onDone: () => void;
+  onDone: (headers?: { usage?: number; limit?: number; isPremium?: boolean }) => void;
   onError: (error: Error) => void;
 }
 
@@ -77,13 +79,31 @@ export async function streamQuestion({
 }: StreamQuestionParams): Promise<void> {
   try {
     const url = `${env.EXPO_PUBLIC_SUPABASE_URL}/functions/v1/ask-question`;
-    const body = JSON.stringify({ question, conversationHistory, summary });
+
+    let deviceFingerprint: string | undefined;
+    try {
+      deviceFingerprint = await getDeviceFingerprint();
+    } catch {
+      // Fingerprint is optional; proceed without it
+    }
+
+    const body = JSON.stringify({ question, conversationHistory, summary, deviceFingerprint });
 
     const response = await fetchWithAuthRetry(url, body, signal);
 
     if (!response.ok) {
       const errorData = await response.json().catch(() => ({}));
-      const typedError = errorData as { error?: string };
+      const typedError = errorData as {
+        error?: string;
+        code?: string;
+        usage?: number;
+        limit?: number;
+      };
+
+      if (response.status === 403 && typedError.code === 'QUOTA_EXHAUSTED') {
+        onError(new QuotaExhaustedError(typedError.usage ?? 0, typedError.limit ?? 10));
+        return;
+      }
 
       if (response.status === 429) {
         onError(
@@ -95,6 +115,13 @@ export async function streamQuestion({
       onError(new Error(typedError.error ?? 'AI 응답 요청에 실패했습니다.'));
       return;
     }
+
+    // Read quota headers from response
+    const quotaHeaders = {
+      usage: parseInt(response.headers.get('X-Quota-Usage') ?? '', 10) || undefined,
+      limit: parseInt(response.headers.get('X-Quota-Limit') ?? '', 10) || undefined,
+      isPremium: response.headers.get('X-Is-Premium') === 'true',
+    };
 
     const reader = response.body?.getReader();
 
@@ -116,7 +143,7 @@ export async function streamQuestion({
 
           const data = trimmed.slice(6);
           if (data === '[DONE]') {
-            onDone();
+            onDone(quotaHeaders);
             return;
           }
 
@@ -124,7 +151,7 @@ export async function streamQuestion({
         }
       }
 
-      onDone();
+      onDone(quotaHeaders);
     } else {
       Logger.log('[StreamChat] ReadableStream not available, falling back to text()');
       const text = await response.text();
@@ -140,7 +167,7 @@ export async function streamQuestion({
         onChunk(data);
       }
 
-      onDone();
+      onDone(quotaHeaders);
     }
   } catch (error) {
     const err = error as Error;

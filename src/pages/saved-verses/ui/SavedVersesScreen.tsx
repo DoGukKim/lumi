@@ -16,7 +16,7 @@ import { SavedVerseCard } from './SavedVerseCard';
 
 export function SavedVersesScreen() {
   const colors = useSemanticColor();
-  const { paddingTop, paddingBottom } = useScreenLayout({ topFallback: 70 });
+  const { paddingTop, paddingBottom } = useScreenLayout();
 
   const likedVerses = useLikedVerses();
 

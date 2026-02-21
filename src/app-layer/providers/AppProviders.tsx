@@ -9,13 +9,14 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 
 import { ErrorBoundary, Loading, ToastProvider, useColorScheme } from '@/shared';
 
-import { useAnonymousAuth, useRevenueCatInit } from '../hooks';
+import { useAnonymousAuth, useDeviceFingerprint, useRevenueCatInit } from '../hooks';
 import { QueryProvider } from './QueryProvider';
 import { ThemeProvider as AppThemeProvider } from './ThemeProvider';
 
 function AppInit({ children }: { children: React.ReactNode }) {
   const { isAuthReady } = useAnonymousAuth();
   useRevenueCatInit();
+  useDeviceFingerprint();
 
   if (!isAuthReady) {
     return <Loading fullScreen accessibilityLabel="인증 초기화 중" />;

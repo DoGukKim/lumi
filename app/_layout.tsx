@@ -1,10 +1,9 @@
 import 'react-native-reanimated';
 
-import { Ionicons } from '@expo/vector-icons';
 import { router, Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
-import { Clock } from 'lucide-react-native';
+import { Clock, X } from 'lucide-react-native';
 import { useEffect } from 'react';
 import { Platform } from 'react-native';
 
@@ -32,10 +31,7 @@ function iosModalHeader(closeColor: string) {
     headerTransparent: true,
     headerTitle: '',
     headerLeft: () => (
-      <HeaderButton
-        onPress={() => router.back()}
-        icon={<Ionicons name="close" size={24} color={closeColor} />}
-      />
+      <HeaderButton onPress={() => router.back()} icon={<X size={24} color={closeColor} />} />
     ),
   } as const;
 }
@@ -108,7 +104,9 @@ function DefaultLayout() {
         />
         <Stack.Screen
           name="paywall"
-          options={{ ...MODAL_BASE, ...iosModalHeader(colors.text.primary) }}
+          options={{
+            ...iosModalHeader(colors.text.primary),
+          }}
         />
       </Stack>
       <StatusBar style="auto" />

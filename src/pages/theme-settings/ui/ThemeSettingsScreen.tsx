@@ -33,7 +33,7 @@ const ANDROID_OPTIONS: ThemeOption[] = [
 
 export function ThemeSettingsScreen() {
   const colors = useSemanticColor();
-  const { paddingTop, paddingBottom } = useScreenLayout({ topFallback: 70 });
+  const { paddingTop, paddingBottom } = useScreenLayout();
 
   const { userTheme, setTheme } = useThemeStore();
 

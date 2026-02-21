@@ -1,6 +1,5 @@
-import { Ionicons } from '@expo/vector-icons';
 import { router, Stack } from 'expo-router';
-import { ChevronLeft } from 'lucide-react-native';
+import { ChevronLeft, X } from 'lucide-react-native';
 import { Platform } from 'react-native';
 
 import { HeaderButton, useSemanticColor } from '@/shared';
@@ -38,7 +37,7 @@ export default function ProfileLayout() {
           headerLeft: () => (
             <HeaderButton
               onPress={() => router.back()}
-              icon={<Ionicons name="close" size={24} color={colors.text.primary} />}
+              icon={<X size={24} color={colors.text.primary} />}
             />
           ),
         }}

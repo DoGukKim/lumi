@@ -2,9 +2,9 @@ import { RotateCcw } from 'lucide-react-native';
 import React from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import { ERROR_GENERIC, type Message } from '@/features/ai-chat/model';
+import { ERROR_GENERIC, type Message } from '@/features/ai-chat';
 import { useSemanticColor } from '@/shared/hooks';
-import { AppText } from '@/shared/ui/app-text';
+import { AppText } from '@/shared/ui';
 
 import { InterruptedMessage } from './InterruptedMessage';
 import { LoadingIndicator } from './LoadingIndicator';

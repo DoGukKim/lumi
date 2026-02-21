@@ -4,8 +4,7 @@ import React, { useEffect, useMemo } from 'react';
 import { KeyboardAvoidingView, Platform, StyleSheet } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { useStreamChat } from '@/features/ai-chat/lib';
-import { useChatStore, type VerseContext } from '@/features/ai-chat/model';
+import { useChatQuota, useChatStore, useStreamChat, type VerseContext } from '@/features/ai-chat';
 import { useScreenLayout, useSemanticColor } from '@/shared';
 
 import { AiChatHeader } from './AiChatHeader';
@@ -22,10 +21,14 @@ export function AiChatScreen() {
     verse?: string;
     content?: string;
   }>();
-  const { paddingTop } = useScreenLayout({ headerOffset: 0, topFallback: 70 });
+  const { paddingTop } = useScreenLayout({ headerOffset: 0 });
   const insets = useSafeAreaInsets();
   const colors = useSemanticColor();
-  const { sendMessage, handleStop, handleRetry, isStreaming } = useStreamChat();
+  const quota = useChatQuota();
+  const { sendMessage, handleStop, handleRetry, isStreaming } = useStreamChat({
+    onQuotaExhausted: quota.navigateToPaywall,
+    onMessageSent: quota.decrementRemaining,
+  });
 
   const verseContext = useMemo<VerseContext | null>(() => {
     if (!params.bookName || !params.chapter || !params.verse || !params.content) return null;
@@ -65,7 +68,13 @@ export function AiChatScreen() {
     >
       <AiChatHeader title={roomTitle} />
       {!hasMessages ? (
-        <EarlyChatroom verseContext={verseContext} onActionPress={sendMessage} />
+        <EarlyChatroom
+          verseContext={verseContext}
+          onActionPress={sendMessage}
+          remaining={quota.remaining}
+          limit={quota.limit}
+          isPremium={quota.isPremium}
+        />
       ) : (
         <ChatMessageList paddingTop={paddingTop} onRetry={handleRetry} />
       )}
@@ -74,6 +83,8 @@ export function AiChatScreen() {
         onStop={handleStop}
         isStreaming={isStreaming}
         paddingBottom={insets.bottom}
+        isQuotaExhausted={quota.isExhausted}
+        onPaywallPress={quota.navigateToPaywall}
       />
     </KeyboardAvoidingView>
   );

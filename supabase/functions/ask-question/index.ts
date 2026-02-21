@@ -6,9 +6,12 @@ const MAX_QUESTION_LENGTH = 1000;
 const MAX_HISTORY_LENGTH = 10;
 const MAX_MESSAGE_CONTENT_LENGTH = 2000;
 const MAX_CONTEXT_LENGTH = 3000;
+const MAX_FINGERPRINT_LENGTH = 256;
 const ALLOWED_ROLES = ['user', 'assistant'];
-const RATE_LIMIT_MAX_REQUESTS = 20;
-const RATE_LIMIT_WINDOW_SECONDS = 3600;
+const FREE_QUOTA_LIMIT = 10;
+const PREMIUM_RATE_LIMIT = 50;
+const FREE_RATE_LIMIT = 10;
+const RATE_WINDOW_SECONDS = 3600;
 
 const SYSTEM_PROMPT = `당신은 기독교 신학 전문가입니다. 성경 말씀에 대한 질문에 한국어로 친절하고 정확하게 답변합니다.
 답변 시 다음을 지켜주세요:
@@ -57,23 +60,7 @@ Deno.serve(async (req) => {
       return jsonResponse({ error: '유효하지 않은 인증입니다.' }, 401);
     }
 
-    // --- IP 주소 추출 ---
-    const ip = req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ?? null;
-
-    // --- Rate Limit 체크 ---
-    const { data: allowed, error: rlError } = await supabase.rpc('check_rate_limit', {
-      p_user_id: user.id,
-      p_endpoint: 'ask-question',
-      p_max_requests: RATE_LIMIT_MAX_REQUESTS,
-      p_window_seconds: RATE_LIMIT_WINDOW_SECONDS,
-      p_ip_address: ip,
-    });
-
-    if (rlError || !allowed) {
-      return jsonResponse({ error: '요청 한도를 초과했습니다. 잠시 후 다시 시도해주세요.' }, 429);
-    }
-
-    // --- JSON 파싱 ---
+    // --- JSON 파싱 (접근 검증 전에 fingerprint 필요) ---
     let body;
     try {
       body = await req.json();
@@ -81,7 +68,58 @@ Deno.serve(async (req) => {
       return jsonResponse({ error: '잘못된 요청 형식입니다.' }, 400);
     }
 
-    const { question, verseContext, conversationHistory, summary, isSummaryRequest } = body;
+    const {
+      question,
+      verseContext,
+      conversationHistory,
+      summary,
+      isSummaryRequest,
+      deviceFingerprint,
+    } = body;
+
+    // --- 핑거프린트 검증 ---
+    const fingerprint =
+      typeof deviceFingerprint === 'string'
+        ? deviceFingerprint.slice(0, MAX_FINGERPRINT_LENGTH)
+        : null;
+
+    // --- IP 주소 추출 ---
+    const ip = req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ?? null;
+
+    // --- 접근 권한 체크 (쿼터 + 요청 제한) ---
+    const { data: accessResult, error: accessError } = await supabase.rpc('check_chat_access', {
+      p_user_id: user.id,
+      p_ip_address: ip,
+      p_fingerprint: fingerprint,
+      p_free_limit: FREE_QUOTA_LIMIT,
+      p_premium_rate_limit: PREMIUM_RATE_LIMIT,
+      p_free_rate_limit: FREE_RATE_LIMIT,
+      p_rate_window_seconds: RATE_WINDOW_SECONDS,
+    });
+
+    if (accessError || !accessResult?.allowed) {
+      const reason = accessResult?.reason ?? 'UNKNOWN';
+
+      if (reason === 'QUOTA_EXHAUSTED') {
+        return jsonResponse(
+          {
+            error: '무료 사용 횟수를 모두 사용했습니다.',
+            code: 'QUOTA_EXHAUSTED',
+            usage: accessResult?.usage ?? 0,
+            limit: accessResult?.limit ?? FREE_QUOTA_LIMIT,
+          },
+          403,
+        );
+      }
+
+      return jsonResponse(
+        {
+          error: '요청 한도를 초과했습니다. 잠시 후 다시 시도해주세요.',
+          code: 'RATE_LIMITED',
+        },
+        429,
+      );
+    }
 
     // --- 입력 검증: question ---
     if (!question || typeof question !== 'string' || question.trim().length === 0) {
@@ -256,6 +294,9 @@ Deno.serve(async (req) => {
         'Content-Type': 'text/event-stream',
         'Cache-Control': 'no-cache',
         Connection: 'keep-alive',
+        'X-Quota-Usage': String(accessResult?.usage ?? 0),
+        'X-Quota-Limit': String(accessResult?.limit ?? ''),
+        'X-Is-Premium': String(accessResult?.is_premium ?? false),
       },
     });
   } catch (error) {

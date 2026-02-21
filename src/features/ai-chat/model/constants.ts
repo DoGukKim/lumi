@@ -26,6 +26,11 @@ export const ERROR_TIMEOUT = '응답 시간이 초과되었습니다. 다시 시
 export const ERROR_NETWORK = '네트워크 연결을 확인해 주세요.';
 export const ERROR_GENERIC = '오류가 발생했습니다. 다시 시도해 주세요.';
 export const ERROR_RATE_LIMIT = '요청 한도를 초과했습니다. 잠시 후 다시 시도해 주세요.';
+export const ERROR_QUOTA_EXHAUSTED =
+  '무료 사용 횟수를 모두 사용했습니다. 프리미엄을 구독해 보세요.';
+
+// --- Free tier quota ---
+export const FREE_CHAT_LIMIT = 10;
 
 // --- Feedback ---
 export const FEEDBACK_TOAST = '피드백 감사해요! 더 따뜻한 루미가 될게요🕯️';

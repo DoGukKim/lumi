@@ -40,7 +40,7 @@ function createDateFromTime(hour: number, minute: number): Date {
 
 export function NotificationSettingsScreen() {
   const colors = useSemanticColor();
-  const { paddingTop, paddingBottom } = useScreenLayout({ topFallback: 90 });
+  const { paddingTop, paddingBottom } = useScreenLayout();
   const theme = useColorScheme();
   const timeBadgeBg = theme === 'dark' ? primitives.color.gray[700] : primitives.color.slate[700];
 

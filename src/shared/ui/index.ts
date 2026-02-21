@@ -1,4 +1,9 @@
 export { AndroidBackButton } from './android-back-button';
+export {
+  ANDROID_HEADER_HEIGHT,
+  AndroidHeaderButton,
+  AndroidModalHeader,
+} from './android-modal-header';
 export { AppText, type AppTextProps } from './app-text';
 export type {
   AssetIconProps,

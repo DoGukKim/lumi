@@ -12,7 +12,7 @@ export function VerseDetailScreen() {
   }>();
   const router = useRouter();
 
-  const { paddingTop, paddingBottom } = useScreenLayout({ headerOffset: 0, topFallback: 80 });
+  const { paddingTop, paddingBottom } = useScreenLayout({ headerOffset: 0 });
 
   if (!content || !reference) {
     return <VerseNotFoundView onBack={() => router.back()} />;

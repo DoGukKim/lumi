@@ -1,10 +1,10 @@
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { type Message } from '@/features/ai-chat/model';
+import { type Message } from '@/features/ai-chat';
 import { primitives, semantics } from '@/shared/config';
 import { useSemanticColor } from '@/shared/hooks';
-import { AppText } from '@/shared/ui/app-text';
+import { AppText } from '@/shared/ui';
 
 interface UserBubbleProps {
   message: Message;

@@ -4,8 +4,10 @@ export {
   EARLY_CHAT_TITLE,
   ERROR_GENERIC,
   ERROR_NETWORK,
+  ERROR_QUOTA_EXHAUSTED,
   ERROR_TIMEOUT,
   FEEDBACK_TOAST,
+  FREE_CHAT_LIMIT,
   INTERRUPTED_MESSAGE,
   LOADING_MESSAGE_1,
   LOADING_MESSAGE_2,
@@ -26,6 +28,7 @@ export {
   type ChatRoom,
   type FeedbackPayload,
   type Message,
+  QuotaExhaustedError,
   type VerseContext,
 } from './types';
 export { useChatStore } from './useChatStore';
