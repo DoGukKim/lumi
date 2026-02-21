@@ -1,5 +1,5 @@
 import { SavedVersesScreen } from '@/pages/saved-verses';
 
-export default function SavedVerses() {
+export default function SavedVersesRoute() {
   return <SavedVersesScreen />;
 }

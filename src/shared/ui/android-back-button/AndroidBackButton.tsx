@@ -4,6 +4,7 @@ import { ChevronLeft } from 'lucide-react-native';
 import React from 'react';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { semantics } from '@/shared/config';
 import { IS_ANDROID } from '@/shared/hooks';
 
 import { FloatingActionButton } from '../floating-action-button';
@@ -30,7 +31,12 @@ export function AndroidBackButton({ variant = 'back', onPress }: AndroidBackButt
       icon={icon}
       onPress={handlePress}
       size={46}
-      positionStyle={{ position: 'absolute', top: insets.top + 20, left: 20, zIndex: 10 }}
+      positionStyle={{
+        position: 'absolute',
+        top: insets.top + semantics.safeArea.header.floatingOffset,
+        left: 20,
+        zIndex: semantics.zIndex.floating,
+      }}
     />
   );
 }

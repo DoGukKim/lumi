@@ -27,14 +27,14 @@ export {
 
 // Hooks
 export {
+  haptic,
   IS_ANDROID,
   IS_IOS,
   useColorScheme,
   useComponentTokens,
   useFloatingAnimation,
-  useHaptic,
   useResponsiveTypography,
-  useScreenPadding,
+  useScreenLayout,
   useSemanticColor,
   useThemeAnimatedBackground,
   useWidgetSync,

@@ -3,7 +3,6 @@ import * as Notifications from 'expo-notifications';
 import { Minus, Plus } from 'lucide-react-native';
 import React, { useCallback, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import {
   registerForPushNotificationsAsync,
@@ -12,13 +11,13 @@ import {
 import {
   AndroidBackButton,
   AppText,
+  haptic,
   IS_ANDROID,
   primitives,
   semantics,
   Switch,
   useColorScheme,
-  useHaptic,
-  useScreenPadding,
+  useScreenLayout,
   useSemanticColor,
 } from '@/shared';
 
@@ -41,9 +40,7 @@ function createDateFromTime(hour: number, minute: number): Date {
 
 export function NotificationSettingsScreen() {
   const colors = useSemanticColor();
-  const insets = useSafeAreaInsets();
-  const { paddingTop } = useScreenPadding({ headerOffset: 10, topFallback: 90 });
-  const haptic = useHaptic();
+  const { paddingTop, paddingBottom } = useScreenLayout({ topFallback: 90 });
   const theme = useColorScheme();
   const timeBadgeBg = theme === 'dark' ? primitives.color.gray[700] : primitives.color.slate[700];
 
@@ -87,7 +84,7 @@ export function NotificationSettingsScreen() {
         setEnabled(false);
       }
     },
-    [haptic, requestPermissionAndEnable, setEnabled],
+    [requestPermissionAndEnable, setEnabled],
   );
 
   const handleDecrement = useCallback(() => {
@@ -95,14 +92,14 @@ export function NotificationSettingsScreen() {
       haptic('light');
       setCount(count - 1);
     }
-  }, [count, haptic, setCount]);
+  }, [count, setCount]);
 
   const handleIncrement = useCallback(() => {
     if (count < MAX_COUNT) {
       haptic('light');
       setCount(count + 1);
     }
-  }, [count, haptic, setCount]);
+  }, [count, setCount]);
 
   const handleStartTimeChange = useCallback(
     (_event: DateTimePickerEvent, date?: Date) => {
@@ -129,10 +126,7 @@ export function NotificationSettingsScreen() {
       <AndroidBackButton />
 
       <ScrollView
-        contentContainerStyle={[
-          styles.contentContainer,
-          { paddingTop, paddingBottom: insets.bottom + 20 },
-        ]}
+        contentContainerStyle={[styles.contentContainer, { paddingTop, paddingBottom }]}
         showsVerticalScrollIndicator={false}
       >
         {/* 매일 알림 토글 */}
@@ -303,7 +297,7 @@ const styles = StyleSheet.create({
   counterButton: {
     width: 34,
     height: 34,
-    borderRadius: 9999,
+    borderRadius: semantics.radius.round,
     alignItems: 'center',
     justifyContent: 'center',
   },

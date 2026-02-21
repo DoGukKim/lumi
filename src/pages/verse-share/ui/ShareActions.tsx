@@ -1,7 +1,7 @@
 import React from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import { AppText, Asset, primitives, useColorScheme } from '@/shared';
+import { AppText, Asset, primitives, semantics, useColorScheme } from '@/shared';
 
 interface ShareActionsProps {
   onSaveToGallery: () => void;
@@ -95,7 +95,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     width: 54,
     height: 54,
-    borderRadius: 9999,
-    boxShadow: '0 1px 1px rgba(0, 0, 0, 0.1)',
+    borderRadius: semantics.radius.round,
+    boxShadow: semantics.shadow.floating,
   },
 });

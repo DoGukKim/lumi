@@ -9,7 +9,7 @@ import {
   AppText,
   IS_IOS,
   semantics,
-  useScreenPadding,
+  useScreenLayout,
   useSemanticColor,
 } from '@/shared';
 
@@ -17,7 +17,7 @@ import { ChatHistoryItem } from './ChatHistoryItem';
 
 export function AiChatHistoryScreen() {
   const colors = useSemanticColor();
-  const { paddingTop, insets } = useScreenPadding({ headerOffset: 10, topFallback: 70 });
+  const { paddingTop, paddingBottom } = useScreenLayout({ topFallback: 70 });
 
   const rooms = useChatStore((s) => s.rooms);
   const setActiveRoom = useChatStore((s) => s.setActiveRoom);
@@ -80,7 +80,7 @@ export function AiChatHistoryScreen() {
           </View>
         }
         ListEmptyComponent={renderEmpty}
-        contentContainerStyle={[styles.contentContainer, { paddingBottom: insets.bottom + 20 }]}
+        contentContainerStyle={[styles.contentContainer, { paddingBottom }]}
         showsVerticalScrollIndicator={false}
         ItemSeparatorComponent={() => <View style={styles.separator} />}
       />

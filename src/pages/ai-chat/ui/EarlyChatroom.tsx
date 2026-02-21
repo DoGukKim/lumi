@@ -4,6 +4,7 @@ import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
 
 import { EARLY_CHAT_ACTIONS, EARLY_CHAT_TITLE, type VerseContext } from '@/features/ai-chat/model';
 import { logoV2_200 } from '@/shared/assets';
+import { semantics } from '@/shared/config';
 import { useSemanticColor } from '@/shared/hooks';
 import { AppText } from '@/shared/ui/app-text';
 
@@ -105,7 +106,7 @@ const styles = StyleSheet.create({
   },
   actionButton: {
     borderWidth: 1,
-    borderRadius: 16,
+    borderRadius: semantics.radius.lg,
     paddingHorizontal: 20,
     paddingVertical: 14,
     alignItems: 'center',

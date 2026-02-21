@@ -2,6 +2,8 @@ import React, { useEffect } from 'react';
 import { StyleSheet } from 'react-native';
 import Animated, { SlideInDown, SlideOutDown } from 'react-native-reanimated';
 
+import { semantics } from '@/shared/config';
+
 import { AppText } from '../app-text';
 
 interface ToastProps {
@@ -34,7 +36,7 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(0, 0, 0, 0.8)',
     paddingHorizontal: 20,
     paddingVertical: 12,
-    borderRadius: 24,
+    borderRadius: semantics.radius['2xl'],
     alignSelf: 'center',
     maxWidth: '85%',
   },

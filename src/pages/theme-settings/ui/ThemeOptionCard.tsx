@@ -57,7 +57,7 @@ const styles = StyleSheet.create({
   radioOuter: {
     width: RADIO_OUTER,
     height: RADIO_OUTER,
-    borderRadius: RADIO_OUTER / 2,
+    borderRadius: semantics.radius.round,
     borderWidth: 2,
     alignItems: 'center',
     justifyContent: 'center',
@@ -65,7 +65,7 @@ const styles = StyleSheet.create({
   radioInner: {
     width: RADIO_INNER,
     height: RADIO_INNER,
-    borderRadius: RADIO_INNER / 2,
+    borderRadius: semantics.radius.round,
     backgroundColor: BLAZE_500,
   },
 });

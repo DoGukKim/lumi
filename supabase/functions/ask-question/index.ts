@@ -176,8 +176,6 @@ Deno.serve(async (req) => {
       });
 
       if (!openaiResponse.ok) {
-        const errorData = await openaiResponse.json().catch(() => ({}));
-        console.error('OpenAI API error:', JSON.stringify(errorData));
         return jsonResponse({ error: 'AI 응답 생성 중 오류가 발생했습니다.' }, 502);
       }
 
@@ -203,8 +201,6 @@ Deno.serve(async (req) => {
     });
 
     if (!openaiResponse.ok) {
-      const errorData = await openaiResponse.json().catch(() => ({}));
-      console.error('OpenAI API error:', JSON.stringify(errorData));
       return jsonResponse({ error: 'AI 응답 생성 중 오류가 발생했습니다.' }, 502);
     }
 
@@ -247,7 +243,6 @@ Deno.serve(async (req) => {
           }
           controller.close();
         } catch (error) {
-          console.error('Stream error:', error);
           controller.error(error);
         }
       },
@@ -264,7 +259,6 @@ Deno.serve(async (req) => {
       },
     });
   } catch (error) {
-    console.error('Unexpected error:', error);
     return jsonResponse({ error: '예기치 않은 오류가 발생했습니다.' }, 500);
   }
 });

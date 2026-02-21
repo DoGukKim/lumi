@@ -1,41 +1,44 @@
-import * as Haptics from 'expo-haptics';
-import { useCallback } from 'react';
-import { Platform } from 'react-native';
+import {
+  impactAsync,
+  ImpactFeedbackStyle,
+  notificationAsync,
+  NotificationFeedbackType,
+  selectionAsync,
+} from 'expo-haptics';
 
-type ImpactStyle = 'light' | 'medium' | 'heavy' | 'soft' | 'rigid';
-type NotificationType = 'success' | 'warning' | 'error';
-type SelectionType = 'selection';
+export type HapticType =
+  | 'light'
+  | 'medium'
+  | 'heavy'
+  | 'soft'
+  | 'rigid'
+  | 'success'
+  | 'warning'
+  | 'error'
+  | 'selection';
 
-export type HapticFeedbackType = ImpactStyle | NotificationType | SelectionType;
+const IMPACT_MAP: Record<string, ImpactFeedbackStyle> = {
+  light: ImpactFeedbackStyle.Light,
+  medium: ImpactFeedbackStyle.Medium,
+  heavy: ImpactFeedbackStyle.Heavy,
+  soft: ImpactFeedbackStyle.Soft,
+  rigid: ImpactFeedbackStyle.Rigid,
+};
 
-export function useHaptic() {
-  const trigger = useCallback((type: HapticFeedbackType = 'light') => {
-    if (Platform.OS === 'web') return;
+const NOTIFICATION_MAP: Record<string, NotificationFeedbackType> = {
+  success: NotificationFeedbackType.Success,
+  warning: NotificationFeedbackType.Warning,
+  error: NotificationFeedbackType.Error,
+};
 
-    switch (type) {
-      // Impact styles
-      case 'light':
-        return Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-      case 'medium':
-        return Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-      case 'heavy':
-        return Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);
-      case 'soft':
-        return Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Soft);
-      case 'rigid':
-        return Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Rigid);
-      // Notifications
-      case 'success':
-        return Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-      case 'warning':
-        return Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
-      case 'error':
-        return Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
-      // Selection
-      case 'selection':
-        return Haptics.selectionAsync();
-    }
-  }, []);
+export function haptic(type: HapticType = 'light') {
+  if (type in IMPACT_MAP) {
+    return impactAsync(IMPACT_MAP[type]);
+  }
 
-  return trigger;
+  if (type in NOTIFICATION_MAP) {
+    return notificationAsync(NOTIFICATION_MAP[type]);
+  }
+
+  return selectionAsync();
 }

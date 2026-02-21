@@ -1,4 +1,4 @@
-import { router, type Href } from 'expo-router';
+import { type Href, router } from 'expo-router';
 import React from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 

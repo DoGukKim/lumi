@@ -3,6 +3,7 @@ import React, { useCallback, useRef, useState } from 'react';
 import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 
 import { MAX_INPUT_CHARS } from '@/features/ai-chat/model';
+import { semantics } from '@/shared/config';
 import { useSemanticColor } from '@/shared/hooks';
 
 import { CharLimitWarning } from './CharLimitWarning';
@@ -87,7 +88,7 @@ const styles = StyleSheet.create({
   container: {
     flexDirection: 'row',
     alignItems: 'flex-end',
-    borderRadius: 24,
+    borderRadius: semantics.radius['2xl'],
     borderWidth: 1,
     paddingHorizontal: 16,
     paddingVertical: 8,
@@ -103,7 +104,7 @@ const styles = StyleSheet.create({
   sendButton: {
     width: 32,
     height: 32,
-    borderRadius: 16,
+    borderRadius: semantics.radius.lg,
     justifyContent: 'center',
     alignItems: 'center',
   },

@@ -1,5 +1,6 @@
 import { ActivityIndicator, type ActivityIndicatorProps, StyleSheet, View } from 'react-native';
 
+import { semantics } from '@/shared/config';
 import { useSemanticColor } from '@/shared/hooks';
 
 interface LoadingProps extends Omit<ActivityIndicatorProps, 'color'> {
@@ -20,17 +21,6 @@ export function Loading({
   const colors = useSemanticColor();
   const indicatorColor = color ?? colors.primary.main;
 
-  const indicator = (
-    <ActivityIndicator
-      testID={fullScreen ? undefined : testID}
-      size={size}
-      color={indicatorColor}
-      accessibilityLabel={accessibilityLabel}
-      accessibilityRole="progressbar"
-      {...props}
-    />
-  );
-
   const containerStyle = [
     fullScreen && styles.fullScreen,
     fullScreen && { backgroundColor: colors.bg.base },
@@ -40,7 +30,14 @@ export function Loading({
 
   return (
     <View testID={containerTestID} style={containerStyle}>
-      {indicator}
+      <ActivityIndicator
+        testID={fullScreen ? undefined : testID}
+        size={size}
+        color={indicatorColor}
+        accessibilityLabel={accessibilityLabel}
+        accessibilityRole="progressbar"
+        {...props}
+      />
     </View>
   );
 }
@@ -50,6 +47,6 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    zIndex: 999,
+    zIndex: semantics.zIndex.overlay,
   },
 });

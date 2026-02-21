@@ -113,7 +113,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 13,
     paddingVertical: 11,
     borderRadius: semantics.radius['xl'],
-    boxShadow: '0 1px 1px rgba(0, 0, 0, 0.01)',
+    boxShadow: semantics.shadow.card,
   },
   header: {
     flexDirection: 'row',

@@ -5,6 +5,7 @@ import React from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { semantics } from '@/shared/config';
 import { IS_ANDROID, useSemanticColor } from '@/shared/hooks';
 import { AppText } from '@/shared/ui/app-text';
 
@@ -19,7 +20,7 @@ export function AiChatHeader({ title }: AiChatHeaderProps) {
   if (!IS_ANDROID) return null;
 
   return (
-    <View style={[styles.container, { paddingTop: insets.top + 8 }]}>
+    <View style={[styles.container, { paddingTop: insets.top + semantics.safeArea.header.offset }]}>
       <Pressable onPress={() => router.back()} style={styles.button} hitSlop={10}>
         <Ionicons name="close" size={24} color={colors.text.primary} />
       </Pressable>

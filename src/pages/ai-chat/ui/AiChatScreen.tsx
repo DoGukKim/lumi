@@ -1,12 +1,12 @@
 import { useHeaderHeight } from '@react-navigation/elements';
 import { useLocalSearchParams, useNavigation } from 'expo-router';
-import React, { useCallback, useEffect, useMemo } from 'react';
+import React, { useEffect, useMemo } from 'react';
 import { KeyboardAvoidingView, Platform, StyleSheet } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { useCopyMessage, useFeedback, useStreamChat } from '@/features/ai-chat/lib';
-import { type Message, useChatStore, type VerseContext } from '@/features/ai-chat/model';
-import { useScreenPadding, useSemanticColor } from '@/shared';
+import { useStreamChat } from '@/features/ai-chat/lib';
+import { useChatStore, type VerseContext } from '@/features/ai-chat/model';
+import { useScreenLayout, useSemanticColor } from '@/shared';
 
 import { AiChatHeader } from './AiChatHeader';
 import { ChatInputBar } from './ChatInputBar';
@@ -22,7 +22,7 @@ export function AiChatScreen() {
     verse?: string;
     content?: string;
   }>();
-  const { paddingTop } = useScreenPadding({ headerOffset: 0, topFallback: 70 });
+  const { paddingTop } = useScreenLayout({ headerOffset: 0, topFallback: 70 });
   const insets = useSafeAreaInsets();
   const colors = useSemanticColor();
   const { sendMessage, handleStop, handleRetry, isStreaming } = useStreamChat();
@@ -36,12 +36,9 @@ export function AiChatScreen() {
       content: params.content,
     };
   }, [params.bookName, params.chapter, params.verse, params.content]);
-  const { handleFeedback } = useFeedback();
-  const { copyToClipboard } = useCopyMessage();
-
-  const messages = useChatStore((s) => {
+  const hasMessages = useChatStore((s) => {
     const room = s.rooms.find((r) => r.id === s.activeRoomId);
-    return room?.messages;
+    return (room?.messages.length ?? 0) > 0;
   });
   const roomTitle = useChatStore((s) => {
     const room = s.rooms.find((r) => r.id === s.activeRoomId);
@@ -60,27 +57,6 @@ export function AiChatScreen() {
     navigation.setOptions({ headerTitle: roomTitle });
   }, [navigation, roomTitle]);
 
-  const onFeedback = useCallback(
-    (message: Message, vote: 'like' | 'dislike') => {
-      handleFeedback(message, vote);
-    },
-    [handleFeedback],
-  );
-
-  const onCopy = useCallback(
-    (content: string) => {
-      copyToClipboard(content);
-    },
-    [copyToClipboard],
-  );
-
-  const onRetry = useCallback(
-    (userContent: string, failedMsgId: string) => {
-      handleRetry(userContent, failedMsgId);
-    },
-    [handleRetry],
-  );
-
   return (
     <KeyboardAvoidingView
       style={[styles.container, { backgroundColor: colors.bg.base }]}
@@ -88,16 +64,10 @@ export function AiChatScreen() {
       keyboardVerticalOffset={Platform.OS === 'ios' ? headerHeight : 0}
     >
       <AiChatHeader title={roomTitle} />
-      {!messages || messages.length === 0 ? (
+      {!hasMessages ? (
         <EarlyChatroom verseContext={verseContext} onActionPress={sendMessage} />
       ) : (
-        <ChatMessageList
-          messages={messages}
-          paddingTop={paddingTop}
-          onFeedback={onFeedback}
-          onCopy={onCopy}
-          onRetry={onRetry}
-        />
+        <ChatMessageList paddingTop={paddingTop} onRetry={handleRetry} />
       )}
       <ChatInputBar
         onSend={sendMessage}

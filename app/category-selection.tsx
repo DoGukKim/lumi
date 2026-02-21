@@ -1,3 +1,5 @@
 import { CategorySelectionScreen } from '@/pages/category-selection';
 
-export default CategorySelectionScreen;
+export default function CategorySelectionRoute() {
+  return <CategorySelectionScreen />;
+}

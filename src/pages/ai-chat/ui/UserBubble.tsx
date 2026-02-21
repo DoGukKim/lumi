@@ -2,6 +2,7 @@ import React from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { type Message } from '@/features/ai-chat/model';
+import { primitives, semantics } from '@/shared/config';
 import { useSemanticColor } from '@/shared/hooks';
 import { AppText } from '@/shared/ui/app-text';
 
@@ -27,8 +28,8 @@ const styles = StyleSheet.create({
     maxWidth: '80%',
     paddingHorizontal: 16,
     paddingVertical: 10,
-    borderRadius: 18,
-    borderBottomRightRadius: 4,
+    borderRadius: primitives.radius[18],
+    borderBottomRightRadius: semantics.radius.xs,
     marginVertical: 4,
     marginHorizontal: 16,
   },

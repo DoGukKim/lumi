@@ -15,11 +15,10 @@ import {
   AppText,
   formatNumber,
   getCategoryIcon,
-  IS_ANDROID,
   logoV2_300,
   semantics,
   useFloatingAnimation,
-  useScreenPadding,
+  useScreenLayout,
 } from '@/shared';
 
 const LOCAL_CATEGORIES: { selection: CategorySelection; name: string }[] = [
@@ -35,8 +34,7 @@ export function CategoryList() {
   const likedCount = likedVerses.length;
 
   const { floatingStyle } = useFloatingAnimation();
-  const { paddingTop, insets } = useScreenPadding({ headerOffset: -10, topFallback: 80 });
-  const paddingBottom = IS_ANDROID ? insets.bottom + 20 : insets.bottom;
+  const { paddingTop, paddingBottom } = useScreenLayout({ headerOffset: -10, topFallback: 80 });
 
   return (
     <ScrollView

@@ -3,7 +3,7 @@ import * as MediaLibrary from 'expo-media-library';
 import * as Sharing from 'expo-sharing';
 import { Alert } from 'react-native';
 
-import { Logger, useHaptic } from '@/shared';
+import { haptic, Logger } from '@/shared';
 
 import { requestMediaLibraryPermission } from './permissions';
 
@@ -18,8 +18,6 @@ export function useShareActions({
   verseReference,
   captureImage,
 }: UseShareActionsProps) {
-  const haptic = useHaptic();
-
   const saveToGallery = async () => {
     haptic('light');
 

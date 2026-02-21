@@ -1,7 +1,3 @@
-/**
- * Production-safe logging utility
- * Automatically strips logs in production builds
- */
 export const Logger = {
   log: (message: string, ...args: unknown[]) => {
     if (__DEV__) {
@@ -14,8 +10,6 @@ export const Logger = {
     }
   },
   error: (message: string, ...args: unknown[]) => {
-    // Errors might be worth keeping or sending to Sentry in prod
-    // For now, we print them in dev
     if (__DEV__) {
       console.error(message, ...args);
     }

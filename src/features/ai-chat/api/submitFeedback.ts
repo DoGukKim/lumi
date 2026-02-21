@@ -18,7 +18,7 @@ export async function submitFeedback(payload: FeedbackPayload): Promise<void> {
   const userId = await getAuthUserId();
 
   const { error } = await supabase.from('ai_feedback_logs').insert({
-    device_id: userId,
+    user_id: userId,
     user_query: payload.userQuery,
     ai_response: payload.aiResponse,
     vote_type: payload.voteType,
@@ -38,7 +38,7 @@ export async function deleteFeedback(messageId: string): Promise<void> {
     .from('ai_feedback_logs')
     .delete()
     .eq('message_id', messageId)
-    .eq('device_id', userId);
+    .eq('user_id', userId);
 
   if (error) {
     throw new AppError(error.message ?? '피드백 삭제에 실패했습니다.', 'FEEDBACK_ERROR', error);

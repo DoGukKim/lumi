@@ -3,7 +3,7 @@ import React from 'react';
 import { Platform, ScrollView, StyleSheet, View } from 'react-native';
 
 import { VerseNotFoundView } from '@/entities/verse';
-import { AndroidBackButton, AppText, useScreenPadding } from '@/shared';
+import { AndroidBackButton, AppText, useScreenLayout } from '@/shared';
 
 export function VerseDetailScreen() {
   const { content, reference } = useLocalSearchParams<{
@@ -12,7 +12,7 @@ export function VerseDetailScreen() {
   }>();
   const router = useRouter();
 
-  const { paddingTop, insets } = useScreenPadding({ headerOffset: 0, topFallback: 80 });
+  const { paddingTop, paddingBottom } = useScreenLayout({ headerOffset: 0, topFallback: 80 });
 
   if (!content || !reference) {
     return <VerseNotFoundView onBack={() => router.back()} />;
@@ -23,10 +23,7 @@ export function VerseDetailScreen() {
       <AndroidBackButton variant="close" />
 
       <ScrollView
-        contentContainerStyle={[
-          styles.scrollContent,
-          { paddingTop, paddingBottom: insets.bottom + 20 },
-        ]}
+        contentContainerStyle={[styles.scrollContent, { paddingTop, paddingBottom }]}
         showsVerticalScrollIndicator={false}
       >
         <AppText

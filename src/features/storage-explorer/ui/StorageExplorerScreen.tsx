@@ -1,16 +1,15 @@
 import { Feather } from '@expo/vector-icons';
 import { Stack } from 'expo-router';
 import { Alert, FlatList, Pressable, StyleSheet, View } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { AppText, useSemanticColor } from '@/shared';
+import { AppText, useScreenLayout, useSemanticColor } from '@/shared';
 
 import { useStorageExplorer } from '../model/use-storage-explorer';
 
 export function StorageExplorerScreen() {
   const { items, isLoading, refresh, deleteItem, clearAll } = useStorageExplorer();
   const colors = useSemanticColor();
-  const insets = useSafeAreaInsets();
+  const { paddingBottom } = useScreenLayout();
 
   const handleDelete = (key: string) => {
     Alert.alert('삭제 확인', `'${key}' 데이터를 삭제하시겠습니까?`, [
@@ -82,7 +81,7 @@ export function StorageExplorerScreen() {
           data={items}
           renderItem={renderItem}
           keyExtractor={(item) => item.key}
-          contentContainerStyle={[styles.listContent, { paddingBottom: insets.bottom + 20 }]}
+          contentContainerStyle={[styles.listContent, { paddingBottom }]}
           refreshing={isLoading}
           onRefresh={refresh}
           ListEmptyComponent={

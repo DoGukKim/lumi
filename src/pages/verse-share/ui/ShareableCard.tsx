@@ -2,7 +2,7 @@ import { Image } from 'expo-image';
 import React, { type RefObject } from 'react';
 import { Platform, StyleSheet, View } from 'react-native';
 
-import { AppText, useSemanticColor } from '@/shared';
+import { AppText, semantics, useSemanticColor } from '@/shared';
 
 interface ShareableCardProps {
   viewRef: RefObject<View | null>;
@@ -50,11 +50,11 @@ export function ShareableCard({ viewRef, verse }: ShareableCardProps) {
 
 const styles = StyleSheet.create({
   card: {
-    borderRadius: 20,
+    borderRadius: semantics.radius.xl,
     paddingTop: 30,
     paddingBottom: '33%',
     paddingHorizontal: 30,
-    boxShadow: '0 1px 1px rgba(0, 0, 0, 0.03)',
+    boxShadow: semantics.shadow.cardProminent,
   },
   content: {
     justifyContent: 'center',

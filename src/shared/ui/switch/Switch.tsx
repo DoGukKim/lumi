@@ -10,6 +10,8 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 
+import { semantics } from '@/shared/config';
+
 import { SwitchVariant, useSwitchTokens } from './use-switch-tokens';
 
 interface SwitchProps {
@@ -126,7 +128,7 @@ export function Switch({
       height: size,
       transform: [{ translateX }, { scale: pressScale.value }],
       top: marginVertical, // simple way to vertical center since we know heights
-      borderRadius: size / 2, // Always circular
+      borderRadius: semantics.radius.round,
     };
   });
 
@@ -156,7 +158,7 @@ const styles = StyleSheet.create({
   track: {
     width: '100%',
     height: '100%',
-    borderRadius: TRACK_HEIGHT / 2, // Full rounded
+    borderRadius: semantics.radius.round,
     // Padding logic handled by absolute positioning of handle inside
   },
   handle: {

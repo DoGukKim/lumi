@@ -2,27 +2,25 @@ import { FlashList, FlashListRef } from '@shopify/flash-list';
 import React, { useCallback, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { type Message, SCROLL_THRESHOLD } from '@/features/ai-chat/model';
+import { useCopyMessage, useFeedback } from '@/features/ai-chat/lib';
+import { type Message, SCROLL_THRESHOLD, useChatStore } from '@/features/ai-chat/model';
 
 import { AssistantMessage } from './AssistantMessage';
 import { ScrollToBottomButton } from './ScrollToBottomButton';
 import { UserBubble } from './UserBubble';
 
 interface ChatMessageListProps {
-  messages: Message[];
   paddingTop?: number;
-  onFeedback: (message: Message, vote: 'like' | 'dislike') => void;
-  onCopy: (content: string) => void;
   onRetry: (userContent: string, failedMsgId: string) => void;
 }
 
-export function ChatMessageList({
-  messages,
-  paddingTop,
-  onFeedback,
-  onCopy,
-  onRetry,
-}: ChatMessageListProps) {
+export function ChatMessageList({ paddingTop, onRetry }: ChatMessageListProps) {
+  const messages = useChatStore((s) => {
+    const room = s.rooms.find((r) => r.id === s.activeRoomId);
+    return room?.messages ?? [];
+  });
+  const { handleFeedback } = useFeedback();
+  const { copyToClipboard } = useCopyMessage();
   const listRef = useRef<FlashListRef<Message>>(null);
   const [showScrollButton, setShowScrollButton] = useState(false);
   const contentOffsetRef = useRef(0);
@@ -88,13 +86,13 @@ export function ChatMessageList({
         <AssistantMessage
           message={item}
           isLatestInterrupted={index === lastInterruptedIdx}
-          onFeedback={(vote) => onFeedback(item, vote)}
-          onCopy={() => onCopy(item.content)}
+          onFeedback={(vote) => handleFeedback(item, vote)}
+          onCopy={() => copyToClipboard(item.content)}
           onRetry={() => onRetry(findUserContentForRetry(item), item.id)}
         />
       );
     },
-    [lastInterruptedIdx, onFeedback, onCopy, onRetry, findUserContentForRetry],
+    [lastInterruptedIdx, handleFeedback, copyToClipboard, onRetry, findUserContentForRetry],
   );
 
   return (

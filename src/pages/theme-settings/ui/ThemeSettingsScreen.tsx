@@ -5,11 +5,11 @@ import { type ThemeMode, useThemeStore } from '@/features/theme';
 import {
   AndroidBackButton,
   AppText,
+  haptic,
   IS_ANDROID,
   IS_IOS,
   semantics,
-  useHaptic,
-  useScreenPadding,
+  useScreenLayout,
   useSemanticColor,
 } from '@/shared';
 
@@ -33,8 +33,7 @@ const ANDROID_OPTIONS: ThemeOption[] = [
 
 export function ThemeSettingsScreen() {
   const colors = useSemanticColor();
-  const { paddingTop, insets } = useScreenPadding({ headerOffset: 10, topFallback: 70 });
-  const haptic = useHaptic();
+  const { paddingTop, paddingBottom } = useScreenLayout({ topFallback: 70 });
 
   const { userTheme, setTheme } = useThemeStore();
 
@@ -50,10 +49,7 @@ export function ThemeSettingsScreen() {
       <AndroidBackButton />
 
       <ScrollView
-        contentContainerStyle={[
-          styles.contentContainer,
-          { paddingTop, paddingBottom: insets.bottom + 20 },
-        ]}
+        contentContainerStyle={[styles.contentContainer, { paddingTop, paddingBottom }]}
         showsVerticalScrollIndicator={false}
       >
         <View style={styles.header}>

@@ -1,8 +1,8 @@
 import React from 'react';
 import { Pressable, type StyleProp, StyleSheet, View, type ViewStyle } from 'react-native';
 
-import { primitives } from '@/shared/config';
-import { useColorScheme, useHaptic } from '@/shared/hooks';
+import { semantics } from '@/shared/config';
+import { useSemanticColor } from '@/shared/hooks';
 
 interface FloatingActionButtonProps {
   icon: (color: string) => React.ReactNode;
@@ -19,21 +19,14 @@ export function FloatingActionButton({
   size = 56,
   style,
 }: FloatingActionButtonProps) {
-  const haptic = useHaptic();
-  const theme = useColorScheme();
-  const isDark = theme === 'dark';
-
-  const bg = isDark ? primitives.color.gray[700] : primitives.color.base.white;
-  const iconColor = isDark ? primitives.color.base.white : primitives.color.slate[700];
+  const colors = useSemanticColor();
 
   return (
     <View style={[positionStyle, style]}>
       <Pressable
-        onPress={() => {
-          haptic('light');
-          onPress();
-        }}
+        onPress={onPress}
         hitSlop={10}
+        style={({ pressed }) => ({ opacity: pressed ? 0.8 : 1 })}
       >
         <View
           style={[
@@ -41,12 +34,12 @@ export function FloatingActionButton({
             {
               width: size,
               height: size,
-              borderRadius: primitives.radius.circle,
-              backgroundColor: bg,
+              borderRadius: semantics.radius.round,
+              backgroundColor: colors.bg.surface,
             },
           ]}
         >
-          {icon(iconColor)}
+          {icon(colors.text.primary)}
         </View>
       </Pressable>
     </View>
@@ -57,6 +50,6 @@ const styles = StyleSheet.create({
   circle: {
     alignItems: 'center',
     justifyContent: 'center',
-    boxShadow: '0 1px 1px rgba(0, 0, 0, 0.1)',
+    boxShadow: semantics.shadow.floating,
   },
 });

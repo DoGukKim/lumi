@@ -4,7 +4,7 @@ import { ScrollView, StyleSheet, View } from 'react-native';
 
 import { VerseNotFoundView } from '@/entities/verse';
 import { useShareActions, useShareImageCapture } from '@/features/verse-share';
-import { AndroidBackButton, useScreenPadding, useSemanticColor } from '@/shared';
+import { AndroidBackButton, useScreenLayout, useSemanticColor } from '@/shared';
 
 import { ShareableCard } from './ShareableCard';
 import { ShareActions } from './ShareActions';
@@ -18,7 +18,7 @@ export function ShareVerseScreen() {
   const { content, reference } = useLocalSearchParams<ShareVerseSearchParams>();
   const router = useRouter();
   const colors = useSemanticColor();
-  const { paddingTop, insets } = useScreenPadding({ headerOffset: 10, topFallback: 80 });
+  const { paddingTop, paddingBottom } = useScreenLayout({ topFallback: 80 });
 
   const { viewRef, captureImage } = useShareImageCapture();
   const { saveToGallery, copyToClipboard, openNativeShare } = useShareActions({
@@ -36,10 +36,7 @@ export function ShareVerseScreen() {
       <AndroidBackButton variant="close" />
 
       <ScrollView
-        contentContainerStyle={[
-          styles.scrollContent,
-          { paddingTop, paddingBottom: insets.bottom + 20 },
-        ]}
+        contentContainerStyle={[styles.scrollContent, { paddingTop, paddingBottom }]}
         showsVerticalScrollIndicator={false}
       >
         <ShareableCard

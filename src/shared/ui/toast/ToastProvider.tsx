@@ -3,6 +3,8 @@ import { Platform, StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { FullWindowOverlay } from 'react-native-screens';
 
+import { semantics } from '@/shared/config';
+
 import { Toast } from './Toast';
 import { ToastContext, type ToastOptions } from './useToast';
 
@@ -63,6 +65,6 @@ const styles = StyleSheet.create({
     left: 0,
     right: 0,
     alignItems: 'center',
-    zIndex: 9999,
+    zIndex: semantics.zIndex.system,
   },
 });

@@ -3,7 +3,7 @@ import React from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { type Message } from '@/features/ai-chat/model';
-import { useHaptic, useSemanticColor } from '@/shared/hooks';
+import { haptic, useSemanticColor } from '@/shared/hooks';
 
 interface MessageActionsProps {
   message: Message;
@@ -13,7 +13,6 @@ interface MessageActionsProps {
 
 export function MessageActions({ message, onFeedback, onCopy }: MessageActionsProps) {
   const colors = useSemanticColor();
-  const haptic = useHaptic();
   const mutedColor = colors.text.muted;
   const activeColor = colors.primary.main;
 

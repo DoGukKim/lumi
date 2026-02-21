@@ -1,6 +1,6 @@
 import { useCallback, useState } from 'react';
 
-import { useHaptic } from '@/shared';
+import { haptic } from '@/shared';
 
 import { CategoryVerse } from './types';
 import { useIsVerseLiked, useLikedVersesStore } from './useLikedVersesStore';
@@ -16,7 +16,6 @@ export function useVerseLikeInteraction(verse: CategoryVerse): UseVerseLikeInter
   const [showLikeAnimation, setShowLikeAnimation] = useState(false);
   const isLiked = useIsVerseLiked(verse.id);
   const toggleLikeStore = useLikedVersesStore((state) => state.toggleLike);
-  const haptic = useHaptic();
 
   const toggleLike = useCallback(() => {
     haptic('light');
@@ -26,7 +25,7 @@ export function useVerseLikeInteraction(verse: CategoryVerse): UseVerseLikeInter
     }
 
     toggleLikeStore(verse);
-  }, [haptic, isLiked, toggleLikeStore, verse]);
+  }, [isLiked, toggleLikeStore, verse]);
 
   const handleAnimationFinish = useCallback(() => {
     setShowLikeAnimation(false);

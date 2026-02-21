@@ -1,28 +1,16 @@
 import React from 'react';
-import {
-  type NativeSyntheticEvent,
-  type StyleProp,
-  StyleSheet,
-  type TextLayoutEventData,
-  View,
-  type ViewStyle,
-} from 'react-native';
+import { type StyleProp, StyleSheet, View, type ViewStyle } from 'react-native';
 import { GestureDetector, type GestureType } from 'react-native-gesture-handler';
 
 import { type CategoryVerse, VerseCard } from '@/entities/verse';
 import { Loading } from '@/shared';
+import { semantics } from '@/shared/config';
 
 interface VerseContentProps {
   gesture: GestureType;
   verse: CategoryVerse;
   formattedReference: string;
   animatedStyle: StyleProp<ViewStyle>;
-  isLiked: boolean;
-  onToggleLike: () => void;
-  maxLines: number | undefined;
-  onTextLayout: (e: NativeSyntheticEvent<TextLayoutEventData>) => void;
-  isTruncated: boolean;
-  onShowMore: () => void;
   isApiFetching: boolean;
 }
 
@@ -31,12 +19,6 @@ export function VerseContent({
   verse,
   formattedReference,
   animatedStyle,
-  isLiked,
-  onToggleLike,
-  maxLines,
-  onTextLayout,
-  isTruncated,
-  onShowMore,
   isApiFetching,
 }: VerseContentProps) {
   return (
@@ -47,14 +29,9 @@ export function VerseContent({
             verse={verse}
             formattedReference={formattedReference}
             animatedStyle={animatedStyle}
-            isLiked={isLiked}
-            onToggleLike={onToggleLike}
-            maxLines={maxLines}
-            onTextLayout={onTextLayout}
-            isTruncated={isTruncated}
-            onShowMore={onShowMore}
           />
         </View>
+
         {!!isApiFetching && (
           <View style={styles.loadingOverlay}>
             <Loading size="large" accessibilityLabel="추가 로딩 중" />
@@ -82,6 +59,6 @@ const styles = StyleSheet.create({
     backgroundColor: 'transparent',
     justifyContent: 'center',
     alignItems: 'center',
-    zIndex: 10,
+    zIndex: semantics.zIndex.floating,
   },
 });

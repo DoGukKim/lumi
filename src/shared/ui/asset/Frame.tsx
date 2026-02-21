@@ -1,7 +1,7 @@
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { primitives } from '@/shared/config';
+import { primitives, semantics } from '@/shared/config';
 
 import type { AccPositionType, FrameProps } from './types';
 
@@ -113,7 +113,7 @@ const styles = StyleSheet.create({
   },
   accContainer: {
     position: 'absolute',
-    zIndex: 1,
+    zIndex: semantics.zIndex.local,
   },
   accCircle: {
     borderRadius: primitives.radius.circle,

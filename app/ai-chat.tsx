@@ -1,5 +1,5 @@
 import { AiChatScreen } from '@/pages/ai-chat';
 
-export default function AiChat() {
+export default function AiChatRoute() {
   return <AiChatScreen />;
 }

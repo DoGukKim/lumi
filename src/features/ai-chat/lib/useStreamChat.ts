@@ -13,6 +13,7 @@ import {
   SUMMARY_UPDATE_INTERVAL,
 } from '../model/constants';
 import type { ChatRoom, Message } from '../model/types';
+import { AskQuestionRequestSchema } from '../model/types';
 import { useChatStore } from '../model/useChatStore';
 
 function buildConversationContext(room: ChatRoom) {
@@ -69,6 +70,9 @@ export function useStreamChat() {
       const now = Date.now();
       if (now - lastSendRef.current < MIN_SEND_INTERVAL_MS) return;
       lastSendRef.current = now;
+
+      const validation = AskQuestionRequestSchema.safeParse({ question: content });
+      if (!validation.success) return;
 
       store.addUserMessage(content);
       const assistantMsgId = store.addAssistantMessage();

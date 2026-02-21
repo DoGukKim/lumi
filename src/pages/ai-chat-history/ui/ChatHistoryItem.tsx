@@ -2,7 +2,8 @@ import { Trash2 } from 'lucide-react-native';
 import React, { useCallback } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import { useHaptic, useSemanticColor } from '@/shared/hooks';
+import { semantics } from '@/shared/config';
+import { haptic, useSemanticColor } from '@/shared/hooks';
 import { AppText } from '@/shared/ui/app-text';
 
 import { formatRelativeDate } from '../lib/formatRelativeDate';
@@ -16,12 +17,11 @@ interface ChatHistoryItemProps {
 
 export function ChatHistoryItem({ title, updatedAt, onPress, onDelete }: ChatHistoryItemProps) {
   const colors = useSemanticColor();
-  const haptic = useHaptic();
 
   const handleDelete = useCallback(() => {
     haptic('light');
     onDelete();
-  }, [haptic, onDelete]);
+  }, [onDelete]);
 
   return (
     <Pressable
@@ -54,7 +54,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingHorizontal: 16,
     paddingVertical: 14,
-    borderRadius: 12,
+    borderRadius: semantics.radius.md,
   },
   pressed: {
     opacity: 0.7,

@@ -168,10 +168,24 @@ export const primitives = {
     12: 12,
     14: 14,
     16: 16,
+    18: 18,
     20: 20,
     24: 24,
     28: 28,
     circle: 9999,
+  },
+  zIndex: {
+    1: 1,
+    2: 2,
+    10: 10,
+    100: 100,
+    999: 999,
+    9999: 9999,
+  },
+  shadow: {
+    xs: '0 1px 1px rgba(0, 0, 0, 0.01)',
+    sm: '0 1px 1px rgba(0, 0, 0, 0.03)',
+    lg: '0 2px 4px rgba(0, 0, 0, 0.15)',
   },
 } as const;
 
@@ -185,3 +199,7 @@ export type LetterSpacingToken = keyof typeof primitives.typography.letterSpacin
 export type SpacingToken = keyof typeof primitives.spacing;
 
 export type RadiusToken = keyof typeof primitives.radius;
+
+export type ZIndexToken = keyof typeof primitives.zIndex;
+
+export type ShadowToken = keyof typeof primitives.shadow;

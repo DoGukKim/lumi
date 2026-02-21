@@ -1,5 +1,5 @@
 import { VerseScreen } from '@/pages/verse';
 
-export default function Index() {
+export default function HomeRoute() {
   return <VerseScreen />;
 }

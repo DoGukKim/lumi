@@ -3,6 +3,7 @@ import React from 'react';
 import { Pressable, StyleSheet } from 'react-native';
 import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
 
+import { semantics } from '@/shared/config';
 import { useSemanticColor } from '@/shared/hooks';
 
 interface ScrollToBottomButtonProps {
@@ -33,18 +34,14 @@ const styles = StyleSheet.create({
     position: 'absolute',
     bottom: 8,
     alignSelf: 'center',
-    zIndex: 10,
+    zIndex: semantics.zIndex.floating,
   },
   button: {
     width: 36,
     height: 36,
-    borderRadius: 18,
+    borderRadius: semantics.radius.round,
     justifyContent: 'center',
     alignItems: 'center',
-    elevation: 4,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.15,
-    shadowRadius: 4,
+    boxShadow: semantics.shadow.elevated,
   },
 });

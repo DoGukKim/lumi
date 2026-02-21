@@ -6,11 +6,10 @@ import Animated from 'react-native-reanimated';
 import { StreakBoard } from '@/features/streak';
 import {
   AndroidBackButton,
-  IS_ANDROID,
   logoV3_300,
   semantics,
   useFloatingAnimation,
-  useScreenPadding,
+  useScreenLayout,
   useSemanticColor,
 } from '@/shared';
 
@@ -19,8 +18,7 @@ import { PROFILE_MENU_GROUPS } from './profileMenuConfig';
 
 export function ProfileScreen() {
   const colors = useSemanticColor();
-  const { paddingTop, insets } = useScreenPadding({ headerOffset: -10, topFallback: 80 });
-  const paddingBottom = IS_ANDROID ? insets.bottom + 20 : insets.bottom;
+  const { paddingTop, paddingBottom } = useScreenLayout({ headerOffset: -10, topFallback: 80 });
   const { floatingStyle } = useFloatingAnimation();
 
   return (

@@ -19,29 +19,33 @@ export const unstable_settings = {
   initialRouteName: 'index',
 };
 
-function getModalScreenOptions(colors: ReturnType<typeof useSemanticColor>) {
+const MODAL_BASE = {
+  presentation: 'modal',
+  animation: Platform.OS === 'android' ? 'slide_from_bottom' : 'default',
+} as const;
+
+function iosModalHeader(closeColor: string) {
+  if (Platform.OS !== 'ios') return { headerShown: false } as const;
+
   return {
-    presentation: 'modal',
-    headerShown: Platform.OS === 'ios',
-    headerTransparent: Platform.OS === 'ios',
+    headerShown: true,
+    headerTransparent: true,
     headerTitle: '',
     headerLeft: () => (
       <HeaderButton
         onPress={() => router.back()}
-        icon={<Ionicons name="close" size={24} color={colors.text.primary} />}
+        icon={<Ionicons name="close" size={24} color={closeColor} />}
       />
     ),
-    animation: Platform.OS === 'android' ? 'slide_from_bottom' : 'default',
   } as const;
 }
 
 function DefaultLayout() {
   const { updateWidgetText } = useWidgetSync();
   const { _hasHydrated } = useThemeStore();
-  useStreakStore(); // Ensures streak store hydrates and records daily visit on app start
+  useStreakStore();
 
   const colors = useSemanticColor();
-  const modalOptions = getModalScreenOptions(colors);
 
   useEffect(() => {
     updateWidgetText('두려워 말라');
@@ -69,31 +73,43 @@ function DefaultLayout() {
         }}
       >
         <Stack.Screen name="index" options={{ headerShown: false }} />
+        <Stack.Screen name="profile" options={{ ...MODAL_BASE, headerShown: false }} />
         <Stack.Screen
-          name="profile"
+          name="verse-detail"
+          options={{ ...MODAL_BASE, ...iosModalHeader(colors.text.primary) }}
+        />
+        <Stack.Screen
+          name="share-verse"
+          options={{ ...MODAL_BASE, ...iosModalHeader(colors.text.primary) }}
+        />
+        <Stack.Screen
+          name="category-selection"
           options={{
-            presentation: 'modal',
-            headerShown: false,
-            animation: Platform.OS === 'android' ? 'slide_from_bottom' : 'default',
+            ...MODAL_BASE,
+            ...iosModalHeader(colors.text.primary),
           }}
         />
-        <Stack.Screen name="verse-detail" options={modalOptions} />
-        <Stack.Screen name="share-verse" options={modalOptions} />
-        <Stack.Screen name="category-selection" options={modalOptions} />
         <Stack.Screen
           name="ai-chat"
           options={{
-            ...modalOptions,
+            ...MODAL_BASE,
+            ...iosModalHeader(colors.text.primary),
             headerRight: () => (
               <HeaderButton
                 onPress={() => router.push('/ai-chat-history')}
-                icon={<Clock size={22} color={colors.text.primary} />}
+                icon={<Clock size={24} color={colors.text.primary} />}
               />
             ),
           }}
         />
-        <Stack.Screen name="ai-chat-history" options={modalOptions} />
-        <Stack.Screen name="paywall" options={modalOptions} />
+        <Stack.Screen
+          name="ai-chat-history"
+          options={{ ...MODAL_BASE, ...iosModalHeader(colors.text.primary) }}
+        />
+        <Stack.Screen
+          name="paywall"
+          options={{ ...MODAL_BASE, ...iosModalHeader(colors.text.primary) }}
+        />
       </Stack>
       <StatusBar style="auto" />
     </>

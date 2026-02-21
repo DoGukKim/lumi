@@ -31,6 +31,7 @@ export const useLikedVersesStore = create<LikedVersesState>()(
     {
       name: 'lume.storage.liked-category-verses',
       storage: createJSONStorage(() => AsyncStorage),
+      partialize: (state) => ({ likedVerses: state.likedVerses }),
     },
   ),
 );

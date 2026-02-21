@@ -2,8 +2,8 @@ import React from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 
-import { components } from '@/shared/config';
-import { useHaptic } from '@/shared/hooks';
+import { components, semantics } from '@/shared/config';
+import { haptic as triggerHaptic } from '@/shared/hooks';
 
 import { Loading } from '../loading/Loading';
 import { ButtonProps } from './types';
@@ -31,7 +31,6 @@ export function Button({
   onPress,
   ...props
 }: ButtonProps) {
-  const triggerHaptic = useHaptic();
   const scale = useSharedValue(1);
   const overlayOpacity = useSharedValue(0);
 
@@ -113,7 +112,7 @@ export function Button({
                 {
                   backgroundColor: '#000000',
                   borderRadius,
-                  zIndex: 2,
+                  zIndex: semantics.zIndex.localOverlay,
                 },
                 overlayStyle,
               ]}

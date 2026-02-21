@@ -6,6 +6,7 @@ import { StyleSheet } from 'react-native';
 import { useChatStore, type VerseContext } from '@/features/ai-chat';
 import { ThemeToggle } from '@/features/theme';
 import { FloatingActionButton } from '@/shared';
+import { semantics } from '@/shared/config';
 
 interface VerseFloatingButtonsProps {
   adjustedBottom: number;
@@ -30,7 +31,7 @@ export function VerseFloatingButtons({ adjustedBottom, verseContext }: VerseFloa
         positionStyle={[styles.profileButton, { bottom: adjustedBottom + 70 }]}
       />
       <FloatingActionButton
-        icon={(color) => <Ionicons name="flame" size={27} color={color} />}
+        icon={(color) => <Ionicons name="flame" size={26} color={color} />}
         onPress={() => {
           useChatStore.getState().createRoom();
           router.push({
@@ -55,16 +56,16 @@ const styles = StyleSheet.create({
   categoryButton: {
     position: 'absolute',
     left: 20,
-    zIndex: 10,
+    zIndex: semantics.zIndex.floating,
   },
   profileButton: {
     position: 'absolute',
     right: 20,
-    zIndex: 10,
+    zIndex: semantics.zIndex.floating,
   },
   flameButton: {
     position: 'absolute',
     right: 20,
-    zIndex: 10,
+    zIndex: semantics.zIndex.floating,
   },
 });

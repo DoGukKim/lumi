@@ -68,7 +68,7 @@ const styles = StyleSheet.create({
     borderRadius: semantics.radius.lg,
     paddingHorizontal: 20,
     paddingVertical: 18,
-    boxShadow: '0 1px 1px rgba(0, 0, 0, 0.01)',
+    boxShadow: semantics.shadow.card,
   },
   topRow: {
     flexDirection: 'row',

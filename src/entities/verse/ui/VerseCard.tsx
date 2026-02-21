@@ -1,52 +1,67 @@
 import { useRouter } from 'expo-router';
-import React, { memo } from 'react';
+import React from 'react';
 import {
   Platform,
   Pressable,
   StyleProp,
   StyleSheet,
-  TextLayoutEvent,
+  useWindowDimensions,
   View,
   ViewStyle,
 } from 'react-native';
 import Animated from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { AppText, Asset, components, useColorScheme, useHaptic, useSemanticColor } from '@/shared';
+import {
+  AppText,
+  Asset,
+  components,
+  haptic,
+  semantics,
+  useColorScheme,
+  useSemanticColor,
+} from '@/shared';
 
 import { CategoryVerse } from '../model/types';
+import { useVerseLikeInteraction } from '../model/useVerseLikeInteraction';
+import { useVerseTruncation } from '../model/useVerseTruncation';
+import { VerseHeartOverlay } from './VerseHeartOverlay';
+
+const LARGE_FONT_THRESHOLD = 1.2;
+const MAX_LINES_LARGE_FONT = 5;
+const MAX_LINES_DEFAULT = 7;
 
 interface VerseCardProps {
   verse: CategoryVerse;
   formattedReference: string;
   animatedStyle: StyleProp<ViewStyle>;
-  isLiked: boolean;
-  onToggleLike: () => void;
-  maxLines?: number;
-  onTextLayout?: (e: TextLayoutEvent) => void;
-  isTruncated?: boolean;
-  onShowMore?: () => void;
 }
 
-export const VerseCard = memo(function VerseCard({
-  verse,
-  formattedReference,
-  animatedStyle,
-  isLiked,
-  onToggleLike,
-  maxLines,
-  onTextLayout,
-  isTruncated,
-  onShowMore,
-}: VerseCardProps) {
+export function VerseCard({ verse, formattedReference, animatedStyle }: VerseCardProps) {
   const router = useRouter();
-  const haptic = useHaptic();
   const colors = useSemanticColor();
   const theme = useColorScheme() ?? 'light';
   const insets = useSafeAreaInsets();
 
+  const { isLiked, showLikeAnimation, toggleLike, handleAnimationFinish } =
+    useVerseLikeInteraction(verse);
+
+  const { fontScale } = useWindowDimensions();
+  const maxLines = fontScale >= LARGE_FONT_THRESHOLD ? MAX_LINES_LARGE_FONT : MAX_LINES_DEFAULT;
+  const { isTruncated, onTextLayout, numberOfLines } = useVerseTruncation(maxLines, verse.id);
+
   const likeColor = isLiked ? components.icon.like.on[theme] : components.icon.like.off[theme];
-  const bottomPadding = Math.max(insets.bottom, 20);
+  const bottomPadding = Math.max(insets.bottom, semantics.safeArea.content.bottomMin);
+
+  function handleShowMore() {
+    router.push({
+      pathname: '/verse-detail',
+      params: {
+        content: verse.content,
+        reference: formattedReference,
+      },
+    });
+  }
 
   return (
     <Animated.View
@@ -59,15 +74,15 @@ export const VerseCard = memo(function VerseCard({
             style={[styles.verseText, { letterSpacing: Platform.OS === 'ios' ? 0.5 : 0 }]}
             lineBreakStrategyIOS="hangul-word"
             allowFontScaling={false}
-            numberOfLines={maxLines}
+            numberOfLines={numberOfLines}
             onTextLayout={onTextLayout}
           >
             {verse.content}
           </AppText>
         </View>
 
-        {isTruncated && onShowMore && (
-          <Pressable onPress={onShowMore}>
+        {isTruncated && (
+          <Pressable onPress={handleShowMore}>
             <AppText typography="body1" style={styles.readMoreButtonText} allowFontScaling={false}>
               더보기
             </AppText>
@@ -108,7 +123,7 @@ export const VerseCard = memo(function VerseCard({
           />
         </Pressable>
         <Pressable
-          onPress={onToggleLike}
+          onPress={toggleLike}
           accessibilityLabel={isLiked ? '좋아요 취소' : '좋아요'}
           accessibilityHint={
             isLiked ? '보관함에서 말씀을 제거합니다.' : '보관함에 말씀을 저장합니다.'
@@ -123,9 +138,11 @@ export const VerseCard = memo(function VerseCard({
           />
         </Pressable>
       </View>
+
+      <VerseHeartOverlay isVisible={showLikeAnimation} onFinish={handleAnimationFinish} />
     </Animated.View>
   );
-});
+}
 
 const styles = StyleSheet.create({
   card: {
