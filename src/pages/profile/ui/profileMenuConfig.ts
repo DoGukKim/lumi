@@ -44,7 +44,8 @@ export const PROFILE_MENU_GROUPS: ProfileMenuGroup[] = [
         route: '/profile/settings/notification',
         icon: 'notification',
       },
-      { id: 'widget', label: '위젯', route: '/profile/settings/widget', icon: 'widget' },
+      // TODO: MVP에선 미지원 기능
+      // { id: 'widget', label: '위젯', route: '/profile/settings/widget', icon: 'widget' },
       {
         id: 'saved-verses',
         label: '마음에 새긴 말씀',

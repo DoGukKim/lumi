@@ -28,7 +28,7 @@ const styles = StyleSheet.create({
     maxWidth: '80%',
     paddingHorizontal: 16,
     paddingVertical: 10,
-    borderRadius: primitives.radius[18],
+    borderRadius: primitives.radius[16],
     borderBottomRightRadius: semantics.radius.xs,
     marginVertical: 4,
     marginHorizontal: 16,

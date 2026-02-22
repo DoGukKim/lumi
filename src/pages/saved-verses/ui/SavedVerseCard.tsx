@@ -1,5 +1,5 @@
 import { useRouter } from 'expo-router';
-import { Trash2 } from 'lucide-react-native';
+import { Trash } from 'lucide-react-native';
 import React, { useCallback } from 'react';
 import { Alert, Pressable, StyleSheet, View } from 'react-native';
 
@@ -30,7 +30,7 @@ export function SavedVerseCard({ verse }: SavedVerseCardProps) {
   }, [router, verse.content, reference]);
 
   const handleDelete = useCallback(() => {
-    Alert.alert('말씀을 삭제하시겠습니까?', '보관함에서 말씀이 삭제됩니다.', [
+    Alert.alert('말씀을 삭제하시겠어요?', '보관함에서 말씀이 삭제돼요.', [
       { text: '취소', style: 'cancel' },
       { text: '삭제', style: 'destructive', onPress: () => toggleLike(verse) },
     ]);
@@ -52,7 +52,7 @@ export function SavedVerseCard({ verse }: SavedVerseCardProps) {
           {reference}
         </AppText>
         <Pressable onPress={handleDelete} hitSlop={8}>
-          <Trash2 size={20} color={BLAZE_500} />
+          <Trash size={20} color={BLAZE_500} />
         </Pressable>
       </View>
 

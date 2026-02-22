@@ -1,9 +1,10 @@
+import { Ionicons } from '@expo/vector-icons';
 import type { LucideIcon } from 'lucide-react-native';
 import React from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 
-import { AppText, Asset, frameShape, semantics, useSemanticColor } from '@/shared';
+import { AppText, semantics, useSemanticColor } from '@/shared';
 
 const PRESS_SCALE = 0.96;
 const ICON_SIZE = 24;
@@ -69,13 +70,9 @@ export function CategoryCard({
         </View>
 
         {isSelected && (
-          <Asset.Icon
-            name="checkmark"
-            frameShape={frameShape.CircleXSmall}
-            backgroundColor={colors.primary.main}
-            color={colors.primary.onPrimary}
-            style={styles.selectedBadge}
-          />
+          <View style={[styles.selectedBadge, { backgroundColor: colors.primary.main }]}>
+            <Ionicons name="checkmark" size={12} color={colors.primary.onPrimary} />
+          </View>
         )}
 
         {description && (
@@ -125,8 +122,13 @@ const styles = StyleSheet.create({
   },
   selectedBadge: {
     position: 'absolute',
-    top: 14,
+    top: 13,
     right: 14,
+    width: 18,
+    height: 18,
+    borderRadius: semantics.radius.round,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   iconContainer: {
     position: 'absolute',
