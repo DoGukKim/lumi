@@ -6,7 +6,7 @@ import { type CategoryVerse, useLikedVerses } from '@/entities/verse';
 import {
   AndroidBackButton,
   AppText,
-  IS_IOS,
+  IS_ANDROID,
   semantics,
   useScreenLayout,
   useSemanticColor,
@@ -16,7 +16,9 @@ import { SavedVerseCard } from './SavedVerseCard';
 
 export function SavedVersesScreen() {
   const colors = useSemanticColor();
-  const { paddingTop, paddingBottom } = useScreenLayout();
+  const { paddingTop, paddingBottom } = useScreenLayout({
+    headerOffset: IS_ANDROID ? semantics.safeArea.header.expanded : 0,
+  });
 
   const likedVerses = useLikedVerses();
 
@@ -44,7 +46,7 @@ export function SavedVersesScreen() {
         renderItem={renderItem}
         ListHeaderComponent={
           <View style={[styles.header, { paddingTop }]}>
-            <AppText typography={IS_IOS ? 'h1' : 'h2'} style={styles.headerText}>
+            <AppText typography="h1" style={styles.headerText}>
               마음에 새긴 말씀
             </AppText>
             <AppText typography="label" colorToken="muted" style={styles.subtitle}>
@@ -53,7 +55,7 @@ export function SavedVersesScreen() {
           </View>
         }
         ListEmptyComponent={renderEmpty}
-        contentContainerStyle={[styles.contentContainer, { paddingBottom }]}
+        contentContainerStyle={{ paddingBottom }}
         showsVerticalScrollIndicator={false}
         ItemSeparatorComponent={() => <View style={styles.separator} />}
       />
@@ -64,8 +66,6 @@ export function SavedVersesScreen() {
 const styles = StyleSheet.create({
   screen: {
     flex: 1,
-  },
-  contentContainer: {
     paddingHorizontal: 20,
   },
   header: {
@@ -76,9 +76,10 @@ const styles = StyleSheet.create({
   },
   subtitle: {
     textAlign: 'center',
+    marginTop: semantics.spacing['2xs'],
   },
   separator: {
-    height: semantics.spacing.md,
+    height: semantics.spacing.sm,
   },
   emptyContainer: {
     justifyContent: 'center',

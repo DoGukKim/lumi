@@ -2,7 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { ActionSheetIOS, Platform } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { haptic, semantics, useColorScheme } from '@/shared';
+import { semantics, useColorScheme } from '@/shared';
 import { FloatingActionButton } from '@/shared/ui';
 
 import { useThemeStore } from '../model/use-theme-store';
@@ -14,8 +14,6 @@ export function ThemeToggle() {
   const isDark = scheme === 'dark';
 
   const handleToggleTheme = () => {
-    haptic('light');
-
     if (Platform.OS === 'ios') {
       ActionSheetIOS.showActionSheetWithOptions(
         {
@@ -46,7 +44,7 @@ export function ThemeToggle() {
       positionStyle={{
         position: 'absolute',
         right: 20,
-        top: insets.top + semantics.safeArea.header.floatingOffset,
+        top: insets.top + semantics.safeArea.header.floating,
         zIndex: semantics.zIndex.elevated,
       }}
       onPress={handleToggleTheme}

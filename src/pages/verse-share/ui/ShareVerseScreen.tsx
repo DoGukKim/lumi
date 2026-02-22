@@ -4,7 +4,13 @@ import { ScrollView, StyleSheet, View } from 'react-native';
 
 import { VerseNotFoundView } from '@/entities/verse';
 import { useShareActions, useShareImageCapture } from '@/features/verse-share';
-import { AndroidBackButton, useScreenLayout, useSemanticColor } from '@/shared';
+import {
+  AndroidBackButton,
+  IS_ANDROID,
+  semantics,
+  useScreenLayout,
+  useSemanticColor,
+} from '@/shared';
 
 import { ShareableCard } from './ShareableCard';
 import { ShareActions } from './ShareActions';
@@ -18,7 +24,9 @@ export function ShareVerseScreen() {
   const { content, reference } = useLocalSearchParams<ShareVerseSearchParams>();
   const router = useRouter();
   const colors = useSemanticColor();
-  const { paddingTop, paddingBottom } = useScreenLayout();
+  const { paddingTop, paddingBottom } = useScreenLayout({
+    headerOffset: IS_ANDROID ? semantics.safeArea.header.expanded : 0,
+  });
 
   const { viewRef, captureImage } = useShareImageCapture();
   const { saveToGallery, copyToClipboard, openNativeShare } = useShareActions({

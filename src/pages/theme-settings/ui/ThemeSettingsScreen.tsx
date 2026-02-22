@@ -1,5 +1,5 @@
 import React from 'react';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { type ThemeMode, useThemeStore } from '@/features/theme';
 import {
@@ -7,7 +7,6 @@ import {
   AppText,
   haptic,
   IS_ANDROID,
-  IS_IOS,
   semantics,
   useScreenLayout,
   useSemanticColor,
@@ -33,7 +32,9 @@ const ANDROID_OPTIONS: ThemeOption[] = [
 
 export function ThemeSettingsScreen() {
   const colors = useSemanticColor();
-  const { paddingTop, paddingBottom } = useScreenLayout();
+  const { paddingTop, paddingBottom } = useScreenLayout({
+    headerOffset: IS_ANDROID ? semantics.safeArea.header.expanded : 0,
+  });
 
   const { userTheme, setTheme } = useThemeStore();
 
@@ -45,31 +46,26 @@ export function ThemeSettingsScreen() {
   };
 
   return (
-    <View style={[styles.screen, { backgroundColor: colors.bg.base }]}>
+    <View style={[styles.screen, { backgroundColor: colors.bg.base, paddingTop, paddingBottom }]}>
       <AndroidBackButton />
 
-      <ScrollView
-        contentContainerStyle={[styles.contentContainer, { paddingTop, paddingBottom }]}
-        showsVerticalScrollIndicator={false}
-      >
-        <View style={styles.header}>
-          <AppText typography={IS_IOS ? 'h1' : 'h2'}>화면 테마</AppText>
-          <AppText typography="label" colorToken="muted" style={[styles.subtitle]}>
-            루미가 보이는 방식을 선택해요
-          </AppText>
-        </View>
+      <View style={styles.header}>
+        <AppText typography="h1">화면 테마</AppText>
+        <AppText typography="label" colorToken="muted" style={styles.subtitle}>
+          루미가 보이는 방식을 선택해요
+        </AppText>
+      </View>
 
-        <View style={styles.optionList}>
-          {options.map((option) => (
-            <ThemeOptionCard
-              key={option.mode}
-              label={option.label}
-              isSelected={userTheme === option.mode}
-              onPress={() => handleSelect(option.mode)}
-            />
-          ))}
-        </View>
-      </ScrollView>
+      <View style={styles.optionList}>
+        {options.map((option) => (
+          <ThemeOptionCard
+            key={option.mode}
+            label={option.label}
+            isSelected={userTheme === option.mode}
+            onPress={() => handleSelect(option.mode)}
+          />
+        ))}
+      </View>
     </View>
   );
 }
@@ -77,18 +73,16 @@ export function ThemeSettingsScreen() {
 const styles = StyleSheet.create({
   screen: {
     flex: 1,
-  },
-  contentContainer: {
     paddingHorizontal: 20,
   },
   header: {
     alignItems: 'center',
-    marginBottom: semantics.spacing.xl,
+    marginBottom: semantics.spacing['xl'],
   },
   subtitle: {
-    textAlign: 'center',
+    marginTop: semantics.spacing['2xs'],
   },
   optionList: {
-    gap: 14,
+    gap: semantics.spacing.sm,
   },
 });
