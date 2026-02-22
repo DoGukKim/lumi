@@ -43,6 +43,7 @@ export {
 // Lib
 export {
   AppError,
+  applyWordBreak,
   env,
   ExpoSecureStoreAdapter,
   formatNumber,
