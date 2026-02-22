@@ -13,6 +13,7 @@ import Animated from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import {
+  applyWordBreak,
   AppText,
   Asset,
   components,
@@ -77,22 +78,26 @@ export function VerseCard({ verse, formattedReference, animatedStyle }: VerseCar
             numberOfLines={numberOfLines}
             onTextLayout={onTextLayout}
           >
-            {verse.content}
+            {applyWordBreak(verse.content)}
           </AppText>
         </View>
 
         {isTruncated && (
           <Pressable onPress={handleShowMore}>
-            <AppText typography="body1" style={styles.readMoreButtonText} allowFontScaling={false}>
+            <AppText
+              typography="bodyBold"
+              style={styles.readMoreButtonText}
+              allowFontScaling={false}
+            >
               더보기
             </AppText>
           </Pressable>
         )}
 
         <AppText
-          typography={Platform.OS === 'ios' ? 'h3' : 'h4'}
+          typography="h4"
           allowFontScaling={false}
-          style={styles.referenceText}
+          style={[styles.referenceText, { color: colors.text.secondary }]}
         >
           - {formattedReference} -
         </AppText>

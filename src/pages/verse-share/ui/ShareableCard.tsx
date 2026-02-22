@@ -2,7 +2,7 @@ import { Image } from 'expo-image';
 import React, { type RefObject } from 'react';
 import { Platform, StyleSheet, View } from 'react-native';
 
-import { AppText, semantics, useSemanticColor } from '@/shared';
+import { applyWordBreak, AppText, semantics, useSemanticColor } from '@/shared';
 
 interface ShareableCardProps {
   viewRef: RefObject<View | null>;
@@ -28,7 +28,7 @@ export function ShareableCard({ viewRef, verse }: ShareableCardProps) {
           lineBreakStrategyIOS="hangul-word"
           allowFontScaling={false}
         >
-          {verse.content}
+          {applyWordBreak(verse.content)}
         </AppText>
         <AppText
           typography={Platform.OS === 'ios' ? 'bodyBold' : 'h4'}
