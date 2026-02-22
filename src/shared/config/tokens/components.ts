@@ -101,7 +101,7 @@ export const components = {
       color: 'rgba(0, 0, 0, 0.2)', // Dim color 20%
     },
     container: {
-      borderRadius: primitives.radius[28],
+      borderRadius: primitives.radius[32],
       backgroundColor: {
         light: semantics.color.light.bg.base,
         dark: semantics.color.dark.bg.surface,
