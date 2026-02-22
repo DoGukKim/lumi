@@ -17,7 +17,7 @@ export function useScreenLayout({
   const headerHeight = useHeaderHeight();
   const insets = useSafeAreaInsets();
 
-  const paddingTop = headerHeight > 0 ? headerHeight + (headerOffset ?? 0) : insets.top;
+  const paddingTop = (headerHeight > 0 ? headerHeight : insets.top) + (headerOffset ?? 0);
 
   const paddingBottom =
     Math.max(insets.bottom, semantics.safeArea.content.bottomMin) + bottomOffset;
