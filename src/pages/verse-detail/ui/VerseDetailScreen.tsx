@@ -5,6 +5,8 @@ import { ScrollView, StyleSheet, View } from 'react-native';
 
 import { VerseNotFoundView } from '@/entities/verse';
 import {
+  AndroidHeaderButton,
+  AndroidModalHeader,
   applyWordBreak,
   AppText,
   IS_IOS,
@@ -12,7 +14,6 @@ import {
   useScreenLayout,
   useSemanticColor,
 } from '@/shared';
-import { AndroidHeaderButton, AndroidModalHeader } from '@/shared/ui';
 
 export function VerseDetailScreen() {
   const { content, reference } = useLocalSearchParams<{

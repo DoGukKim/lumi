@@ -1,6 +1,6 @@
 import { fetch as expoFetch } from 'expo/fetch';
 
-import { env, getDeviceFingerprint, Logger, supabase } from '@/shared';
+import { env, getDeviceFingerprint, getDeviceLocale, Logger, supabase } from '@/shared';
 
 import { QuotaExhaustedError } from '../model/types';
 
@@ -87,7 +87,14 @@ export async function streamQuestion({
       // Fingerprint is optional; proceed without it
     }
 
-    const body = JSON.stringify({ question, conversationHistory, summary, deviceFingerprint });
+    const locale = getDeviceLocale();
+    const body = JSON.stringify({
+      question,
+      conversationHistory,
+      summary,
+      deviceFingerprint,
+      locale,
+    });
 
     const response = await fetchWithAuthRetry(url, body, signal);
 
@@ -147,7 +154,11 @@ export async function streamQuestion({
             return;
           }
 
-          onChunk(data);
+          try {
+            onChunk(JSON.parse(data));
+          } catch {
+            onChunk(data);
+          }
         }
       }
 
@@ -164,7 +175,11 @@ export async function streamQuestion({
         const data = trimmed.slice(6);
         if (data === '[DONE]') break;
 
-        onChunk(data);
+        try {
+          onChunk(JSON.parse(data));
+        } catch {
+          onChunk(data);
+        }
       }
 
       onDone(quotaHeaders);

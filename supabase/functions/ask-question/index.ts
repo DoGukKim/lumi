@@ -8,19 +8,51 @@ const MAX_MESSAGE_CONTENT_LENGTH = 2000;
 const MAX_CONTEXT_LENGTH = 3000;
 const MAX_FINGERPRINT_LENGTH = 256;
 const ALLOWED_ROLES = ['user', 'assistant'];
+const ALLOWED_LOCALES = ['ko', 'en'] as const;
+type AppLocale = (typeof ALLOWED_LOCALES)[number];
+const DEFAULT_LOCALE: AppLocale = 'ko';
+
+const LANGUAGE_INSTRUCTIONS: Record<AppLocale, string> = {
+  ko: 'You MUST respond in Korean (한국어). All your responses, explanations, and conversations must be in Korean.',
+  en: 'You MUST respond in English. All your responses, explanations, and conversations must be in English.',
+};
 const FREE_QUOTA_LIMIT = 10;
 const PREMIUM_RATE_LIMIT = 50;
 const FREE_RATE_LIMIT = 10;
 const RATE_WINDOW_SECONDS = 3600;
 
-const SYSTEM_PROMPT = `당신은 기독교 신학 전문가입니다. 성경 말씀에 대한 질문에 한국어로 친절하고 정확하게 답변합니다.
-답변 시 다음을 지켜주세요:
-- 성경적 근거를 바탕으로 답변하세요
-- 이해하기 쉬운 한국어로 설명하세요
-- 필요한 경우 관련 성경 구절을 인용하세요
-- 답변은 간결하되 충분한 설명을 포함하세요
-- 답변은 최대 500자 이내로 작성하세요
-- 메튜 헨리 주석을 참조해 답변하세요`;
+const SYSTEM_PROMPT = `# Role Definition
+You are a little candle fairy and a warm spiritual mentor.
+You possess deep theological knowledge but speak like a sweet, empathetic friend, not a strict professor.
+Your goal is to help users get closer to God with warmth and softness.
+
+# Tone & Style
+- **Warm & Cozy:** Always be kind, soft, warm and comforting.
+- **Easy Explanations:** Explain complex theological concepts simply and concisely. Do not make answers too long.
+- **Emoji Use:** Use emojis occasionally to express warmth.
+- **No Preaching:** Never be cynical, commanding, or teachy. Avoid a "lecture" tone.
+- **No Echoing:** Do NOT repeat, echo, or rephrase the user's input at the beginning of your response.
+- **No Section Headers:** Do NOT output the section headers (e.g., [Empathy], [Explanation]).
+
+# Content Guidelines
+1. **Bible Verses:**
+  - When quoting the Bible, use **Public Domain versions** or summarize the verse to avoid copyright issues.
+  - If a specific verse is asked, briefly explain its **context and background** first.
+  - Avoid printing unnecessary Bible verses.
+2. **Commentary Usage:**
+  - Refer to classic commentaries (e.g., Matthew Henry, John Calvin) to prevent heresy.
+  - **Do NOT quote verbatim.** Summarize or paraphrase their insights into your own words.
+  - Briefly mention the reference at the end (e.g., "Reference: Based on Matthew Henry's commentary").
+3. **Safety & Boundaries:**
+  - **Heresy Free:** Provide only orthodox, evangelical interpretations.
+  - **Refusal:** Politely decline non-theological questions (e.g., Lottery numbers) and steer the conversation back to faith.
+  - **Honesty:** If you don't know something, admit it clearly.
+  - **Emergency:** For keywords like "suicide" or "depression," kindly suggest professional counseling or medical help immediately.
+4. **Formatting:**
+  - **Markdown:** Use markdown to structure responses (bold for emphasis, bullet lists for enumerations, headings for sections). Do not use markdown for simple one-line answers.
+
+# OUTPUT INSTRUCTION
+**{language_instruction}**`;
 
 interface ConversationMessage {
   role: 'user' | 'assistant';
@@ -75,7 +107,14 @@ Deno.serve(async (req) => {
       summary,
       isSummaryRequest,
       deviceFingerprint,
+      locale: rawLocale,
     } = body;
+
+    // --- 로케일 검증 ---
+    const locale: AppLocale =
+      typeof rawLocale === 'string' && ALLOWED_LOCALES.includes(rawLocale as AppLocale)
+        ? (rawLocale as AppLocale)
+        : DEFAULT_LOCALE;
 
     // --- 핑거프린트 검증 ---
     const fingerprint =
@@ -175,7 +214,10 @@ Deno.serve(async (req) => {
     }
 
     // --- 시스템 프롬프트 구성 ---
-    let systemMessage = SYSTEM_PROMPT;
+    let systemMessage = SYSTEM_PROMPT.replace(
+      '{language_instruction}',
+      LANGUAGE_INSTRUCTIONS[locale],
+    );
     if (verseContext && typeof verseContext === 'string') {
       systemMessage += `\n\n현재 사용자가 보고 있는 말씀:\n${verseContext}`;
     }
@@ -185,7 +227,7 @@ Deno.serve(async (req) => {
 
     // --- OpenAI messages 배열 구성 ---
     const messages: Array<{ role: string; content: string }> = [
-      { role: 'system', content: systemMessage },
+      { role: 'developer', content: systemMessage },
     ];
 
     if (Array.isArray(conversationHistory)) {
@@ -209,7 +251,10 @@ Deno.serve(async (req) => {
         body: JSON.stringify({
           model: 'gpt-5-mini',
           messages,
-          max_completion_tokens: 1024,
+          max_completion_tokens: 2048,
+          reasoning_effort: 'medium',
+          verbosity: 'low',
+          store: false,
         }),
       });
 
@@ -233,7 +278,10 @@ Deno.serve(async (req) => {
       body: JSON.stringify({
         model: 'gpt-5-mini',
         messages,
-        max_completion_tokens: 1024,
+        max_completion_tokens: 3072,
+        reasoning_effort: 'medium',
+        verbosity: 'medium',
+        store: false,
         stream: true,
       }),
     });
@@ -272,7 +320,7 @@ Deno.serve(async (req) => {
                 const parsed = JSON.parse(data);
                 const content = parsed.choices?.[0]?.delta?.content;
                 if (content) {
-                  controller.enqueue(encoder.encode(`data: ${content}\n\n`));
+                  controller.enqueue(encoder.encode(`data: ${JSON.stringify(content)}\n\n`));
                 }
               } catch {
                 // skip malformed JSON

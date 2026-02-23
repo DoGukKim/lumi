@@ -1,19 +1,23 @@
-import { useCallback, useState } from 'react';
+import { useCallback } from 'react';
 
 import { haptic } from '@/shared';
 
 import { CategoryVerse } from './types';
 import { useIsVerseLiked, useLikedVersesStore } from './useLikedVersesStore';
 
-interface UseVerseLikeInteractionReturn {
-  isLiked: boolean;
-  showLikeAnimation: boolean;
-  toggleLike: () => void;
-  handleAnimationFinish: () => void;
+interface UseVerseLikeInteractionOptions {
+  onLikeAnimation?: () => void;
 }
 
-export function useVerseLikeInteraction(verse: CategoryVerse): UseVerseLikeInteractionReturn {
-  const [showLikeAnimation, setShowLikeAnimation] = useState(false);
+interface UseVerseLikeInteractionReturn {
+  isLiked: boolean;
+  toggleLike: () => void;
+}
+
+export function useVerseLikeInteraction(
+  verse: CategoryVerse,
+  options?: UseVerseLikeInteractionOptions,
+): UseVerseLikeInteractionReturn {
   const isLiked = useIsVerseLiked(verse.id);
   const toggleLikeStore = useLikedVersesStore((state) => state.toggleLike);
 
@@ -21,20 +25,14 @@ export function useVerseLikeInteraction(verse: CategoryVerse): UseVerseLikeInter
     haptic('light');
 
     if (!isLiked) {
-      setShowLikeAnimation(true);
+      options?.onLikeAnimation?.();
     }
 
     toggleLikeStore(verse);
-  }, [isLiked, toggleLikeStore, verse]);
-
-  const handleAnimationFinish = useCallback(() => {
-    setShowLikeAnimation(false);
-  }, []);
+  }, [isLiked, toggleLikeStore, verse, options]);
 
   return {
     isLiked,
-    showLikeAnimation,
     toggleLike,
-    handleAnimationFinish,
   };
 }

@@ -1,8 +1,8 @@
-import { Href, router } from 'expo-router';
+import { type Href } from 'expo-router';
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { semantics, useSemanticColor } from '@/shared';
+import { semantics, useAppNavigation, useSemanticColor } from '@/shared';
 
 import { MenuItem } from './MenuItem';
 import type { ProfileMenuGroup } from './profileMenuConfig';
@@ -13,6 +13,7 @@ interface MenuGroupProps {
 
 export function MenuGroup({ group }: MenuGroupProps) {
   const colors = useSemanticColor();
+  const router = useAppNavigation();
 
   return (
     <View style={styles.wrapper}>

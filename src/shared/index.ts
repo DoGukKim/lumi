@@ -28,8 +28,10 @@ export {
 // Hooks
 export {
   haptic,
+  type HapticType,
   IS_ANDROID,
   IS_IOS,
+  useAppNavigation,
   useColorScheme,
   useComponentTokens,
   useFloatingAnimation,
@@ -43,17 +45,22 @@ export {
 // Lib
 export {
   AppError,
+  type AppLocale,
   applyWordBreak,
   env,
   ExpoSecureStoreAdapter,
   formatNumber,
   getDeviceFingerprint,
+  getDeviceLocale,
   parseResponse,
 } from './lib';
 
 // UI
 export {
+  ANDROID_HEADER_HEIGHT,
   AndroidBackButton,
+  AndroidHeaderButton,
+  AndroidModalHeader,
   AppText,
   type AppTextProps,
   Asset,

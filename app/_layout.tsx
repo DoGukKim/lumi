@@ -3,11 +3,12 @@ import 'react-native-reanimated';
 import { router, Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
-import { Clock, X } from 'lucide-react-native';
+import { Clock, SquarePen, X } from 'lucide-react-native';
 import { useEffect } from 'react';
-import { Platform } from 'react-native';
+import { Platform, View } from 'react-native';
 
 import { AppProviders } from '@/app-layer';
+import { useChatStore } from '@/features/ai-chat';
 import { useStreakStore } from '@/features/streak';
 import { useThemeStore } from '@/features/theme';
 import { HeaderButton, Logger, useSemanticColor, useWidgetSync } from '@/shared';
@@ -39,6 +40,7 @@ function iosModalHeader(closeColor: string) {
 function DefaultLayout() {
   const { updateWidgetText } = useWidgetSync();
   const { _hasHydrated } = useThemeStore();
+  const createRoom = useChatStore((s) => s.createRoom);
   useStreakStore();
 
   const colors = useSemanticColor();
@@ -91,16 +93,26 @@ function DefaultLayout() {
             ...MODAL_BASE,
             ...iosModalHeader(colors.text.primary),
             headerRight: () => (
-              <HeaderButton
-                onPress={() => router.push('/ai-chat-history')}
-                icon={<Clock size={24} color={colors.text.primary} />}
-              />
+              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+                <HeaderButton
+                  onPress={() => createRoom()}
+                  icon={<SquarePen size={24} color={colors.text.primary} />}
+                />
+                <HeaderButton
+                  onPress={() => router.push('/ai-chat-history')}
+                  icon={<Clock size={24} color={colors.text.primary} />}
+                />
+              </View>
             ),
           }}
         />
         <Stack.Screen
           name="ai-chat-history"
-          options={{ ...MODAL_BASE, ...iosModalHeader(colors.text.primary) }}
+          options={{
+            presentation: 'pageSheet',
+            animation: 'default',
+            ...iosModalHeader(colors.text.primary),
+          }}
         />
         <Stack.Screen
           name="paywall"

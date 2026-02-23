@@ -2,8 +2,7 @@ import React from 'react';
 import { StyleSheet } from 'react-native';
 import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
 
-import { useSemanticColor } from '@/shared/hooks';
-import { AppText } from '@/shared/ui';
+import { AppText, useSemanticColor } from '@/shared';
 
 export function CharLimitWarning() {
   const colors = useSemanticColor();

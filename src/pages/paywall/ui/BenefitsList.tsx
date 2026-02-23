@@ -3,8 +3,7 @@ import React from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { PAYWALL_COPY } from '@/features/subscription';
-import { semantics, useSemanticColor } from '@/shared';
-import { AppText } from '@/shared/ui';
+import { AppText, semantics, useSemanticColor } from '@/shared';
 
 export function BenefitsList() {
   const colors = useSemanticColor();

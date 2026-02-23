@@ -2,15 +2,13 @@ import React from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { type Message } from '@/features/ai-chat';
-import { primitives, semantics } from '@/shared/config';
-import { useSemanticColor } from '@/shared/hooks';
-import { AppText } from '@/shared/ui';
+import { AppText, primitives, semantics, useSemanticColor } from '@/shared';
 
-interface UserBubbleProps {
+interface UserMessageProps {
   message: Message;
 }
 
-export function UserBubble({ message }: UserBubbleProps) {
+export function UserMessage({ message }: UserMessageProps) {
   const colors = useSemanticColor();
 
   return (
@@ -30,8 +28,6 @@ const styles = StyleSheet.create({
     paddingVertical: 10,
     borderRadius: primitives.radius[16],
     borderBottomRightRadius: semantics.radius.xs,
-    marginVertical: 4,
-    marginHorizontal: 16,
   },
   text: {
     color: '#FFFFFF',

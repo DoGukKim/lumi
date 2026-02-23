@@ -1,1 +1,8 @@
-export { type AuthState, useAuthStore, type User, UserSchema } from './model';
+export {
+  type AuthState,
+  useAuthStore,
+  type User,
+  type UserQuotaState,
+  UserSchema,
+  useUserQuotaStore,
+} from './model';

@@ -1,12 +1,10 @@
 import { FontAwesome5, Ionicons } from '@expo/vector-icons';
-import { useRouter } from 'expo-router';
 import React from 'react';
 import { StyleSheet } from 'react-native';
 
 import { useChatStore, type VerseContext } from '@/features/ai-chat';
 import { ThemeToggle } from '@/features/theme';
-import { FloatingActionButton } from '@/shared';
-import { semantics } from '@/shared/config';
+import { FloatingActionButton, semantics, useAppNavigation } from '@/shared';
 
 interface VerseFloatingButtonsProps {
   adjustedBottom: number;
@@ -14,7 +12,7 @@ interface VerseFloatingButtonsProps {
 }
 
 export function VerseFloatingButtons({ adjustedBottom, verseContext }: VerseFloatingButtonsProps) {
-  const router = useRouter();
+  const router = useAppNavigation();
 
   return (
     <>

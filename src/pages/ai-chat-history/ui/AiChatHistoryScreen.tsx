@@ -1,4 +1,3 @@
-import { router } from 'expo-router';
 import { MessageSquare } from 'lucide-react-native';
 import React, { useCallback, useMemo } from 'react';
 import { FlatList, StyleSheet, View } from 'react-native';
@@ -7,6 +6,7 @@ import { type ChatRoom, useChatStore } from '@/features/ai-chat';
 import {
   AndroidBackButton,
   AppText,
+  IS_ANDROID,
   IS_IOS,
   semantics,
   useScreenLayout,
@@ -17,42 +17,19 @@ import { ChatHistoryItem } from './ChatHistoryItem';
 
 export function AiChatHistoryScreen() {
   const colors = useSemanticColor();
-  const { paddingTop, paddingBottom } = useScreenLayout();
-
+  const { paddingTop, paddingBottom } = useScreenLayout({
+    headerOffset: IS_ANDROID ? semantics.safeArea.header.expanded : 0,
+  });
   const rooms = useChatStore((s) => s.rooms);
-  const setActiveRoom = useChatStore((s) => s.setActiveRoom);
-  const deleteRoom = useChatStore((s) => s.deleteRoom);
 
   const sortedRooms = useMemo(
     () => [...rooms].filter((r) => r.messages.length > 0).sort((a, b) => b.updatedAt - a.updatedAt),
     [rooms],
   );
 
-  const handlePress = useCallback(
-    (id: string) => {
-      setActiveRoom(id);
-      router.back();
-    },
-    [setActiveRoom],
-  );
-
-  const handleDelete = useCallback(
-    (id: string) => {
-      deleteRoom(id);
-    },
-    [deleteRoom],
-  );
-
   const renderItem = useCallback(
-    ({ item }: { item: ChatRoom }) => (
-      <ChatHistoryItem
-        title={item.title}
-        updatedAt={item.updatedAt}
-        onPress={() => handlePress(item.id)}
-        onDelete={() => handleDelete(item.id)}
-      />
-    ),
-    [handlePress, handleDelete],
+    ({ item }: { item: ChatRoom }) => <ChatHistoryItem room={item} />,
+    [],
   );
 
   const renderEmpty = () => (
@@ -66,7 +43,7 @@ export function AiChatHistoryScreen() {
 
   return (
     <View style={[styles.screen, { backgroundColor: colors.bg.base }]}>
-      <AndroidBackButton variant="close" />
+      <AndroidBackButton variant="back" />
 
       <FlatList
         data={sortedRooms}

@@ -6,6 +6,7 @@ import {
 } from '@react-navigation/native';
 import React from 'react';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
+import { KeyboardProvider } from 'react-native-keyboard-controller';
 
 import { ErrorBoundary, Loading, ToastProvider, useColorScheme } from '@/shared';
 
@@ -30,11 +31,13 @@ function NavigationThemeWrapper({ children }: { children: React.ReactNode }) {
 
   return (
     <GestureHandlerRootView style={{ flex: 1 }}>
-      <BottomSheetModalProvider>
-        <NavigationThemeProvider value={theme === 'dark' ? DarkTheme : DefaultTheme}>
-          <ToastProvider>{children}</ToastProvider>
-        </NavigationThemeProvider>
-      </BottomSheetModalProvider>
+      <KeyboardProvider>
+        <BottomSheetModalProvider>
+          <NavigationThemeProvider value={theme === 'dark' ? DarkTheme : DefaultTheme}>
+            <ToastProvider>{children}</ToastProvider>
+          </NavigationThemeProvider>
+        </BottomSheetModalProvider>
+      </KeyboardProvider>
     </GestureHandlerRootView>
   );
 }

@@ -2,8 +2,7 @@ import React, { memo, useCallback, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import heartAnimation from '@/assets/images/heart.json';
-import { Asset } from '@/shared';
-import { semantics } from '@/shared/config';
+import { Asset, semantics } from '@/shared';
 
 interface VerseHeartOverlayProps {
   isVisible: boolean;

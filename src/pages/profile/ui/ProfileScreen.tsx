@@ -7,13 +7,14 @@ import Animated from 'react-native-reanimated';
 
 import { StreakBoard } from '@/features/streak';
 import {
+  AndroidHeaderButton,
+  AndroidModalHeader,
   logoV3_300,
   semantics,
   useFloatingAnimation,
   useScreenLayout,
   useSemanticColor,
 } from '@/shared';
-import { AndroidHeaderButton, AndroidModalHeader } from '@/shared/ui';
 
 import { MenuGroup } from './MenuGroup';
 import { PROFILE_MENU_GROUPS } from './profileMenuConfig';

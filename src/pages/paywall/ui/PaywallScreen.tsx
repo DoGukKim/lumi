@@ -3,8 +3,13 @@ import { X } from 'lucide-react-native';
 import React from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 
-import { semantics, useScreenLayout, useSemanticColor } from '@/shared';
-import { AndroidHeaderButton, AndroidModalHeader } from '@/shared/ui';
+import {
+  AndroidHeaderButton,
+  AndroidModalHeader,
+  semantics,
+  useScreenLayout,
+  useSemanticColor,
+} from '@/shared';
 
 import { BenefitsList } from './BenefitsList';
 import { PaywallFooter } from './PaywallFooter';

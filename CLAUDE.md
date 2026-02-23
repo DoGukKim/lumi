@@ -122,6 +122,7 @@ src/
 - **Function Declarations**: 컴포넌트와 최상위 함수는 반드시 function declaration 사용 (arrow function 금지)
 - **No `any`**: TypeScript `any` 타입 사용 금지. `unknown` + type narrowing 사용
 - **Named Exports Only**: `export *` 금지, 항상 named export 사용
+- **Code Modification Rule (MANDATORY)**: 코드 수정 전 반드시 계획 수립 및 사용자 승인을 받아야 함. 어떠한 경우에도 사전 승인 없이 코드를 수정하지 말 것. 에이전트는 작업을 진행하기 전 항상 이 규칙을 참조해야 함.
 
 ### Theming & Styling
 
@@ -153,6 +154,14 @@ FSD 레이어별 path alias (tsconfig.json):
 - 모든 슬라이스/세그먼트는 `index.ts` 필수
 - 항상 Public API에서 임포트, 내부 파일 직접 접근 금지
 - 같은 슬라이스 내에서는 상대 경로(`./`, `../`) 사용
+
+### shared 레이어 임포트 규칙
+
+- `@/shared`를 단일 진입점으로 사용 (세그먼트 직접 접근 금지)
+- ❌ `import { AppText } from '@/shared/ui'`
+- ❌ `import { semantics } from '@/shared/config'`
+- ❌ `import { useSemanticColor } from '@/shared/hooks'`
+- ✅ `import { AppText, semantics, useSemanticColor } from '@/shared'`
 
 ## Environment Variables
 

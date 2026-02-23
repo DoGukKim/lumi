@@ -3,27 +3,17 @@ import { Image, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
 
 import { EARLY_CHAT_ACTIONS, EARLY_CHAT_TITLE, type VerseContext } from '@/features/ai-chat';
-import { logoV2_200 } from '@/shared/assets';
-import { semantics } from '@/shared/config';
-import { useSemanticColor } from '@/shared/hooks';
-import { AppText } from '@/shared/ui';
+import { AppText, logoV2_200, primitives, semantics, useSemanticColor } from '@/shared';
+
+import { useChatActions } from '../model';
 
 interface EarlyChatroomProps {
   verseContext: VerseContext | null;
-  onActionPress: (prompt: string) => void;
-  remaining?: number;
-  limit?: number;
-  isPremium?: boolean;
 }
 
-export function EarlyChatroom({
-  verseContext,
-  onActionPress,
-  remaining,
-  limit,
-  isPremium,
-}: EarlyChatroomProps) {
+export function EarlyChatroom({ verseContext }: EarlyChatroomProps) {
   const colors = useSemanticColor();
+  const { sendMessage } = useChatActions();
 
   return (
     <Animated.View
@@ -36,21 +26,17 @@ export function EarlyChatroom({
         bounces={false}
         keyboardShouldPersistTaps="handled"
       >
-        <Image source={logoV2_200} style={styles.logo} />
+        <View style={[styles.logoContainer, { backgroundColor: colors.bg.surface }]}>
+          <Image source={logoV2_200} style={styles.logo} />
+        </View>
 
-        <AppText typography="h3" colorToken="primary" style={styles.title}>
+        <AppText typography="h3" style={styles.title}>
           {EARLY_CHAT_TITLE}
         </AppText>
 
         {verseContext && (
-          <AppText typography="body2" colorToken="secondary" style={styles.subtitle}>
+          <AppText typography="label" colorToken="secondary" style={styles.subtitle}>
             {`현재 ${verseContext.bookName} ${verseContext.chapter}장 ${verseContext.verse}절을 보고 계시네요!`}
-          </AppText>
-        )}
-
-        {!isPremium && remaining != null && limit != null && (
-          <AppText typography="caption" colorToken="muted" style={styles.quotaText}>
-            {`남은 무료 횟수: ${remaining}/${limit}`}
           </AppText>
         )}
 
@@ -71,16 +57,13 @@ export function EarlyChatroom({
                     verseContext.bookName,
                     verseContext.chapter,
                     verseContext.verse,
-                    verseContext.content,
                   );
-                  onActionPress(prompt);
+                  sendMessage(prompt);
                 }
               }}
               disabled={!verseContext}
             >
-              <AppText typography="body2" colorToken="primary">
-                {action.label}
-              </AppText>
+              <AppText typography="body1">{action.label}</AppText>
             </Pressable>
           ))}
         </View>
@@ -90,44 +73,31 @@ export function EarlyChatroom({
 }
 
 const styles = StyleSheet.create({
-  wrapper: {
-    flex: 1,
-  },
-  container: {
-    flexGrow: 1,
-    justifyContent: 'center',
+  wrapper: {},
+  container: {},
+  logoContainer: {
+    width: 56,
+    height: 56,
+    borderRadius: semantics.radius.round,
     alignItems: 'center',
-    paddingHorizontal: 24,
-    paddingBottom: 40,
+    justifyContent: 'center',
+    boxShadow: semantics.shadow.card,
   },
   logo: {
-    width: 100,
-    height: 100,
     resizeMode: 'contain',
-    marginBottom: 16,
+    width: 50,
+    height: 50,
   },
   title: {
-    textAlign: 'center',
-    marginBottom: 8,
+    marginTop: primitives.spacing[6],
   },
-  subtitle: {
-    textAlign: 'center',
-    marginBottom: 24,
-  },
-  quotaText: {
-    textAlign: 'center',
-    marginBottom: 8,
-  },
+  subtitle: {},
+  quotaText: {},
   actions: {
-    width: '100%',
-    gap: 12,
-    marginTop: 16,
+    marginTop: primitives.spacing[10],
+    marginBottom: primitives.spacing[20],
   },
   actionButton: {
-    borderWidth: 1,
-    borderRadius: semantics.radius.lg,
-    paddingHorizontal: 20,
-    paddingVertical: 14,
-    alignItems: 'center',
+    paddingVertical: primitives.spacing[6],
   },
 });

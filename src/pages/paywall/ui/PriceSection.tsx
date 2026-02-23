@@ -2,8 +2,7 @@ import React from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { PAYWALL_COPY, usePurchase } from '@/features/subscription';
-import { semantics } from '@/shared';
-import { AppText, Button } from '@/shared/ui';
+import { AppText, Button, semantics } from '@/shared';
 
 export function PriceSection() {
   const { purchase, loading } = usePurchase();

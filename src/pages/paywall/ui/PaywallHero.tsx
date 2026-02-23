@@ -2,8 +2,7 @@ import React from 'react';
 import { Image, StyleSheet, View } from 'react-native';
 
 import { PAYWALL_COPY } from '@/features/subscription';
-import { logoV2_200, semantics, useSemanticColor } from '@/shared';
-import { AppText } from '@/shared/ui';
+import { AppText, logoV2_200, semantics, useSemanticColor } from '@/shared';
 
 export function PaywallHero() {
   const colors = useSemanticColor();

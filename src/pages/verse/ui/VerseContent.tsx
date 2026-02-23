@@ -3,8 +3,7 @@ import { type StyleProp, StyleSheet, View, type ViewStyle } from 'react-native';
 import { GestureDetector, type GestureType } from 'react-native-gesture-handler';
 
 import { type CategoryVerse, VerseCard } from '@/entities/verse';
-import { Loading } from '@/shared';
-import { semantics } from '@/shared/config';
+import { Loading, semantics } from '@/shared';
 
 interface VerseContentProps {
   gesture: GestureType;
@@ -12,6 +11,7 @@ interface VerseContentProps {
   formattedReference: string;
   animatedStyle: StyleProp<ViewStyle>;
   isApiFetching: boolean;
+  onLikeAnimation?: () => void;
 }
 
 export function VerseContent({
@@ -20,6 +20,7 @@ export function VerseContent({
   formattedReference,
   animatedStyle,
   isApiFetching,
+  onLikeAnimation,
 }: VerseContentProps) {
   return (
     <GestureDetector gesture={gesture}>
@@ -29,6 +30,7 @@ export function VerseContent({
             verse={verse}
             formattedReference={formattedReference}
             animatedStyle={animatedStyle}
+            onLikeAnimation={onLikeAnimation}
           />
         </View>
 

@@ -14,7 +14,7 @@ import {
   LOADING_PHASE_1_MS,
   LOADING_PHASE_2_MS,
 } from '@/features/ai-chat';
-import { AppText } from '@/shared/ui';
+import { AppText } from '@/shared';
 
 interface LoadingIndicatorProps {
   startTime: number;

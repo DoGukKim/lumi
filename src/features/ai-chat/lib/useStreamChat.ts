@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useRef } from 'react';
 import { AppState } from 'react-native';
 
+import { useUserQuotaStore } from '@/entities/user';
+
 import { requestSummary, streamQuestion } from '../api';
 import {
   ERROR_GENERIC,
@@ -29,17 +31,10 @@ function getActions() {
   return useChatStore.getState();
 }
 
-interface UseStreamChatOptions {
-  onQuotaExhausted?: () => void;
-  onMessageSent?: () => void;
-}
-
-export function useStreamChat(options?: UseStreamChatOptions) {
+export function useStreamChat() {
   const abortRef = useRef<AbortController | null>(null);
   const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const lastSendRef = useRef<number>(0);
-  const optionsRef = useRef(options);
-  optionsRef.current = options;
 
   const isStreaming = useChatStore((s) => s.isStreaming);
 
@@ -110,7 +105,7 @@ export function useStreamChat(options?: UseStreamChatOptions) {
           getActions().setMessageStatus(assistantMsgId, 'sent');
           cleanup();
           if (headers) {
-            optionsRef.current?.onMessageSent?.();
+            useUserQuotaStore.getState().decrement();
           }
           // Check summary after response
           const updatedRoom = getActions().getActiveRoom();
@@ -120,7 +115,6 @@ export function useStreamChat(options?: UseStreamChatOptions) {
           let msg = ERROR_GENERIC;
           if (error instanceof QuotaExhaustedError) {
             msg = ERROR_QUOTA_EXHAUSTED;
-            optionsRef.current?.onQuotaExhausted?.();
           } else if (error.message.includes('시간')) {
             msg = ERROR_TIMEOUT;
           } else if (error.message.includes('한도')) {

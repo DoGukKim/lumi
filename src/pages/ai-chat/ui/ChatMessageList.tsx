@@ -9,23 +9,22 @@ import {
   useCopyMessage,
   useFeedback,
 } from '@/features/ai-chat';
+import { useScreenLayout } from '@/shared';
 
+import { useChatActions } from '../model';
 import { AssistantMessage } from './AssistantMessage';
 import { ScrollToBottomButton } from './ScrollToBottomButton';
-import { UserBubble } from './UserBubble';
+import { UserMessage } from './UserMessage';
 
-interface ChatMessageListProps {
-  paddingTop?: number;
-  onRetry: (userContent: string, failedMsgId: string) => void;
-}
-
-export function ChatMessageList({ paddingTop, onRetry }: ChatMessageListProps) {
+export function ChatMessageList() {
+  const { paddingTop } = useScreenLayout();
   const messages = useChatStore((s) => {
     const room = s.rooms.find((r) => r.id === s.activeRoomId);
     return room?.messages ?? [];
   });
   const { handleFeedback } = useFeedback();
   const { copyToClipboard } = useCopyMessage();
+  const { handleRetry } = useChatActions();
   const listRef = useRef<FlashListRef<Message>>(null);
   const [showScrollButton, setShowScrollButton] = useState(false);
   const contentOffsetRef = useRef(0);
@@ -84,7 +83,7 @@ export function ChatMessageList({ paddingTop, onRetry }: ChatMessageListProps) {
   const renderItem = useCallback(
     ({ item, index }: { item: Message; index: number }) => {
       if (item.role === 'user') {
-        return <UserBubble message={item} />;
+        return <UserMessage message={item} />;
       }
 
       return (
@@ -93,11 +92,11 @@ export function ChatMessageList({ paddingTop, onRetry }: ChatMessageListProps) {
           isLatestInterrupted={index === lastInterruptedIdx}
           onFeedback={(vote) => handleFeedback(item, vote)}
           onCopy={() => copyToClipboard(item.content)}
-          onRetry={() => onRetry(findUserContentForRetry(item), item.id)}
+          onRetry={() => handleRetry(findUserContentForRetry(item), item.id)}
         />
       );
     },
-    [lastInterruptedIdx, handleFeedback, copyToClipboard, onRetry, findUserContentForRetry],
+    [lastInterruptedIdx, handleFeedback, copyToClipboard, handleRetry, findUserContentForRetry],
   );
 
   return (
@@ -108,10 +107,12 @@ export function ChatMessageList({ paddingTop, onRetry }: ChatMessageListProps) {
         renderItem={renderItem}
         keyExtractor={(item) => item.id}
         onScroll={handleScroll}
+        showsVerticalScrollIndicator={false}
         onContentSizeChange={handleContentSizeChange}
         scrollEventThrottle={16}
-        contentContainerStyle={[styles.contentContainer, { paddingTop }]}
+        contentContainerStyle={{ paddingTop }}
       />
+
       <ScrollToBottomButton visible={showScrollButton} onPress={scrollToBottom} />
     </View>
   );
@@ -120,8 +121,6 @@ export function ChatMessageList({ paddingTop, onRetry }: ChatMessageListProps) {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-  },
-  contentContainer: {
-    paddingVertical: 16,
+    paddingHorizontal: 22,
   },
 });

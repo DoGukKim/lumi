@@ -1,16 +1,23 @@
-import { router } from 'expo-router';
-import { Clock, X } from 'lucide-react-native';
+import { Clock, SquarePen, X } from 'lucide-react-native';
 import React from 'react';
+import { View } from 'react-native';
 
-import { useSemanticColor } from '@/shared/hooks';
-import { AndroidHeaderButton, AndroidModalHeader } from '@/shared/ui';
+import { useChatStore } from '@/features/ai-chat';
+import {
+  AndroidHeaderButton,
+  AndroidModalHeader,
+  useAppNavigation,
+  useSemanticColor,
+} from '@/shared';
 
-interface AiChatHeaderProps {
-  title: string;
-}
-
-export function AiChatHeader({ title }: AiChatHeaderProps) {
+export function AiChatHeader() {
   const colors = useSemanticColor();
+  const router = useAppNavigation();
+  const roomTitle = useChatStore((s) => {
+    const room = s.rooms.find((r) => r.id === s.activeRoomId);
+    return room?.title ?? '';
+  });
+  const createRoom = useChatStore((s) => s.createRoom);
 
   return (
     <AndroidModalHeader
@@ -21,13 +28,20 @@ export function AiChatHeader({ title }: AiChatHeaderProps) {
           accessibilityLabel="닫기"
         />
       }
-      title={title}
+      title={roomTitle}
       right={
-        <AndroidHeaderButton
-          icon={<Clock size={22} color={colors.text.primary} />}
-          onPress={() => router.push('/ai-chat-history')}
-          accessibilityLabel="채팅 히스토리"
-        />
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+          <AndroidHeaderButton
+            icon={<SquarePen size={24} color={colors.text.primary} />}
+            onPress={() => createRoom()}
+            accessibilityLabel="새 채팅 시작"
+          />
+          <AndroidHeaderButton
+            icon={<Clock size={24} color={colors.text.primary} />}
+            onPress={() => router.push('/ai-chat-history')}
+            accessibilityLabel="채팅 히스토리"
+          />
+        </View>
       }
     />
   );

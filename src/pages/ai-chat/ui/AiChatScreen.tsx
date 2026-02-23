@@ -1,97 +1,70 @@
-import { useHeaderHeight } from '@react-navigation/elements';
-import { useLocalSearchParams, useNavigation } from 'expo-router';
-import React, { useEffect, useMemo } from 'react';
-import { KeyboardAvoidingView, Platform, StyleSheet } from 'react-native';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import React, { useMemo } from 'react';
+import { StyleSheet, View } from 'react-native';
+import { useReanimatedKeyboardAnimation } from 'react-native-keyboard-controller';
+import Animated, { useAnimatedStyle } from 'react-native-reanimated';
 
-import { useChatQuota, useChatStore, useStreamChat, type VerseContext } from '@/features/ai-chat';
 import { useScreenLayout, useSemanticColor } from '@/shared';
 
+import { type ChatActions, ChatActionsContext, useAiChatData } from '../model';
 import { AiChatHeader } from './AiChatHeader';
 import { ChatInputBar } from './ChatInputBar';
 import { ChatMessageList } from './ChatMessageList';
 import { EarlyChatroom } from './EarlyChatroom';
 
 export function AiChatScreen() {
-  const headerHeight = useHeaderHeight();
-  const navigation = useNavigation();
-  const params = useLocalSearchParams<{
-    bookName?: string;
-    chapter?: string;
-    verse?: string;
-    content?: string;
-  }>();
-  const { paddingTop } = useScreenLayout({ headerOffset: 0 });
-  const insets = useSafeAreaInsets();
   const colors = useSemanticColor();
-  const quota = useChatQuota();
-  const { sendMessage, handleStop, handleRetry, isStreaming } = useStreamChat({
-    onQuotaExhausted: quota.navigateToPaywall,
-    onMessageSent: quota.decrementRemaining,
-  });
+  const { verseContext, hasMessages, sendMessage, handleStop, handleRetry } = useAiChatData();
+  const { height } = useReanimatedKeyboardAnimation();
+  const { paddingBottom } = useScreenLayout();
 
-  const verseContext = useMemo<VerseContext | null>(() => {
-    if (!params.bookName || !params.chapter || !params.verse || !params.content) return null;
+  const bottomBarStyle = useAnimatedStyle(() => {
+    const isKeyboardVisible = height.value < 0;
+    const padding = isKeyboardVisible ? -height.value - 24 : 0;
+
     return {
-      bookName: params.bookName,
-      chapter: Number(params.chapter),
-      verse: Number(params.verse),
-      content: params.content,
+      paddingHorizontal: 8,
+      paddingBottom: padding,
     };
-  }, [params.bookName, params.chapter, params.verse, params.content]);
-  const hasMessages = useChatStore((s) => {
-    const room = s.rooms.find((r) => r.id === s.activeRoomId);
-    return (room?.messages.length ?? 0) > 0;
   });
-  const roomTitle = useChatStore((s) => {
-    const room = s.rooms.find((r) => r.id === s.activeRoomId);
-    return room?.title ?? '';
-  });
-  const activeRoomId = useChatStore((s) => s.activeRoomId);
-  const createRoom = useChatStore((s) => s.createRoom);
 
-  useEffect(() => {
-    if (!activeRoomId) {
-      createRoom();
-    }
-  }, [activeRoomId, createRoom]);
-
-  useEffect(() => {
-    navigation.setOptions({ headerTitle: roomTitle });
-  }, [navigation, roomTitle]);
+  const chatActions = useMemo<ChatActions>(
+    () => ({ sendMessage, handleStop, handleRetry }),
+    [sendMessage, handleStop, handleRetry],
+  );
 
   return (
-    <KeyboardAvoidingView
-      style={[styles.container, { backgroundColor: colors.bg.base }]}
-      behavior="padding"
-      keyboardVerticalOffset={Platform.OS === 'ios' ? headerHeight : 0}
-    >
-      <AiChatHeader title={roomTitle} />
-      {!hasMessages ? (
-        <EarlyChatroom
-          verseContext={verseContext}
-          onActionPress={sendMessage}
-          remaining={quota.remaining}
-          limit={quota.limit}
-          isPremium={quota.isPremium}
-        />
-      ) : (
-        <ChatMessageList paddingTop={paddingTop} onRetry={handleRetry} />
-      )}
-      <ChatInputBar
-        onSend={sendMessage}
-        onStop={handleStop}
-        isStreaming={isStreaming}
-        paddingBottom={insets.bottom}
-        isQuotaExhausted={quota.isExhausted}
-        onPaywallPress={quota.navigateToPaywall}
-      />
-    </KeyboardAvoidingView>
+    <ChatActionsContext.Provider value={chatActions}>
+      <View style={[styles.container, { backgroundColor: colors.bg.base, paddingBottom }]}>
+        <AiChatHeader />
+
+        <View style={styles.contentContainer}>
+          {hasMessages ? (
+            <ChatMessageList />
+          ) : (
+            <View style={styles.earlyChatroomContainer}>
+              <EarlyChatroom verseContext={verseContext} />
+            </View>
+          )}
+        </View>
+
+        <Animated.View style={bottomBarStyle}>
+          <ChatInputBar />
+        </Animated.View>
+      </View>
+    </ChatActionsContext.Provider>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
     flex: 1,
+  },
+  contentContainer: {
+    flex: 1,
+  },
+  earlyChatroomContainer: {
+    flex: 1,
+    justifyContent: 'flex-end',
+    paddingHorizontal: 22,
   },
 });

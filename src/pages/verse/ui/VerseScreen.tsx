@@ -1,11 +1,11 @@
 import { useQueryClient } from '@tanstack/react-query';
-import React, { useEffect } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { StyleSheet } from 'react-native';
 import Animated from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { categoryQueries } from '@/entities/category';
-import { EmptyVerseList } from '@/entities/verse';
+import { EmptyVerseList, VerseHeartOverlay } from '@/entities/verse';
 import { useVerseGestures } from '@/features/verse-swipe';
 import { Loading, preloadLogoImages, semantics, useThemeAnimatedBackground } from '@/shared';
 
@@ -33,6 +33,16 @@ export function VerseScreen() {
   );
 
   const { animatedBackgroundStyle } = useThemeAnimatedBackground();
+
+  const [showLikeAnimation, setShowLikeAnimation] = useState(false);
+
+  const handleLikeAnimation = useCallback(() => {
+    setShowLikeAnimation(true);
+  }, []);
+
+  const handleLikeAnimationFinish = useCallback(() => {
+    setShowLikeAnimation(false);
+  }, []);
 
   const formattedReference = currentVerse
     ? `${currentVerse.book_name} ${currentVerse.chapter}:${currentVerse.verse}`
@@ -70,6 +80,7 @@ export function VerseScreen() {
           formattedReference={formattedReference}
           animatedStyle={animatedStyle}
           isApiFetching={isApiFetching}
+          onLikeAnimation={handleLikeAnimation}
         />
       ) : (
         <EmptyVerseList categorySelection={categorySelection} />
@@ -90,6 +101,8 @@ export function VerseScreen() {
           }
         />
       )}
+
+      <VerseHeartOverlay isVisible={showLikeAnimation} onFinish={handleLikeAnimationFinish} />
     </Animated.View>
   );
 }

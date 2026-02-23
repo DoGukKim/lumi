@@ -1,7 +1,6 @@
 import { useCallback } from 'react';
 
-import { Logger } from '@/shared';
-import { useToast } from '@/shared/ui';
+import { Logger, useToast } from '@/shared';
 
 import { deleteFeedback, submitFeedback } from '../api';
 import { FEEDBACK_TOAST } from '../model/constants';

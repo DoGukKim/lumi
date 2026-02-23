@@ -2,33 +2,25 @@ import { ArrowUp, Crown, Square } from 'lucide-react-native';
 import React, { useCallback, useRef, useState } from 'react';
 import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 
-import { MAX_INPUT_CHARS } from '@/features/ai-chat';
-import { semantics } from '@/shared/config';
-import { useSemanticColor } from '@/shared/hooks';
-import { AppText } from '@/shared/ui';
+import { useUserQuotaStore } from '@/entities/user';
+import { MAX_INPUT_CHARS, useChatStore } from '@/features/ai-chat';
+import { AppText, semantics, useAppNavigation, useSemanticColor } from '@/shared';
 
+import { useChatActions } from '../model';
 import { CharLimitWarning } from './CharLimitWarning';
 
-interface ChatInputBarProps {
-  onSend: (content: string) => void;
-  onStop: () => void;
-  isStreaming: boolean;
-  paddingBottom?: number;
-  isQuotaExhausted?: boolean;
-  onPaywallPress?: () => void;
-}
-
-export function ChatInputBar({
-  onSend,
-  onStop,
-  isStreaming,
-  paddingBottom,
-  isQuotaExhausted,
-  onPaywallPress,
-}: ChatInputBarProps) {
+export function ChatInputBar() {
+  const router = useAppNavigation();
   const [text, setText] = useState('');
+  const [lineCount, setLineCount] = useState(1);
   const inputRef = useRef<TextInput>(null);
   const colors = useSemanticColor();
+
+  const { sendMessage, handleStop } = useChatActions();
+  const isStreaming = useChatStore((s) => s.isStreaming);
+  const remaining = useUserQuotaStore((s) => s.remaining);
+  const isPremium = useUserQuotaStore((s) => s.isPremium);
+  const isQuotaExhausted = !isPremium && remaining <= 0;
 
   const trimmed = text.trim();
   const isOverLimit = text.length > MAX_INPUT_CHARS;
@@ -36,31 +28,31 @@ export function ChatInputBar({
 
   const handleSend = useCallback(() => {
     if (!canSend) return;
-    onSend(trimmed);
+    sendMessage(trimmed);
     setText('');
-  }, [canSend, trimmed, onSend]);
+  }, [canSend, trimmed, sendMessage]);
 
   const handleButtonPress = useCallback(() => {
     if (isStreaming) {
-      onStop();
+      handleStop();
     } else {
       handleSend();
     }
-  }, [isStreaming, onStop, handleSend]);
+  }, [isStreaming, handleStop, handleSend]);
 
   if (isQuotaExhausted) {
     return (
-      <View style={[styles.wrapper, paddingBottom != null && { paddingBottom }]}>
+      <View style={styles.wrapper}>
         <Pressable
-          onPress={onPaywallPress}
+          onPress={() => router.push('/paywall')}
           style={({ pressed }) => [
             styles.paywallButton,
             { backgroundColor: colors.primary.main, opacity: pressed ? 0.8 : 1 },
           ]}
         >
-          <Crown size={18} color="#FFFFFF" />
-          <AppText typography="body1" style={styles.paywallText}>
-            프리미엄 구독하기
+          <Crown size={18} color={colors.text.inverse} />
+          <AppText typography="body1" colorToken="inverse" style={styles.paywallText}>
+            루미 프리미엄 구독하기
           </AppText>
         </Pressable>
       </View>
@@ -70,8 +62,10 @@ export function ChatInputBar({
   const buttonActive = isStreaming || canSend;
   const buttonBg = buttonActive ? colors.primary.main : colors.text.disabled;
 
+  const dynamicRadius = lineCount >= 2 ? semantics.radius['2xl'] : semantics.radius.round;
+
   return (
-    <View style={[styles.wrapper, paddingBottom != null && { paddingBottom }]}>
+    <View style={[styles.wrapper]}>
       {isOverLimit && <CharLimitWarning />}
       <View
         style={[
@@ -79,6 +73,7 @@ export function ChatInputBar({
           {
             backgroundColor: colors.bg.surface,
             borderColor: isOverLimit ? colors.feedback.warning : colors.bg.surface,
+            borderRadius: dynamicRadius,
           },
         ]}
       >
@@ -86,22 +81,29 @@ export function ChatInputBar({
           ref={inputRef}
           value={text}
           onChangeText={setText}
-          placeholder="말씀에 대해 질문해 보세요"
+          onContentSizeChange={(e) => {
+            const contentHeight = e.nativeEvent.contentSize.height;
+            const lines = Math.round((contentHeight - 8) / 20);
+            setLineCount(lines > 0 ? lines : 1);
+          }}
+          placeholder="무엇이든 루미에게 물어보세요."
           placeholderTextColor={colors.text.muted}
           multiline
-          maxLength={MAX_INPUT_CHARS + 100}
-          style={[styles.input, { color: colors.text.primary, maxHeight: 120 }]}
+          maxLength={MAX_INPUT_CHARS}
+          style={[styles.input, { color: colors.text.primary }]}
           editable={!isStreaming}
+          autoFocus
         />
+
         <Pressable
           onPress={handleButtonPress}
           disabled={!buttonActive}
           style={[styles.sendButton, { backgroundColor: buttonBg }]}
         >
           {isStreaming ? (
-            <Square size={16} color="#FFFFFF" fill="#FFFFFF" />
+            <Square size={16} color={colors.text.inverse} fill={colors.text.inverse} />
           ) : (
-            <ArrowUp size={18} color="#FFFFFF" />
+            <ArrowUp size={18} color={colors.text.inverse} />
           )}
         </Pressable>
       </View>
@@ -111,28 +113,29 @@ export function ChatInputBar({
 
 const styles = StyleSheet.create({
   wrapper: {
-    paddingHorizontal: 12,
-    paddingVertical: 8,
+    paddingHorizontal: semantics.spacing['3xs'],
   },
   container: {
     flexDirection: 'row',
-    alignItems: 'flex-end',
-    borderRadius: semantics.radius['2xl'],
-    borderWidth: 1,
-    paddingHorizontal: 16,
-    paddingVertical: 8,
-    gap: 8,
+    alignItems: 'center',
+    gap: semantics.spacing.xs,
+    paddingHorizontal: semantics.spacing.md,
+    paddingVertical: semantics.spacing.xs,
+    minHeight: 48,
   },
   input: {
     flex: 1,
     fontSize: 15,
+    maxHeight: 120,
+    paddingTop: 0,
+    paddingBottom: 0,
+    textAlignVertical: 'center',
     lineHeight: 20,
-    paddingTop: 4,
-    paddingBottom: 4,
   },
   sendButton: {
-    width: 32,
-    height: 32,
+    alignSelf: 'flex-end',
+    width: semantics.spacing['2xl'],
+    height: semantics.spacing['2xl'],
     borderRadius: semantics.radius.lg,
     justifyContent: 'center',
     alignItems: 'center',
@@ -141,13 +144,12 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 8,
+    gap: semantics.spacing.xs,
     borderRadius: semantics.radius['2xl'],
     paddingVertical: 14,
-    marginHorizontal: 4,
+    marginHorizontal: semantics.spacing['2xs'],
   },
   paywallText: {
-    color: '#FFFFFF',
     fontWeight: '600',
   },
 });

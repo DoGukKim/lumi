@@ -2,8 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { ActionSheetIOS, Platform } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { semantics, useColorScheme } from '@/shared';
-import { FloatingActionButton } from '@/shared/ui';
+import { FloatingActionButton, semantics, useColorScheme } from '@/shared';
 
 import { useThemeStore } from '../model/use-theme-store';
 

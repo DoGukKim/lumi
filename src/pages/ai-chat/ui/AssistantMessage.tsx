@@ -3,11 +3,11 @@ import React from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { ERROR_GENERIC, type Message } from '@/features/ai-chat';
-import { useSemanticColor } from '@/shared/hooks';
-import { AppText } from '@/shared/ui';
+import { AppText, useSemanticColor } from '@/shared';
 
 import { InterruptedMessage } from './InterruptedMessage';
 import { LoadingIndicator } from './LoadingIndicator';
+import { MarkdownRenderer } from './MarkdownRenderer';
 import { MessageActions } from './MessageActions';
 
 interface AssistantMessageProps {
@@ -53,9 +53,7 @@ export function AssistantMessage({
 
   return (
     <View style={styles.container}>
-      <AppText typography="body2" colorToken="primary">
-        {message.content}
-      </AppText>
+      <MarkdownRenderer content={message.content} />
 
       {message.status === 'sent' && (
         <MessageActions message={message} onFeedback={onFeedback} onCopy={onCopy} />
@@ -70,9 +68,6 @@ export function AssistantMessage({
 
 const styles = StyleSheet.create({
   container: {
-    alignSelf: 'flex-start',
-    maxWidth: '85%',
-    paddingHorizontal: 16,
     paddingVertical: 8,
     marginVertical: 4,
   },

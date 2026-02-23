@@ -1,4 +1,3 @@
-import { useRouter } from 'expo-router';
 import React from 'react';
 import {
   Platform,
@@ -19,6 +18,7 @@ import {
   components,
   haptic,
   semantics,
+  useAppNavigation,
   useColorScheme,
   useSemanticColor,
 } from '@/shared';
@@ -26,7 +26,6 @@ import {
 import { CategoryVerse } from '../model/types';
 import { useVerseLikeInteraction } from '../model/useVerseLikeInteraction';
 import { useVerseTruncation } from '../model/useVerseTruncation';
-import { VerseHeartOverlay } from './VerseHeartOverlay';
 
 const LARGE_FONT_THRESHOLD = 1.2;
 const MAX_LINES_LARGE_FONT = 5;
@@ -36,16 +35,23 @@ interface VerseCardProps {
   verse: CategoryVerse;
   formattedReference: string;
   animatedStyle: StyleProp<ViewStyle>;
+  onLikeAnimation?: () => void;
 }
 
-export function VerseCard({ verse, formattedReference, animatedStyle }: VerseCardProps) {
-  const router = useRouter();
+export function VerseCard({
+  verse,
+  formattedReference,
+  animatedStyle,
+  onLikeAnimation,
+}: VerseCardProps) {
+  const router = useAppNavigation();
   const colors = useSemanticColor();
   const theme = useColorScheme() ?? 'light';
   const insets = useSafeAreaInsets();
 
-  const { isLiked, showLikeAnimation, toggleLike, handleAnimationFinish } =
-    useVerseLikeInteraction(verse);
+  const { isLiked, toggleLike } = useVerseLikeInteraction(verse, {
+    onLikeAnimation,
+  });
 
   const { fontScale } = useWindowDimensions();
   const maxLines = fontScale >= LARGE_FONT_THRESHOLD ? MAX_LINES_LARGE_FONT : MAX_LINES_DEFAULT;
@@ -143,8 +149,6 @@ export function VerseCard({ verse, formattedReference, animatedStyle }: VerseCar
           />
         </Pressable>
       </View>
-
-      <VerseHeartOverlay isVisible={showLikeAnimation} onFinish={handleAnimationFinish} />
     </Animated.View>
   );
 }

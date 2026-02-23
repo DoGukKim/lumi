@@ -3,8 +3,7 @@ import React from 'react';
 import { Pressable, StyleSheet } from 'react-native';
 import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
 
-import { semantics } from '@/shared/config';
-import { useSemanticColor } from '@/shared/hooks';
+import { semantics, useSemanticColor } from '@/shared';
 
 interface ScrollToBottomButtonProps {
   visible: boolean;

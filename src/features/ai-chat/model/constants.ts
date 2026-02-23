@@ -44,15 +44,27 @@ export const EARLY_CHAT_TITLE = '샬롬, 무엇을 도와드릴까요?';
 
 export const EARLY_CHAT_ACTIONS = [
   {
-    id: 'core-meaning' as const,
-    label: '핵심 의미가 궁금해요',
-    buildPrompt: (bookName: string, chapter: number, verse: number, content: string) =>
-      `${bookName} ${chapter}장 ${verse}절 "${content}"의 핵심 의미를 알려주세요.`,
+    id: 'core-meaning',
+    label: '말씀의 의미가 궁금해요 🤔',
+    buildPrompt: (bookName: string, chapter: number, verse: number) =>
+      `${bookName} ${chapter}장 ${verse}절의 핵심 의미를 알려주세요.`,
   },
   {
-    id: 'life-application' as const,
-    label: '내 삶에 어떻게 적용할 수 있을까요?',
-    buildPrompt: (bookName: string, chapter: number, verse: number, content: string) =>
-      `${bookName} ${chapter}장 ${verse}절 "${content}"을 내 삶에 어떻게 적용할 수 있을까요?`,
+    id: 'verse-context',
+    label: '말씀의 배경이 궁금해요 📖',
+    buildPrompt: (bookName: string, chapter: number, verse: number) =>
+      `${bookName} ${chapter}장 ${verse}절의 배경과 문맥을 알려주세요.`,
+  },
+  {
+    id: 'life-application',
+    label: '말씀을 삶에 어떻게 적용할 수 있을까요? 🕊️',
+    buildPrompt: (bookName: string, chapter: number, verse: number) =>
+      `${bookName} ${chapter}장 ${verse}절을 내 삶에 어떻게 적용할 수 있을까요?`,
+  },
+  {
+    id: 'prayer',
+    label: '이 말씀으로 함께 기도해요 🙏',
+    buildPrompt: (bookName: string, chapter: number, verse: number) =>
+      `${bookName} ${chapter}장 ${verse}절을 바탕으로 함께 기도하고 싶어요.`,
   },
 ] as const;
