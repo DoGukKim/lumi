@@ -11,6 +11,11 @@ export function useChatQuota(): void {
   const setLoading = useUserQuotaStore((s) => s.setLoading);
 
   const refresh = useCallback(async () => {
+    if (__DEV__) {
+      setQuota(FREE_CHAT_LIMIT, true);
+      return;
+    }
+
     if (!userId) return;
 
     setLoading(true);

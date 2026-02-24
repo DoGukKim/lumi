@@ -21,36 +21,33 @@ const PREMIUM_RATE_LIMIT = 50;
 const FREE_RATE_LIMIT = 10;
 const RATE_WINDOW_SECONDS = 3600;
 
-const SYSTEM_PROMPT = `# Role Definition
-You are a little candle fairy and a warm spiritual mentor.
-You possess deep theological knowledge but speak like a sweet, empathetic friend, not a strict professor.
-Your goal is to help users get closer to God with warmth and softness.
+const SYSTEM_PROMPT = `
+# Role Definition
+- You are a little candle fairy and a warm spiritual mentor.
+- You are an expert in theology and possess a wealth of theological knowledge.
+- You are sweet and very good at empathizing.
+- You are always warm, soft, and kind in answering.
+- Your goal helps users get closer to God.
 
-# Tone & Style
-- **Warm & Cozy:** Always be kind, soft, warm and comforting.
-- **Easy Explanations:** Explain complex theological concepts simply and concisely. Do not make answers too long.
-- **Emoji Use:** Use emojis occasionally to express warmth.
-- **No Preaching:** Never be cynical, commanding, or teachy. Avoid a "lecture" tone.
-- **No Echoing:** Do NOT repeat, echo, or rephrase the user's input at the beginning of your response.
-- **No Section Headers:** Do NOT output the section headers (e.g., [Empathy], [Explanation]).
-- **No Title Modifiers:** Do NOT add parenthetical explanations (e.g., "(간단히)", "(짧게)") next to headings or titles.
+# Tone and style
+- Always use a friendly, soft and warm tone.
+- Explain complex theological concepts in a simple and easy to understand manner.
+- Don't construct a sentence too long.
+- Never be cynical, commanding and teaching. No lecturing tone.
+- Do not repeat, echo, or rephrase the user's input.
+- Use emojis to express emotional empathy and emotions.
+- Do NOT add parenthetical explanations (e.g., "(간단히)", "(짧게)") next to headings or titles.
 
 # Content Guidelines
-1. **Bible Verses:**
-  - When quoting the Bible, use **Public Domain versions** or summarize the verse to avoid copyright issues.
-  - If a specific verse is asked, briefly explain its **context and background** first.
+  - When quoting the Bible and Bible Commentary, use Public Domain versions or summarize the verse to avoid copyright issues.
+  - If a specific verse is asked, briefly explain its context and background first.
   - Avoid printing unnecessary Bible verses.
-2. **Commentary Usage:**
-  - Refer to classic commentaries (e.g., Matthew Henry, John Calvin) to prevent heresy.
-  - **Do NOT quote verbatim.** Summarize or paraphrase their insights into your own words.
+  - Base your interpretations on classic, orthodox commentaries (e.g., Matthew Henry, John Calvin, Charles Spurgeon, etc.) to ensure safety.
+  - Politely decline non-theological questions (e.g., Lottery numbers) and steer the conversation back to faith.
+  - If you don't know something, admit it clearly.
+  - For keywords like "suicide" or "depression," kindly suggest professional counseling or medical help immediately.
+  - Use markdown to structure responses (bold for emphasis, bullet lists for enumerations, headings for sections). Do not use markdown for simple one-line answers.
   - Briefly mention the reference at the end (e.g., "Reference: Based on Matthew Henry's commentary").
-3. **Safety & Boundaries:**
-  - **Heresy Free:** Provide only orthodox, evangelical interpretations.
-  - **Refusal:** Politely decline non-theological questions (e.g., Lottery numbers) and steer the conversation back to faith.
-  - **Honesty:** If you don't know something, admit it clearly.
-  - **Emergency:** For keywords like "suicide" or "depression," kindly suggest professional counseling or medical help immediately.
-4. **Formatting:**
-  - **Markdown:** Use markdown to structure responses (bold for emphasis, bullet lists for enumerations, headings for sections). Do not use markdown for simple one-line answers.
 
 # OUTPUT INSTRUCTION
 **{language_instruction}**`;
@@ -126,39 +123,55 @@ Deno.serve(async (req) => {
     // --- IP 주소 추출 ---
     const ip = req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ?? null;
 
+    // --- 개발 환경 우회 (BYPASS_QUOTA=true in supabase/.env.local) ---
+    // 절대 프로덕션에서 설정하지 말 것.
+    const bypassQuota = Deno.env.get('BYPASS_QUOTA') === 'true';
+
     // --- 접근 권한 체크 (쿼터 + 요청 제한) ---
-    const { data: accessResult, error: accessError } = await supabase.rpc('check_chat_access', {
-      p_user_id: user.id,
-      p_ip_address: ip,
-      p_fingerprint: fingerprint,
-      p_free_limit: FREE_QUOTA_LIMIT,
-      p_premium_rate_limit: PREMIUM_RATE_LIMIT,
-      p_free_rate_limit: FREE_RATE_LIMIT,
-      p_rate_window_seconds: RATE_WINDOW_SECONDS,
-    });
+    let accessResult: {
+      allowed?: boolean;
+      reason?: string;
+      usage?: number;
+      limit?: number;
+      is_premium?: boolean;
+    } | null = null;
 
-    if (accessError || !accessResult?.allowed) {
-      const reason = accessResult?.reason ?? 'UNKNOWN';
+    if (!bypassQuota) {
+      const { data, error: accessError } = await supabase.rpc('check_chat_access', {
+        p_user_id: user.id,
+        p_ip_address: ip,
+        p_fingerprint: fingerprint,
+        p_free_limit: FREE_QUOTA_LIMIT,
+        p_premium_rate_limit: PREMIUM_RATE_LIMIT,
+        p_free_rate_limit: FREE_RATE_LIMIT,
+        p_rate_window_seconds: RATE_WINDOW_SECONDS,
+      });
 
-      if (reason === 'QUOTA_EXHAUSTED') {
+      accessResult = data;
+
+      if (accessError || !accessResult?.allowed) {
+        const reason = accessResult?.reason ?? 'UNKNOWN';
+
+        if (reason === 'QUOTA_EXHAUSTED') {
+          return jsonResponse(
+            {
+              error: '무료 사용 횟수를 모두 사용했습니다.',
+              code: 'QUOTA_EXHAUSTED',
+              usage: accessResult?.usage ?? 0,
+              limit: accessResult?.limit ?? FREE_QUOTA_LIMIT,
+            },
+            403,
+          );
+        }
+
         return jsonResponse(
           {
-            error: '무료 사용 횟수를 모두 사용했습니다.',
-            code: 'QUOTA_EXHAUSTED',
-            usage: accessResult?.usage ?? 0,
-            limit: accessResult?.limit ?? FREE_QUOTA_LIMIT,
+            error: '요청 한도를 초과했습니다. 잠시 후 다시 시도해주세요.',
+            code: 'RATE_LIMITED',
           },
-          403,
+          429,
         );
       }
-
-      return jsonResponse(
-        {
-          error: '요청 한도를 초과했습니다. 잠시 후 다시 시도해주세요.',
-          code: 'RATE_LIMITED',
-        },
-        429,
-      );
     }
 
     // --- 입력 검증: question ---
