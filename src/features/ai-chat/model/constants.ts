@@ -2,12 +2,8 @@
 export const MAX_INPUT_CHARS = 1000;
 
 // --- Streaming ---
-export const STREAM_TIMEOUT_MS = 30_000;
+export const STREAM_INACTIVITY_TIMEOUT_MS = 30_000; // 마지막 데이터 수신 후 비활성 기준
 export const MIN_SEND_INTERVAL_MS = 2_000;
-
-// --- Loading phases ---
-export const LOADING_PHASE_1_MS = 2000;
-export const LOADING_PHASE_2_MS = 5000;
 
 // --- Conversation context ---
 export const SUMMARY_INITIAL_THRESHOLD = 30; // 최초 요약: 15턴(30메시지)
@@ -18,8 +14,16 @@ export const MAX_CONTEXT_MESSAGES = 10;
 export const SCROLL_THRESHOLD = 100;
 
 // --- Loading messages ---
-export const LOADING_MESSAGE_1 = '마음을 담아 답변을 준비하고 있어요';
-export const LOADING_MESSAGE_2 = '조금만 더 기다려주세요. 곧 답변드릴게요 🙏';
+export const LOADING_MESSAGES: readonly string[] = [
+  '마음을 담아 답변을 준비하고 있어요',
+  '성경 말씀을 찾아보고 있어요',
+  '하나님의 지혜를 구하고 있어요',
+  '말씀에 귀를 기울이고 있어요',
+  '잠시만 기다려주세요. 곧 답변드릴게요',
+  '정성스럽게 답변을 적고 있어요',
+] as const;
+
+export const LOADING_INTERVAL_MS = 3000;
 
 // --- Error messages ---
 export const ERROR_TIMEOUT = '응답 시간이 초과되었습니다. 다시 시도해 주세요.';

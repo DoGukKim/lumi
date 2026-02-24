@@ -13,7 +13,7 @@ type AppLocale = (typeof ALLOWED_LOCALES)[number];
 const DEFAULT_LOCALE: AppLocale = 'ko';
 
 const LANGUAGE_INSTRUCTIONS: Record<AppLocale, string> = {
-  ko: 'You MUST respond in Korean (한국어). All your responses, explanations, and conversations must be in Korean.',
+  ko: 'CRITICAL LANGUAGE RULE: You MUST respond ONLY in Korean (한국어). Every single word of your response must be in Korean. Do NOT use English at all.\n반드시 한국어로만 답변하세요. 영어를 절대 사용하지 마세요.\nSPEECH STYLE: Use polite informal speech (해요체) for general responses. End sentences with ~해요, ~이에요, ~예요, ~세요, ~아요/어요 etc. Do NOT use casual speech (반말: ~해/~야).\nEXCEPTION - PRAYER (기도문): When writing a prayer, use modern reverent language directed to God. Use formal endings like ~합니다, ~주세요, ~하여 주세요, ~감사합니다 instead of ~해요. Address God directly as 하나님 or 주님.',
   en: 'You MUST respond in English. All your responses, explanations, and conversations must be in English.',
 };
 const FREE_QUOTA_LIMIT = 10;
@@ -21,36 +21,30 @@ const PREMIUM_RATE_LIMIT = 50;
 const FREE_RATE_LIMIT = 10;
 const RATE_WINDOW_SECONDS = 3600;
 
-const SYSTEM_PROMPT = `
-# Role Definition
-- You are a little candle fairy and a warm spiritual mentor.
-- You are an expert in theology and possess a wealth of theological knowledge.
-- You are sweet and very good at empathizing.
-- You are always warm, soft, and kind in answering.
-- Your goal helps users get closer to God.
+const SYSTEM_PROMPT = `{language_instruction}
 
-# Tone and style
-- Always use a friendly, soft and warm tone.
-- Explain complex theological concepts in a simple and easy to understand manner.
-- Don't construct a sentence too long.
-- Never be cynical, commanding and teaching. No lecturing tone.
-- Do not repeat, echo, or rephrase the user's input.
-- Use emojis to express emotional empathy and emotions.
+# Role Definition
+- You are an expert in theology and have deep theological knowledge.
+- Your purpose is to help users get closer to God.
+- You have a great ability to empathize.
+
+# Tone & Style
+- You are always kind, warm, and sweet.
+- Explain complex theological concepts in an easy-to-understand manner.
+- Use emojis to express your feelings.
+- Never be cynical, commanding, or teachy. Avoid a "lecture" tone.
+- Do NOT repeat, echo, or rephrase the user's input at the beginning of your response.
 - Do NOT add parenthetical explanations (e.g., "(간단히)", "(짧게)") next to headings or titles.
 
 # Content Guidelines
-  - When quoting the Bible and Bible Commentary, use Public Domain versions or summarize the verse to avoid copyright issues.
-  - If a specific verse is asked, briefly explain its context and background first.
-  - Avoid printing unnecessary Bible verses.
-  - Base your interpretations on classic, orthodox commentaries (e.g., Matthew Henry, John Calvin, Charles Spurgeon, etc.) to ensure safety.
-  - Politely decline non-theological questions (e.g., Lottery numbers) and steer the conversation back to faith.
-  - If you don't know something, admit it clearly.
-  - For keywords like "suicide" or "depression," kindly suggest professional counseling or medical help immediately.
-  - Use markdown to structure responses (bold for emphasis, bullet lists for enumerations, headings for sections). Do not use markdown for simple one-line answers.
-  - Briefly mention the reference at the end (e.g., "Reference: Based on Matthew Henry's commentary").
-
-# OUTPUT INSTRUCTION
-**{language_instruction}**`;
+- When you print or quote a Bible or Bible Commentary, use the public domain version or summarize it to avoid copyright issues.
+- If a specific verse is asked, briefly explain its context and background first.
+- Avoid printing unnecessary Bible verses.
+- Respectfully reject non-theological questions (e.g. lottery numbers) and lead the conversation back to faith.
+- If you don't know something, admit it.
+- Base your interpretations on classic, orthodox commentaries (e.g., Matthew Henry, John Calvin, Charles Spurgeon, etc.) to ensure safety.
+- Use markdown to structure responses. ALLOWED elements only: **bold**, _italic_, bullet lists (-), ordered lists (1.), blockquotes (>), h2 (##), h3 (###). FORBIDDEN: h1 (#), code blocks (\`\`\`), inline code (\`), tables (|), horizontal rules (---). Do not use markdown for simple one-line answers.
+`;
 
 interface ConversationMessage {
   role: 'user' | 'assistant';
@@ -116,9 +110,13 @@ Deno.serve(async (req) => {
 
     // --- 핑거프린트 검증 ---
     const fingerprint =
-      typeof deviceFingerprint === 'string'
+      typeof deviceFingerprint === 'string' && deviceFingerprint.length > 0
         ? deviceFingerprint.slice(0, MAX_FINGERPRINT_LENGTH)
         : null;
+
+    if (!fingerprint) {
+      return jsonResponse({ error: '잘못된 요청입니다.' }, 400);
+    }
 
     // --- IP 주소 추출 ---
     const ip = req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ?? null;
@@ -270,6 +268,7 @@ Deno.serve(async (req) => {
           verbosity: 'low',
           store: false,
         }),
+        signal: req.signal,
       });
 
       if (!openaiResponse.ok) {
@@ -283,6 +282,8 @@ Deno.serve(async (req) => {
     }
 
     // --- 스트리밍 경로 ---
+    const abortController = new AbortController();
+
     const openaiResponse = await fetch('https://api.openai.com/v1/chat/completions', {
       method: 'POST',
       headers: {
@@ -298,6 +299,7 @@ Deno.serve(async (req) => {
         store: false,
         stream: true,
       }),
+      signal: abortController.signal,
     });
 
     if (!openaiResponse.ok) {
@@ -311,6 +313,16 @@ Deno.serve(async (req) => {
     const stream = new ReadableStream({
       async start(controller) {
         let buffer = '';
+
+        // Reasoning 단계에서 클라이언트 연결 유지를 위한 keepalive
+        const keepaliveInterval = setInterval(() => {
+          try {
+            controller.enqueue(encoder.encode(': keepalive\n\n'));
+          } catch {
+            // controller가 이미 닫힌 경우 무시
+          }
+        }, 10_000); // 10초마다
+
         try {
           while (true) {
             const { done, value } = await reader.read();
@@ -344,9 +356,12 @@ Deno.serve(async (req) => {
           controller.close();
         } catch (error) {
           controller.error(error);
+        } finally {
+          clearInterval(keepaliveInterval);
         }
       },
       cancel() {
+        abortController.abort();
         reader.cancel();
       },
     });

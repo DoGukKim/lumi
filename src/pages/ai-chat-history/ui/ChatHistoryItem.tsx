@@ -1,12 +1,16 @@
 import { router } from 'expo-router';
 import { Trash2 } from 'lucide-react-native';
 import React, { useCallback } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Alert, Pressable, StyleSheet, View } from 'react-native';
+import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 
 import { type ChatRoom, useChatStore } from '@/features/ai-chat';
-import { AppText, haptic, semantics, useSemanticColor } from '@/shared';
+import { AppText, haptic, primitives, semantics, useSemanticColor } from '@/shared';
 
 import { formatRelativeDate } from '../lib/formatRelativeDate';
+
+const BLAZE_500 = primitives.color.blaze[500];
+const PRESS_SCALE = 0.96;
 
 interface ChatHistoryItemProps {
   room: ChatRoom;
@@ -16,6 +20,7 @@ export function ChatHistoryItem({ room }: ChatHistoryItemProps) {
   const colors = useSemanticColor();
   const setActiveRoom = useChatStore((s) => s.setActiveRoom);
   const deleteRoom = useChatStore((s) => s.deleteRoom);
+  const scale = useSharedValue(1);
 
   const handlePress = useCallback(() => {
     setActiveRoom(room.id);
@@ -24,54 +29,64 @@ export function ChatHistoryItem({ room }: ChatHistoryItemProps) {
 
   const handleDelete = useCallback(() => {
     haptic('light');
-    deleteRoom(room.id);
+    Alert.alert('대화를 삭제하시겠어요?', '대화 기록에서 삭제돼요.', [
+      { text: '취소', style: 'cancel' },
+      { text: '삭제', style: 'destructive', onPress: () => deleteRoom(room.id) },
+    ]);
   }, [deleteRoom, room.id]);
 
+  const handlePressIn = useCallback(() => {
+    scale.value = withTiming(PRESS_SCALE, { duration: 100 });
+  }, [scale]);
+
+  const handlePressOut = useCallback(() => {
+    scale.value = withTiming(1, { duration: 100 });
+  }, [scale]);
+
+  const animatedStyle = useAnimatedStyle(() => ({
+    transform: [{ scale: scale.value }],
+  }));
+
   return (
-    <Pressable
-      onPress={handlePress}
-      style={({ pressed }) => [
-        styles.container,
-        { backgroundColor: colors.bg.surface },
-        pressed && styles.pressed,
-      ]}
-    >
-      <View style={styles.content}>
-        <AppText typography="label" colorToken="primary" numberOfLines={1} style={styles.title}>
-          {room.title || '새 대화'}
-        </AppText>
+    <Animated.View style={[styles.container, animatedStyle]}>
+      <Pressable
+        onPressIn={handlePressIn}
+        onPressOut={handlePressOut}
+        onPress={handlePress}
+        style={[styles.card, { backgroundColor: colors.bg.surface }]}
+      >
+        <View style={styles.topRow}>
+          <AppText typography="body2" numberOfLines={2} style={styles.title}>
+            {room.title || '새 대화'}
+          </AppText>
+          <Pressable onPress={handleDelete} hitSlop={10}>
+            <Trash2 size={20} color={BLAZE_500} />
+          </Pressable>
+        </View>
         <AppText typography="caption" colorToken="muted">
           {formatRelativeDate(room.updatedAt)}
         </AppText>
-      </View>
-
-      <Pressable onPress={handleDelete} hitSlop={10} style={styles.deleteButton}>
-        <Trash2 size={18} color={colors.primary.main} />
       </Pressable>
-    </Pressable>
+    </Animated.View>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
+  container: {},
+  card: {
+    borderRadius: semantics.radius.lg,
+    paddingHorizontal: semantics.spacing.lg,
+    paddingVertical: semantics.spacing.md,
+    boxShadow: semantics.shadow.card,
+  },
+  topRow: {
     flexDirection: 'row',
-    alignItems: 'center',
-    paddingHorizontal: 16,
-    paddingVertical: 14,
-    borderRadius: semantics.radius.md,
-  },
-  pressed: {
-    opacity: 0.7,
-  },
-  content: {
-    flex: 1,
-    gap: 4,
-    marginRight: 12,
+    alignItems: 'flex-start',
+    justifyContent: 'space-between',
+    marginBottom: semantics.spacing.sm,
   },
   title: {
-    flexShrink: 1,
-  },
-  deleteButton: {
-    padding: 6,
+    flex: 1,
+    paddingRight: semantics.spacing.xs,
   },
 });

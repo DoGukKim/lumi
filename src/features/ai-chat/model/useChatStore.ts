@@ -38,7 +38,7 @@ function generateId(): string {
 }
 
 function generateTitle(content: string): string {
-  return content.length > 20 ? content.slice(0, 20) + '…' : content;
+  return content.length > 50 ? content.slice(0, 50) + '…' : content;
 }
 
 export const useChatStore = create<ChatState>()(

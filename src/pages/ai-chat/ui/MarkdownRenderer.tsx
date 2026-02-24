@@ -1,8 +1,8 @@
 import React, { useMemo } from 'react';
-import { Platform, StyleSheet } from 'react-native';
+import { StyleSheet } from 'react-native';
 import Markdown from 'react-native-markdown-display';
 
-import { primitives, useSemanticColor } from '@/shared';
+import { primitives, semantics, useResponsiveTypography, useSemanticColor } from '@/shared';
 
 interface MarkdownRendererProps {
   content: string;
@@ -10,55 +10,54 @@ interface MarkdownRendererProps {
 
 export function MarkdownRenderer({ content }: MarkdownRendererProps) {
   const colors = useSemanticColor();
+  const body1 = useResponsiveTypography('body1');
+  const h3 = useResponsiveTypography('h3');
+  const h4 = useResponsiveTypography('h4');
+  const bodyBold = useResponsiveTypography('bodyBold');
+  const caption = useResponsiveTypography('caption');
 
-  // colors가 바뀔 때(라이트/다크 전환)만 재계산 — 스트리밍 중 매 청크마다 재계산 방지
+  // colors·typo가 바뀔 때(라이트/다크 전환, 폰트 스케일)만 재계산 — 스트리밍 중 매 청크마다 재계산 방지
   const markdownStyles = useMemo(
     () =>
       StyleSheet.create({
         body: {
           color: colors.text.primary,
-          fontSize: primitives.typography.size.md.size,
-          fontWeight: primitives.typography.weight.regular,
-          lineHeight:
-            primitives.typography.size.md.size * primitives.typography.size.md.lineHeightRatio,
-          letterSpacing: primitives.typography.letterSpacing.normal,
+          fontSize: body1.fontSize,
+          fontWeight: body1.fontWeight,
+          lineHeight: body1.lineHeight,
+          letterSpacing: body1.letterSpacing,
           ...primitives.typography.platformNormalize,
         },
         paragraph: {
-          marginTop: primitives.spacing[0],
-          marginBottom: primitives.spacing[8],
+          marginTop: 0,
+          marginBottom: semantics.spacing.sm,
         },
         heading1: {
-          fontSize: primitives.typography.size.xl.size,
-          fontWeight: primitives.typography.weight.semibold,
-          lineHeight: Math.round(
-            primitives.typography.size.xl.size * primitives.typography.size.xl.lineHeightRatio,
-          ),
+          fontSize: h3.fontSize,
+          fontWeight: h3.fontWeight,
+          lineHeight: h3.lineHeight,
           color: colors.text.primary,
-          marginTop: primitives.spacing[16],
-          marginBottom: primitives.spacing[8],
+          marginTop: semantics.spacing.md,
+          marginBottom: semantics.spacing.xs,
         },
         heading2: {
-          fontSize: primitives.typography.size.lg.size,
-          fontWeight: primitives.typography.weight.semibold,
-          lineHeight: Math.round(
-            primitives.typography.size.lg.size * primitives.typography.size.lg.lineHeightRatio,
-          ),
+          fontSize: h4.fontSize,
+          fontWeight: h4.fontWeight,
+          lineHeight: h4.lineHeight,
           color: colors.text.primary,
-          marginTop: primitives.spacing[14],
-          marginBottom: primitives.spacing[6],
+          marginTop: semantics.spacing.sm,
+          marginBottom: semantics.spacing['2xs'],
         },
         heading3: {
-          fontSize: primitives.typography.size.md.size,
-          fontWeight: primitives.typography.weight.semibold,
-          lineHeight:
-            primitives.typography.size.md.size * primitives.typography.size.md.lineHeightRatio,
+          fontSize: bodyBold.fontSize,
+          fontWeight: bodyBold.fontWeight,
+          lineHeight: bodyBold.lineHeight,
           color: colors.text.primary,
-          marginTop: primitives.spacing[12],
-          marginBottom: primitives.spacing[4],
+          marginTop: semantics.spacing.sm,
+          marginBottom: semantics.spacing['2xs'],
         },
         strong: {
-          fontWeight: primitives.typography.weight.semibold,
+          fontWeight: bodyBold.fontWeight,
         },
         em: {
           fontStyle: 'italic',
@@ -67,63 +66,41 @@ export function MarkdownRenderer({ content }: MarkdownRendererProps) {
           color: colors.primary.main,
           textDecorationLine: 'underline',
         },
-        code_inline: {
-          backgroundColor: colors.bg.surface,
-          color: colors.text.primary,
-          fontSize: primitives.typography.size.xs.size,
-          fontFamily: Platform.select({ ios: 'Menlo', android: 'monospace' }),
-          paddingHorizontal: primitives.spacing[4],
-          paddingVertical: primitives.spacing[2],
-          borderRadius: primitives.radius[4],
+        bullet_list: {
+          marginVertical: semantics.spacing['xs'],
         },
-        fence: {
-          backgroundColor: colors.bg.surface,
-          color: colors.text.primary,
-          fontSize: primitives.typography.size.xs.size,
-          fontFamily: Platform.select({ ios: 'Menlo', android: 'monospace' }),
-          padding: primitives.spacing[12],
-          borderRadius: primitives.radius[8],
-          marginVertical: primitives.spacing[8],
+        ordered_list: { marginVertical: semantics.spacing.xs },
+        list_item: {
+          marginVertical: semantics.spacing['2xs'],
         },
-        code_block: {
-          backgroundColor: colors.bg.surface,
-          color: colors.text.primary,
-          fontSize: primitives.typography.size.xs.size,
-          fontFamily: Platform.select({ ios: 'Menlo', android: 'monospace' }),
-          padding: primitives.spacing[12],
-          borderRadius: primitives.radius[8],
-          marginVertical: primitives.spacing[8],
-        },
-        bullet_list: { marginVertical: primitives.spacing[4] },
-        ordered_list: { marginVertical: primitives.spacing[4] },
-        list_item: { marginVertical: primitives.spacing[2] },
         bullet_list_icon: {
           color: colors.text.secondary,
           fontSize: 40,
           lineHeight: 33,
-          marginRight: primitives.spacing[8],
+          marginRight: semantics.spacing.xs,
         },
         ordered_list_icon: {
           color: colors.text.secondary,
-          fontSize: primitives.typography.size.md.size,
-          lineHeight:
-            primitives.typography.size.md.size * primitives.typography.size.md.lineHeightRatio,
-          marginRight: primitives.spacing[8],
+          fontSize: caption.fontSize,
+          lineHeight: body1.lineHeight,
+          marginRight: semantics.spacing.xs,
         },
         blockquote: {
           borderLeftWidth: 3,
           borderLeftColor: colors.primary.main,
-          paddingLeft: primitives.spacing[12],
-          marginVertical: primitives.spacing[8],
-          opacity: 0.85,
+          paddingLeft: semantics.spacing.sm,
+          marginVertical: semantics.spacing.xs,
+          backgroundColor: colors.primary.light,
+          paddingVertical: semantics.spacing.xs,
+          borderRadius: semantics.radius.xs,
         },
         hr: {
           backgroundColor: colors.text.muted,
           height: 1,
-          marginVertical: primitives.spacing[12],
+          marginVertical: semantics.spacing.sm,
         },
       }),
-    [],
+    [colors, body1, h3, h4, bodyBold, caption],
   );
 
   return <Markdown style={markdownStyles}>{content}</Markdown>;

@@ -11,7 +11,7 @@ import {
   ERROR_TIMEOUT,
   MAX_CONTEXT_MESSAGES,
   MIN_SEND_INTERVAL_MS,
-  STREAM_TIMEOUT_MS,
+  STREAM_INACTIVITY_TIMEOUT_MS,
   SUMMARY_INITIAL_THRESHOLD,
   SUMMARY_UPDATE_INTERVAL,
 } from '../model/constants';
@@ -84,12 +84,17 @@ export function useStreamChat() {
       const abortController = new AbortController();
       abortRef.current = abortController;
 
-      // Timeout
-      timeoutRef.current = setTimeout(() => {
-        abortController.abort();
-        getActions().setMessageStatus(assistantMsgId, 'error');
-        cleanup();
-      }, STREAM_TIMEOUT_MS);
+      // Inactivity timeout: 마지막 데이터 수신 이후 비활성 시간 기준
+      const resetInactivityTimer = () => {
+        if (timeoutRef.current) clearTimeout(timeoutRef.current);
+        timeoutRef.current = setTimeout(() => {
+          abortController.abort();
+          getActions().setMessageStatus(assistantMsgId, 'error');
+          cleanup();
+        }, STREAM_INACTIVITY_TIMEOUT_MS);
+      };
+
+      resetInactivityTimer();
 
       const { conversationHistory, summary } = buildConversationContext(room);
 
@@ -98,6 +103,7 @@ export function useStreamChat() {
         conversationHistory,
         summary,
         signal: abortController.signal,
+        onActivity: resetInactivityTimer,
         onChunk: (text) => {
           getActions().appendToAssistantMessage(assistantMsgId, text);
         },

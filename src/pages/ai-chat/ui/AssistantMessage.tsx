@@ -30,7 +30,7 @@ export function AssistantMessage({
   if (message.status === 'pending') {
     return (
       <View style={styles.container}>
-        <LoadingIndicator startTime={message.createdAt} />
+        <LoadingIndicator />
       </View>
     );
   }
@@ -68,8 +68,8 @@ export function AssistantMessage({
 
 const styles = StyleSheet.create({
   container: {
-    paddingVertical: 8,
-    marginVertical: 4,
+    paddingTop: 14,
+    paddingBottom: 24,
   },
   retryButton: {
     flexDirection: 'row',

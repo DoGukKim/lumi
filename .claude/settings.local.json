@@ -57,7 +57,8 @@
       "Bash(cd /c/Users/Admin/Documents/dev/lume/frontend && npm run format 2>&1)",
       "mcp__supabase__get_logs",
       "mcp__supabase__deploy_edge_function",
-      "Bash(cd:*)"
+      "Bash(cd:*)",
+      "mcp__supabase__list_migrations"
     ]
   },
   "enableAllProjectMcpServers": true,
