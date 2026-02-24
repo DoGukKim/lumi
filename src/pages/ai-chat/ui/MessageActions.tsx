@@ -13,7 +13,7 @@ interface MessageActionsProps {
 
 export function MessageActions({ message, onFeedback, onCopy }: MessageActionsProps) {
   const colors = useSemanticColor();
-  const mutedColor = colors.text.muted;
+  const mutedColor = colors.text.primary;
   const activeColor = colors.primary.main;
 
   const handlePress = (action: () => void) => {
@@ -23,22 +23,14 @@ export function MessageActions({ message, onFeedback, onCopy }: MessageActionsPr
 
   return (
     <View style={styles.container}>
-      <Pressable
-        onPress={() => handlePress(() => onFeedback('like'))}
-        hitSlop={8}
-        style={styles.button}
-      >
-        <ThumbsUp size={16} color={message.feedback === 'like' ? activeColor : mutedColor} />
+      <Pressable onPress={() => handlePress(() => onFeedback('like'))} hitSlop={10}>
+        <ThumbsUp size={18} color={message.feedback === 'like' ? activeColor : mutedColor} />
       </Pressable>
-      <Pressable
-        onPress={() => handlePress(() => onFeedback('dislike'))}
-        hitSlop={8}
-        style={styles.button}
-      >
-        <ThumbsDown size={16} color={message.feedback === 'dislike' ? activeColor : mutedColor} />
+      <Pressable onPress={() => handlePress(() => onFeedback('dislike'))} hitSlop={10}>
+        <ThumbsDown size={18} color={message.feedback === 'dislike' ? activeColor : mutedColor} />
       </Pressable>
-      <Pressable onPress={() => handlePress(onCopy)} hitSlop={8} style={styles.button}>
-        <Copy size={16} color={mutedColor} />
+      <Pressable onPress={() => handlePress(onCopy)} hitSlop={10}>
+        <Copy size={18} color={mutedColor} />
       </Pressable>
     </View>
   );
@@ -47,10 +39,7 @@ export function MessageActions({ message, onFeedback, onCopy }: MessageActionsPr
 const styles = StyleSheet.create({
   container: {
     flexDirection: 'row',
-    gap: 16,
-    marginTop: 8,
-  },
-  button: {
-    padding: 4,
+    gap: 20,
+    marginTop: 10,
   },
 });

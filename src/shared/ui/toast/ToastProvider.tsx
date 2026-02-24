@@ -44,7 +44,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
     <ToastContext.Provider value={contextValue}>
       {children}
       <ToastOverlayWrapper>
-        <View style={[styles.overlay, { bottom: insets.bottom + 80 }]} pointerEvents="none">
+        <View style={[styles.overlay, { bottom: insets.bottom + 60 }]} pointerEvents="none">
           {toasts.map((toast) => (
             <Toast
               key={toast.id}

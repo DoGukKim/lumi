@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { StyleSheet } from 'react-native';
 import Animated, {
   useAnimatedStyle,
@@ -8,21 +8,37 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 
-import {
-  LOADING_MESSAGE_1,
-  LOADING_MESSAGE_2,
-  LOADING_PHASE_1_MS,
-  LOADING_PHASE_2_MS,
-} from '@/features/ai-chat';
+import { LOADING_INTERVAL_MS, LOADING_MESSAGES } from '@/features/ai-chat';
 import { AppText } from '@/shared';
 
-interface LoadingIndicatorProps {
-  startTime: number;
+function shuffleArray(array: readonly string[]): string[] {
+  const result = [...array];
+  for (let i = result.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [result[i], result[j]] = [result[j], result[i]];
+  }
+  return result;
 }
 
-export function LoadingIndicator({ startTime }: LoadingIndicatorProps) {
-  const [message, setMessage] = useState(LOADING_MESSAGE_1);
+export function LoadingIndicator() {
+  const queueRef = useRef<string[]>([]);
+  const [message, setMessage] = useState(() => {
+    const shuffled = shuffleArray(LOADING_MESSAGES);
+    queueRef.current = shuffled.slice(1);
+    return shuffled[0];
+  });
   const opacity = useSharedValue(1);
+
+  const getNextMessage = useCallback(function getNextMessage(current: string): string {
+    if (queueRef.current.length === 0) {
+      const newQueue = shuffleArray(LOADING_MESSAGES);
+      if (newQueue[0] === current) {
+        [newQueue[0], newQueue[newQueue.length - 1]] = [newQueue[newQueue.length - 1], newQueue[0]];
+      }
+      queueRef.current = newQueue;
+    }
+    return queueRef.current.shift()!;
+  }, []);
 
   useEffect(() => {
     opacity.value = withRepeat(
@@ -33,23 +49,13 @@ export function LoadingIndicator({ startTime }: LoadingIndicatorProps) {
   }, [opacity]);
 
   useEffect(() => {
-    const elapsed = Date.now() - startTime;
+    const timer = setInterval(() => {
+      setMessage((prev) => getNextMessage(prev));
+    }, LOADING_INTERVAL_MS);
+    return () => clearInterval(timer);
+  }, [getNextMessage]);
 
-    const timer1Delay = Math.max(0, LOADING_PHASE_1_MS - elapsed);
-    const timer2Delay = Math.max(0, LOADING_PHASE_2_MS - elapsed);
-
-    const timer1 = setTimeout(() => setMessage(LOADING_MESSAGE_1), timer1Delay);
-    const timer2 = setTimeout(() => setMessage(LOADING_MESSAGE_2), timer2Delay);
-
-    return () => {
-      clearTimeout(timer1);
-      clearTimeout(timer2);
-    };
-  }, [startTime]);
-
-  const animatedStyle = useAnimatedStyle(() => ({
-    opacity: opacity.value,
-  }));
+  const animatedStyle = useAnimatedStyle(() => ({ opacity: opacity.value }));
 
   return (
     <Animated.View style={[styles.container, animatedStyle]}>
@@ -62,7 +68,6 @@ export function LoadingIndicator({ startTime }: LoadingIndicatorProps) {
 
 const styles = StyleSheet.create({
   container: {
-    paddingHorizontal: 16,
     paddingVertical: 8,
   },
 });

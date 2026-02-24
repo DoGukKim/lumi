@@ -24,7 +24,7 @@ export function Toast({ message, duration, onDismiss }: ToastProps) {
       exiting={SlideOutDown.duration(250)}
       style={styles.container}
     >
-      <AppText typography="caption" style={styles.text}>
+      <AppText typography="body2" style={styles.text}>
         {message}
       </AppText>
     </Animated.View>

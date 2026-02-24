@@ -9,7 +9,7 @@ import {
   useCopyMessage,
   useFeedback,
 } from '@/features/ai-chat';
-import { useScreenLayout } from '@/shared';
+import { AppText, useScreenLayout } from '@/shared';
 
 import { useChatActions } from '../model';
 import { AssistantMessage } from './AssistantMessage';
@@ -30,6 +30,8 @@ export function ChatMessageList() {
   const contentOffsetRef = useRef(0);
   const contentSizeRef = useRef(0);
   const layoutHeightRef = useRef(0);
+
+  const hasAssistantMessage = messages.some((m) => m.role === 'assistant');
 
   // Find the last interrupted message to determine which one shows retry
   const lastInterruptedIdx = messages.findLastIndex((m) => m.status === 'interrupted');
@@ -111,6 +113,16 @@ export function ChatMessageList() {
         onContentSizeChange={handleContentSizeChange}
         scrollEventThrottle={16}
         contentContainerStyle={{ paddingTop }}
+        keyboardShouldPersistTaps="handled"
+        ListFooterComponent={
+          hasAssistantMessage ? (
+            <View style={styles.disclaimer}>
+              <AppText typography="caption" colorToken="secondary">
+                루미는 AI이며 답변에 실수가 있을 수 있습니다.
+              </AppText>
+            </View>
+          ) : null
+        }
       />
 
       <ScrollToBottomButton visible={showScrollButton} onPress={scrollToBottom} />
@@ -122,5 +134,10 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     paddingHorizontal: 22,
+  },
+  disclaimer: {
+    alignItems: 'center',
+    paddingBottom: 12,
+    // paddingVertical: 12,
   },
 });

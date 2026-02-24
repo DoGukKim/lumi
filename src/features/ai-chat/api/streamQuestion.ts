@@ -12,6 +12,7 @@ interface StreamQuestionParams {
   onChunk: (text: string) => void;
   onDone: (headers?: { usage?: number; limit?: number; isPremium?: boolean }) => void;
   onError: (error: Error) => void;
+  onActivity?: () => void; // 청크 수신마다 호출 (keepalive 포함)
 }
 
 async function getAccessToken(): Promise<string | null> {
@@ -76,6 +77,7 @@ export async function streamQuestion({
   onChunk,
   onDone,
   onError,
+  onActivity,
 }: StreamQuestionParams): Promise<void> {
   try {
     const url = `${env.EXPO_PUBLIC_SUPABASE_URL}/functions/v1/ask-question`;
@@ -139,6 +141,7 @@ export async function streamQuestion({
       while (true) {
         const { done, value } = await reader.read();
         if (done) break;
+        onActivity?.();
 
         buffer += decoder.decode(value, { stream: true });
         const lines = buffer.split('\n');
