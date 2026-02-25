@@ -155,7 +155,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 24,
   },
   userMessageContainer: {
-    marginBottom: semantics.spacing['xl'],
+    marginBottom: semantics.spacing['md'],
   },
   assistantMessageContainer: {
     marginBottom: semantics.spacing['2xl'],

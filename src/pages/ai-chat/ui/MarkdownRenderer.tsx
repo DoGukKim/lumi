@@ -44,7 +44,6 @@ export function MarkdownRenderer({ content }: MarkdownRendererProps) {
           fontWeight: h4.fontWeight,
           lineHeight: h4.lineHeight,
           color: colors.text.primary,
-          marginTop: semantics.spacing.sm,
         },
         strong: {
           fontWeight: bodyBold.fontWeight,
