@@ -23,6 +23,7 @@ export async function submitFeedback(payload: FeedbackPayload): Promise<void> {
     ai_response: payload.aiResponse,
     vote_type: payload.voteType,
     reason_tag: payload.reasonTag ?? null,
+    feedback_detail: payload.feedbackDetail ?? null,
     message_id: payload.messageId,
   });
 

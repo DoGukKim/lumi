@@ -27,12 +27,12 @@ function AuthErrorScreen({ onRetry }: { onRetry: () => void }) {
   const colors = useSemanticColor();
 
   return (
-    <View style={[authErrorStyles.container, { backgroundColor: colors.background }]}>
-      <AppText variant="body1" style={authErrorStyles.message}>
+    <View style={[authErrorStyles.container, { backgroundColor: colors.bg.base }]}>
+      <AppText typography="body1" style={authErrorStyles.message}>
         {'연결에 실패했습니다.\n네트워크를 확인하고 다시 시도해 주세요.'}
       </AppText>
       <Button onPress={onRetry} size="medium">
-        <AppText variant="label2" style={{ color: '#FFFFFF' }}>
+        <AppText typography="label" style={{ color: '#FFFFFF' }}>
           다시 시도
         </AppText>
       </Button>

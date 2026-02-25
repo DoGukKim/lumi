@@ -9,6 +9,7 @@ import { InterruptedMessage } from './InterruptedMessage';
 import { LoadingIndicator } from './LoadingIndicator';
 import { MarkdownRenderer } from './MarkdownRenderer';
 import { MessageActions } from './MessageActions';
+import { ReportedMessage } from './ReportedMessage';
 
 interface AssistantMessageProps {
   message: Message;
@@ -37,6 +38,7 @@ export function AssistantMessage({
 
   if (message.status === 'error') {
     const hasPartialContent = message.content.length > 0;
+    const showRetry = message.errorCode !== 'QUOTA_EXHAUSTED';
 
     return (
       <View>
@@ -54,21 +56,23 @@ export function AssistantMessage({
           </AppText>
         )}
 
-        <Pressable onPress={onRetry} hitSlop={8} style={styles.retryButton}>
-          <RotateCcw size={14} color={colors.primary.main} />
-          <AppText typography="label" style={{ color: colors.primary.main }}>
-            재시도
-          </AppText>
-        </Pressable>
+        {showRetry && (
+          <Pressable onPress={onRetry} hitSlop={8} style={styles.retryButton}>
+            <RotateCcw size={14} color={colors.primary.main} />
+            <AppText typography="label" style={{ color: colors.primary.main }}>
+              재시도
+            </AppText>
+          </Pressable>
+        )}
       </View>
     );
   }
 
   return (
     <View>
-      <MarkdownRenderer content={message.content} />
+      {message.reported ? <ReportedMessage /> : <MarkdownRenderer content={message.content} />}
 
-      {message.status === 'sent' && (
+      {message.status === 'sent' && !message.reported && (
         <MessageActions message={message} onFeedback={onFeedback} onCopy={onCopy} />
       )}
 

@@ -1,9 +1,12 @@
+import { router } from 'expo-router';
+import { ArrowLeft } from 'lucide-react-native';
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { type ThemeMode, useThemeStore } from '@/features/theme';
 import {
-  AndroidBackButton,
+  AndroidHeaderButton,
+  AndroidModalHeader,
   AppText,
   haptic,
   IS_ANDROID,
@@ -32,9 +35,7 @@ const ANDROID_OPTIONS: ThemeOption[] = [
 
 export function ThemeSettingsScreen() {
   const colors = useSemanticColor();
-  const { paddingTop, paddingBottom } = useScreenLayout({
-    headerOffset: IS_ANDROID ? semantics.safeArea.header.expanded : 0,
-  });
+  const { paddingTop, paddingBottom } = useScreenLayout();
 
   const { userTheme, setTheme } = useThemeStore();
 
@@ -46,8 +47,21 @@ export function ThemeSettingsScreen() {
   };
 
   return (
-    <View style={[styles.screen, { backgroundColor: colors.bg.base, paddingTop, paddingBottom }]}>
-      <AndroidBackButton />
+    <View
+      style={[
+        styles.screen,
+        { backgroundColor: colors.bg.base, paddingTop: IS_ANDROID ? 0 : paddingTop, paddingBottom },
+      ]}
+    >
+      <AndroidModalHeader
+        left={
+          <AndroidHeaderButton
+            icon={<ArrowLeft size={24} color={colors.text.primary} />}
+            onPress={() => router.back()}
+            accessibilityLabel="닫기"
+          />
+        }
+      />
 
       <View style={styles.header}>
         <AppText typography="h1">화면 테마</AppText>
@@ -73,7 +87,6 @@ export function ThemeSettingsScreen() {
 const styles = StyleSheet.create({
   screen: {
     flex: 1,
-    paddingHorizontal: 20,
   },
   header: {
     alignItems: 'center',
@@ -84,5 +97,6 @@ const styles = StyleSheet.create({
   },
   optionList: {
     gap: semantics.spacing.sm,
+    paddingHorizontal: 20,
   },
 });

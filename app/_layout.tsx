@@ -115,6 +115,13 @@ function DefaultLayout() {
           }}
         />
         <Stack.Screen
+          name="ai-chat-feedback"
+          options={{
+            ...MODAL_BASE,
+            ...iosModalHeader(colors.text.primary),
+          }}
+        />
+        <Stack.Screen
           name="paywall"
           options={{
             ...iosModalHeader(colors.text.primary),

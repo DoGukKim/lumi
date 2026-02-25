@@ -2,12 +2,13 @@ import { fetch as expoFetch } from 'expo/fetch';
 
 import { env, getDeviceFingerprint, getDeviceLocale, Logger, supabase } from '@/shared';
 
-import { QuotaExhaustedError } from '../model/types';
+import { QuotaExhaustedError, RateLimitError } from '../model/types';
 
 interface StreamQuestionParams {
   question: string;
   conversationHistory?: { role: string; content: string }[];
   summary?: string | null;
+  verseContext?: string | null;
   signal?: AbortSignal;
   onChunk: (text: string) => void;
   onDone: (headers?: { usage?: number; limit?: number; isPremium?: boolean }) => void;
@@ -106,6 +107,7 @@ export async function streamQuestion({
   question,
   conversationHistory,
   summary,
+  verseContext,
   signal,
   onChunk,
   onDone,
@@ -127,6 +129,7 @@ export async function streamQuestion({
       question,
       conversationHistory,
       summary,
+      verseContext,
       deviceFingerprint,
       locale,
     });
@@ -148,9 +151,7 @@ export async function streamQuestion({
       }
 
       if (response.status === 429) {
-        onError(
-          new Error(typedError.error ?? '요청 한도를 초과했습니다. 잠시 후 다시 시도해주세요.'),
-        );
+        onError(new RateLimitError(typedError.error));
         return;
       }
 

@@ -16,6 +16,8 @@ export interface Message {
   createdAt: number;
   status: 'pending' | 'streaming' | 'sent' | 'error' | 'interrupted';
   feedback?: 'like' | 'dislike' | null;
+  reported?: boolean;
+  errorCode?: 'QUOTA_EXHAUSTED' | 'RATE_LIMIT';
 }
 
 // --- Chat Room ---
@@ -27,6 +29,7 @@ export interface ChatRoom {
   summary: string | null;
   lastSummarizedIndex: number;
   messages: Message[];
+  verseContext: VerseContext | null;
 }
 
 // --- Feedback ---
@@ -35,6 +38,7 @@ export interface FeedbackPayload {
   aiResponse: string;
   voteType: 'LIKE' | 'DISLIKE';
   reasonTag?: string | null;
+  feedbackDetail?: string | null;
   messageId: string;
 }
 
@@ -50,6 +54,17 @@ export class QuotaExhaustedError extends Error {
     this.code = 'QUOTA_EXHAUSTED';
     this.usage = usage;
     this.limit = limit;
+  }
+}
+
+// --- Rate Limit Error ---
+export class RateLimitError extends Error {
+  code: string;
+
+  constructor(message?: string) {
+    super(message ?? '요청 한도를 초과했습니다. 잠시 후 다시 시도해주세요.');
+    this.name = 'RateLimitError';
+    this.code = 'RATE_LIMIT';
   }
 }
 

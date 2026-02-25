@@ -38,6 +38,7 @@ export function MarkdownRenderer({ content }: MarkdownRendererProps) {
           fontWeight: h3.fontWeight,
           lineHeight: h3.lineHeight,
           color: colors.text.primary,
+          marginBottom: semantics.spacing['2xs'],
         },
         heading3: {
           fontSize: 18,

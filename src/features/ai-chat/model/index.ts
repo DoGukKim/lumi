@@ -7,6 +7,7 @@ export {
   ERROR_NETWORK,
   ERROR_PARTIAL_INTERRUPTED,
   ERROR_QUOTA_EXHAUSTED,
+  ERROR_RATE_LIMIT,
   ERROR_TIMEOUT,
   FEEDBACK_TOAST,
   FREE_CHAT_LIMIT,
@@ -29,6 +30,7 @@ export {
   type FeedbackPayload,
   type Message,
   QuotaExhaustedError,
+  RateLimitError,
   type VerseContext,
 } from './types';
 export { useChatStore } from './useChatStore';

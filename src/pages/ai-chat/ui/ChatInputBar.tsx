@@ -1,4 +1,5 @@
-import { ArrowUp, Crown, Square } from 'lucide-react-native';
+import { Ionicons } from '@expo/vector-icons';
+import { ArrowUp, Square } from 'lucide-react-native';
 import React, { useCallback, useRef, useState } from 'react';
 import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 
@@ -50,7 +51,7 @@ export function ChatInputBar() {
             { backgroundColor: colors.primary.main, opacity: pressed ? 0.8 : 1 },
           ]}
         >
-          <Crown size={18} color={colors.text.inverse} />
+          <Ionicons name="flame" size={18} color={colors.text.inverse} />
           <AppText typography="body1" colorToken="inverse" style={styles.paywallText}>
             루미 프리미엄 구독하기
           </AppText>

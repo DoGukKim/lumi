@@ -31,18 +31,8 @@ export function VerseFloatingButtons({ adjustedBottom, verseContext }: VerseFloa
       <FloatingActionButton
         icon={(color) => <Ionicons name="flame" size={26} color={color} />}
         onPress={() => {
-          useChatStore.getState().createRoom();
-          router.push({
-            pathname: '/ai-chat',
-            params: verseContext
-              ? {
-                  bookName: verseContext.bookName,
-                  chapter: String(verseContext.chapter),
-                  verse: String(verseContext.verse),
-                  content: verseContext.content,
-                }
-              : undefined,
-          });
+          useChatStore.getState().createRoom(verseContext ?? null);
+          router.push('/ai-chat');
         }}
         positionStyle={[styles.flameButton, { bottom: adjustedBottom }]}
       />

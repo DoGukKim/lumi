@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef } from 'react';
 import { AppState } from 'react-native';
 
 import { useUserQuotaStore } from '@/entities/user';
+import { Logger } from '@/shared';
 
 import { requestSummary, streamQuestion } from '../api';
 import {
@@ -11,14 +12,15 @@ import {
   ERROR_QUOTA_EXHAUSTED,
   ERROR_RATE_LIMIT,
   ERROR_TIMEOUT,
+  FREE_CHAT_LIMIT,
   MAX_CONTEXT_MESSAGES,
   MIN_SEND_INTERVAL_MS,
   STREAM_INACTIVITY_TIMEOUT_MS,
   SUMMARY_INITIAL_THRESHOLD,
   SUMMARY_UPDATE_INTERVAL,
 } from '../model/constants';
-import type { ChatRoom, Message } from '../model/types';
-import { AskQuestionRequestSchema, QuotaExhaustedError } from '../model/types';
+import type { ChatRoom, Message, VerseContext } from '../model/types';
+import { AskQuestionRequestSchema, QuotaExhaustedError, RateLimitError } from '../model/types';
 import { useChatStore } from '../model/useChatStore';
 
 function isNetworkError(error: Error): boolean {
@@ -31,6 +33,10 @@ function isNetworkError(error: Error): boolean {
     msg.includes('internet') ||
     msg.includes('not connected to the internet')
   );
+}
+
+function formatVerseContext(vc: VerseContext): string {
+  return `${vc.bookName} ${vc.chapter}장 ${vc.verse}절\n"${vc.content}"`;
 }
 
 function buildConversationContext(room: ChatRoom) {
@@ -62,20 +68,22 @@ export function useStreamChat() {
   }, []);
 
   const triggerSummaryIfNeeded = useCallback((room: ChatRoom) => {
-    const msgCount = room.messages.length;
+    const sentMessages = room.messages.filter((m: Message) => m.status === 'sent');
+    const sentCount = sentMessages.length;
     const lastIdx = room.lastSummarizedIndex ?? 0;
-    const needsInitial = !room.summary && msgCount >= SUMMARY_INITIAL_THRESHOLD;
-    const needsUpdate = !!room.summary && msgCount - lastIdx >= SUMMARY_UPDATE_INTERVAL;
+    const needsInitial = !room.summary && sentCount >= SUMMARY_INITIAL_THRESHOLD;
+    const needsUpdate = !!room.summary && sentCount - lastIdx >= SUMMARY_UPDATE_INTERVAL;
 
     if (!needsInitial && !needsUpdate) return;
 
-    const sentMessages = room.messages.filter((m: Message) => m.status === 'sent');
     const newMessages = needsUpdate ? sentMessages.slice(lastIdx) : sentMessages;
     const history = newMessages.map((m: Message) => ({ role: m.role, content: m.content }));
 
     requestSummary(history, room.summary)
-      .then((summaryText) => getActions().setRoomSummary(room.id, summaryText, sentMessages.length))
-      .catch(() => {});
+      .then((summaryText) => getActions().setRoomSummary(room.id, summaryText, sentCount))
+      .catch((err) => {
+        Logger.warn('[Summary] Failed to generate summary:', err);
+      });
   }, []);
 
   const sendMessage = useCallback(
@@ -100,22 +108,35 @@ export function useStreamChat() {
 
       const handleError = (error: Error) => {
         let msg = ERROR_GENERIC;
+        let errorCode: Message['errorCode'];
         if (error instanceof QuotaExhaustedError) {
-          msg = ERROR_QUOTA_EXHAUSTED;
-          useUserQuotaStore.getState().setQuota(0, false);
+          if (__DEV__) {
+            Logger.warn('[StreamChat] Dev mode: server QUOTA_EXHAUSTED ignored');
+            msg = '[DEV] 서버 쿼터 초과 - 개발 모드에서 무시됨';
+            errorCode = 'QUOTA_EXHAUSTED';
+            useUserQuotaStore.getState().setQuota(FREE_CHAT_LIMIT, true);
+          } else {
+            msg = ERROR_QUOTA_EXHAUSTED;
+            errorCode = 'QUOTA_EXHAUSTED';
+            useUserQuotaStore.getState().setQuota(0, false);
+          }
+        } else if (error instanceof RateLimitError) {
+          msg = ERROR_RATE_LIMIT;
+          errorCode = 'RATE_LIMIT';
         } else if (error.message === ERROR_TIMEOUT) {
           msg = ERROR_TIMEOUT;
         } else if (isNetworkError(error)) {
           msg = ERROR_NETWORK;
         } else if (error.message.includes('인증')) {
           msg = ERROR_AUTH;
-        } else if (error.message.includes('한도')) {
-          msg = ERROR_RATE_LIMIT;
         }
         const currentRoom = getActions().getActiveRoom();
         const currentMsg = currentRoom?.messages.find((m: Message) => m.id === assistantMsgId);
         if (currentMsg && !currentMsg.content) {
           getActions().appendToAssistantMessage(assistantMsgId, msg);
+        }
+        if (errorCode) {
+          getActions().setMessageErrorCode(assistantMsgId, errorCode);
         }
         getActions().setMessageStatus(assistantMsgId, 'error');
         cleanup();
@@ -133,11 +154,13 @@ export function useStreamChat() {
       resetInactivityTimer();
 
       const { conversationHistory, summary } = buildConversationContext(room);
+      const verseContext = room.verseContext ? formatVerseContext(room.verseContext) : undefined;
 
       streamQuestion({
         question: content,
         conversationHistory,
         summary,
+        verseContext,
         signal: abortController.signal,
         onActivity: resetInactivityTimer,
         onChunk: (text) => {

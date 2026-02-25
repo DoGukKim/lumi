@@ -1,4 +1,4 @@
-import { AppError, getDeviceLocale, parseResponse, supabase } from '@/shared';
+import { AppError, getDeviceFingerprint, getDeviceLocale, parseResponse, supabase } from '@/shared';
 
 import { AskQuestionResponseSchema } from '../model/types';
 
@@ -35,11 +35,19 @@ export async function requestSummary(
       ]
     : conversationHistory;
 
+  let deviceFingerprint: string | undefined;
+  try {
+    deviceFingerprint = await getDeviceFingerprint();
+  } catch {
+    // Fingerprint acquisition may fail; proceed without it
+  }
+
   const { data, error } = await supabase.functions.invoke('ask-question', {
     body: {
       question,
       conversationHistory: history,
       isSummaryRequest: true,
+      deviceFingerprint,
       locale,
     },
   });

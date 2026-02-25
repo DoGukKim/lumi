@@ -1,6 +1,7 @@
 import DateTimePicker, { type DateTimePickerEvent } from '@react-native-community/datetimepicker';
 import * as Notifications from 'expo-notifications';
-import { Minus, Plus } from 'lucide-react-native';
+import { router } from 'expo-router';
+import { ArrowLeft, Minus, Plus } from 'lucide-react-native';
 import React, { useCallback, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
@@ -9,7 +10,8 @@ import {
   useNotificationSettingsStore,
 } from '@/features/notification';
 import {
-  AndroidBackButton,
+  AndroidHeaderButton,
+  AndroidModalHeader,
   AppText,
   haptic,
   IS_ANDROID,
@@ -43,9 +45,7 @@ export function NotificationSettingsScreen() {
   const theme = useColorScheme();
   const timeBadgeBg = theme === 'dark' ? primitives.color.gray[700] : primitives.color.slate[700];
 
-  const { paddingTop, paddingBottom } = useScreenLayout({
-    headerOffset: IS_ANDROID ? semantics.safeArea.header.expanded : 0,
-  });
+  const { paddingTop, paddingBottom } = useScreenLayout();
 
   const {
     enabled,
@@ -124,121 +124,136 @@ export function NotificationSettingsScreen() {
   );
 
   return (
-    <View style={[styles.screen, { backgroundColor: colors.bg.base, paddingTop, paddingBottom }]}>
-      <AndroidBackButton />
+    <View
+      style={[
+        styles.screen,
+        { backgroundColor: colors.bg.base, paddingTop: IS_ANDROID ? 0 : paddingTop, paddingBottom },
+      ]}
+    >
+      <AndroidModalHeader
+        left={
+          <AndroidHeaderButton
+            icon={<ArrowLeft size={24} color={colors.text.primary} />}
+            onPress={() => router.back()}
+            accessibilityLabel="닫기"
+          />
+        }
+      />
 
-      <View style={[styles.card, { backgroundColor: colors.bg.surface }]}>
-        <View style={styles.cardContent}>
-          <View style={styles.cardTextGroup}>
-            <AppText typography="bodyBold">매일 알림</AppText>
-            <AppText typography="caption" colorToken="secondary">
-              일상 속 말씀을 보내드려요
-            </AppText>
-          </View>
-          <Switch checked={enabled} onChange={handleToggle} />
-        </View>
-      </View>
-
-      <View
-        style={[
-          styles.settingsGroup,
-          { backgroundColor: colors.bg.surface },
-          !enabled && styles.settingsGroupDisabled,
-        ]}
-        pointerEvents={enabled ? 'auto' : 'none'}
-      >
-        <View style={styles.countRow}>
-          <AppText typography="bodyBold">알림 횟수</AppText>
-          <View style={styles.counter}>
-            <Pressable
-              onPress={handleDecrement}
-              style={[styles.counterButton, { backgroundColor: BLAZE_500 }]}
-              hitSlop={8}
-            >
-              <Minus size={18} color={primitives.color.base.white} strokeWidth={3} />
-            </Pressable>
-            <AppText typography="h2" style={styles.countText}>
-              {count}회
-            </AppText>
-            <Pressable
-              onPress={handleIncrement}
-              style={[styles.counterButton, { backgroundColor: BLAZE_500 }]}
-              hitSlop={8}
-            >
-              <Plus size={18} color={primitives.color.base.white} strokeWidth={3} />
-            </Pressable>
-          </View>
-        </View>
-
-        <View style={[styles.divider, { backgroundColor: colors.text.disabled }]} />
-
-        <View style={styles.timeRow}>
-          <AppText typography="bodyBold">시작 시간</AppText>
-          {IS_ANDROID ? (
-            <Pressable
-              onPress={() => setShowStartPicker(true)}
-              style={[styles.timeBadge, { backgroundColor: timeBadgeBg }]}
-            >
-              <AppText typography="label" style={{ color: primitives.color.base.white }}>
-                {formatTime(startHour, startMinute)}
+      <View style={styles.content}>
+        <View style={[styles.card, { backgroundColor: colors.bg.surface }]}>
+          <View style={styles.cardContent}>
+            <View style={styles.cardTextGroup}>
+              <AppText typography="bodyBold">매일 알림</AppText>
+              <AppText typography="caption" colorToken="secondary">
+                일상 속 말씀을 보내드려요
               </AppText>
-            </Pressable>
-          ) : (
+            </View>
+            <Switch checked={enabled} onChange={handleToggle} />
+          </View>
+        </View>
+
+        <View
+          style={[
+            styles.settingsGroup,
+            { backgroundColor: colors.bg.surface },
+            !enabled && styles.settingsGroupDisabled,
+          ]}
+          pointerEvents={enabled ? 'auto' : 'none'}
+        >
+          <View style={styles.countRow}>
+            <AppText typography="bodyBold">알림 횟수</AppText>
+            <View style={styles.counter}>
+              <Pressable
+                onPress={handleDecrement}
+                style={[styles.counterButton, { backgroundColor: BLAZE_500 }]}
+                hitSlop={8}
+              >
+                <Minus size={18} color={primitives.color.base.white} strokeWidth={3} />
+              </Pressable>
+              <AppText typography="h2" style={styles.countText}>
+                {count}회
+              </AppText>
+              <Pressable
+                onPress={handleIncrement}
+                style={[styles.counterButton, { backgroundColor: BLAZE_500 }]}
+                hitSlop={8}
+              >
+                <Plus size={18} color={primitives.color.base.white} strokeWidth={3} />
+              </Pressable>
+            </View>
+          </View>
+
+          <View style={[styles.divider, { backgroundColor: colors.text.disabled }]} />
+
+          <View style={styles.timeRow}>
+            <AppText typography="bodyBold">시작 시간</AppText>
+            {IS_ANDROID ? (
+              <Pressable
+                onPress={() => setShowStartPicker(true)}
+                style={[styles.timeBadge, { backgroundColor: timeBadgeBg }]}
+              >
+                <AppText typography="label" style={{ color: primitives.color.base.white }}>
+                  {formatTime(startHour, startMinute)}
+                </AppText>
+              </Pressable>
+            ) : (
+              <DateTimePicker
+                value={createDateFromTime(startHour, startMinute)}
+                mode="time"
+                display="compact"
+                themeVariant="dark"
+                onChange={handleStartTimeChange}
+              />
+            )}
+          </View>
+
+          {IS_ANDROID && showStartPicker && (
             <DateTimePicker
               value={createDateFromTime(startHour, startMinute)}
               mode="time"
-              display="compact"
-              themeVariant="dark"
+              is24Hour={false}
               onChange={handleStartTimeChange}
             />
           )}
-        </View>
 
-        {IS_ANDROID && showStartPicker && (
-          <DateTimePicker
-            value={createDateFromTime(startHour, startMinute)}
-            mode="time"
-            is24Hour={false}
-            onChange={handleStartTimeChange}
-          />
-        )}
+          <View style={[styles.divider, { backgroundColor: colors.text.disabled }]} />
 
-        <View style={[styles.divider, { backgroundColor: colors.text.disabled }]} />
+          <View style={styles.timeRow}>
+            <AppText typography="bodyBold">종료 시간</AppText>
+            {IS_ANDROID ? (
+              <Pressable
+                onPress={() => setShowEndPicker(true)}
+                style={[styles.timeBadge, { backgroundColor: timeBadgeBg }]}
+              >
+                <AppText typography="label" style={{ color: primitives.color.base.white }}>
+                  {formatTime(endHour, endMinute)}
+                </AppText>
+              </Pressable>
+            ) : (
+              <DateTimePicker
+                value={createDateFromTime(endHour, endMinute)}
+                mode="time"
+                display="compact"
+                themeVariant="dark"
+                onChange={handleEndTimeChange}
+              />
+            )}
+          </View>
 
-        <View style={styles.timeRow}>
-          <AppText typography="bodyBold">종료 시간</AppText>
-          {IS_ANDROID ? (
-            <Pressable
-              onPress={() => setShowEndPicker(true)}
-              style={[styles.timeBadge, { backgroundColor: timeBadgeBg }]}
-            >
-              <AppText typography="label" style={{ color: primitives.color.base.white }}>
-                {formatTime(endHour, endMinute)}
-              </AppText>
-            </Pressable>
-          ) : (
+          {IS_ANDROID && showEndPicker && (
             <DateTimePicker
               value={createDateFromTime(endHour, endMinute)}
               mode="time"
-              display="compact"
-              themeVariant="dark"
+              is24Hour={false}
               onChange={handleEndTimeChange}
             />
           )}
+
+          <AppText typography="caption" colorToken="secondary" style={styles.descriptionText}>
+            {`매일 ${formatTime(startHour, startMinute)}부터 ${formatTime(endHour, endMinute)}까지\n${count}번의 말씀 알림을 받아요`}
+          </AppText>
         </View>
-
-        {IS_ANDROID && showEndPicker && (
-          <DateTimePicker
-            value={createDateFromTime(endHour, endMinute)}
-            mode="time"
-            is24Hour={false}
-            onChange={handleEndTimeChange}
-          />
-        )}
-
-        <AppText typography="caption" colorToken="secondary" style={styles.descriptionText}>
-          {`매일 ${formatTime(startHour, startMinute)}부터 ${formatTime(endHour, endMinute)}까지\n${count}번의 말씀 알림을 받아요`}
-        </AppText>
       </View>
     </View>
   );
@@ -247,6 +262,9 @@ export function NotificationSettingsScreen() {
 const styles = StyleSheet.create({
   screen: {
     flex: 1,
+    gap: semantics.spacing.sm,
+  },
+  content: {
     paddingHorizontal: 20,
     gap: semantics.spacing.sm,
   },

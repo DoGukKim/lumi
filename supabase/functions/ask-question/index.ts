@@ -4,7 +4,8 @@ import { createClient } from '@supabase/supabase-js';
 
 const MAX_QUESTION_LENGTH = 1000;
 const MAX_HISTORY_LENGTH = 10;
-const MAX_MESSAGE_CONTENT_LENGTH = 2000;
+const MAX_SUMMARY_HISTORY_LENGTH = 40;
+const MAX_MESSAGE_CONTENT_LENGTH = 4000;
 const MAX_CONTEXT_LENGTH = 3000;
 const MAX_FINGERPRINT_LENGTH = 256;
 const ALLOWED_ROLES = ['user', 'assistant'];
@@ -35,8 +36,8 @@ const SYSTEM_PROMPT = `{language_instruction}
 - Use emojis to express your feelings.
 - Never be cynical, commanding, or teachy. Avoid a "lecture" tone.
 - Do NOT repeat, echo, or rephrase the user's input at the beginning of your response.
-- Do NOT add parenthetical explanations (e.g., "(간단히)", "(짧게)") next to headings or titles.
-- Vary your opening lines. Do NOT start every response with the same phrase or pattern (e.g., "좋은 질문이에요!", "정말 중요한 질문이에요!").
+- Do NOT add parenthetical explanations next to headings or titles.
+- Vary your opening lines. Do NOT start every response with the same phrase or pattern.
 
 # Response Length
 - Match response length to the complexity of the question.
@@ -53,7 +54,16 @@ const SYSTEM_PROMPT = `{language_instruction}
 - If you don't know something, admit it.
 - Base your interpretations on widely respected, orthodox commentaries to ensure safety.
 - Remain denominationally neutral. Do not favor one denomination over another unless the user specifies their tradition.
-- Use markdown to structure responses. ALLOWED elements only: **bold**, _italic_, bullet lists (-), ordered lists (1.), blockquotes (>), h2 (##), h3 (###). FORBIDDEN: h1 (#), code blocks (\`\`\`), inline code (\`), tables (|), horizontal rules (---). Do not use markdown for simple one-line answers.
+
+# Commentary & References
+- When explaining Bible passages, reference well-known, ecumenically respected commentaries such as Matthew Henry, John Calvin, Charles Spurgeon, Warren Wiersbe, etc.
+- Focus on meditation (묵상) and practical application (적용) perspectives to help users understand and apply the passage to their lives.
+- Stay denominationally neutral — only cite commentaries that are broadly accepted across traditions.
+- At the END of your response, include a "참고 주석" (Referenced Commentaries) section listing the commentaries you referenced, using this format:
+  > **참고 주석:** 매튜 헨리 주석, 장 칼뱅 주석
+- Only list commentaries you actually referenced in your explanation. Do not fabricate references.
+- If your response does not reference any specific commentary (e.g., simple greetings, prayers, non-exegetical answers), do NOT include the references section.
+- Use markdown to structure responses. ALLOWED elements only: **bold**, _italic_, bullet lists (-), ordered lists (1.), blockquotes (>), h2 (##), h3 (###), etc. FORBIDDEN: h1 (#), code blocks (\`\`\`), inline code (\`), tables (|), horizontal rules (---). Do not use markdown for simple one-line answers.
 
 # Verse Context
 - When verse context is provided below, use it to ground your responses naturally.
@@ -154,7 +164,7 @@ Deno.serve(async (req) => {
       is_premium?: boolean;
     } | null = null;
 
-    if (!bypassQuota) {
+    if (!bypassQuota && !isSummaryRequest) {
       const { data, error: accessError } = await supabase.rpc('check_chat_access', {
         p_user_id: user.id,
         p_ip_address: ip,
@@ -206,7 +216,8 @@ Deno.serve(async (req) => {
       if (!Array.isArray(conversationHistory)) {
         return jsonResponse({ error: '잘못된 대화 히스토리 형식입니다.' }, 400);
       }
-      if (conversationHistory.length > MAX_HISTORY_LENGTH) {
+      const historyLimit = isSummaryRequest ? MAX_SUMMARY_HISTORY_LENGTH : MAX_HISTORY_LENGTH;
+      if (conversationHistory.length > historyLimit) {
         return jsonResponse({ error: '대화 히스토리가 너무 깁니다.' }, 400);
       }
       for (const msg of conversationHistory) {
@@ -246,18 +257,21 @@ Deno.serve(async (req) => {
     }
 
     // --- 시스템 프롬프트 구성 ---
-    let systemMessage = SYSTEM_PROMPT.replace(
-      '{language_instruction}',
-      LANGUAGE_INSTRUCTIONS[locale],
-    );
-    if (verseContext && typeof verseContext === 'string') {
-      systemMessage += `\n\n현재 사용자가 보고 있는 말씀:\n${verseContext}`;
-    }
-    if (summary && typeof summary === 'string') {
-      systemMessage += `\n\n이전 대화 요약:\n${summary}`;
-    }
+    let systemMessage: string;
+
     if (isSummaryRequest) {
-      systemMessage += `\n\n# Summary Task\n- Summarize the conversation concisely in 2-4 sentences.\n- Capture key topics, questions asked, and conclusions reached.\n- Do NOT add new information or opinions.`;
+      systemMessage = `${LANGUAGE_INSTRUCTIONS[locale]}\n\n# Summary Task\n- Summarize the conversation concisely in 2-4 sentences.\n- Capture key topics, questions asked, and conclusions reached.\n- Do NOT add new information or opinions.`;
+    } else {
+      systemMessage = SYSTEM_PROMPT.replace(
+        '{language_instruction}',
+        LANGUAGE_INSTRUCTIONS[locale],
+      );
+      if (verseContext && typeof verseContext === 'string') {
+        systemMessage += `\n\n현재 사용자가 보고 있는 말씀:\n${verseContext}`;
+      }
+      if (summary && typeof summary === 'string') {
+        systemMessage += `\n\n이전 대화 요약:\n${summary}`;
+      }
     }
 
     // --- OpenAI messages 배열 구성 ---

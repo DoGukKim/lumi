@@ -40,7 +40,7 @@ export function ProfileScreen() {
         contentContainerStyle={[styles.contentContainer, { paddingTop, paddingBottom }]}
         showsVerticalScrollIndicator={false}
       >
-        <View style={[styles.logoContainer, { marginTop: semantics.spacing['sm'] }]}>
+        <View style={[styles.logoContainer]}>
           <Animated.View style={floatingStyle}>
             <Image source={logoV3_300} style={styles.logo} contentFit="contain" />
           </Animated.View>

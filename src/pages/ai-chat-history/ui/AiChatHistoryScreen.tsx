@@ -1,10 +1,12 @@
-import { MessageSquare } from 'lucide-react-native';
+import { router } from 'expo-router';
+import { ArrowLeft, MessageSquare } from 'lucide-react-native';
 import React, { useCallback, useMemo } from 'react';
 import { FlatList, StyleSheet, View } from 'react-native';
 
 import { type ChatRoom, useChatStore } from '@/features/ai-chat';
 import {
-  AndroidBackButton,
+  AndroidHeaderButton,
+  AndroidModalHeader,
   AppText,
   IS_ANDROID,
   IS_IOS,
@@ -43,16 +45,27 @@ export function AiChatHistoryScreen() {
 
   return (
     <View style={[styles.screen, { backgroundColor: colors.bg.base }]}>
-      <AndroidBackButton variant="back" />
+      <AndroidModalHeader
+        left={
+          <AndroidHeaderButton
+            icon={<ArrowLeft size={24} color={colors.text.primary} />}
+            onPress={() => router.back()}
+            accessibilityLabel="닫기"
+          />
+        }
+      />
 
       <FlatList
         data={sortedRooms}
         keyExtractor={(item) => item.id}
         renderItem={renderItem}
         ListHeaderComponent={
-          <View style={[styles.header, { paddingTop }]}>
+          <View style={[styles.header, { paddingTop: IS_ANDROID ? 0 : paddingTop }]}>
             <AppText typography={IS_IOS ? 'h1' : 'h2'} style={styles.headerText}>
               대화 기록
+            </AppText>
+            <AppText typography="label" colorToken="muted" style={styles.subtitle}>
+              이전 대화 내역이 여기 모여요
             </AppText>
           </View>
         }
@@ -77,6 +90,10 @@ const styles = StyleSheet.create({
   },
   headerText: {
     textAlign: 'center',
+  },
+  subtitle: {
+    textAlign: 'center',
+    marginTop: semantics.spacing['2xs'],
   },
   separator: {
     height: semantics.spacing.sm,

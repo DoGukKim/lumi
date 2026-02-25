@@ -1,10 +1,13 @@
 import { Ionicons } from '@expo/vector-icons';
+import { router } from 'expo-router';
+import { ArrowLeft } from 'lucide-react-native';
 import React from 'react';
 import { FlatList, StyleSheet, View } from 'react-native';
 
 import { type CategoryVerse, useLikedVerses } from '@/entities/verse';
 import {
-  AndroidBackButton,
+  AndroidHeaderButton,
+  AndroidModalHeader,
   AppText,
   IS_ANDROID,
   semantics,
@@ -16,9 +19,7 @@ import { SavedVerseCard } from './SavedVerseCard';
 
 export function SavedVersesScreen() {
   const colors = useSemanticColor();
-  const { paddingTop, paddingBottom } = useScreenLayout({
-    headerOffset: IS_ANDROID ? semantics.safeArea.header.expanded : 0,
-  });
+  const { paddingTop, paddingBottom } = useScreenLayout();
 
   const likedVerses = useLikedVerses();
 
@@ -37,15 +38,28 @@ export function SavedVersesScreen() {
   );
 
   return (
-    <View style={[styles.screen, { backgroundColor: colors.bg.base }]}>
-      <AndroidBackButton />
+    <View
+      style={[
+        styles.screen,
+        { backgroundColor: colors.bg.base, paddingTop: IS_ANDROID ? 0 : paddingTop, paddingBottom },
+      ]}
+    >
+      <AndroidModalHeader
+        left={
+          <AndroidHeaderButton
+            icon={<ArrowLeft size={24} color={colors.text.primary} />}
+            onPress={() => router.back()}
+            accessibilityLabel="뒤로가기"
+          />
+        }
+      />
 
       <FlatList
         data={likedVerses}
         keyExtractor={(item) => String(item.id)}
         renderItem={renderItem}
         ListHeaderComponent={
-          <View style={[styles.header, { paddingTop }]}>
+          <View style={styles.header}>
             <AppText typography="h1" style={styles.headerText}>
               마음에 새긴 말씀
             </AppText>
@@ -55,7 +69,7 @@ export function SavedVersesScreen() {
           </View>
         }
         ListEmptyComponent={renderEmpty}
-        contentContainerStyle={{ paddingBottom }}
+        contentContainerStyle={[styles.content, { paddingBottom }]}
         showsVerticalScrollIndicator={false}
         ItemSeparatorComponent={() => <View style={styles.separator} />}
       />
@@ -66,6 +80,8 @@ export function SavedVersesScreen() {
 const styles = StyleSheet.create({
   screen: {
     flex: 1,
+  },
+  content: {
     paddingHorizontal: 20,
   },
   header: {

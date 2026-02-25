@@ -2,7 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 
-import type { ChatRoom, Message } from './types';
+import type { ChatRoom, Message, VerseContext } from './types';
 
 interface ChatState {
   rooms: ChatRoom[];
@@ -10,7 +10,7 @@ interface ChatState {
   isStreaming: boolean;
 
   // Room actions
-  createRoom: () => string;
+  createRoom: (verseContext?: VerseContext | null) => string;
   setActiveRoom: (id: string) => void;
   deleteRoom: (id: string) => void;
 
@@ -20,6 +20,8 @@ interface ChatState {
   appendToAssistantMessage: (id: string, chunk: string) => void;
   setMessageStatus: (id: string, status: Message['status']) => void;
   setMessageFeedback: (id: string, feedback: Message['feedback']) => void;
+  setMessageReported: (id: string, reported: boolean) => void;
+  setMessageErrorCode: (id: string, errorCode: Message['errorCode']) => void;
   removeMessage: (id: string) => void;
 
   // Streaming
@@ -48,7 +50,7 @@ export const useChatStore = create<ChatState>()(
       activeRoomId: null,
       isStreaming: false,
 
-      createRoom: () => {
+      createRoom: (verseContext) => {
         const id = generateId();
         const now = Date.now();
         const room: ChatRoom = {
@@ -59,6 +61,7 @@ export const useChatStore = create<ChatState>()(
           summary: null,
           lastSummarizedIndex: 0,
           messages: [],
+          verseContext: verseContext ?? null,
         };
         set((state) => ({
           rooms: [room, ...state.rooms],
@@ -180,6 +183,38 @@ export const useChatStore = create<ChatState>()(
           };
         }),
 
+      setMessageReported: (id, reported) =>
+        set((state) => {
+          const roomId = state.activeRoomId;
+          if (!roomId) return state;
+          return {
+            rooms: state.rooms.map((room) =>
+              room.id === roomId
+                ? {
+                    ...room,
+                    messages: room.messages.map((m) => (m.id === id ? { ...m, reported } : m)),
+                  }
+                : room,
+            ),
+          };
+        }),
+
+      setMessageErrorCode: (id, errorCode) =>
+        set((state) => {
+          const roomId = state.activeRoomId;
+          if (!roomId) return state;
+          return {
+            rooms: state.rooms.map((room) =>
+              room.id === roomId
+                ? {
+                    ...room,
+                    messages: room.messages.map((m) => (m.id === id ? { ...m, errorCode } : m)),
+                  }
+                : room,
+            ),
+          };
+        }),
+
       removeMessage: (id) =>
         set((state) => {
           const roomId = state.activeRoomId;
@@ -215,19 +250,29 @@ export const useChatStore = create<ChatState>()(
     {
       name: 'lume.storage.ai-chat',
       storage: createJSONStorage(() => AsyncStorage),
-      version: 1,
+      version: 2,
       partialize: (state) => ({
         rooms: state.rooms,
         activeRoomId: state.activeRoomId,
       }),
       migrate: (persisted, version) => {
+        const state = persisted as { rooms?: ChatRoom[]; activeRoomId?: string | null };
         if (version === 0) {
-          const state = persisted as { rooms?: ChatRoom[]; activeRoomId?: string | null };
           return {
             ...state,
             rooms: (state.rooms ?? []).map((room) => ({
               ...room,
               lastSummarizedIndex: room.lastSummarizedIndex ?? 0,
+              verseContext: null,
+            })),
+          };
+        }
+        if (version === 1) {
+          return {
+            ...state,
+            rooms: (state.rooms ?? []).map((room) => ({
+              ...room,
+              verseContext: null,
             })),
           };
         }

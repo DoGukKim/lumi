@@ -1,4 +1,5 @@
 import { FlashList, FlashListRef } from '@shopify/flash-list';
+import { router } from 'expo-router';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
@@ -22,7 +23,9 @@ export function ChatMessageList() {
     const room = s.rooms.find((r) => r.id === s.activeRoomId);
     return room?.messages ?? [];
   });
+
   const { handleFeedback } = useFeedback();
+
   const { copyToClipboard } = useCopyMessage();
   const { handleRetry } = useChatActions();
   const listRef = useRef<FlashListRef<Message>>(null);
@@ -95,6 +98,10 @@ export function ChatMessageList() {
     [messages],
   );
 
+  const handleDislike = useCallback((message: Message) => {
+    router.push({ pathname: '/ai-chat-feedback', params: { messageId: message.id } });
+  }, []);
+
   const renderItem = useCallback(
     ({ item, index }: { item: Message; index: number }) => {
       if (item.role === 'user') {
@@ -110,14 +117,27 @@ export function ChatMessageList() {
           <AssistantMessage
             message={item}
             isLatestInterrupted={index === lastInterruptedIdx}
-            onFeedback={(vote) => handleFeedback(item, vote)}
+            onFeedback={(vote) => {
+              if (vote === 'dislike' && item.feedback !== 'dislike') {
+                handleDislike(item);
+                return;
+              }
+              handleFeedback(item, vote);
+            }}
             onCopy={() => copyToClipboard(item.content)}
             onRetry={() => handleRetry(findUserContentForRetry(item), item.id)}
           />
         </View>
       );
     },
-    [lastInterruptedIdx, handleFeedback, copyToClipboard, handleRetry, findUserContentForRetry],
+    [
+      lastInterruptedIdx,
+      handleFeedback,
+      handleDislike,
+      copyToClipboard,
+      handleRetry,
+      findUserContentForRetry,
+    ],
   );
 
   return (

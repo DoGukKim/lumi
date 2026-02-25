@@ -31,8 +31,7 @@ export const ERROR_NETWORK = '네트워크 연결을 확인해 주세요.';
 export const ERROR_AUTH = '인증에 실패했습니다. 앱을 재시작해 주세요.';
 export const ERROR_GENERIC = '오류가 발생했습니다. 다시 시도해 주세요.';
 export const ERROR_RATE_LIMIT = '요청 한도를 초과했습니다. 잠시 후 다시 시도해 주세요.';
-export const ERROR_QUOTA_EXHAUSTED =
-  '무료 사용 횟수를 모두 사용했습니다. 프리미엄을 구독해 보세요.';
+export const ERROR_QUOTA_EXHAUSTED = `무료 사용 횟수를 모두 사용했습니다.`;
 export const ERROR_PARTIAL_INTERRUPTED = '응답이 중단되었습니다.';
 
 // --- Free tier quota ---
