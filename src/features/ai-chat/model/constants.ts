@@ -15,29 +15,32 @@ export const SCROLL_THRESHOLD = 100;
 
 // --- Loading messages ---
 export const LOADING_MESSAGES: readonly string[] = [
-  '마음을 담아 답변을 준비하고 있어요',
+  '기도하는 마음으로 답변을 생각하고 있어요',
   '성경 말씀을 찾아보고 있어요',
-  '하나님의 지혜를 구하고 있어요',
-  '말씀에 귀를 기울이고 있어요',
-  '잠시만 기다려주세요. 곧 답변드릴게요',
   '정성스럽게 답변을 적고 있어요',
+  '마음을 담아 답변을 준비하고 있어요',
+  '말씀 속에서 은혜를 발견하고 있어요',
+  '묵상의 깊이를 더해 답변을 다듬고 있어요',
 ] as const;
 
-export const LOADING_INTERVAL_MS = 3000;
+export const LOADING_INTERVAL_MS = 5000;
 
 // --- Error messages ---
 export const ERROR_TIMEOUT = '응답 시간이 초과되었습니다. 다시 시도해 주세요.';
 export const ERROR_NETWORK = '네트워크 연결을 확인해 주세요.';
+export const ERROR_AUTH = '인증에 실패했습니다. 앱을 재시작해 주세요.';
 export const ERROR_GENERIC = '오류가 발생했습니다. 다시 시도해 주세요.';
 export const ERROR_RATE_LIMIT = '요청 한도를 초과했습니다. 잠시 후 다시 시도해 주세요.';
 export const ERROR_QUOTA_EXHAUSTED =
   '무료 사용 횟수를 모두 사용했습니다. 프리미엄을 구독해 보세요.';
+export const ERROR_PARTIAL_INTERRUPTED = '응답이 중단되었습니다.';
 
 // --- Free tier quota ---
 export const FREE_CHAT_LIMIT = 10;
 
 // --- Feedback ---
-export const FEEDBACK_TOAST = '피드백 감사해요! 더 따뜻한 루미가 될게요🕯️';
+export const FEEDBACK_TOAST = '피드백 감사해요! 더 따뜻한 루미가 될게요.';
+export const FEEDBACK_ERROR_TOAST = '피드백 전송에 실패했어요. 다시 시도해 주세요.';
 export const COPY_TOAST = '클립보드에 응답을 복사했어요';
 
 // --- Interrupted ---

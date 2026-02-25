@@ -1,8 +1,8 @@
-import React from 'react';
-import { StyleSheet, View } from 'react-native';
+import React, { useState } from 'react';
+import { StyleSheet, TextLayoutEvent, View } from 'react-native';
 
 import { type Message } from '@/features/ai-chat';
-import { AppText, primitives, semantics, useSemanticColor } from '@/shared';
+import { applyWordBreak, AppText, semantics, useSemanticColor } from '@/shared';
 
 interface UserMessageProps {
   message: Message;
@@ -10,11 +10,31 @@ interface UserMessageProps {
 
 export function UserMessage({ message }: UserMessageProps) {
   const colors = useSemanticColor();
+  const [isSingleLine, setIsSingleLine] = useState(true);
+
+  const handleTextLayout = (e: TextLayoutEvent) => {
+    setIsSingleLine(e.nativeEvent.lines.length <= 1);
+  };
 
   return (
-    <View style={[styles.container, { backgroundColor: colors.primary.main }]}>
-      <AppText typography="body2" style={styles.text}>
-        {message.content}
+    <View
+      style={[
+        styles.container,
+        {
+          backgroundColor: colors.primary.main,
+          borderRadius: isSingleLine ? semantics.radius.round : semantics.radius['2xl'],
+          borderTopRightRadius: isSingleLine ? semantics.radius.round : semantics.radius['2xl'],
+        },
+      ]}
+    >
+      <AppText
+        typography="body1"
+        colorToken="inverse"
+        style={{ lineHeight: 20 }}
+        lineBreakStrategyIOS="hangul-word"
+        onTextLayout={handleTextLayout}
+      >
+        {applyWordBreak(message.content)}
       </AppText>
     </View>
   );
@@ -23,14 +43,8 @@ export function UserMessage({ message }: UserMessageProps) {
 const styles = StyleSheet.create({
   container: {
     alignSelf: 'flex-end',
-    maxWidth: '80%',
-    paddingHorizontal: 16,
+    maxWidth: '86%',
+    paddingHorizontal: semantics.spacing.md,
     paddingVertical: 10,
-    marginTop: 10,
-    borderRadius: primitives.radius[16],
-    borderBottomRightRadius: semantics.radius.xs,
-  },
-  text: {
-    color: '#FFFFFF',
   },
 });

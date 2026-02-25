@@ -3,7 +3,7 @@ import { useCallback } from 'react';
 import { Logger, useToast } from '@/shared';
 
 import { deleteFeedback, submitFeedback } from '../api';
-import { FEEDBACK_TOAST } from '../model/constants';
+import { FEEDBACK_ERROR_TOAST, FEEDBACK_TOAST } from '../model/constants';
 import type { Message } from '../model/types';
 import { useChatStore } from '../model/useChatStore';
 
@@ -21,6 +21,9 @@ export function useFeedback() {
 
       // Optimistic UI
       store.setMessageFeedback(message.id, isSameVote ? null : vote);
+      if (!isSameVote) {
+        toast.show({ message: FEEDBACK_TOAST });
+      }
 
       try {
         const msgIndex = room.messages.findIndex((m) => m.id === message.id);
@@ -41,11 +44,11 @@ export function useFeedback() {
             voteType: vote === 'like' ? 'LIKE' : 'DISLIKE',
             messageId: message.id,
           });
-          toast.show({ message: FEEDBACK_TOAST });
         }
       } catch (error) {
         Logger.error('[Feedback] Failed', error);
         useChatStore.getState().setMessageFeedback(message.id, previousFeedback ?? null);
+        toast.show({ message: FEEDBACK_ERROR_TOAST });
       }
     },
     [toast],

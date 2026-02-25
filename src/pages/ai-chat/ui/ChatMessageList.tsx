@@ -1,5 +1,5 @@
 import { FlashList, FlashListRef } from '@shopify/flash-list';
-import React, { useCallback, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import {
@@ -9,7 +9,7 @@ import {
   useCopyMessage,
   useFeedback,
 } from '@/features/ai-chat';
-import { AppText, useScreenLayout } from '@/shared';
+import { AppText, IS_ANDROID, semantics, useScreenLayout } from '@/shared';
 
 import { useChatActions } from '../model';
 import { AssistantMessage } from './AssistantMessage';
@@ -31,16 +31,29 @@ export function ChatMessageList() {
   const contentSizeRef = useRef(0);
   const layoutHeightRef = useRef(0);
 
-  const hasAssistantMessage = messages.some((m) => m.role === 'assistant');
+  const hasAssistantMessage = messages.some((m) => m.role === 'assistant' && m.status === 'sent');
 
   // Find the last interrupted message to determine which one shows retry
   const lastInterruptedIdx = messages.findLastIndex((m) => m.status === 'interrupted');
 
-  const scrollToBottom = useCallback(() => {
-    if (messages.length > 0) {
-      listRef.current?.scrollToEnd({ animated: true });
-    }
-  }, [messages.length]);
+  const lastUserMessageId = messages.filter((m) => m.role === 'user').at(-1)?.id;
+  const isInitialMount = useRef(true);
+
+  useEffect(() => {
+    if (!lastUserMessageId) return;
+    const animated = !isInitialMount.current;
+    listRef.current?.scrollToEnd({ animated });
+    isInitialMount.current = false;
+  }, [lastUserMessageId]);
+
+  const scrollToBottom = useCallback(
+    (animated = true) => {
+      if (messages.length > 0) {
+        listRef.current?.scrollToEnd({ animated });
+      }
+    },
+    [messages.length],
+  );
 
   const handleScroll = useCallback(
     (event: {
@@ -66,7 +79,7 @@ export function ChatMessageList() {
     const distanceFromBottom =
       contentSizeRef.current - layoutHeightRef.current - contentOffsetRef.current;
     if (distanceFromBottom < SCROLL_THRESHOLD) {
-      scrollToBottom();
+      scrollToBottom(!isInitialMount.current);
     }
   }, [scrollToBottom]);
 
@@ -85,17 +98,23 @@ export function ChatMessageList() {
   const renderItem = useCallback(
     ({ item, index }: { item: Message; index: number }) => {
       if (item.role === 'user') {
-        return <UserMessage message={item} />;
+        return (
+          <View style={styles.userMessageContainer}>
+            <UserMessage message={item} />
+          </View>
+        );
       }
 
       return (
-        <AssistantMessage
-          message={item}
-          isLatestInterrupted={index === lastInterruptedIdx}
-          onFeedback={(vote) => handleFeedback(item, vote)}
-          onCopy={() => copyToClipboard(item.content)}
-          onRetry={() => handleRetry(findUserContentForRetry(item), item.id)}
-        />
+        <View style={styles.assistantMessageContainer}>
+          <AssistantMessage
+            message={item}
+            isLatestInterrupted={index === lastInterruptedIdx}
+            onFeedback={(vote) => handleFeedback(item, vote)}
+            onCopy={() => copyToClipboard(item.content)}
+            onRetry={() => handleRetry(findUserContentForRetry(item), item.id)}
+          />
+        </View>
       );
     },
     [lastInterruptedIdx, handleFeedback, copyToClipboard, handleRetry, findUserContentForRetry],
@@ -112,7 +131,7 @@ export function ChatMessageList() {
         showsVerticalScrollIndicator={false}
         onContentSizeChange={handleContentSizeChange}
         scrollEventThrottle={16}
-        contentContainerStyle={{ paddingTop }}
+        contentContainerStyle={{ paddingTop: IS_ANDROID ? 10 : paddingTop }}
         keyboardShouldPersistTaps="handled"
         ListFooterComponent={
           hasAssistantMessage ? (
@@ -133,11 +152,16 @@ export function ChatMessageList() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    paddingHorizontal: 22,
+    paddingHorizontal: 24,
+  },
+  userMessageContainer: {
+    marginBottom: semantics.spacing['xl'],
+  },
+  assistantMessageContainer: {
+    marginBottom: semantics.spacing['2xl'],
   },
   disclaimer: {
     alignItems: 'center',
-    paddingBottom: 12,
-    // paddingVertical: 12,
+    paddingBottom: semantics.spacing['sm'],
   },
 });

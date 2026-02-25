@@ -2,7 +2,7 @@ import { RotateCcw } from 'lucide-react-native';
 import React from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import { ERROR_GENERIC, type Message } from '@/features/ai-chat';
+import { ERROR_GENERIC, ERROR_PARTIAL_INTERRUPTED, type Message } from '@/features/ai-chat';
 import { AppText, useSemanticColor } from '@/shared';
 
 import { InterruptedMessage } from './InterruptedMessage';
@@ -29,21 +29,34 @@ export function AssistantMessage({
 
   if (message.status === 'pending') {
     return (
-      <View style={styles.container}>
+      <View>
         <LoadingIndicator />
       </View>
     );
   }
 
   if (message.status === 'error') {
+    const hasPartialContent = message.content.length > 0;
+
     return (
-      <View style={styles.container}>
-        <AppText typography="body2" style={{ color: colors.feedback.error }}>
-          {message.content || ERROR_GENERIC}
-        </AppText>
+      <View>
+        {hasPartialContent ? (
+          <MarkdownRenderer content={message.content} />
+        ) : (
+          <AppText typography="body2" style={{ color: colors.feedback.error }}>
+            {ERROR_GENERIC}
+          </AppText>
+        )}
+
+        {hasPartialContent && (
+          <AppText typography="label" colorToken="muted">
+            {ERROR_PARTIAL_INTERRUPTED}
+          </AppText>
+        )}
+
         <Pressable onPress={onRetry} hitSlop={8} style={styles.retryButton}>
           <RotateCcw size={14} color={colors.primary.main} />
-          <AppText typography="caption" style={{ color: colors.primary.main }}>
+          <AppText typography="label" style={{ color: colors.primary.main }}>
             재시도
           </AppText>
         </Pressable>
@@ -52,7 +65,7 @@ export function AssistantMessage({
   }
 
   return (
-    <View style={styles.container}>
+    <View>
       <MarkdownRenderer content={message.content} />
 
       {message.status === 'sent' && (
@@ -67,15 +80,10 @@ export function AssistantMessage({
 }
 
 const styles = StyleSheet.create({
-  container: {
-    paddingTop: 14,
-    paddingBottom: 24,
-  },
   retryButton: {
     flexDirection: 'row',
     alignItems: 'center',
     gap: 4,
-    marginTop: 8,
-    padding: 4,
+    marginTop: 4,
   },
 });

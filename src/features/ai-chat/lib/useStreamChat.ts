@@ -5,7 +5,9 @@ import { useUserQuotaStore } from '@/entities/user';
 
 import { requestSummary, streamQuestion } from '../api';
 import {
+  ERROR_AUTH,
   ERROR_GENERIC,
+  ERROR_NETWORK,
   ERROR_QUOTA_EXHAUSTED,
   ERROR_RATE_LIMIT,
   ERROR_TIMEOUT,
@@ -18,6 +20,18 @@ import {
 import type { ChatRoom, Message } from '../model/types';
 import { AskQuestionRequestSchema, QuotaExhaustedError } from '../model/types';
 import { useChatStore } from '../model/useChatStore';
+
+function isNetworkError(error: Error): boolean {
+  const msg = error.message?.toLowerCase() ?? '';
+  return (
+    msg.includes('network request failed') ||
+    msg.includes('failed to fetch') ||
+    msg.includes('network error') ||
+    msg.includes('unable to resolve host') ||
+    msg.includes('internet') ||
+    msg.includes('not connected to the internet')
+  );
+}
 
 function buildConversationContext(room: ChatRoom) {
   const sentMessages = room.messages.filter((m) => m.status === 'sent');
@@ -84,13 +98,35 @@ export function useStreamChat() {
       const abortController = new AbortController();
       abortRef.current = abortController;
 
+      const handleError = (error: Error) => {
+        let msg = ERROR_GENERIC;
+        if (error instanceof QuotaExhaustedError) {
+          msg = ERROR_QUOTA_EXHAUSTED;
+          useUserQuotaStore.getState().setQuota(0, false);
+        } else if (error.message === ERROR_TIMEOUT) {
+          msg = ERROR_TIMEOUT;
+        } else if (isNetworkError(error)) {
+          msg = ERROR_NETWORK;
+        } else if (error.message.includes('인증')) {
+          msg = ERROR_AUTH;
+        } else if (error.message.includes('한도')) {
+          msg = ERROR_RATE_LIMIT;
+        }
+        const currentRoom = getActions().getActiveRoom();
+        const currentMsg = currentRoom?.messages.find((m: Message) => m.id === assistantMsgId);
+        if (currentMsg && !currentMsg.content) {
+          getActions().appendToAssistantMessage(assistantMsgId, msg);
+        }
+        getActions().setMessageStatus(assistantMsgId, 'error');
+        cleanup();
+      };
+
       // Inactivity timeout: 마지막 데이터 수신 이후 비활성 시간 기준
       const resetInactivityTimer = () => {
         if (timeoutRef.current) clearTimeout(timeoutRef.current);
         timeoutRef.current = setTimeout(() => {
           abortController.abort();
-          getActions().setMessageStatus(assistantMsgId, 'error');
-          cleanup();
+          handleError(new Error(ERROR_TIMEOUT));
         }, STREAM_INACTIVITY_TIMEOUT_MS);
       };
 
@@ -117,23 +153,7 @@ export function useStreamChat() {
           const updatedRoom = getActions().getActiveRoom();
           if (updatedRoom) triggerSummaryIfNeeded(updatedRoom);
         },
-        onError: (error) => {
-          let msg = ERROR_GENERIC;
-          if (error instanceof QuotaExhaustedError) {
-            msg = ERROR_QUOTA_EXHAUSTED;
-          } else if (error.message.includes('시간')) {
-            msg = ERROR_TIMEOUT;
-          } else if (error.message.includes('한도')) {
-            msg = ERROR_RATE_LIMIT;
-          }
-          const currentRoom = getActions().getActiveRoom();
-          const currentMsg = currentRoom?.messages.find((m: Message) => m.id === assistantMsgId);
-          if (currentMsg && !currentMsg.content) {
-            getActions().appendToAssistantMessage(assistantMsgId, msg);
-          }
-          getActions().setMessageStatus(assistantMsgId, 'error');
-          cleanup();
-        },
+        onError: handleError,
       });
     },
     [cleanup, triggerSummaryIfNeeded],
@@ -155,6 +175,7 @@ export function useStreamChat() {
 
   const handleRetry = useCallback(
     (userContent: string, failedMsgId: string) => {
+      if (!userContent.trim()) return;
       const store = getActions();
       store.removeMessage(failedMsgId);
       const room = store.getActiveRoom();

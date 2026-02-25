@@ -15,17 +15,38 @@ interface StreamQuestionParams {
   onActivity?: () => void; // 청크 수신마다 호출 (keepalive 포함)
 }
 
+const TOKEN_EXPIRY_BUFFER_SECONDS = 60;
+
 async function getAccessToken(): Promise<string | null> {
   const { data } = await supabase.auth.getSession();
-  if (data?.session?.access_token) return data.session.access_token;
 
-  Logger.log('[Auth] Session missing, attempting session refresh');
+  Logger.log('[Auth] Session state:', {
+    hasSession: !!data?.session,
+    expiresAt: data?.session?.expires_at,
+    nowSeconds: Math.floor(Date.now() / 1000),
+    tokenPreview: data?.session?.access_token
+      ? `${data.session.access_token.slice(0, 20)}...`
+      : 'null',
+  });
+
+  if (data?.session) {
+    const expiresAt = data.session.expires_at;
+    const nowSeconds = Math.floor(Date.now() / 1000);
+    const isValid = expiresAt && expiresAt - nowSeconds >= TOKEN_EXPIRY_BUFFER_SECONDS;
+
+    if (isValid) return data.session.access_token;
+    Logger.log('[Auth] Token expired or expiring soon, refreshing');
+  }
+
   const { data: refreshData } = await supabase.auth.refreshSession();
   if (refreshData?.session?.access_token) return refreshData.session.access_token;
 
   Logger.log('[Auth] Refresh failed, attempting anonymous sign-in');
   const { data: anonData, error } = await supabase.auth.signInAnonymously();
-  if (error || !anonData.session) return null;
+  if (error || !anonData.session) {
+    Logger.error('[Auth] All token acquisition methods failed', error?.message);
+    return null;
+  }
   return anonData.session.access_token;
 }
 
@@ -51,7 +72,11 @@ async function fetchWithAuthRetry(
   let response = await expoFetch(url, buildOptions(accessToken));
 
   if (response.status === 401) {
-    Logger.log('[Auth] Token expired, refreshing session');
+    const firstErrorBody = await response
+      .clone()
+      .text()
+      .catch(() => '');
+    Logger.warn('[Auth] 401 received, retrying with fresh token. Response:', firstErrorBody);
     const { data: refreshData } = await supabase.auth.refreshSession();
 
     if (refreshData?.session) {
@@ -64,6 +89,14 @@ async function fetchWithAuthRetry(
     }
 
     response = await expoFetch(url, buildOptions(accessToken));
+
+    if (response.status === 401) {
+      const errorBody = await response
+        .clone()
+        .text()
+        .catch(() => '');
+      Logger.error('[Auth] Persistent 401 after retry. Response:', errorBody);
+    }
   }
 
   return response;

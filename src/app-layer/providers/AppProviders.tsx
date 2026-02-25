@@ -5,22 +5,65 @@ import {
   ThemeProvider as NavigationThemeProvider,
 } from '@react-navigation/native';
 import React from 'react';
+import { StyleSheet, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { KeyboardProvider } from 'react-native-keyboard-controller';
 
-import { ErrorBoundary, Loading, ToastProvider, useColorScheme } from '@/shared';
+import {
+  AppText,
+  Button,
+  ErrorBoundary,
+  Loading,
+  ToastProvider,
+  useColorScheme,
+  useSemanticColor,
+} from '@/shared';
 
 import { useAnonymousAuth, useDeviceFingerprint, useRevenueCatInit } from '../hooks';
 import { QueryProvider } from './QueryProvider';
 import { ThemeProvider as AppThemeProvider } from './ThemeProvider';
 
+function AuthErrorScreen({ onRetry }: { onRetry: () => void }) {
+  const colors = useSemanticColor();
+
+  return (
+    <View style={[authErrorStyles.container, { backgroundColor: colors.background }]}>
+      <AppText variant="body1" style={authErrorStyles.message}>
+        {'연결에 실패했습니다.\n네트워크를 확인하고 다시 시도해 주세요.'}
+      </AppText>
+      <Button onPress={onRetry} size="medium">
+        <AppText variant="label2" style={{ color: '#FFFFFF' }}>
+          다시 시도
+        </AppText>
+      </Button>
+    </View>
+  );
+}
+
+const authErrorStyles = StyleSheet.create({
+  container: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingHorizontal: 32,
+  },
+  message: {
+    textAlign: 'center',
+    marginBottom: 24,
+  },
+});
+
 function AppInit({ children }: { children: React.ReactNode }) {
-  const { isAuthReady } = useAnonymousAuth();
+  const { isAuthReady, authError, retryAuth } = useAnonymousAuth();
   useRevenueCatInit();
   useDeviceFingerprint();
 
   if (!isAuthReady) {
     return <Loading fullScreen accessibilityLabel="인증 초기화 중" />;
+  }
+
+  if (authError) {
+    return <AuthErrorScreen onRetry={retryAuth} />;
   }
 
   return <>{children}</>;

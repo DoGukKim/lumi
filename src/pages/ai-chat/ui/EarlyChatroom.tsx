@@ -25,6 +25,7 @@ export function EarlyChatroom({ verseContext }: EarlyChatroomProps) {
         contentContainerStyle={styles.container}
         bounces={false}
         keyboardShouldPersistTaps="handled"
+        showsVerticalScrollIndicator={false}
       >
         <View style={[styles.logoContainer, { backgroundColor: colors.bg.surface }]}>
           <Image source={logoV2_200} style={styles.logo} />

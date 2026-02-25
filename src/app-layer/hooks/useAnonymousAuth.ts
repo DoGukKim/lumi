@@ -15,6 +15,8 @@ export function useAnonymousAuth() {
   const logout = useAuthStore((s) => s.logout);
   const initRef = useRef(false);
   const [isAuthReady, setIsAuthReady] = useState(false);
+  const [authError, setAuthError] = useState(false);
+  const [retryCount, setRetryCount] = useState(0);
 
   const syncAuthState = useCallback(
     (userId: string, email: string) => {
@@ -72,6 +74,7 @@ export function useAnonymousAuth() {
         await signInWithRetry();
       } catch (error) {
         Logger.error('[Auth] Auth initialization failed', error);
+        setAuthError(true);
         setIsAuthReady(true);
       }
     }
@@ -97,11 +100,19 @@ export function useAnonymousAuth() {
       }
 
       Logger.error('[Auth] All sign-in attempts exhausted');
+      setAuthError(true);
       setIsAuthReady(true);
     }
 
     initAuth();
-  }, [isHydrated, syncAuthState]);
+  }, [isHydrated, syncAuthState, retryCount]);
 
-  return { isAuthReady };
+  const retryAuth = useCallback(() => {
+    initRef.current = false;
+    setAuthError(false);
+    setIsAuthReady(false);
+    setRetryCount((c) => c + 1);
+  }, []);
+
+  return { isAuthReady, authError, retryAuth };
 }

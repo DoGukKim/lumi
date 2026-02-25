@@ -10,9 +10,9 @@ export function useCopyMessage() {
 
   const copyToClipboard = useCallback(
     async (content: string) => {
-      await Clipboard.setStringAsync(content);
       haptic('light');
       toast.show({ message: COPY_TOAST });
+      await Clipboard.setStringAsync(content);
     },
     [toast],
   );
