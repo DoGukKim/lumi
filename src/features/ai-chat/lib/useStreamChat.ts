@@ -7,10 +7,12 @@ import { Logger } from '@/shared';
 import { requestSummary, streamQuestion } from '../api';
 import {
   ERROR_AUTH,
+  ERROR_DAILY_LIMIT,
   ERROR_GENERIC,
   ERROR_NETWORK,
   ERROR_QUOTA_EXHAUSTED,
   ERROR_RATE_LIMIT,
+  ERROR_SERVER,
   ERROR_TIMEOUT,
   FREE_CHAT_LIMIT,
   MAX_CONTEXT_MESSAGES,
@@ -20,7 +22,13 @@ import {
   SUMMARY_UPDATE_INTERVAL,
 } from '../model/constants';
 import type { ChatRoom, Message, VerseContext } from '../model/types';
-import { AskQuestionRequestSchema, QuotaExhaustedError, RateLimitError } from '../model/types';
+import {
+  AskQuestionRequestSchema,
+  DailyLimitError,
+  QuotaExhaustedError,
+  RateLimitError,
+  ServerError,
+} from '../model/types';
 import { useChatStore } from '../model/useChatStore';
 
 function isNetworkError(error: Error): boolean {
@@ -120,9 +128,15 @@ export function useStreamChat() {
             errorCode = 'QUOTA_EXHAUSTED';
             useUserQuotaStore.getState().setQuota(0, false);
           }
+        } else if (error instanceof DailyLimitError) {
+          msg = ERROR_DAILY_LIMIT;
+          errorCode = 'DAILY_LIMIT';
         } else if (error instanceof RateLimitError) {
           msg = ERROR_RATE_LIMIT;
           errorCode = 'RATE_LIMIT';
+        } else if (error instanceof ServerError) {
+          msg = ERROR_SERVER;
+          errorCode = 'SERVER_ERROR';
         } else if (error.message === ERROR_TIMEOUT) {
           msg = ERROR_TIMEOUT;
         } else if (isNetworkError(error)) {

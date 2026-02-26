@@ -2,7 +2,7 @@ import { fetch as expoFetch } from 'expo/fetch';
 
 import { env, getDeviceFingerprint, getDeviceLocale, Logger, supabase } from '@/shared';
 
-import { QuotaExhaustedError, RateLimitError } from '../model/types';
+import { DailyLimitError, QuotaExhaustedError, RateLimitError, ServerError } from '../model/types';
 
 interface StreamQuestionParams {
   question: string;
@@ -146,12 +146,22 @@ export async function streamQuestion({
       };
 
       if (response.status === 403 && typedError.code === 'QUOTA_EXHAUSTED') {
-        onError(new QuotaExhaustedError(typedError.usage ?? 0, typedError.limit ?? 10));
+        onError(new QuotaExhaustedError(typedError.usage ?? 0, typedError.limit ?? 5));
+        return;
+      }
+
+      if (response.status === 429 && typedError.code === 'DAILY_LIMIT_EXCEEDED') {
+        onError(new DailyLimitError(typedError.error));
         return;
       }
 
       if (response.status === 429) {
         onError(new RateLimitError(typedError.error));
+        return;
+      }
+
+      if (response.status >= 500) {
+        onError(new ServerError(typedError.error));
         return;
       }
 

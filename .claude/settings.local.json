@@ -58,7 +58,11 @@
       "mcp__supabase__get_logs",
       "mcp__supabase__deploy_edge_function",
       "Bash(cd:*)",
-      "mcp__supabase__list_migrations"
+      "mcp__supabase__list_migrations",
+      "WebFetch(domain:platform.openai.com)",
+      "WebFetch(domain:developers.openai.com)",
+      "WebFetch(domain:docs.aimlapi.com)",
+      "Bash(npm run:*)"
     ]
   },
   "enableAllProjectMcpServers": true,

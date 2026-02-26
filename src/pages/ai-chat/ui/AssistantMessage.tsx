@@ -38,7 +38,8 @@ export function AssistantMessage({
 
   if (message.status === 'error') {
     const hasPartialContent = message.content.length > 0;
-    const showRetry = message.errorCode !== 'QUOTA_EXHAUSTED';
+    const showRetry =
+      message.errorCode !== 'QUOTA_EXHAUSTED' && message.errorCode !== 'DAILY_LIMIT';
 
     return (
       <View>

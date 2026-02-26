@@ -17,7 +17,7 @@ export interface Message {
   status: 'pending' | 'streaming' | 'sent' | 'error' | 'interrupted';
   feedback?: 'like' | 'dislike' | null;
   reported?: boolean;
-  errorCode?: 'QUOTA_EXHAUSTED' | 'RATE_LIMIT';
+  errorCode?: 'QUOTA_EXHAUSTED' | 'DAILY_LIMIT' | 'RATE_LIMIT' | 'SERVER_ERROR';
 }
 
 // --- Chat Room ---
@@ -57,6 +57,17 @@ export class QuotaExhaustedError extends Error {
   }
 }
 
+// --- Daily Limit Error ---
+export class DailyLimitError extends Error {
+  code: string;
+
+  constructor(message?: string) {
+    super(message ?? '오늘의 질문 횟수를 모두 사용했습니다. 내일 다시 이용해 주세요.');
+    this.name = 'DailyLimitError';
+    this.code = 'DAILY_LIMIT';
+  }
+}
+
 // --- Rate Limit Error ---
 export class RateLimitError extends Error {
   code: string;
@@ -65,6 +76,17 @@ export class RateLimitError extends Error {
     super(message ?? '요청 한도를 초과했습니다. 잠시 후 다시 시도해주세요.');
     this.name = 'RateLimitError';
     this.code = 'RATE_LIMIT';
+  }
+}
+
+// --- Server Error ---
+export class ServerError extends Error {
+  code: string;
+
+  constructor(message?: string) {
+    super(message ?? '서버에 일시적인 문제가 발생했습니다.');
+    this.name = 'ServerError';
+    this.code = 'SERVER_ERROR';
   }
 }
 

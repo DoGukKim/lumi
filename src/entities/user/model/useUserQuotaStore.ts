@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 
-const DEFAULT_REMAINING = 10;
+const DEFAULT_REMAINING = 5;
 
 export interface UserQuotaState {
   remaining: number;
