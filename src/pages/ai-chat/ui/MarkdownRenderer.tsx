@@ -49,6 +49,14 @@ export function MarkdownRenderer({ content }: MarkdownRendererProps) {
         strong: {
           fontWeight: bodyBold.fontWeight,
         },
+        em: {
+          fontStyle: 'italic',
+          color: colors.text.secondary,
+        },
+        s: {
+          textDecorationLine: 'line-through',
+          color: colors.text.muted,
+        },
         link: {
           color: colors.primary.main,
           textDecorationLine: 'underline',
@@ -69,6 +77,16 @@ export function MarkdownRenderer({ content }: MarkdownRendererProps) {
         ordered_list_icon: {
           color: colors.text.secondary,
           marginRight: semantics.spacing.xs,
+        },
+        hr: {
+          backgroundColor: colors.border.transparent,
+        },
+        blockquote: {
+          backgroundColor: colors.border.transparent,
+          borderLeftColor: colors.text.primary,
+          borderLeftWidth: 4,
+          marginBottom: semantics.spacing.md,
+          paddingHorizontal: semantics.spacing.sm,
         },
       }),
     [colors, body1, h3, h4, bodyBold],
