@@ -51,19 +51,10 @@ export function VerseDetailScreen() {
         ]}
         showsVerticalScrollIndicator={false}
       >
-        <AppText
-          typography="h3"
-          style={styles.verseText}
-          lineBreakStrategyIOS="hangul-word"
-          allowFontScaling={false}
-        >
+        <AppText typography="h3" style={styles.verseText} lineBreakStrategyIOS="hangul-word">
           {applyWordBreak(content)}
         </AppText>
-        <AppText
-          typography="h4"
-          style={[styles.referenceText, { color: colors.text.secondary }]}
-          allowFontScaling={false}
-        >
+        <AppText typography="h4" style={[styles.referenceText, { color: colors.text.secondary }]}>
           - {reference} -
         </AppText>
       </ScrollView>
@@ -74,8 +65,13 @@ export function VerseDetailScreen() {
 const styles = StyleSheet.create({
   screen: {
     flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
   },
   contentContainer: {
+    flexGrow: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
     paddingHorizontal: 20,
   },
   verseText: {
