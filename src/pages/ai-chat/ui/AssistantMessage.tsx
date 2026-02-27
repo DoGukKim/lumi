@@ -13,7 +13,7 @@ import { ReportedMessage } from './ReportedMessage';
 
 interface AssistantMessageProps {
   message: Message;
-  isLatestInterrupted: boolean;
+  isLastAssistant: boolean;
   onFeedback: (vote: 'like' | 'dislike') => void;
   onCopy: () => void;
   onRetry: () => void;
@@ -21,7 +21,7 @@ interface AssistantMessageProps {
 
 export function AssistantMessage({
   message,
-  isLatestInterrupted,
+  isLastAssistant,
   onFeedback,
   onCopy,
   onRetry,
@@ -37,27 +37,28 @@ export function AssistantMessage({
   }
 
   if (message.status === 'error') {
-    const hasPartialContent = message.content.length > 0;
+    const isApiError = !!message.errorCode;
+    const hasPartialAiContent = !isApiError && message.content.length > 0;
     const showRetry =
       message.errorCode !== 'QUOTA_EXHAUSTED' && message.errorCode !== 'DAILY_LIMIT';
 
     return (
       <View>
-        {hasPartialContent ? (
+        {hasPartialAiContent ? (
           <MarkdownRenderer content={message.content} />
         ) : (
           <AppText typography="body2" style={{ color: colors.feedback.error }}>
-            {ERROR_GENERIC}
+            {message.content || ERROR_GENERIC}
           </AppText>
         )}
 
-        {hasPartialContent && (
+        {hasPartialAiContent && (
           <AppText typography="label" colorToken="muted">
             {ERROR_PARTIAL_INTERRUPTED}
           </AppText>
         )}
 
-        {showRetry && (
+        {showRetry && isLastAssistant && (
           <Pressable onPress={onRetry} hitSlop={8} style={styles.retryButton}>
             <RotateCcw size={14} color={colors.primary.main} />
             <AppText typography="label" style={{ color: colors.primary.main }}>
@@ -78,7 +79,7 @@ export function AssistantMessage({
       )}
 
       {message.status === 'interrupted' && (
-        <InterruptedMessage onRetry={onRetry} isLatest={isLatestInterrupted} />
+        <InterruptedMessage onRetry={onRetry} isLatest={isLastAssistant} />
       )}
     </View>
   );

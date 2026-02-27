@@ -62,7 +62,9 @@
       "WebFetch(domain:platform.openai.com)",
       "WebFetch(domain:developers.openai.com)",
       "WebFetch(domain:docs.aimlapi.com)",
-      "Bash(npm run:*)"
+      "Bash(npm run:*)",
+      "Bash(supabase functions:*)",
+      "Bash(read dir:*)"
     ]
   },
   "enableAllProjectMcpServers": true,

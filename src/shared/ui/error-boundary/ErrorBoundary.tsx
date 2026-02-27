@@ -1,6 +1,7 @@
 import React, { Component, ErrorInfo, ReactNode } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
+import { primitives } from '@/shared/config';
 import { Logger } from '@/shared/utils';
 
 interface Props {
@@ -51,7 +52,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     padding: 20,
-    backgroundColor: '#fff',
+    backgroundColor: primitives.color.base.white,
   },
   title: {
     fontSize: 20,
@@ -60,7 +61,7 @@ const styles = StyleSheet.create({
   },
   message: {
     fontSize: 16,
-    color: 'red',
+    color: primitives.color.red[500],
     textAlign: 'center',
   },
 });

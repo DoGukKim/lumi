@@ -143,7 +143,9 @@ export function Switch({
       style={[styles.container, disabled && styles.disabled]}
     >
       <Animated.View style={[styles.track, animatedTrackStyle]}>
-        <Animated.View style={[styles.handle, animatedHandleStyle]} />
+        <Animated.View
+          style={[styles.handle, { backgroundColor: tokens.handle }, animatedHandleStyle]}
+        />
       </Animated.View>
     </Pressable>
   );
@@ -163,7 +165,7 @@ const styles = StyleSheet.create({
   },
   handle: {
     position: 'absolute',
-    backgroundColor: '#FFFFFF', // Handle is always white in tokens, hardcoding or we can pass style via Animated
+    // backgroundColor는 tokens.handle을 통해 동적으로 적용
     // borderRadius set in animated style
     // width/height set in animated style
     // top/left set in animated style

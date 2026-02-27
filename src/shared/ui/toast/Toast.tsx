@@ -9,7 +9,7 @@ import Animated, {
 } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 
-import { semantics } from '@/shared/config';
+import { primitives, semantics } from '@/shared/config';
 
 import { AppText } from '../app-text';
 
@@ -74,7 +74,7 @@ const styles = StyleSheet.create({
     maxWidth: '85%',
   },
   text: {
-    color: '#FFFFFF',
+    color: primitives.color.base.white,
     textAlign: 'center',
   },
 });

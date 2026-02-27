@@ -20,7 +20,7 @@ Lume is a React Native mobile app built with Expo, featuring daily verses with K
 - **Lists:** FlashList (`@shopify/flash-list`)
 - **Bottom Sheet:** `@gorhom/bottom-sheet`
 
-## Project Status (2026-02-20)
+## Project Status (2026-02-27)
 
 - **FSD Architecture**: Strict adherence enforced.
   - **Public API**: All slices/segments MUST have `index.ts`.
@@ -37,6 +37,7 @@ app/                              # Expo Router (라우팅 진입점만)
 ├── _layout.tsx                  # Root layout with providers
 ├── index.tsx                    # -> pages/verse (메인 홈)
 ├── ai-chat.tsx                  # -> pages/ai-chat
+├── ai-chat-feedback.tsx         # -> pages/ai-chat-feedback
 ├── ai-chat-history.tsx          # -> pages/ai-chat-history
 ├── category-selection.tsx       # -> pages/category-selection
 ├── paywall.tsx                  # -> pages/paywall
@@ -46,6 +47,7 @@ app/                              # Expo Router (라우팅 진입점만)
 └── profile/
     ├── _layout.tsx
     ├── index.tsx                # -> pages/profile
+    ├── legal/                   # 법적 문서 (개인정보, 이용약관)
     └── settings/
         ├── notification.tsx     # -> pages/notification-settings
         ├── saved-verses.tsx     # -> pages/saved-verses
@@ -62,6 +64,7 @@ src/
 │   ├── verse-detail/           # 말씀 상세
 │   ├── verse-share/            # 말씀 공유 화면
 │   ├── ai-chat/                # AI 채팅
+│   ├── ai-chat-feedback/       # AI 채팅 피드백
 │   ├── ai-chat-history/        # AI 채팅 히스토리
 │   ├── category-selection/     # 카테고리 선택
 │   ├── paywall/                # 결제 화면
@@ -98,17 +101,6 @@ src/
     ├── hooks/                  # 공통 훅
     ├── lib/                    # supabase-adapter 등
     ├── ui/                     # 공통 UI 컴포넌트
-    │   ├── android-back-button/
-    │   ├── app-text/
-    │   ├── asset/
-    │   ├── bottom-sheet/
-    │   ├── button/
-    │   ├── error-boundary/
-    │   ├── floating-action-button/
-    │   ├── header-button/
-    │   ├── loading/
-    │   ├── switch/
-    │   └── toast/
     └── utils/                  # logger 등
 ```
 

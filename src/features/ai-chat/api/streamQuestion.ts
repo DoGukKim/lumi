@@ -146,7 +146,7 @@ export async function streamQuestion({
       };
 
       if (response.status === 403 && typedError.code === 'QUOTA_EXHAUSTED') {
-        onError(new QuotaExhaustedError(typedError.usage ?? 0, typedError.limit ?? 5));
+        onError(new QuotaExhaustedError(typedError.usage ?? 0, typedError.limit ?? 10));
         return;
       }
 

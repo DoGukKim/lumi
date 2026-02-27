@@ -1,7 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
 import { ArrowLeft } from 'lucide-react-native';
-import React from 'react';
+import React, { useCallback } from 'react';
 import { FlatList, StyleSheet, View } from 'react-native';
 
 import { type CategoryVerse, useLikedVerses } from '@/entities/verse';
@@ -23,18 +23,24 @@ export function SavedVersesScreen() {
 
   const likedVerses = useLikedVerses();
 
-  const renderItem = ({ item }: { item: CategoryVerse }) => <SavedVerseCard verse={item} />;
+  const renderItem = useCallback(
+    ({ item }: { item: CategoryVerse }) => <SavedVerseCard verse={item} />,
+    [],
+  );
 
-  const renderEmpty = () => (
-    <View style={styles.emptyContainer}>
-      <Ionicons name="heart-outline" size={60} color={colors.text.muted} />
-      <AppText typography="body2" colorToken="muted" style={styles.emptyText}>
-        아직 저장한 말씀이 없어요
-      </AppText>
-      <AppText typography="body2" colorToken="muted" style={[styles.emptyText, { marginTop: 1 }]}>
-        하트를 눌러 마음에 새길 말씀을 저장해 보세요
-      </AppText>
-    </View>
+  const renderEmpty = useCallback(
+    () => (
+      <View style={styles.emptyContainer}>
+        <Ionicons name="heart-outline" size={60} color={colors.text.muted} />
+        <AppText typography="body2" colorToken="muted" style={styles.emptyText}>
+          아직 저장한 말씀이 없어요
+        </AppText>
+        <AppText typography="body2" colorToken="muted" style={[styles.emptyText, { marginTop: 1 }]}>
+          하트를 눌러 마음에 새길 말씀을 저장해 보세요
+        </AppText>
+      </View>
+    ),
+    [colors.text.muted],
   );
 
   return (

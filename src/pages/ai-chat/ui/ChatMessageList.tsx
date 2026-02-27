@@ -36,8 +36,7 @@ export function ChatMessageList() {
 
   const hasAssistantMessage = messages.some((m) => m.role === 'assistant' && m.status === 'sent');
 
-  // Find the last interrupted message to determine which one shows retry
-  const lastInterruptedIdx = messages.findLastIndex((m) => m.status === 'interrupted');
+  const lastAssistantIdx = messages.findLastIndex((m) => m.role === 'assistant');
 
   const lastUserMessageId = messages.filter((m) => m.role === 'user').at(-1)?.id;
   const isInitialMount = useRef(true);
@@ -116,7 +115,7 @@ export function ChatMessageList() {
         <View style={styles.assistantMessageContainer}>
           <AssistantMessage
             message={item}
-            isLatestInterrupted={index === lastInterruptedIdx}
+            isLastAssistant={index === lastAssistantIdx}
             onFeedback={(vote) => {
               if (vote === 'dislike' && item.feedback !== 'dislike') {
                 handleDislike(item);
@@ -131,7 +130,7 @@ export function ChatMessageList() {
       );
     },
     [
-      lastInterruptedIdx,
+      lastAssistantIdx,
       handleFeedback,
       handleDislike,
       copyToClipboard,
