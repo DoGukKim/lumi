@@ -30,6 +30,8 @@ export function AndroidModalHeader({ left, title, right }: AndroidModalHeaderPro
 
   const hasTitle = titleNode !== null;
 
+  const hasRight = right !== undefined;
+
   return (
     <View
       style={[
@@ -39,9 +41,13 @@ export function AndroidModalHeader({ left, title, right }: AndroidModalHeaderPro
     >
       <View style={styles.slot}>{left ?? null}</View>
 
-      {hasTitle && <View style={styles.titleContainer}>{titleNode}</View>}
+      {hasTitle ? (
+        <View style={styles.titleContainer}>{titleNode}</View>
+      ) : (
+        hasRight && <View style={styles.spacer} />
+      )}
 
-      {hasTitle && <View style={styles.slot}>{right ?? null}</View>}
+      {(hasTitle || hasRight) && <View style={styles.slot}>{right ?? null}</View>}
     </View>
   );
 }
@@ -59,5 +65,8 @@ const styles = StyleSheet.create({
   titleContainer: {
     flex: 1,
     alignItems: 'center',
+  },
+  spacer: {
+    flex: 1,
   },
 });

@@ -56,7 +56,7 @@ export function AiChatHistoryScreen() {
         }
         right={
           <AndroidHeaderButton
-            icon={<SquarePen size={22} color={colors.text.primary} />}
+            icon={<SquarePen size={24} color={colors.text.primary} />}
             onPress={() => {
               createRoom();
               router.back();
