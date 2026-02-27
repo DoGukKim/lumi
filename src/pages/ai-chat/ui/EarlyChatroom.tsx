@@ -1,71 +1,54 @@
-import React from 'react';
+import React, { useCallback } from 'react';
 import { Image, Pressable, ScrollView, StyleSheet, View } from 'react-native';
-import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
+import Animated, {
+  FadeIn,
+  FadeOut,
+  useAnimatedStyle,
+  useSharedValue,
+  withTiming,
+} from 'react-native-reanimated';
 
 import { EARLY_CHAT_ACTIONS, EARLY_CHAT_TITLE, type VerseContext } from '@/features/ai-chat';
-import { AppText, logoV2_200, primitives, semantics, useSemanticColor } from '@/shared';
+import { AppText, logoV3_300, primitives, semantics, useSemanticColor } from '@/shared';
 
 import { useChatActions } from '../model';
+
+const PRESS_SCALE = 0.96;
 
 interface EarlyChatroomProps {
   verseContext: VerseContext | null;
 }
 
 export function EarlyChatroom({ verseContext }: EarlyChatroomProps) {
-  const colors = useSemanticColor();
   const { sendMessage } = useChatActions();
 
   return (
-    <Animated.View
-      style={styles.wrapper}
-      entering={FadeIn.duration(400)}
-      exiting={FadeOut.duration(200)}
-    >
+    <Animated.View entering={FadeIn.duration(400)} exiting={FadeOut.duration(200)}>
       <ScrollView
         contentContainerStyle={styles.container}
-        bounces={false}
         keyboardShouldPersistTaps="handled"
         showsVerticalScrollIndicator={false}
       >
-        <View style={[styles.logoContainer, { backgroundColor: colors.bg.surface }]}>
-          <Image source={logoV2_200} style={styles.logo} />
+        <View style={[styles.logoContainer, { marginBottom: semantics.spacing['xs'] }]}>
+          <Image source={logoV3_300} style={styles.logo} />
         </View>
 
-        <AppText typography="h3" style={styles.title}>
-          {EARLY_CHAT_TITLE}
-        </AppText>
+        <AppText typography="h3">{EARLY_CHAT_TITLE}</AppText>
 
         {verseContext && (
-          <AppText typography="label" colorToken="secondary" style={styles.subtitle}>
+          <AppText typography="label" colorToken="secondary">
             {`현재 ${verseContext.bookName} ${verseContext.chapter}장 ${verseContext.verse}절을 보고 계시네요!`}
           </AppText>
         )}
 
         <View style={styles.actions}>
           {EARLY_CHAT_ACTIONS.map((action) => (
-            <Pressable
+            <ActionChip
               key={action.id}
-              style={({ pressed }) => [
-                styles.actionButton,
-                {
-                  borderColor: colors.text.muted,
-                  opacity: pressed ? 0.6 : 1,
-                },
-              ]}
-              onPress={() => {
-                if (verseContext) {
-                  const prompt = action.buildPrompt(
-                    verseContext.bookName,
-                    verseContext.chapter,
-                    verseContext.verse,
-                  );
-                  sendMessage(prompt);
-                }
-              }}
-              disabled={!verseContext}
-            >
-              <AppText typography="body1">{action.label}</AppText>
-            </Pressable>
+              action={action}
+              verseContext={verseContext}
+              sendMessage={sendMessage}
+            />
           ))}
         </View>
       </ScrollView>
@@ -73,32 +56,76 @@ export function EarlyChatroom({ verseContext }: EarlyChatroomProps) {
   );
 }
 
+interface ActionChipProps {
+  action: (typeof EARLY_CHAT_ACTIONS)[number];
+  verseContext: VerseContext | null;
+  sendMessage: (message: string) => void;
+}
+
+function ActionChip({ action, verseContext, sendMessage }: ActionChipProps) {
+  const colors = useSemanticColor();
+  const scale = useSharedValue(1);
+
+  const handlePressIn = useCallback(() => {
+    scale.value = withTiming(PRESS_SCALE, { duration: 100 });
+  }, [scale]);
+
+  const handlePressOut = useCallback(() => {
+    scale.value = withTiming(1, { duration: 100 });
+  }, [scale]);
+
+  const handlePress = useCallback(() => {
+    if (verseContext) {
+      const prompt = action.buildPrompt(
+        verseContext.bookName,
+        verseContext.chapter,
+        verseContext.verse,
+      );
+      sendMessage(prompt);
+    }
+  }, [action, verseContext, sendMessage]);
+
+  const animatedStyle = useAnimatedStyle(() => ({
+    transform: [{ scale: scale.value }],
+  }));
+
+  return (
+    <Animated.View style={animatedStyle}>
+      <Pressable
+        onPressIn={handlePressIn}
+        onPressOut={handlePressOut}
+        onPress={handlePress}
+        disabled={!verseContext}
+        style={[styles.actionButton, { backgroundColor: colors.bg.surface }]}
+      >
+        <AppText typography="body1">{action.label}</AppText>
+      </Pressable>
+    </Animated.View>
+  );
+}
+
 const styles = StyleSheet.create({
-  wrapper: {},
   container: {},
   logoContainer: {
-    width: 56,
-    height: 56,
-    borderRadius: semantics.radius.round,
-    alignItems: 'center',
-    justifyContent: 'center',
-    boxShadow: semantics.shadow.card,
+    alignItems: 'flex-start',
+    marginLeft: -16,
   },
   logo: {
     resizeMode: 'contain',
-    width: 50,
-    height: 50,
+    width: 76,
+    height: 76,
   },
-  title: {
-    marginTop: primitives.spacing[6],
-  },
-  subtitle: {},
-  quotaText: {},
   actions: {
     marginTop: primitives.spacing[10],
-    marginBottom: primitives.spacing[20],
+    marginBottom: primitives.spacing[16],
+    gap: primitives.spacing[10],
   },
   actionButton: {
-    paddingVertical: primitives.spacing[6],
+    alignSelf: 'flex-start',
+    justifyContent: 'center',
+    paddingVertical: primitives.spacing[10],
+    paddingHorizontal: 18,
+    borderRadius: semantics.radius['2xl'],
+    boxShadow: semantics.shadow.card,
   },
 });

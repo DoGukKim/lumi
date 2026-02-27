@@ -112,6 +112,15 @@ function DefaultLayout() {
             presentation: 'pageSheet',
             animation: 'default',
             ...iosModalHeader(colors.text.primary),
+            headerRight: () => (
+              <HeaderButton
+                onPress={() => {
+                  createRoom();
+                  router.back();
+                }}
+                icon={<SquarePen size={24} color={colors.text.primary} />}
+              />
+            ),
           }}
         />
         <Stack.Screen

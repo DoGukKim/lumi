@@ -1,5 +1,5 @@
 import { router } from 'expo-router';
-import { ArrowLeft, MessageSquare } from 'lucide-react-native';
+import { ArrowLeft, MessageSquare, SquarePen } from 'lucide-react-native';
 import React, { useCallback, useMemo } from 'react';
 import { FlatList, StyleSheet, View } from 'react-native';
 
@@ -23,6 +23,7 @@ export function AiChatHistoryScreen() {
     headerOffset: IS_ANDROID ? semantics.safeArea.header.expanded : 0,
   });
   const rooms = useChatStore((s) => s.rooms);
+  const createRoom = useChatStore((s) => s.createRoom);
 
   const sortedRooms = useMemo(
     () => [...rooms].filter((r) => r.messages.length > 0).sort((a, b) => b.updatedAt - a.updatedAt),
@@ -51,6 +52,16 @@ export function AiChatHistoryScreen() {
             icon={<ArrowLeft size={24} color={colors.text.primary} />}
             onPress={() => router.back()}
             accessibilityLabel="닫기"
+          />
+        }
+        right={
+          <AndroidHeaderButton
+            icon={<SquarePen size={22} color={colors.text.primary} />}
+            onPress={() => {
+              createRoom();
+              router.back();
+            }}
+            accessibilityLabel="새 채팅"
           />
         }
       />
