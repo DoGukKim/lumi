@@ -1,5 +1,7 @@
 import '@supabase/functions-js/edge-runtime.d.ts';
 
+import { timingSafeEqual } from 'node:crypto';
+
 import { createClient } from '@supabase/supabase-js';
 
 // RevenueCat event types that grant premium
@@ -32,7 +34,9 @@ Deno.serve(async (req) => {
     }
 
     const authHeader = req.headers.get('Authorization');
-    if (!authHeader || authHeader !== `Bearer ${webhookSecret}`) {
+    const expected = new TextEncoder().encode(`Bearer ${webhookSecret}`);
+    const received = new TextEncoder().encode(authHeader ?? '');
+    if (expected.length !== received.length || !timingSafeEqual(expected, received)) {
       return jsonResponse({ error: 'Unauthorized' }, 401);
     }
 
