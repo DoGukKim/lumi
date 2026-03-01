@@ -38,7 +38,7 @@ export const useNotificationSettingsStore = create<NotificationSettingsState>()(
       setEndTime: (hour, minute) => set({ endHour: hour, endMinute: minute }),
     }),
     {
-      name: 'notification-settings',
+      name: 'lumi.storage.notification-settings',
       storage: createJSONStorage(() => AsyncStorage),
     },
   ),

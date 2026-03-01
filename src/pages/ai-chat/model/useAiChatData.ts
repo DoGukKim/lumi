@@ -5,6 +5,9 @@ import { Platform } from 'react-native';
 import { useChatQuota, useChatStore, useStreamChat } from '@/features/ai-chat';
 
 export function useAiChatData() {
+  // Lazy hydration: chat rooms are loaded on first chat screen entry
+  useChatStore.getState().hydrate();
+
   useChatQuota();
 
   const { sendMessage, handleStop, handleRetry } = useStreamChat();

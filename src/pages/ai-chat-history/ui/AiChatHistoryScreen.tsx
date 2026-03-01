@@ -17,7 +17,14 @@ import {
 
 import { ChatHistoryItem } from './ChatHistoryItem';
 
+function Separator() {
+  return <View style={styles.separator} />;
+}
+
 export function AiChatHistoryScreen() {
+  // Lazy hydration: ensure chat rooms are loaded when entering history
+  useChatStore.getState().hydrate();
+
   const colors = useSemanticColor();
   const { paddingTop, paddingBottom } = useScreenLayout({
     headerOffset: IS_ANDROID ? semantics.safeArea.header.expanded : 0,
@@ -26,7 +33,10 @@ export function AiChatHistoryScreen() {
   const createRoom = useChatStore((s) => s.createRoom);
 
   const sortedRooms = useMemo(
-    () => [...rooms].filter((r) => r.messages.length > 0).sort((a, b) => b.updatedAt - a.updatedAt),
+    () =>
+      [...rooms]
+        .filter((r) => (r.messageCount ?? r.messages.length) > 0)
+        .sort((a, b) => b.updatedAt - a.updatedAt),
     [rooms],
   );
 
@@ -83,7 +93,7 @@ export function AiChatHistoryScreen() {
         ListEmptyComponent={renderEmpty}
         contentContainerStyle={[styles.contentContainer, { paddingBottom }]}
         showsVerticalScrollIndicator={false}
-        ItemSeparatorComponent={() => <View style={styles.separator} />}
+        ItemSeparatorComponent={Separator}
       />
     </View>
   );

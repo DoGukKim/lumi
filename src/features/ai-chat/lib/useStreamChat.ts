@@ -63,6 +63,8 @@ export function useStreamChat() {
   const abortRef = useRef<AbortController | null>(null);
   const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const lastSendRef = useRef<number>(0);
+  const chunkBufferRef = useRef('');
+  const rafIdRef = useRef<number | null>(null);
 
   const isStreaming = useChatStore((s) => s.isStreaming);
 
@@ -70,6 +72,14 @@ export function useStreamChat() {
     if (timeoutRef.current) {
       clearTimeout(timeoutRef.current);
       timeoutRef.current = null;
+    }
+    if (rafIdRef.current !== null) {
+      cancelAnimationFrame(rafIdRef.current);
+      rafIdRef.current = null;
+    }
+    // Flush remaining buffered chunks
+    if (chunkBufferRef.current) {
+      chunkBufferRef.current = '';
     }
     abortRef.current = null;
     getActions().setStreaming(false);
@@ -178,9 +188,29 @@ export function useStreamChat() {
         signal: abortController.signal,
         onActivity: resetInactivityTimer,
         onChunk: (text) => {
-          getActions().appendToAssistantMessage(assistantMsgId, text);
+          chunkBufferRef.current += text;
+          if (rafIdRef.current === null) {
+            rafIdRef.current = requestAnimationFrame(() => {
+              rafIdRef.current = null;
+              if (chunkBufferRef.current) {
+                const buffered = chunkBufferRef.current;
+                chunkBufferRef.current = '';
+                getActions().appendToAssistantMessage(assistantMsgId, buffered);
+              }
+            });
+          }
         },
         onDone: (headers) => {
+          // Flush any remaining buffered chunks before finalizing
+          if (rafIdRef.current !== null) {
+            cancelAnimationFrame(rafIdRef.current);
+            rafIdRef.current = null;
+          }
+          if (chunkBufferRef.current) {
+            const remaining = chunkBufferRef.current;
+            chunkBufferRef.current = '';
+            getActions().appendToAssistantMessage(assistantMsgId, remaining);
+          }
           getActions().setMessageStatus(assistantMsgId, 'sent');
           cleanup();
           if (headers) {

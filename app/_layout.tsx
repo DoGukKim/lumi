@@ -77,10 +77,6 @@ function DefaultLayout() {
           options={{ ...MODAL_BASE, ...iosModalHeader(colors.text.primary) }}
         />
         <Stack.Screen
-          name="share-verse"
-          options={{ ...MODAL_BASE, ...iosModalHeader(colors.text.primary) }}
-        />
-        <Stack.Screen
           name="category-selection"
           options={{
             ...MODAL_BASE,
@@ -133,6 +129,13 @@ function DefaultLayout() {
         <Stack.Screen
           name="paywall"
           options={{
+            ...iosModalHeader(colors.text.primary),
+          }}
+        />
+        <Stack.Screen
+          name="storage-explorer"
+          options={{
+            ...MODAL_BASE,
             ...iosModalHeader(colors.text.primary),
           }}
         />

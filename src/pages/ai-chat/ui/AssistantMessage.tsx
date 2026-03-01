@@ -19,7 +19,7 @@ interface AssistantMessageProps {
   onRetry: () => void;
 }
 
-export function AssistantMessage({
+export const AssistantMessage = React.memo(function AssistantMessage({
   message,
   isLastAssistant,
   onFeedback,
@@ -83,7 +83,7 @@ export function AssistantMessage({
       )}
     </View>
   );
-}
+});
 
 const styles = StyleSheet.create({
   retryButton: {

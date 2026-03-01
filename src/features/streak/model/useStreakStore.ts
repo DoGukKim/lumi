@@ -57,7 +57,7 @@ export const useStreakStore = create<StreakState>()(
       },
     }),
     {
-      name: 'lume.storage.streak',
+      name: 'lumi.storage.streak',
       storage: createJSONStorage(() => AsyncStorage),
       onRehydrateStorage: () => (state) => {
         if (!state) return;

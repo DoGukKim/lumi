@@ -1,5 +1,6 @@
+import { Image } from 'expo-image';
 import React from 'react';
-import { Image, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { PAYWALL_COPY } from '@/features/subscription';
 import { AppText, logoV2_200, semantics, useSemanticColor } from '@/shared';
@@ -9,7 +10,7 @@ export function PaywallHero() {
 
   return (
     <View style={styles.container}>
-      <Image source={logoV2_200} style={styles.logo} resizeMode="contain" />
+      <Image source={logoV2_200} style={styles.logo} contentFit="contain" />
       <AppText typography="h2" style={{ color: colors.primary.main }}>
         {PAYWALL_COPY.heroTitle}
       </AppText>

@@ -20,7 +20,7 @@ export const useSubscriptionStore = create<SubscriptionState>()(
       reset: () => set({ status: 'unknown', expirationDate: null }),
     }),
     {
-      name: 'lume.storage.subscription',
+      name: 'lumi.storage.subscription',
       storage: createJSONStorage(() => AsyncStorage),
       partialize: (state) => ({
         status: state.status,

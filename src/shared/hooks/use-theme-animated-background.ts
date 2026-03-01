@@ -1,7 +1,8 @@
+import { useEffect } from 'react';
 import {
   interpolateColor,
   useAnimatedStyle,
-  useDerivedValue,
+  useSharedValue,
   withTiming,
 } from 'react-native-reanimated';
 
@@ -12,9 +13,11 @@ export function useThemeAnimatedBackground() {
   const theme = useColorScheme();
   const isDark = theme === 'dark';
 
-  const progress = useDerivedValue(() => {
-    return withTiming(isDark ? 1 : 0, { duration: 300 });
-  }, [isDark]);
+  const progress = useSharedValue(isDark ? 1 : 0);
+
+  useEffect(() => {
+    progress.value = withTiming(isDark ? 1 : 0, { duration: 300 });
+  }, [isDark, progress]);
 
   const animatedBackgroundStyle = useAnimatedStyle(() => {
     const backgroundColor = interpolateColor(

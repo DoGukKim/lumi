@@ -14,7 +14,9 @@ interface MarkdownRendererProps {
   content: string;
 }
 
-export function MarkdownRenderer({ content }: MarkdownRendererProps) {
+export const MarkdownRenderer = React.memo(function MarkdownRenderer({
+  content,
+}: MarkdownRendererProps) {
   const colors = useSemanticColor();
   const body1 = useResponsiveTypography('body1');
   const h3 = useResponsiveTypography('h3');
@@ -93,4 +95,4 @@ export function MarkdownRenderer({ content }: MarkdownRendererProps) {
   );
 
   return <Markdown style={markdownStyles}>{content}</Markdown>;
-}
+});

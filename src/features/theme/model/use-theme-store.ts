@@ -20,7 +20,7 @@ export const useThemeStore = create<ThemeState>()(
       _hasHydrated: false,
     }),
     {
-      name: 'lume.storage.theme-preference',
+      name: 'lumi.storage.theme-preference',
       storage: createJSONStorage(() => AsyncStorage),
       partialize: (state) => ({ userTheme: state.userTheme }),
       onRehydrateStorage: () => (_, error) => {

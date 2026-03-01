@@ -47,11 +47,16 @@ export {
   AppError,
   type AppLocale,
   applyWordBreak,
+  chatMessages,
+  chatRooms,
+  db,
   env,
+  expoDb,
   ExpoSecureStoreAdapter,
   formatNumber,
   getDeviceFingerprint,
   getDeviceLocale,
+  likedVerses,
   parseResponse,
 } from './lib';
 

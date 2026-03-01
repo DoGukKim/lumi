@@ -1,3 +1,4 @@
+export { chatMessages, chatRooms, db, expoDb, likedVerses } from './database';
 export { getDeviceFingerprint } from './deviceFingerprint';
 export { AppError } from './errors';
 export { formatNumber } from './format';

@@ -30,6 +30,7 @@ export interface ChatRoom {
   lastSummarizedIndex: number;
   messages: Message[];
   verseContext: VerseContext | null;
+  messageCount?: number;
 }
 
 // --- Feedback ---

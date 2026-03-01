@@ -14,7 +14,7 @@ export const useVersesViewStore = create<CategoryVersesViewState>()(
       setLastViewedIndex: (index: number) => set({ lastViewedIndex: index }),
     }),
     {
-      name: 'lume.storage.category-verses-view',
+      name: 'lumi.storage.category-verses-view',
       storage: createJSONStorage(() => AsyncStorage),
     },
   ),

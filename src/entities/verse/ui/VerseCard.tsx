@@ -1,4 +1,6 @@
-import React from 'react';
+import { Ionicons } from '@expo/vector-icons';
+import * as Clipboard from 'expo-clipboard';
+import React, { useCallback } from 'react';
 import {
   Platform,
   Pressable,
@@ -14,13 +16,14 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
   applyWordBreak,
   AppText,
-  Asset,
   components,
   haptic,
+  Logger,
   semantics,
   useAppNavigation,
   useColorScheme,
   useSemanticColor,
+  useToast,
 } from '@/shared';
 
 import { CategoryVerse } from '../model/types';
@@ -38,7 +41,7 @@ interface VerseCardProps {
   onLikeAnimation?: () => void;
 }
 
-export function VerseCard({
+export const VerseCard = React.memo(function VerseCard({
   verse,
   formattedReference,
   animatedStyle,
@@ -48,6 +51,7 @@ export function VerseCard({
   const colors = useSemanticColor();
   const theme = useColorScheme() ?? 'light';
   const insets = useSafeAreaInsets();
+  const toast = useToast();
 
   const { isLiked, toggleLike } = useVerseLikeInteraction(verse, {
     onLikeAnimation,
@@ -69,6 +73,19 @@ export function VerseCard({
       },
     });
   }
+
+  const handleCopy = useCallback(async () => {
+    haptic('light');
+    try {
+      const text = `"${verse.content}"\n\n- ${formattedReference} -`;
+      await Clipboard.setStringAsync(text);
+      haptic('success');
+      toast.show({ message: '말씀이 클립보드에 복사되었습니다.' });
+    } catch (error) {
+      Logger.error('Copy to clipboard failed:', error);
+      toast.show({ message: '텍스트 복사에 실패했습니다.' });
+    }
+  }, [verse.content, formattedReference, toast]);
 
   return (
     <Animated.View
@@ -111,27 +128,12 @@ export function VerseCard({
 
       <View style={[styles.actionButtons, { paddingBottom: bottomPadding }]}>
         <Pressable
-          onPress={() => {
-            haptic('light');
-            router.push({
-              pathname: '/share-verse',
-              params: {
-                verseId: verse.id.toString(),
-                content: verse.content,
-                reference: formattedReference,
-              },
-            });
-          }}
-          accessibilityLabel="공유하기"
-          accessibilityHint="현재 말씀을 공유합니다."
+          onPress={handleCopy}
+          accessibilityLabel="클립보드에 복사"
+          accessibilityHint="현재 말씀을 클립보드에 복사합니다."
           accessibilityRole="button"
         >
-          <Asset.Icon
-            name="share-outline"
-            frameShape={Asset.frameShape.SquareLarge}
-            color={colors.text.primary}
-            backgroundColor="transparent"
-          />
+          <Ionicons name="copy-outline" size={32} color={colors.text.primary} />
         </Pressable>
         <Pressable
           onPress={toggleLike}
@@ -141,17 +143,12 @@ export function VerseCard({
           }
           accessibilityRole="button"
         >
-          <Asset.Icon
-            name={isLiked ? 'heart' : 'heart-outline'}
-            frameShape={Asset.frameShape.SquareLarge}
-            color={likeColor}
-            backgroundColor="transparent"
-          />
+          <Ionicons name={isLiked ? 'heart' : 'heart-outline'} size={36} color={likeColor} />
         </Pressable>
       </View>
     </Animated.View>
   );
-}
+});
 
 const styles = StyleSheet.create({
   card: {
@@ -166,9 +163,10 @@ const styles = StyleSheet.create({
   },
   actionButtons: {
     position: 'absolute',
-    bottom: '13%',
+    bottom: '15%',
     flexDirection: 'row',
-    gap: 10,
+    alignItems: 'center',
+    gap: 26,
   },
   verseText: {
     textAlign: 'center',

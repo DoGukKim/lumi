@@ -17,6 +17,10 @@ import {
 
 import { SavedVerseCard } from './SavedVerseCard';
 
+function Separator() {
+  return <View style={styles.separator} />;
+}
+
 export function SavedVersesScreen() {
   const colors = useSemanticColor();
   const { paddingTop, paddingBottom } = useScreenLayout();
@@ -77,7 +81,7 @@ export function SavedVersesScreen() {
         ListEmptyComponent={renderEmpty}
         contentContainerStyle={[styles.content, { paddingBottom }]}
         showsVerticalScrollIndicator={false}
-        ItemSeparatorComponent={() => <View style={styles.separator} />}
+        ItemSeparatorComponent={Separator}
       />
     </View>
   );

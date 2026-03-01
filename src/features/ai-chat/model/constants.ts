@@ -13,6 +13,10 @@ export const MAX_CONTEXT_MESSAGES = 10;
 // --- Scroll ---
 export const SCROLL_THRESHOLD = 100;
 
+// --- Pagination ---
+export const MESSAGES_PAGE_SIZE = 20;
+export const LOAD_MORE_THRESHOLD = 200; // px from top to trigger load
+
 // --- Loading messages ---
 export const LOADING_MESSAGES: readonly string[] = [
   '기도하는 마음으로 답변을 생각하고 있어요',

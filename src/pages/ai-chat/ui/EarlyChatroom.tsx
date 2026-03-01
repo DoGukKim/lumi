@@ -1,5 +1,6 @@
+import { Image } from 'expo-image';
 import React, { useCallback } from 'react';
-import { Image, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import Animated, {
   FadeIn,
   FadeOut,
@@ -30,7 +31,7 @@ export function EarlyChatroom({ verseContext }: EarlyChatroomProps) {
         showsVerticalScrollIndicator={false}
       >
         <View style={[styles.logoContainer, { marginBottom: semantics.spacing['xs'] }]}>
-          <Image source={logoV3_300} style={styles.logo} />
+          <Image source={logoV3_300} style={styles.logo} contentFit="contain" />
         </View>
 
         <AppText typography="h3">{EARLY_CHAT_TITLE}</AppText>
@@ -111,7 +112,6 @@ const styles = StyleSheet.create({
     marginLeft: -16,
   },
   logo: {
-    resizeMode: 'contain',
     width: 76,
     height: 76,
   },

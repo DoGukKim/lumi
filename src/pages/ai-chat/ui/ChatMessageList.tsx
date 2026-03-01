@@ -1,9 +1,10 @@
 import { FlashList, FlashListRef } from '@shopify/flash-list';
 import { router } from 'expo-router';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { ActivityIndicator, StyleSheet, View } from 'react-native';
 
 import {
+  LOAD_MORE_THRESHOLD,
   type Message,
   SCROLL_THRESHOLD,
   useChatStore,
@@ -17,22 +18,28 @@ import { AssistantMessage } from './AssistantMessage';
 import { ScrollToBottomButton } from './ScrollToBottomButton';
 import { UserMessage } from './UserMessage';
 
+const EMPTY_MESSAGES: Message[] = [];
+
 export function ChatMessageList() {
   const { paddingTop } = useScreenLayout();
   const messages = useChatStore((s) => {
     const room = s.rooms.find((r) => r.id === s.activeRoomId);
-    return room?.messages ?? [];
+    return room?.messages ?? EMPTY_MESSAGES;
   });
 
   const { handleFeedback } = useFeedback();
 
   const { copyToClipboard } = useCopyMessage();
   const { handleRetry } = useChatActions();
+  const isLoadingMore = useChatStore((s) => s.isLoadingMore);
+
   const listRef = useRef<FlashListRef<Message>>(null);
   const [showScrollButton, setShowScrollButton] = useState(false);
   const contentOffsetRef = useRef(0);
   const contentSizeRef = useRef(0);
   const layoutHeightRef = useRef(0);
+  const wasLoadingMoreRef = useRef(false);
+  const isInitialScrollComplete = useRef(false);
 
   const hasAssistantMessage = messages.some((m) => m.role === 'assistant' && m.status === 'sent');
 
@@ -72,30 +79,55 @@ export function ChatMessageList() {
 
       const distanceFromBottom = contentSize.height - layoutMeasurement.height - contentOffset.y;
       setShowScrollButton(distanceFromBottom > SCROLL_THRESHOLD);
+
+      // 상단 도달 시 이전 메시지 로드
+      if (contentOffset.y < LOAD_MORE_THRESHOLD && !wasLoadingMoreRef.current) {
+        const s = useChatStore.getState();
+        const roomId = s.activeRoomId;
+        if (roomId && s.hasMoreMessages[roomId] && !s.isLoadingMore) {
+          wasLoadingMoreRef.current = true;
+          s.loadMoreMessages(roomId);
+        }
+      }
     },
     [],
   );
 
-  const handleContentSizeChange = useCallback(() => {
-    // Auto-scroll to bottom if user is near bottom
-    const distanceFromBottom =
-      contentSizeRef.current - layoutHeightRef.current - contentOffsetRef.current;
-    if (distanceFromBottom < SCROLL_THRESHOLD) {
-      scrollToBottom(!isInitialMount.current);
-    }
-  }, [scrollToBottom]);
+  const handleContentSizeChange = useCallback(
+    (_: number, newContentHeight: number) => {
+      if (wasLoadingMoreRef.current) {
+        wasLoadingMoreRef.current = false;
+        const delta = newContentHeight - contentSizeRef.current;
+        contentSizeRef.current = newContentHeight;
+        if (delta > 0) {
+          listRef.current?.scrollToOffset({
+            offset: contentOffsetRef.current + delta,
+            animated: false,
+          });
+        }
+        return;
+      }
 
-  const findUserContentForRetry = useCallback(
-    (assistantMsg: Message) => {
-      const idx = messages.findIndex((m) => m.id === assistantMsg.id);
-      const userMsg = messages
-        .slice(0, idx)
-        .reverse()
-        .find((m) => m.role === 'user');
-      return userMsg?.content ?? '';
+      contentSizeRef.current = newContentHeight;
+      const distanceFromBottom =
+        newContentHeight - layoutHeightRef.current - contentOffsetRef.current;
+      if (distanceFromBottom < SCROLL_THRESHOLD) {
+        scrollToBottom(isInitialScrollComplete.current);
+        isInitialScrollComplete.current = true;
+      }
     },
-    [messages],
+    [scrollToBottom],
   );
+
+  const findUserContentForRetry = useCallback((assistantMsg: Message) => {
+    const currentMessages = useChatStore.getState().getActiveMessages();
+    const idx = currentMessages.findIndex((m) => m.id === assistantMsg.id);
+    const userMsg = currentMessages
+      .slice(0, idx)
+      .reverse()
+      .find((m) => m.role === 'user');
+    return userMsg?.content ?? '';
+  }, []);
 
   const handleDislike = useCallback((message: Message) => {
     router.push({ pathname: '/ai-chat-feedback', params: { messageId: message.id } });
@@ -152,6 +184,13 @@ export function ChatMessageList() {
         scrollEventThrottle={16}
         contentContainerStyle={{ paddingTop: IS_ANDROID ? 10 : paddingTop }}
         keyboardShouldPersistTaps="handled"
+        ListHeaderComponent={
+          isLoadingMore ? (
+            <View style={styles.loadingMore}>
+              <ActivityIndicator size="small" />
+            </View>
+          ) : null
+        }
         ListFooterComponent={
           hasAssistantMessage ? (
             <View style={styles.disclaimer}>
@@ -182,5 +221,9 @@ const styles = StyleSheet.create({
   disclaimer: {
     alignItems: 'center',
     paddingBottom: semantics.spacing['sm'],
+  },
+  loadingMore: {
+    alignItems: 'center',
+    paddingVertical: semantics.spacing['md'],
   },
 });

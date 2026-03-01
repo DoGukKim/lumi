@@ -20,6 +20,7 @@ import {
 } from '@/shared';
 
 import { useAnonymousAuth, useDeviceFingerprint, useRevenueCatInit } from '../hooks';
+import { DatabaseProvider } from './DatabaseProvider';
 import { QueryProvider } from './QueryProvider';
 import { ThemeProvider as AppThemeProvider } from './ThemeProvider';
 
@@ -89,11 +90,13 @@ export function AppProviders({ children }: { children: React.ReactNode }) {
   return (
     <ErrorBoundary>
       <QueryProvider>
-        <AppThemeProvider>
-          <AppInit>
-            <NavigationThemeWrapper>{children}</NavigationThemeWrapper>
-          </AppInit>
-        </AppThemeProvider>
+        <DatabaseProvider>
+          <AppThemeProvider>
+            <AppInit>
+              <NavigationThemeWrapper>{children}</NavigationThemeWrapper>
+            </AppInit>
+          </AppThemeProvider>
+        </DatabaseProvider>
       </QueryProvider>
     </ErrorBoundary>
   );

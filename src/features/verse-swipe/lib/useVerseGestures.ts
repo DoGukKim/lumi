@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Gesture, PanGesture } from 'react-native-gesture-handler';
 import {
   Easing,
@@ -40,23 +40,36 @@ export interface UseVerseGesturesReturn {
 export function useVerseGestures<T>(verses: T[], initialIndex: number = 0): UseVerseGesturesReturn {
   const [displayedIndex, setDisplayedIndex] = useState(initialIndex);
 
+  // Refs to avoid recreating callbacks on every index/length change
+  const displayedIndexRef = useRef(displayedIndex);
+  const versesLengthRef = useRef(verses.length);
+
+  useEffect(() => {
+    displayedIndexRef.current = displayedIndex;
+  }, [displayedIndex]);
+
+  useEffect(() => {
+    versesLengthRef.current = verses.length;
+  }, [verses.length]);
+
   // Shared values
   const currentIndexShared = useSharedValue(initialIndex);
   const translateY = useSharedValue(0);
   const opacity = useSharedValue(1);
 
-  // Navigation functions
+  // Navigation functions — stable references via refs
   const nextVerse = useCallback(() => {
-    const nextIndex = (displayedIndex + 1) % verses.length;
+    const nextIndex = (displayedIndexRef.current + 1) % versesLengthRef.current;
     currentIndexShared.value = nextIndex;
     setDisplayedIndex(nextIndex);
-  }, [displayedIndex, verses.length, currentIndexShared]);
+  }, [currentIndexShared]);
 
   const prevVerse = useCallback(() => {
-    const prevIndex = displayedIndex === 0 ? verses.length - 1 : displayedIndex - 1;
+    const len = versesLengthRef.current;
+    const prevIndex = displayedIndexRef.current === 0 ? len - 1 : displayedIndexRef.current - 1;
     currentIndexShared.value = prevIndex;
     setDisplayedIndex(prevIndex);
-  }, [displayedIndex, verses.length, currentIndexShared]);
+  }, [currentIndexShared]);
 
   const gesture = useMemo(
     () =>

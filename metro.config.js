@@ -8,4 +8,7 @@ const config = getDefaultConfig(__dirname);
 // require("./errors") etc. from its dist/index.js.
 config.resolver.unstable_enablePackageExports = false;
 
+// Allow Metro to bundle .sql files for Drizzle ORM migrations
+config.resolver.sourceExts.push('sql');
+
 module.exports = config;

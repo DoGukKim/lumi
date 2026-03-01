@@ -1,40 +1,48 @@
-import AsyncStorage from '@react-native-async-storage/async-storage';
 import { create } from 'zustand';
-import { createJSONStorage, persist } from 'zustand/middleware';
 
+import {
+  deleteAllLikedVerses,
+  deleteLikedVerse,
+  getAllLikedVerses,
+  insertLikedVerse,
+} from './likedVersesRepository';
 import type { CategoryVerse } from './types';
 
 interface LikedVersesState {
   likedVerses: CategoryVerse[];
+  hydrate: () => void;
   toggleLike: (verse: CategoryVerse) => void;
   clearLikedVerses: () => void;
 }
 
-export const useLikedVersesStore = create<LikedVersesState>()(
-  persist(
-    (set) => ({
-      likedVerses: [],
-      toggleLike: (verse: CategoryVerse) => {
-        set((state) => {
-          const isLiked = state.likedVerses.some((v) => v.id === verse.id);
-          if (isLiked) {
-            return { likedVerses: state.likedVerses.filter((v) => v.id !== verse.id) };
-          } else {
-            return { likedVerses: [...state.likedVerses, verse] };
-          }
-        });
-      },
-      clearLikedVerses: () => {
-        set({ likedVerses: [] });
-      },
-    }),
-    {
-      name: 'lume.storage.liked-category-verses',
-      storage: createJSONStorage(() => AsyncStorage),
-      partialize: (state) => ({ likedVerses: state.likedVerses }),
-    },
-  ),
-);
+export const useLikedVersesStore = create<LikedVersesState>()((set, get) => ({
+  likedVerses: [],
+
+  hydrate: () => {
+    const verses = getAllLikedVerses();
+    set({ likedVerses: verses });
+  },
+
+  toggleLike: (verse: CategoryVerse) => {
+    const isLiked = get().likedVerses.some((v) => v.id === verse.id);
+    if (isLiked) {
+      deleteLikedVerse(verse.id);
+      set((state) => ({
+        likedVerses: state.likedVerses.filter((v) => v.id !== verse.id),
+      }));
+    } else {
+      insertLikedVerse(verse);
+      set((state) => ({
+        likedVerses: [...state.likedVerses, verse],
+      }));
+    }
+  },
+
+  clearLikedVerses: () => {
+    deleteAllLikedVerses();
+    set({ likedVerses: [] });
+  },
+}));
 
 /** 특정 구절이 좋아요되었는지 확인하는 selector */
 export function useIsVerseLiked(id: number) {

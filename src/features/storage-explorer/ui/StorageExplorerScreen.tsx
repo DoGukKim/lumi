@@ -9,7 +9,7 @@ import { useStorageExplorer } from '../model/use-storage-explorer';
 export function StorageExplorerScreen() {
   const { items, isLoading, refresh, deleteItem, clearAll } = useStorageExplorer();
   const colors = useSemanticColor();
-  const { paddingBottom } = useScreenLayout();
+  const { paddingBottom, paddingTop } = useScreenLayout();
 
   const handleDelete = (key: string) => {
     Alert.alert('삭제 확인', `'${key}' 데이터를 삭제하시겠습니까?`, [
@@ -81,7 +81,7 @@ export function StorageExplorerScreen() {
           data={items}
           renderItem={renderItem}
           keyExtractor={(item) => item.key}
-          contentContainerStyle={[styles.listContent, { paddingBottom }]}
+          contentContainerStyle={[styles.listContent, { paddingBottom, paddingTop }]}
           refreshing={isLoading}
           onRefresh={refresh}
           ListEmptyComponent={
