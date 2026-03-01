@@ -42,6 +42,7 @@ export function useChatQuota(): void {
       setQuota(Math.max(0, FREE_CHAT_LIMIT - usage), false);
     } catch (error) {
       Logger.error('[ChatQuota] Failed to fetch quota', error);
+    } finally {
       setLoading(false);
     }
   }, [userId, setQuota, setLoading]);

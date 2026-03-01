@@ -3,14 +3,14 @@ import React, { useCallback } from 'react';
 import { Alert, Pressable, StyleSheet, View } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 
-import { type CategoryVerse, useLikedVersesStore } from '@/entities/verse';
+import { useLikedVersesStore, type Verse } from '@/entities/verse';
 import { AppText, primitives, semantics, useAppNavigation, useSemanticColor } from '@/shared';
 
 const BLAZE_500 = primitives.color.blaze[500];
 const PRESS_SCALE = 0.96;
 
 interface SavedVerseCardProps {
-  verse: CategoryVerse;
+  verse: Verse;
 }
 
 export function SavedVerseCard({ verse }: SavedVerseCardProps) {
@@ -19,7 +19,7 @@ export function SavedVerseCard({ verse }: SavedVerseCardProps) {
   const toggleLike = useLikedVersesStore((s) => s.toggleLike);
   const scale = useSharedValue(1);
 
-  const reference = `${verse.book_name} ${verse.chapter}:${verse.verse}`;
+  const reference = `${verse.bookName} ${verse.chapter}:${verse.verse}`;
 
   const handlePress = useCallback(() => {
     router.push({

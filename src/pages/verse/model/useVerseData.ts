@@ -1,21 +1,14 @@
 import { useCallback, useEffect, useMemo, useRef } from 'react';
 
 import { CategorySelection, useCategorySettingStore } from '@/entities/category';
-import {
-  CategoryVerse,
-  useCategoryVerses,
-  useLikedVerses,
-  useVersesViewStore,
-} from '@/entities/verse';
+import { useLikedVerses, useVerses, useVersesViewStore, Verse } from '@/entities/verse';
 
 export interface UseVerseDataReturn {
-  verses: CategoryVerse[];
+  verses: Verse[];
   categorySelection: CategorySelection;
   lastViewedIndex: number;
-  currentVerse: CategoryVerse | null;
-  isLoading: boolean;
+  currentVerse: Verse | null;
   isApiFetching: boolean;
-
   fetchMore: (index: number) => void;
   saveLastViewedIndex: (index: number) => void;
 }
@@ -26,17 +19,14 @@ export function useVerseData(): UseVerseDataReturn {
   const { categorySelection } = useCategorySettingStore();
   const { lastViewedIndex, setLastViewedIndex } = useVersesViewStore();
   const likedVerses = useLikedVerses();
-  const query = useCategoryVerses(categorySelection, {
-    enabled: categorySelection !== 'liked',
-  });
+  const query = useVerses(categorySelection);
 
   const { hasNextPage, isFetchingNextPage, fetchNextPage } = query;
 
   const allVerses = useMemo(() => {
-    return query.data?.pages.flat() ?? [];
+    return query.data.pages.flat();
   }, [query.data]);
 
-  const isLoading = categorySelection !== 'liked' && query.isLoading;
   const verses = useMemo(() => {
     if (categorySelection === 'liked') {
       return likedVerses;
@@ -77,7 +67,6 @@ export function useVerseData(): UseVerseDataReturn {
     currentVerse,
     categorySelection,
     lastViewedIndex,
-    isLoading,
     isApiFetching: query.isFetchingNextPage,
     fetchMore,
     saveLastViewedIndex: setLastViewedIndex,

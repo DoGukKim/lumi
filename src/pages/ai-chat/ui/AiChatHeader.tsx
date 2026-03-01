@@ -18,6 +18,10 @@ export function AiChatHeader() {
     return room?.title ?? '';
   });
   const createRoom = useChatStore((s) => s.createRoom);
+  const isVerseContextRoom = useChatStore((s) => {
+    const room = s.activeRoomId ? s.roomsMap[s.activeRoomId] : undefined;
+    return !!(room && room.messages.length === 0 && room.verseContext);
+  });
 
   return (
     <AndroidModalHeader
@@ -32,8 +36,14 @@ export function AiChatHeader() {
       right={
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
           <AndroidHeaderButton
-            icon={<SquarePen size={24} color={colors.text.primary} />}
+            icon={
+              <SquarePen
+                size={24}
+                color={isVerseContextRoom ? colors.text.disabled : colors.text.primary}
+              />
+            }
             onPress={() => createRoom()}
+            disabled={isVerseContextRoom}
             accessibilityLabel="새 채팅 시작"
           />
           <AndroidHeaderButton

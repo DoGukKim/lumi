@@ -48,7 +48,7 @@ export function AiChatScreen() {
         </View>
 
         <Animated.View style={bottomBarStyle}>
-          <ChatInputBar />
+          <ChatInputBar autoFocus={!hasMessages} />
         </Animated.View>
       </View>
     </ChatActionsContext.Provider>

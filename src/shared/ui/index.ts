@@ -5,14 +5,6 @@ export {
   AndroidModalHeader,
 } from './android-modal-header';
 export { AppText, type AppTextProps } from './app-text';
-export type {
-  AssetIconProps,
-  AssetLottieProps,
-  FrameProps,
-  FrameShapePreset,
-  FrameShapeValue,
-} from './asset';
-export { Asset, Frame, frameShape } from './asset';
 export {
   BottomSheet,
   BottomSheetHandle,

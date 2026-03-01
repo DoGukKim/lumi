@@ -2,7 +2,12 @@ import { RotateCcw } from 'lucide-react-native';
 import React from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import { ERROR_GENERIC, ERROR_PARTIAL_INTERRUPTED, type Message } from '@/features/ai-chat';
+import {
+  ERROR_GENERIC,
+  ERROR_PARTIAL_INTERRUPTED,
+  type Message,
+  useChatStore,
+} from '@/features/ai-chat';
 import { AppText, useSemanticColor } from '@/shared';
 
 import { InterruptedMessage } from './InterruptedMessage';
@@ -27,8 +32,10 @@ export const AssistantMessage = React.memo(function AssistantMessage({
   onRetry,
 }: AssistantMessageProps) {
   const colors = useSemanticColor();
+  const streamingContent = useChatStore((s) => s.streamingContent[message.id]);
+  const displayContent = streamingContent ?? message.content;
 
-  if (message.status === 'pending') {
+  if (message.status === 'pending' && !streamingContent) {
     return (
       <View>
         <LoadingIndicator />
@@ -38,17 +45,17 @@ export const AssistantMessage = React.memo(function AssistantMessage({
 
   if (message.status === 'error') {
     const isApiError = !!message.errorCode;
-    const hasPartialAiContent = !isApiError && message.content.length > 0;
+    const hasPartialAiContent = !isApiError && displayContent.length > 0;
     const showRetry =
       message.errorCode !== 'QUOTA_EXHAUSTED' && message.errorCode !== 'DAILY_LIMIT';
 
     return (
       <View>
         {hasPartialAiContent ? (
-          <MarkdownRenderer content={message.content} />
+          <MarkdownRenderer content={displayContent} />
         ) : (
           <AppText typography="body2" style={{ color: colors.feedback.error }}>
-            {message.content || ERROR_GENERIC}
+            {displayContent || ERROR_GENERIC}
           </AppText>
         )}
 
@@ -72,7 +79,7 @@ export const AssistantMessage = React.memo(function AssistantMessage({
 
   return (
     <View>
-      {message.reported ? <ReportedMessage /> : <MarkdownRenderer content={message.content} />}
+      {message.reported ? <ReportedMessage /> : <MarkdownRenderer content={displayContent} />}
 
       {message.status === 'sent' && !message.reported && (
         <MessageActions message={message} onFeedback={onFeedback} onCopy={onCopy} />

@@ -1,6 +1,6 @@
 import { router } from 'expo-router';
 import { ArrowLeft, MessageSquare, SquarePen } from 'lucide-react-native';
-import React, { useCallback, useMemo } from 'react';
+import React, { useCallback, useEffect, useMemo } from 'react';
 import { FlatList, StyleSheet, View } from 'react-native';
 
 import { type ChatRoom, useChatStore } from '@/features/ai-chat';
@@ -22,8 +22,14 @@ function Separator() {
 }
 
 export function AiChatHistoryScreen() {
+  const isHydrated = useChatStore((s) => s._isHydrated);
+
   // Lazy hydration: ensure chat rooms are loaded when entering history
-  useChatStore.getState().hydrate();
+  useEffect(() => {
+    if (!isHydrated) {
+      useChatStore.getState().hydrate();
+    }
+  }, [isHydrated]);
 
   const colors = useSemanticColor();
   const { paddingTop, paddingBottom } = useScreenLayout({

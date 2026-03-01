@@ -1,6 +1,7 @@
 export { aiChatKeys, deleteFeedback, requestSummary, streamQuestion, submitFeedback } from './api';
 export { useChatQuota, useCopyMessage, useFeedback, useStreamChat } from './lib';
 export {
+  APPROACHING_LIMIT_CHARS,
   type AskQuestionRequest,
   AskQuestionRequestSchema,
   type AskQuestionResponse,
@@ -11,6 +12,7 @@ export {
   EARLY_CHAT_ACTIONS,
   EARLY_CHAT_TITLE,
   ERROR_AUTH,
+  ERROR_BACKGROUND_INTERRUPTED,
   ERROR_DAILY_LIMIT,
   ERROR_GENERIC,
   ERROR_NETWORK,

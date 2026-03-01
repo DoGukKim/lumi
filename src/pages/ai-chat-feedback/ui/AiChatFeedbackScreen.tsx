@@ -1,6 +1,6 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { ArrowLeft, ChevronDown, ChevronUp } from 'lucide-react-native';
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 
 import { useChatStore, useFeedback } from '@/features/ai-chat';
@@ -33,11 +33,17 @@ export function AiChatFeedbackScreen() {
   });
 
   const message = useChatStore((s) => {
-    const room = s.rooms.find((r) => r.id === s.activeRoomId);
+    const room = s.activeRoomId ? s.roomsMap[s.activeRoomId] : undefined;
     return room?.messages.find((m) => m.id === messageId) ?? null;
   });
 
   const { submitDislikeFeedback } = useFeedback();
+
+  useEffect(() => {
+    if (!message) {
+      router.back();
+    }
+  }, [message]);
 
   const [selectedReasons, setSelectedReasons] = useState<Record<ReasonKey, boolean>>({
     inappropriate: false,
@@ -49,6 +55,22 @@ export function AiChatFeedbackScreen() {
   const [isAccordionOpen, setIsAccordionOpen] = useState(true);
 
   const hasSelection = Object.values(selectedReasons).some(Boolean);
+
+  if (!message) {
+    return (
+      <View style={[styles.screen, { backgroundColor: colors.bg.base }]}>
+        <AndroidModalHeader
+          left={
+            <AndroidHeaderButton
+              icon={<ArrowLeft size={24} color={colors.text.primary} />}
+              onPress={() => router.back()}
+              accessibilityLabel="닫기"
+            />
+          }
+        />
+      </View>
+    );
+  }
 
   function handleToggleReason(key: ReasonKey) {
     setSelectedReasons((prev) => ({ ...prev, [key]: !prev[key] }));

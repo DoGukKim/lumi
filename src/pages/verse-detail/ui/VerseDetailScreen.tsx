@@ -3,7 +3,6 @@ import { X } from 'lucide-react-native';
 import React from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 
-import { VerseNotFoundView } from '@/entities/verse';
 import {
   AndroidHeaderButton,
   AndroidModalHeader,
@@ -14,6 +13,8 @@ import {
   useScreenLayout,
   useSemanticColor,
 } from '@/shared';
+
+import { VerseNotFoundView } from './VerseNotFoundView';
 
 export function VerseDetailScreen() {
   const { content, reference } = useLocalSearchParams<{

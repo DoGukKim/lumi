@@ -20,17 +20,64 @@ import { UserMessage } from './UserMessage';
 
 const EMPTY_MESSAGES: Message[] = [];
 
+interface AssistantMessageItemProps {
+  message: Message;
+  isLastAssistant: boolean;
+}
+
+const AssistantMessageItem = React.memo(function AssistantMessageItem({
+  message,
+  isLastAssistant,
+}: AssistantMessageItemProps) {
+  const { handleFeedback } = useFeedback();
+  const { copyToClipboard } = useCopyMessage();
+  const { handleRetry } = useChatActions();
+
+  const onFeedback = useCallback(
+    (vote: 'like' | 'dislike') => {
+      if (vote === 'dislike' && message.feedback !== 'dislike') {
+        router.push({ pathname: '/ai-chat-feedback', params: { messageId: message.id } });
+        return;
+      }
+      handleFeedback(message, vote);
+    },
+    [message, handleFeedback],
+  );
+
+  const onCopy = useCallback(() => {
+    copyToClipboard(message.content);
+  }, [message.content, copyToClipboard]);
+
+  const onRetry = useCallback(() => {
+    const currentMessages = useChatStore.getState().getActiveMessages();
+    const idx = currentMessages.findIndex((m) => m.id === message.id);
+    const userMsg = currentMessages
+      .slice(0, idx)
+      .reverse()
+      .find((m) => m.role === 'user');
+    handleRetry(userMsg?.content ?? '', message.id);
+  }, [message.id, handleRetry]);
+
+  return (
+    <View style={styles.assistantMessageContainer}>
+      <AssistantMessage
+        message={message}
+        isLastAssistant={isLastAssistant}
+        onFeedback={onFeedback}
+        onCopy={onCopy}
+        onRetry={onRetry}
+      />
+    </View>
+  );
+});
+
 export function ChatMessageList() {
   const { paddingTop } = useScreenLayout();
   const messages = useChatStore((s) => {
-    const room = s.rooms.find((r) => r.id === s.activeRoomId);
+    const room = s.activeRoomId ? s.roomsMap[s.activeRoomId] : undefined;
     return room?.messages ?? EMPTY_MESSAGES;
   });
 
-  const { handleFeedback } = useFeedback();
-
-  const { copyToClipboard } = useCopyMessage();
-  const { handleRetry } = useChatActions();
   const isLoadingMore = useChatStore((s) => s.isLoadingMore);
 
   const listRef = useRef<FlashListRef<Message>>(null);
@@ -119,20 +166,6 @@ export function ChatMessageList() {
     [scrollToBottom],
   );
 
-  const findUserContentForRetry = useCallback((assistantMsg: Message) => {
-    const currentMessages = useChatStore.getState().getActiveMessages();
-    const idx = currentMessages.findIndex((m) => m.id === assistantMsg.id);
-    const userMsg = currentMessages
-      .slice(0, idx)
-      .reverse()
-      .find((m) => m.role === 'user');
-    return userMsg?.content ?? '';
-  }, []);
-
-  const handleDislike = useCallback((message: Message) => {
-    router.push({ pathname: '/ai-chat-feedback', params: { messageId: message.id } });
-  }, []);
-
   const renderItem = useCallback(
     ({ item, index }: { item: Message; index: number }) => {
       if (item.role === 'user') {
@@ -143,32 +176,9 @@ export function ChatMessageList() {
         );
       }
 
-      return (
-        <View style={styles.assistantMessageContainer}>
-          <AssistantMessage
-            message={item}
-            isLastAssistant={index === lastAssistantIdx}
-            onFeedback={(vote) => {
-              if (vote === 'dislike' && item.feedback !== 'dislike') {
-                handleDislike(item);
-                return;
-              }
-              handleFeedback(item, vote);
-            }}
-            onCopy={() => copyToClipboard(item.content)}
-            onRetry={() => handleRetry(findUserContentForRetry(item), item.id)}
-          />
-        </View>
-      );
+      return <AssistantMessageItem message={item} isLastAssistant={index === lastAssistantIdx} />;
     },
-    [
-      lastAssistantIdx,
-      handleFeedback,
-      handleDislike,
-      copyToClipboard,
-      handleRetry,
-      findUserContentForRetry,
-    ],
+    [lastAssistantIdx],
   );
 
   return (

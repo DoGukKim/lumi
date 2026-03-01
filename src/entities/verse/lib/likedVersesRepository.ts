@@ -2,30 +2,30 @@ import { eq } from 'drizzle-orm';
 
 import { db, likedVerses } from '@/shared';
 
-import type { CategoryVerse } from './types';
+import type { Verse } from '../model/types';
 
-export function getAllLikedVerses(): CategoryVerse[] {
+export function getAllLikedVerses(): Verse[] {
   const rows = db.select().from(likedVerses).orderBy(likedVerses.createdAt).all();
 
   return rows.map((r) => ({
     id: r.id,
     content: r.content,
-    book_name: r.bookName,
+    bookName: r.bookName,
     chapter: r.chapter,
     verse: r.verse,
-    book_id: r.bookId,
+    bookId: r.bookId,
   }));
 }
 
-export function insertLikedVerse(verse: CategoryVerse): void {
+export function insertLikedVerse(verse: Verse): void {
   db.insert(likedVerses)
     .values({
       id: verse.id,
       content: verse.content,
-      bookName: verse.book_name,
+      bookName: verse.bookName,
       chapter: verse.chapter,
       verse: verse.verse,
-      bookId: verse.book_id,
+      bookId: verse.bookId,
       createdAt: Date.now(),
     })
     .run();

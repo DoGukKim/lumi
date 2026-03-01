@@ -1,21 +1,34 @@
 import { Ionicons } from '@expo/vector-icons';
+import { useFocusEffect } from 'expo-router';
 import { ArrowUp, Square } from 'lucide-react-native';
 import React, { useCallback, useRef, useState } from 'react';
 import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 
 import { useUserQuotaStore } from '@/entities/user';
-import { MAX_INPUT_CHARS, useChatStore } from '@/features/ai-chat';
+import { APPROACHING_LIMIT_CHARS, MAX_INPUT_CHARS, useChatStore } from '@/features/ai-chat';
 import { AppText, semantics, useAppNavigation, useSemanticColor } from '@/shared';
 
 import { useChatActions } from '../model';
 import { CharLimitWarning } from './CharLimitWarning';
 
-export function ChatInputBar() {
+interface ChatInputBarProps {
+  autoFocus?: boolean;
+}
+
+export function ChatInputBar({ autoFocus = false }: ChatInputBarProps) {
   const router = useAppNavigation();
   const [text, setText] = useState('');
   const [lineCount, setLineCount] = useState(1);
   const inputRef = useRef<TextInput>(null);
   const colors = useSemanticColor();
+
+  useFocusEffect(
+    useCallback(() => {
+      if (autoFocus) {
+        inputRef.current?.focus();
+      }
+    }, [autoFocus]),
+  );
 
   const { sendMessage, handleStop } = useChatActions();
   const isStreaming = useChatStore((s) => s.isStreaming);
@@ -24,6 +37,8 @@ export function ChatInputBar() {
   const isQuotaExhausted = !isPremium && remaining <= 0;
 
   const trimmed = text.trim();
+  const isApproachingLimit =
+    text.length >= APPROACHING_LIMIT_CHARS && text.length <= MAX_INPUT_CHARS;
   const isOverLimit = text.length > MAX_INPUT_CHARS;
   const canSend = trimmed.length > 0 && !isOverLimit && !isStreaming && !isQuotaExhausted;
 
@@ -44,6 +59,9 @@ export function ChatInputBar() {
   if (isQuotaExhausted) {
     return (
       <View style={styles.wrapper}>
+        <AppText typography="caption" colorToken="muted" style={styles.quotaDescription}>
+          무료 질문을 모두 사용했어요
+        </AppText>
         <Pressable
           onPress={() => router.push('/paywall')}
           style={({ pressed }) => [
@@ -67,7 +85,9 @@ export function ChatInputBar() {
 
   return (
     <View style={[styles.wrapper]}>
-      {isOverLimit && <CharLimitWarning />}
+      {(isApproachingLimit || isOverLimit) && (
+        <CharLimitWarning remaining={MAX_INPUT_CHARS - text.length} isOver={isOverLimit} />
+      )}
       <View
         style={[
           styles.container,
@@ -90,10 +110,9 @@ export function ChatInputBar() {
           placeholder="무엇이든 루미에게 물어보세요."
           placeholderTextColor={colors.text.muted}
           multiline
-          maxLength={MAX_INPUT_CHARS}
+          autoFocus={autoFocus}
           style={[styles.input, { color: colors.text.primary }]}
           editable={!isStreaming}
-          autoFocus
         />
 
         <Pressable
@@ -152,5 +171,9 @@ const styles = StyleSheet.create({
   },
   paywallText: {
     fontWeight: '600',
+  },
+  quotaDescription: {
+    textAlign: 'center',
+    marginBottom: semantics.spacing['2xs'],
   },
 });

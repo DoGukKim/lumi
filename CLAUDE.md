@@ -55,7 +55,6 @@ app/                              # Expo Router (라우팅 진입점만)
 ├── ai-chat-history.tsx          # -> pages/ai-chat-history
 ├── category-selection.tsx       # -> pages/category-selection
 ├── paywall.tsx                  # -> pages/paywall
-├── share-verse.tsx              # -> pages/verse-share
 ├── storage-explorer.tsx         # Debug only
 ├── verse-detail.tsx             # -> pages/verse-detail
 └── profile/
@@ -76,7 +75,6 @@ src/
 ├── pages/                       # [Pages Layer] 페이지 컴포지션
 │   ├── verse/                  # 메인 말씀 화면
 │   ├── verse-detail/           # 말씀 상세
-│   ├── verse-share/            # 말씀 공유 화면
 │   ├── ai-chat/                # AI 채팅
 │   ├── ai-chat-feedback/       # AI 채팅 피드백
 │   ├── ai-chat-history/        # AI 채팅 히스토리
@@ -97,7 +95,6 @@ src/
 │   ├── streak/                 # 연속 출석
 │   ├── subscription/           # 구독 (RevenueCat)
 │   ├── theme/                  # 테마 전환
-│   ├── verse-share/            # 말씀 공유
 │   ├── verse-swipe/            # 말씀 스와이프 제스처
 │   └── storage-explorer/       # Debug tool
 │

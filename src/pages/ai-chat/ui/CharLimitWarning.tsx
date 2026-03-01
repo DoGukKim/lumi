@@ -4,8 +4,16 @@ import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
 
 import { AppText, useSemanticColor } from '@/shared';
 
-export function CharLimitWarning() {
+interface CharLimitWarningProps {
+  remaining: number;
+  isOver: boolean;
+}
+
+export function CharLimitWarning({ remaining, isOver }: CharLimitWarningProps) {
   const colors = useSemanticColor();
+
+  const label = isOver ? `${Math.abs(remaining)}자 초과했어요` : `${remaining}자 남았어요`;
+  const color = isOver ? colors.feedback.error : colors.feedback.warning;
 
   return (
     <Animated.View
@@ -13,8 +21,8 @@ export function CharLimitWarning() {
       exiting={FadeOut.duration(200)}
       style={styles.container}
     >
-      <AppText typography="caption" style={{ color: colors.feedback.warning }}>
-        1000자 이내로 작성해 주세요
+      <AppText typography="caption" style={{ color }}>
+        {label}
       </AppText>
     </Animated.View>
   );

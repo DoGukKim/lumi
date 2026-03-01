@@ -26,7 +26,7 @@ const GESTURE_CONFIG = {
 
 export interface UseVerseGesturesReturn {
   gesture: PanGesture;
-  animatedStyle: {
+  swipeAnimatedStyle: {
     transform: {
       translateY: number;
     }[];
@@ -162,14 +162,14 @@ export function useVerseGestures<T>(verses: T[], initialIndex: number = 0): UseV
     [nextVerse, prevVerse, opacity, translateY],
   );
 
-  const animatedStyle = useAnimatedStyle(() => ({
+  const swipeAnimatedStyle = useAnimatedStyle(() => ({
     transform: [{ translateY: translateY.value }],
     opacity: opacity.value,
   }));
 
   return {
     gesture,
-    animatedStyle,
+    swipeAnimatedStyle,
     displayedIndex,
     setDisplayedIndex,
     resetIndex: useCallback(

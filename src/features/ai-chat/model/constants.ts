@@ -1,5 +1,6 @@
 // --- Input ---
 export const MAX_INPUT_CHARS = 1000;
+export const APPROACHING_LIMIT_CHARS = 900;
 
 // --- Streaming ---
 export const STREAM_INACTIVITY_TIMEOUT_MS = 30_000; // 마지막 데이터 수신 후 비활성 기준
@@ -39,6 +40,7 @@ export const ERROR_RATE_LIMIT = '요청이 너무 빠릅니다. 잠시 후 다�
 export const ERROR_SERVER = '서버에 일시적인 문제가 발생했습니다. 잠시 후 다시 시도해주세요.';
 export const ERROR_QUOTA_EXHAUSTED = `무료 사용 횟수를 모두 사용했습니다.`;
 export const ERROR_PARTIAL_INTERRUPTED = '응답이 중단되었습니다.';
+export const ERROR_BACKGROUND_INTERRUPTED = '앱이 백그라운드로 전환되어 응답이 중단되었습니다.';
 
 // --- Free tier quota ---
 export const FREE_CHAT_LIMIT = 10;

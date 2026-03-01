@@ -5,13 +5,13 @@ import {
   deleteLikedVerse,
   getAllLikedVerses,
   insertLikedVerse,
-} from './likedVersesRepository';
-import type { CategoryVerse } from './types';
+} from '../lib/likedVersesRepository';
+import type { Verse } from './types';
 
 interface LikedVersesState {
-  likedVerses: CategoryVerse[];
+  likedVerses: Verse[];
   hydrate: () => void;
-  toggleLike: (verse: CategoryVerse) => void;
+  toggleLike: (verse: Verse) => void;
   clearLikedVerses: () => void;
 }
 
@@ -23,7 +23,7 @@ export const useLikedVersesStore = create<LikedVersesState>()((set, get) => ({
     set({ likedVerses: verses });
   },
 
-  toggleLike: (verse: CategoryVerse) => {
+  toggleLike: (verse: Verse) => {
     const isLiked = get().likedVerses.some((v) => v.id === verse.id);
     if (isLiked) {
       deleteLikedVerse(verse.id);

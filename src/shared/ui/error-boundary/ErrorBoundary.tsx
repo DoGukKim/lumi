@@ -4,9 +4,16 @@ import { StyleSheet, Text, View } from 'react-native';
 import { primitives } from '@/shared/config';
 import { Logger } from '@/shared/utils';
 
+interface FallbackRenderProps {
+  resetErrorBoundary: () => void;
+  error: Error | null;
+}
+
 interface Props {
   children: ReactNode;
   fallback?: ReactNode;
+  fallbackRender?: (props: FallbackRenderProps) => ReactNode;
+  onReset?: () => void;
 }
 
 interface State {
@@ -28,10 +35,22 @@ export class ErrorBoundary extends Component<Props, State> {
     Logger.error('Uncaught error:', error, errorInfo);
   }
 
+  public resetError() {
+    this.props.onReset?.();
+    this.setState({ hasError: false, error: null });
+  }
+
   public render() {
     if (this.state.hasError) {
-      if (this.props.fallback) {
-        return this.props.fallback;
+      const { fallback, fallbackRender } = this.props;
+      if (fallbackRender) {
+        return fallbackRender({
+          resetErrorBoundary: () => this.resetError(),
+          error: this.state.error,
+        });
+      }
+      if (fallback) {
+        return fallback;
       }
 
       return (

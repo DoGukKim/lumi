@@ -1,11 +1,12 @@
 import { z } from 'zod';
 
-export const CategoryVerseSchema = z.object({
+export const VerseSchema = z.object({
   id: z.number(),
   content: z.string(),
-  book_name: z.string(),
+  bookName: z.string(),
   chapter: z.number(),
   verse: z.number(),
-  book_id: z.number(),
+  bookId: z.number(),
 });
-export type CategoryVerse = z.infer<typeof CategoryVerseSchema>;
+
+export type Verse = z.infer<typeof VerseSchema>;

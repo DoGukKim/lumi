@@ -6,18 +6,22 @@ import type { ChatRoom, Message, VerseContext } from './types';
 
 interface ChatState {
   rooms: ChatRoom[];
+  roomsMap: Record<string, ChatRoom>;
   activeRoomId: string | null;
   isStreaming: boolean;
   _isHydrated: boolean;
   hasMoreMessages: Record<string, boolean>;
   isLoadingMore: boolean;
   _oldestLoadedSortOrders: Record<string, number>;
+  streamingContent: Record<string, string>;
+  _pendingVerseContext: VerseContext | null;
 
   // Hydration
   hydrate: (activeRoomId?: string | null) => void;
 
   // Room actions
   createRoom: (verseContext?: VerseContext | null) => string;
+  setPendingVerseContext: (vc: VerseContext | null) => void;
   setActiveRoom: (id: string) => void;
   deleteRoom: (id: string) => void;
 
@@ -30,6 +34,11 @@ interface ChatState {
   setMessageReported: (id: string, reported: boolean) => void;
   setMessageErrorCode: (id: string, errorCode: Message['errorCode']) => void;
   removeMessage: (id: string) => void;
+
+  // Streaming content (separate from rooms to avoid full array copies)
+  setStreamingContent: (msgId: string, chunk: string) => void;
+  finalizeStreamingContent: (msgId: string) => void;
+  getStreamingContent: (msgId: string) => string | undefined;
 
   // Streaming
   setStreaming: (streaming: boolean) => void;
@@ -53,14 +62,27 @@ function generateTitle(content: string): string {
   return content.length > 50 ? content.slice(0, 50) + '…' : content;
 }
 
+function buildRoomsMap(rooms: ChatRoom[]): Record<string, ChatRoom> {
+  const map: Record<string, ChatRoom> = {};
+  for (const room of rooms) {
+    map[room.id] = room;
+  }
+  return map;
+}
+
 export const useChatStore = create<ChatState>()((set, get) => ({
   rooms: [],
+  roomsMap: {},
   activeRoomId: null,
   isStreaming: false,
   _isHydrated: false,
   hasMoreMessages: {},
   isLoadingMore: false,
   _oldestLoadedSortOrders: {},
+  streamingContent: {},
+  _pendingVerseContext: null,
+
+  setPendingVerseContext: (vc) => set({ _pendingVerseContext: vc }),
 
   hydrate: (restoredActiveRoomId) => {
     if (get()._isHydrated) return;
@@ -87,6 +109,7 @@ export const useChatStore = create<ChatState>()((set, get) => ({
 
     set({
       rooms,
+      roomsMap: buildRoomsMap(rooms),
       activeRoomId: activeId,
       _isHydrated: true,
       hasMoreMessages,
@@ -111,36 +134,49 @@ export const useChatStore = create<ChatState>()((set, get) => ({
 
     repo.insertRoom(room);
 
-    set((state) => ({
-      rooms: [room, ...state.rooms],
-      activeRoomId: id,
-    }));
+    set((state) => {
+      const rooms = [room, ...state.rooms];
+      return {
+        rooms,
+        roomsMap: { ...state.roomsMap, [id]: room },
+        activeRoomId: id,
+      };
+    });
     return id;
   },
 
   setActiveRoom: (id) => {
-    const roomInState = get().rooms.find((r) => r.id === id);
+    const roomInState = get().roomsMap[id];
     const { messages, oldestSortOrder } = repo.getRecentMessages(id, MESSAGES_PAGE_SIZE);
     const hasMore = (roomInState?.messageCount ?? 0) > messages.length;
 
-    set((state) => ({
-      activeRoomId: id,
-      hasMoreMessages: { ...state.hasMoreMessages, [id]: hasMore },
-      _oldestLoadedSortOrders:
-        oldestSortOrder !== null
-          ? { ...state._oldestLoadedSortOrders, [id]: oldestSortOrder }
-          : state._oldestLoadedSortOrders,
-      rooms: state.rooms.map((r) => (r.id === id ? { ...r, messages } : r)),
-    }));
+    set((state) => {
+      const rooms = state.rooms.map((r) => (r.id === id ? { ...r, messages } : r));
+      return {
+        activeRoomId: id,
+        hasMoreMessages: { ...state.hasMoreMessages, [id]: hasMore },
+        _oldestLoadedSortOrders:
+          oldestSortOrder !== null
+            ? { ...state._oldestLoadedSortOrders, [id]: oldestSortOrder }
+            : state._oldestLoadedSortOrders,
+        rooms,
+        roomsMap: buildRoomsMap(rooms),
+      };
+    });
   },
 
   deleteRoom: (id) => {
     repo.deleteRoomById(id);
 
-    set((state) => ({
-      rooms: state.rooms.filter((r) => r.id !== id),
-      activeRoomId: state.activeRoomId === id ? null : state.activeRoomId,
-    }));
+    set((state) => {
+      const rooms = state.rooms.filter((r) => r.id !== id);
+      const { [id]: _, ...remainingMap } = state.roomsMap;
+      return {
+        rooms,
+        roomsMap: remainingMap,
+        activeRoomId: state.activeRoomId === id ? null : state.activeRoomId,
+      };
+    });
   },
 
   addUserMessage: (content) => {
@@ -159,7 +195,7 @@ export const useChatStore = create<ChatState>()((set, get) => ({
       const roomId = state.activeRoomId;
       if (!roomId) return state;
 
-      const room = state.rooms.find((r) => r.id === roomId);
+      const room = state.roomsMap[roomId];
       if (!room) return state;
 
       const isFirstMessage = room.messages.length === 0;
@@ -174,17 +210,17 @@ export const useChatStore = create<ChatState>()((set, get) => ({
         repo.updateRoomTitle(roomId, newTitle, now);
       }
 
+      const updatedRoom = {
+        ...room,
+        title: newTitle,
+        updatedAt: now,
+        messages: [...room.messages, msg],
+        messageCount: (room.messageCount ?? room.messages.length) + 1,
+      };
+
       return {
-        rooms: state.rooms.map((r) => {
-          if (r.id !== roomId) return r;
-          return {
-            ...r,
-            title: newTitle,
-            updatedAt: now,
-            messages: [...r.messages, msg],
-            messageCount: (r.messageCount ?? r.messages.length) + 1,
-          };
-        }),
+        rooms: state.rooms.map((r) => (r.id === roomId ? updatedRoom : r)),
+        roomsMap: { ...state.roomsMap, [roomId]: updatedRoom },
       };
     });
     return msgId;
@@ -206,7 +242,7 @@ export const useChatStore = create<ChatState>()((set, get) => ({
       const roomId = state.activeRoomId;
       if (!roomId) return state;
 
-      const room = state.rooms.find((r) => r.id === roomId);
+      const room = state.roomsMap[roomId];
       if (!room) return state;
 
       const sortOrder = room.messageCount ?? room.messages.length;
@@ -215,53 +251,35 @@ export const useChatStore = create<ChatState>()((set, get) => ({
       repo.insertMessage(roomId, msg, sortOrder);
       repo.incrementRoomMessageCount(roomId);
 
+      const updatedRoom = {
+        ...room,
+        updatedAt: now,
+        messages: [...room.messages, msg],
+        messageCount: (room.messageCount ?? room.messages.length) + 1,
+      };
+
       return {
-        rooms: state.rooms.map((r) =>
-          r.id === roomId
-            ? {
-                ...r,
-                updatedAt: now,
-                messages: [...r.messages, msg],
-                messageCount: (r.messageCount ?? r.messages.length) + 1,
-              }
-            : r,
-        ),
+        rooms: state.rooms.map((r) => (r.id === roomId ? updatedRoom : r)),
+        roomsMap: { ...state.roomsMap, [roomId]: updatedRoom },
       };
     });
     return msgId;
   },
 
-  // In-memory only — no SQLite write during streaming
-  appendToAssistantMessage: (id, chunk) =>
-    set((state) => {
-      const roomId = state.activeRoomId;
-      if (!roomId) return state;
-
-      const roomIdx = state.rooms.findIndex((r) => r.id === roomId);
-      if (roomIdx === -1) return state;
-
-      const room = state.rooms[roomIdx];
-      const msgIdx = room.messages.findIndex((m) => m.id === id);
-      if (msgIdx === -1) return state;
-
-      const msg = room.messages[msgIdx];
-      const updatedMsg = { ...msg, content: msg.content + chunk, status: 'streaming' as const };
-      const updatedMessages = [...room.messages];
-      updatedMessages[msgIdx] = updatedMsg;
-
-      const updatedRooms = [...state.rooms];
-      updatedRooms[roomIdx] = { ...room, messages: updatedMessages };
-
-      return { rooms: updatedRooms };
-    }),
+  // Delegates to streamingContent — avoids copying rooms array per chunk
+  appendToAssistantMessage: (id, chunk) => {
+    get().setStreamingContent(id, chunk);
+  },
 
   setMessageStatus: (id, status) => {
     set((state) => {
       const roomId = state.activeRoomId;
       if (!roomId) return state;
 
-      const room = state.rooms.find((r) => r.id === roomId);
-      const msg = room?.messages.find((m) => m.id === id);
+      const room = state.roomsMap[roomId];
+      if (!room) return state;
+
+      const msg = room.messages.find((m) => m.id === id);
 
       // Finalize streaming → persist full content to SQLite
       if (msg && (msg.status === 'streaming' || msg.status === 'pending')) {
@@ -274,15 +292,14 @@ export const useChatStore = create<ChatState>()((set, get) => ({
         repo.updateMessageStatus(id, status);
       }
 
+      const updatedRoom = {
+        ...room,
+        messages: room.messages.map((m) => (m.id === id ? { ...m, status } : m)),
+      };
+
       return {
-        rooms: state.rooms.map((room) =>
-          room.id === roomId
-            ? {
-                ...room,
-                messages: room.messages.map((m) => (m.id === id ? { ...m, status } : m)),
-              }
-            : room,
-        ),
+        rooms: state.rooms.map((r) => (r.id === roomId ? updatedRoom : r)),
+        roomsMap: { ...state.roomsMap, [roomId]: updatedRoom },
       };
     });
   },
@@ -293,15 +310,17 @@ export const useChatStore = create<ChatState>()((set, get) => ({
     set((state) => {
       const roomId = state.activeRoomId;
       if (!roomId) return state;
+      const room = state.roomsMap[roomId];
+      if (!room) return state;
+
+      const updatedRoom = {
+        ...room,
+        messages: room.messages.map((m) => (m.id === id ? { ...m, feedback } : m)),
+      };
+
       return {
-        rooms: state.rooms.map((room) =>
-          room.id === roomId
-            ? {
-                ...room,
-                messages: room.messages.map((m) => (m.id === id ? { ...m, feedback } : m)),
-              }
-            : room,
-        ),
+        rooms: state.rooms.map((r) => (r.id === roomId ? updatedRoom : r)),
+        roomsMap: { ...state.roomsMap, [roomId]: updatedRoom },
       };
     });
   },
@@ -312,15 +331,17 @@ export const useChatStore = create<ChatState>()((set, get) => ({
     set((state) => {
       const roomId = state.activeRoomId;
       if (!roomId) return state;
+      const room = state.roomsMap[roomId];
+      if (!room) return state;
+
+      const updatedRoom = {
+        ...room,
+        messages: room.messages.map((m) => (m.id === id ? { ...m, reported } : m)),
+      };
+
       return {
-        rooms: state.rooms.map((room) =>
-          room.id === roomId
-            ? {
-                ...room,
-                messages: room.messages.map((m) => (m.id === id ? { ...m, reported } : m)),
-              }
-            : room,
-        ),
+        rooms: state.rooms.map((r) => (r.id === roomId ? updatedRoom : r)),
+        roomsMap: { ...state.roomsMap, [roomId]: updatedRoom },
       };
     });
   },
@@ -331,15 +352,17 @@ export const useChatStore = create<ChatState>()((set, get) => ({
     set((state) => {
       const roomId = state.activeRoomId;
       if (!roomId) return state;
+      const room = state.roomsMap[roomId];
+      if (!room) return state;
+
+      const updatedRoom = {
+        ...room,
+        messages: room.messages.map((m) => (m.id === id ? { ...m, errorCode } : m)),
+      };
+
       return {
-        rooms: state.rooms.map((room) =>
-          room.id === roomId
-            ? {
-                ...room,
-                messages: room.messages.map((m) => (m.id === id ? { ...m, errorCode } : m)),
-              }
-            : room,
-        ),
+        rooms: state.rooms.map((r) => (r.id === roomId ? updatedRoom : r)),
+        roomsMap: { ...state.roomsMap, [roomId]: updatedRoom },
       };
     });
   },
@@ -349,19 +372,21 @@ export const useChatStore = create<ChatState>()((set, get) => ({
       const roomId = state.activeRoomId;
       if (!roomId) return state;
 
+      const room = state.roomsMap[roomId];
+      if (!room) return state;
+
       repo.deleteMessage(id);
       repo.decrementRoomMessageCount(roomId);
 
+      const updatedRoom = {
+        ...room,
+        messages: room.messages.filter((m) => m.id !== id),
+        messageCount: Math.max((room.messageCount ?? room.messages.length) - 1, 0),
+      };
+
       return {
-        rooms: state.rooms.map((room) =>
-          room.id === roomId
-            ? {
-                ...room,
-                messages: room.messages.filter((m) => m.id !== id),
-                messageCount: Math.max((room.messageCount ?? room.messages.length) - 1, 0),
-              }
-            : room,
-        ),
+        rooms: state.rooms.map((r) => (r.id === roomId ? updatedRoom : r)),
+        roomsMap: { ...state.roomsMap, [roomId]: updatedRoom },
       };
     });
   },
@@ -380,17 +405,23 @@ export const useChatStore = create<ChatState>()((set, get) => ({
       MESSAGES_PAGE_SIZE,
     );
 
-    set((s) => ({
-      isLoadingMore: false,
-      hasMoreMessages: { ...s.hasMoreMessages, [roomId]: olderMsgs.length >= MESSAGES_PAGE_SIZE },
-      _oldestLoadedSortOrders:
-        newOldest !== null
-          ? { ...s._oldestLoadedSortOrders, [roomId]: newOldest }
-          : s._oldestLoadedSortOrders,
-      rooms: s.rooms.map((r) =>
-        r.id === roomId ? { ...r, messages: [...olderMsgs, ...r.messages] } : r,
-      ),
-    }));
+    set((s) => {
+      const room = s.roomsMap[roomId];
+      const updatedRoom = room
+        ? { ...room, messages: [...olderMsgs, ...room.messages] }
+        : undefined;
+
+      return {
+        isLoadingMore: false,
+        hasMoreMessages: { ...s.hasMoreMessages, [roomId]: olderMsgs.length >= MESSAGES_PAGE_SIZE },
+        _oldestLoadedSortOrders:
+          newOldest !== null
+            ? { ...s._oldestLoadedSortOrders, [roomId]: newOldest }
+            : s._oldestLoadedSortOrders,
+        rooms: s.rooms.map((r) => (r.id === roomId && updatedRoom ? updatedRoom : r)),
+        roomsMap: updatedRoom ? { ...s.roomsMap, [roomId]: updatedRoom } : s.roomsMap,
+      };
+    });
   },
 
   setStreaming: (streaming) => set({ isStreaming: streaming }),
@@ -398,16 +429,57 @@ export const useChatStore = create<ChatState>()((set, get) => ({
   setRoomSummary: (roomId, summary, lastSummarizedIndex) => {
     repo.updateRoomSummary(roomId, summary, lastSummarizedIndex);
 
-    set((state) => ({
-      rooms: state.rooms.map((room) =>
-        room.id === roomId ? { ...room, summary, lastSummarizedIndex } : room,
-      ),
-    }));
+    set((state) => {
+      const room = state.roomsMap[roomId];
+      const updatedRoom = room ? { ...room, summary, lastSummarizedIndex } : undefined;
+      return {
+        rooms: state.rooms.map((r) => (r.id === roomId && updatedRoom ? updatedRoom : r)),
+        roomsMap: updatedRoom ? { ...state.roomsMap, [roomId]: updatedRoom } : state.roomsMap,
+      };
+    });
   },
 
+  // Streaming content — only updates streamingContent record, not rooms array
+  setStreamingContent: (msgId, chunk) =>
+    set((state) => ({
+      streamingContent: {
+        ...state.streamingContent,
+        [msgId]: (state.streamingContent[msgId] ?? '') + chunk,
+      },
+    })),
+
+  finalizeStreamingContent: (msgId) => {
+    const state = get();
+    const content = state.streamingContent[msgId];
+    if (content === undefined) return;
+
+    const roomId = state.activeRoomId;
+    if (!roomId) return;
+
+    const room = state.roomsMap[roomId];
+    if (!room) return;
+
+    const { [msgId]: _, ...remainingStreaming } = state.streamingContent;
+
+    const updatedRoom = {
+      ...room,
+      messages: room.messages.map((m) =>
+        m.id === msgId ? { ...m, content, status: 'streaming' as const } : m,
+      ),
+    };
+
+    set({
+      streamingContent: remainingStreaming,
+      rooms: state.rooms.map((r) => (r.id === roomId ? updatedRoom : r)),
+      roomsMap: { ...state.roomsMap, [roomId]: updatedRoom },
+    });
+  },
+
+  getStreamingContent: (msgId) => get().streamingContent[msgId],
+
   getActiveRoom: () => {
-    const { rooms, activeRoomId } = get();
-    return rooms.find((r) => r.id === activeRoomId);
+    const { roomsMap, activeRoomId } = get();
+    return activeRoomId ? roomsMap[activeRoomId] : undefined;
   },
 
   getActiveMessages: () => {

@@ -2,12 +2,12 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 
-interface CategoryVersesViewState {
+interface VersesViewState {
   lastViewedIndex: number;
   setLastViewedIndex: (index: number) => void;
 }
 
-export const useVersesViewStore = create<CategoryVersesViewState>()(
+export const useVersesViewStore = create<VersesViewState>()(
   persist(
     (set) => ({
       lastViewedIndex: 0,

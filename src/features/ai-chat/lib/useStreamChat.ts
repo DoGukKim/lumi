@@ -2,11 +2,12 @@ import { useCallback, useEffect, useRef } from 'react';
 import { AppState } from 'react-native';
 
 import { useUserQuotaStore } from '@/entities/user';
-import { Logger } from '@/shared';
+import { Logger, useToast } from '@/shared';
 
 import { requestSummary, streamQuestion } from '../api';
 import {
   ERROR_AUTH,
+  ERROR_BACKGROUND_INTERRUPTED,
   ERROR_DAILY_LIMIT,
   ERROR_GENERIC,
   ERROR_NETWORK,
@@ -48,10 +49,15 @@ function formatVerseContext(vc: VerseContext): string {
 }
 
 function buildConversationContext(room: ChatRoom) {
-  const sentMessages = room.messages.filter((m) => m.status === 'sent');
-  const recent = sentMessages.slice(-MAX_CONTEXT_MESSAGES);
-  const conversationHistory = recent.map((m) => ({ role: m.role, content: m.content }));
-  return { conversationHistory, summary: room.summary };
+  const recent: { role: Message['role']; content: string }[] = [];
+  for (let i = room.messages.length - 1; i >= 0 && recent.length < MAX_CONTEXT_MESSAGES; i--) {
+    const m = room.messages[i];
+    if (m.status === 'sent') {
+      recent.push({ role: m.role, content: m.content });
+    }
+  }
+  recent.reverse();
+  return { conversationHistory: recent, summary: room.summary };
 }
 
 // Access actions via getState() to avoid subscribing to the entire store
@@ -65,6 +71,7 @@ export function useStreamChat() {
   const lastSendRef = useRef<number>(0);
   const chunkBufferRef = useRef('');
   const rafIdRef = useRef<number | null>(null);
+  const toast = useToast();
 
   const isStreaming = useChatStore((s) => s.isStreaming);
 
@@ -154,10 +161,14 @@ export function useStreamChat() {
         } else if (error.message.includes('인증')) {
           msg = ERROR_AUTH;
         }
+        // Finalize any streamed content before error handling
+        getActions().finalizeStreamingContent(assistantMsgId);
+
         const currentRoom = getActions().getActiveRoom();
         const currentMsg = currentRoom?.messages.find((m: Message) => m.id === assistantMsgId);
         if (currentMsg && !currentMsg.content) {
           getActions().appendToAssistantMessage(assistantMsgId, msg);
+          getActions().finalizeStreamingContent(assistantMsgId);
         }
         if (errorCode) {
           getActions().setMessageErrorCode(assistantMsgId, errorCode);
@@ -211,6 +222,20 @@ export function useStreamChat() {
             chunkBufferRef.current = '';
             getActions().appendToAssistantMessage(assistantMsgId, remaining);
           }
+          getActions().finalizeStreamingContent(assistantMsgId);
+
+          // Empty response guard
+          const streamedContent = getActions()
+            .getActiveRoom()
+            ?.messages.find((m: Message) => m.id === assistantMsgId)?.content;
+          if (!streamedContent) {
+            getActions().appendToAssistantMessage(assistantMsgId, ERROR_GENERIC);
+            getActions().finalizeStreamingContent(assistantMsgId);
+            getActions().setMessageStatus(assistantMsgId, 'error');
+            cleanup();
+            return;
+          }
+
           getActions().setMessageStatus(assistantMsgId, 'sent');
           cleanup();
           if (headers) {
@@ -234,6 +259,7 @@ export function useStreamChat() {
         (m: Message) => m.status === 'streaming' || m.status === 'pending',
       );
       if (streamingMsg) {
+        getActions().finalizeStreamingContent(streamingMsg.id);
         getActions().setMessageStatus(streamingMsg.id, 'interrupted');
       }
       cleanup();
@@ -253,6 +279,7 @@ export function useStreamChat() {
           store.removeMessage(lastUserMsg.id);
         }
       }
+      lastSendRef.current = 0;
       sendMessage(userContent);
     },
     [sendMessage],
@@ -263,10 +290,11 @@ export function useStreamChat() {
     const subscription = AppState.addEventListener('change', (nextState) => {
       if (nextState !== 'active' && abortRef.current) {
         handleStop();
+        toast.show({ message: ERROR_BACKGROUND_INTERRUPTED });
       }
     });
     return () => subscription.remove();
-  }, [handleStop]);
+  }, [handleStop, toast]);
 
   return { sendMessage, handleStop, handleRetry, isStreaming };
 }

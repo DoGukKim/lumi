@@ -1,5 +1,5 @@
 import { Image } from 'expo-image';
-import React, { useCallback } from 'react';
+import React, { useCallback, useRef } from 'react';
 import { Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import Animated, {
   FadeIn,
@@ -8,6 +8,7 @@ import Animated, {
   useSharedValue,
   withTiming,
 } from 'react-native-reanimated';
+import { scheduleOnRN } from 'react-native-worklets';
 
 import { EARLY_CHAT_ACTIONS, EARLY_CHAT_TITLE, type VerseContext } from '@/features/ai-chat';
 import { AppText, logoV3_300, primitives, semantics, useSemanticColor } from '@/shared';
@@ -66,25 +67,37 @@ interface ActionChipProps {
 function ActionChip({ action, verseContext, sendMessage }: ActionChipProps) {
   const colors = useSemanticColor();
   const scale = useSharedValue(1);
+  const pendingMessage = useRef<string | null>(null);
+
+  const flushPendingMessage = useCallback(() => {
+    if (pendingMessage.current !== null) {
+      sendMessage(pendingMessage.current);
+      pendingMessage.current = null;
+    }
+  }, [sendMessage]);
 
   const handlePressIn = useCallback(() => {
     scale.value = withTiming(PRESS_SCALE, { duration: 100 });
   }, [scale]);
 
   const handlePressOut = useCallback(() => {
-    scale.value = withTiming(1, { duration: 100 });
-  }, [scale]);
+    scale.value = withTiming(1, { duration: 100 }, (finished) => {
+      'worklet';
+      if (finished) {
+        scheduleOnRN(flushPendingMessage);
+      }
+    });
+  }, [scale, flushPendingMessage]);
 
   const handlePress = useCallback(() => {
     if (verseContext) {
-      const prompt = action.buildPrompt(
+      pendingMessage.current = action.buildPrompt(
         verseContext.bookName,
         verseContext.chapter,
         verseContext.verse,
       );
-      sendMessage(prompt);
     }
-  }, [action, verseContext, sendMessage]);
+  }, [action, verseContext]);
 
   const animatedStyle = useAnimatedStyle(() => ({
     transform: [{ scale: scale.value }],

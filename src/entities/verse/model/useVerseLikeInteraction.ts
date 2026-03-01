@@ -2,7 +2,7 @@ import { useCallback } from 'react';
 
 import { haptic } from '@/shared';
 
-import { CategoryVerse } from './types';
+import { Verse } from './types';
 import { useIsVerseLiked, useLikedVersesStore } from './useLikedVersesStore';
 
 interface UseVerseLikeInteractionOptions {
@@ -15,14 +15,14 @@ interface UseVerseLikeInteractionReturn {
 }
 
 export function useVerseLikeInteraction(
-  verse: CategoryVerse,
+  verse: Verse,
   options?: UseVerseLikeInteractionOptions,
 ): UseVerseLikeInteractionReturn {
   const isLiked = useIsVerseLiked(verse.id);
   const toggleLikeStore = useLikedVersesStore((state) => state.toggleLike);
 
   const toggleLike = useCallback(() => {
-    haptic('light');
+    haptic('selection');
 
     if (!isLiked) {
       options?.onLikeAnimation?.();

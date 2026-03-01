@@ -26,27 +26,26 @@ import {
   useToast,
 } from '@/shared';
 
-import { CategoryVerse } from '../model/types';
+import { useVerseTruncation } from '../lib/useVerseTruncation';
+import { Verse } from '../model/types';
 import { useVerseLikeInteraction } from '../model/useVerseLikeInteraction';
-import { useVerseTruncation } from '../model/useVerseTruncation';
 
 const LARGE_FONT_THRESHOLD = 1.2;
 const MAX_LINES_LARGE_FONT = 5;
 const MAX_LINES_DEFAULT = 7;
 
 interface VerseCardProps {
-  verse: CategoryVerse;
-  formattedReference: string;
-  animatedStyle: StyleProp<ViewStyle>;
+  verse: Verse;
+  swipeAnimatedStyle: StyleProp<ViewStyle>;
   onLikeAnimation?: () => void;
 }
 
 export const VerseCard = React.memo(function VerseCard({
   verse,
-  formattedReference,
-  animatedStyle,
+  swipeAnimatedStyle,
   onLikeAnimation,
 }: VerseCardProps) {
+  const formattedReference = `${verse.bookName} ${verse.chapter}:${verse.verse}`;
   const router = useAppNavigation();
   const colors = useSemanticColor();
   const theme = useColorScheme() ?? 'light';
@@ -89,39 +88,32 @@ export const VerseCard = React.memo(function VerseCard({
 
   return (
     <Animated.View
-      style={[styles.card, animatedStyle, { paddingTop: insets.top, paddingBottom: insets.bottom }]}
+      style={[
+        styles.card,
+        swipeAnimatedStyle,
+        { paddingTop: insets.top, paddingBottom: insets.bottom },
+      ]}
     >
       <View style={styles.verseContainer}>
-        <View>
-          <AppText
-            typography="h2"
-            style={[styles.verseText, { letterSpacing: Platform.OS === 'ios' ? 0.5 : 0 }]}
-            lineBreakStrategyIOS="hangul-word"
-            allowFontScaling={false}
-            numberOfLines={numberOfLines}
-            onTextLayout={onTextLayout}
-          >
-            {applyWordBreak(verse.content)}
-          </AppText>
-        </View>
+        <AppText
+          typography="h2"
+          style={[styles.verseText, { letterSpacing: Platform.OS === 'ios' ? 0.5 : 0 }]}
+          lineBreakStrategyIOS="hangul-word"
+          numberOfLines={numberOfLines}
+          onTextLayout={onTextLayout}
+        >
+          {applyWordBreak(verse.content)}
+        </AppText>
 
         {isTruncated && (
           <Pressable onPress={handleShowMore}>
-            <AppText
-              typography="bodyBold"
-              style={styles.readMoreButtonText}
-              allowFontScaling={false}
-            >
+            <AppText typography="bodyBold" style={styles.readMoreButtonText}>
               더보기
             </AppText>
           </Pressable>
         )}
 
-        <AppText
-          typography="h4"
-          allowFontScaling={false}
-          style={[styles.referenceText, { color: colors.text.secondary }]}
-        >
+        <AppText typography="h4" style={[styles.referenceText, { color: colors.text.secondary }]}>
           - {formattedReference} -
         </AppText>
       </View>
