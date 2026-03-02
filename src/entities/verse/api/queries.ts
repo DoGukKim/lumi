@@ -5,9 +5,14 @@ import {
   UseSuspenseInfiniteQueryOptions,
 } from '@tanstack/react-query';
 
+import type { Brand } from '@/shared';
+
 import { Verse } from '../model/types';
 import { fetchCategoryVerseContents, PAGE_SIZE, PageParam } from './fetchVerses';
 import { verseKeys } from './queryKeys';
+
+type CategoryId = Brand<number, 'CategoryId'>;
+type VerseQueryCategory = 'all' | 'liked' | CategoryId;
 
 type UseVersesOptions = Omit<
   UseSuspenseInfiniteQueryOptions<
@@ -20,9 +25,7 @@ type UseVersesOptions = Omit<
   'queryKey' | 'queryFn' | 'initialPageParam' | 'getNextPageParam' | 'staleTime' | 'gcTime'
 >;
 
-type categoryId = number | 'all' | 'liked';
-
-export const verseQueryOptions = (categoryId: categoryId) =>
+const verseQueryOptions = (categoryId: VerseQueryCategory) =>
   infiniteQueryOptions({
     queryKey: verseKeys.list(categoryId),
     queryFn: ({ pageParam, signal }) =>
@@ -42,7 +45,7 @@ export const verseQueryOptions = (categoryId: categoryId) =>
     gcTime: 0,
   });
 
-export function useVerses(categoryId: categoryId, options?: UseVersesOptions) {
+export function useVerses(categoryId: VerseQueryCategory, options?: UseVersesOptions) {
   return useSuspenseInfiniteQuery({
     ...verseQueryOptions(categoryId),
     ...options,

@@ -45,6 +45,7 @@ export async function fetchCategoryVerseContents(
     () => controller.abort(new Error('Request timeout')),
     REQUEST_TIMEOUT_MS,
   );
+
   signal?.addEventListener('abort', () => {
     clearTimeout(timeoutId);
     controller.abort(signal.reason);

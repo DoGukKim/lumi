@@ -12,6 +12,7 @@ import { VerseFloatingButtons } from './VerseFloatingButtons';
 
 export function VerseScreen() {
   const queryClient = useQueryClient();
+
   useEffect(() => {
     categoryQueries.prefetchCategories(queryClient);
   }, [queryClient]);
@@ -38,6 +39,8 @@ export function VerseScreen() {
               }
             >
               <VerseContent />
+            </Suspense>
+            <Suspense fallback={null}>
               <VerseFloatingButtons />
             </Suspense>
           </ErrorBoundary>

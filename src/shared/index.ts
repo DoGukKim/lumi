@@ -47,6 +47,7 @@ export {
   AppError,
   type AppLocale,
   applyWordBreak,
+  type Brand,
   chatMessages,
   chatRooms,
   db,

@@ -16,19 +16,19 @@ export function ThemeToggle() {
     if (Platform.OS === 'ios') {
       ActionSheetIOS.showActionSheetWithOptions(
         {
-          options: ['Light', 'Dark', 'System'],
+          options: ['System', 'Light', 'Dark'],
           userInterfaceStyle: isDark ? 'dark' : 'light',
         },
         (buttonIndex) => {
           switch (buttonIndex) {
             case 0:
-              setTheme('light');
+              setTheme('system');
               break;
             case 1:
-              setTheme('dark');
+              setTheme('light');
               break;
             case 2:
-              setTheme('system');
+              setTheme('dark');
               break;
           }
         },
@@ -48,7 +48,7 @@ export function ThemeToggle() {
       }}
       onPress={handleToggleTheme}
       icon={(color) => (
-        <Ionicons name={isDark ? 'moon' : 'sunny'} size={isDark ? 28 : 30} color={color} />
+        <Ionicons name={isDark ? 'moon' : 'sunny'} size={isDark ? 24 : 26} color={color} />
       )}
     />
   );

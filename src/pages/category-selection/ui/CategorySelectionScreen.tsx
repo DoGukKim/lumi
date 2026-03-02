@@ -1,14 +1,20 @@
-import { router } from 'expo-router';
 import { X } from 'lucide-react-native';
 import React, { Suspense } from 'react';
 import { View } from 'react-native';
 
-import { AndroidHeaderButton, AndroidModalHeader, Loading, useSemanticColor } from '@/shared';
+import {
+  AndroidHeaderButton,
+  AndroidModalHeader,
+  Loading,
+  useAppNavigation,
+  useSemanticColor,
+} from '@/shared';
 
 import { CategoryList } from './CategoryList';
 
 export function CategorySelectionScreen() {
   const colors = useSemanticColor();
+  const navigation = useAppNavigation();
 
   return (
     <View
@@ -21,7 +27,7 @@ export function CategorySelectionScreen() {
         left={
           <AndroidHeaderButton
             icon={<X size={24} color={colors.text.primary} />}
-            onPress={() => router.back()}
+            onPress={() => navigation.back()}
             accessibilityLabel="닫기"
           />
         }
