@@ -6,4 +6,3 @@ export {
   type CategorySelection,
   useCategorySettingStore,
 } from './model';
-export { CategoryCard } from './ui';

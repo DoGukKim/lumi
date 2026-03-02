@@ -5,14 +5,9 @@ import {
   UseSuspenseInfiniteQueryOptions,
 } from '@tanstack/react-query';
 
-import type { Brand } from '@/shared';
-
 import { Verse } from '../model/types';
 import { fetchCategoryVerseContents, PAGE_SIZE, PageParam } from './fetchVerses';
-import { verseKeys } from './queryKeys';
-
-type CategoryId = Brand<number, 'CategoryId'>;
-type VerseQueryCategory = 'all' | 'liked' | CategoryId;
+import { verseKeys, type VerseQueryCategory } from './queryKeys';
 
 type UseVersesOptions = Omit<
   UseSuspenseInfiniteQueryOptions<

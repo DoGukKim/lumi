@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 
-import * as repo from './chatRepository';
+import * as repo from '../lib/chatRepository';
 import { MESSAGES_PAGE_SIZE } from './constants';
 import type { ChatRoom, Message, VerseContext } from './types';
 

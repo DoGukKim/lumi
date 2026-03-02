@@ -1,7 +1,3 @@
-// --- Input ---
-export const MAX_INPUT_CHARS = 1000;
-export const APPROACHING_LIMIT_CHARS = 900;
-
 // --- Streaming ---
 export const STREAM_INACTIVITY_TIMEOUT_MS = 30_000; // 마지막 데이터 수신 후 비활성 기준
 export const MIN_SEND_INTERVAL_MS = 2_000;
@@ -10,13 +6,6 @@ export const MIN_SEND_INTERVAL_MS = 2_000;
 export const SUMMARY_INITIAL_THRESHOLD = 30; // 최초 요약: 15턴(30메시지)
 export const SUMMARY_UPDATE_INTERVAL = 20; // 이후 갱신: 10턴(20메시지)마다
 export const MAX_CONTEXT_MESSAGES = 10;
-
-// --- Scroll ---
-export const SCROLL_THRESHOLD = 100;
-
-// --- Pagination ---
-export const MESSAGES_PAGE_SIZE = 20;
-export const LOAD_MORE_THRESHOLD = 200; // px from top to trigger load
 
 // --- Loading messages ---
 export const LOADING_MESSAGES: readonly string[] = [
@@ -49,9 +38,6 @@ export const FREE_CHAT_LIMIT = 10;
 export const FEEDBACK_TOAST = '피드백 감사해요! 더 따뜻한 루미가 될게요.';
 export const FEEDBACK_ERROR_TOAST = '피드백 전송에 실패했어요. 다시 시도해 주세요.';
 export const COPY_TOAST = '클립보드에 응답을 복사했어요';
-
-// --- Interrupted ---
-export const INTERRUPTED_MESSAGE = '대화가 중단되었습니다';
 
 // --- Early Chatroom ---
 export const EARLY_CHAT_TITLE = '샬롬, 무엇을 도와드릴까요?';

@@ -1,7 +1,7 @@
 import type { Brand } from '@/shared';
 
-type CategoryId = Brand<number, 'CategoryId'>;
-type VerseQueryCategory = 'all' | 'liked' | CategoryId;
+export type CategoryId = Brand<number, 'CategoryId'>;
+export type VerseQueryCategory = 'all' | 'liked' | CategoryId;
 
 const VERSE_BASE = ['verses'] as const;
 

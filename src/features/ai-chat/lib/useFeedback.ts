@@ -3,9 +3,13 @@ import { useCallback } from 'react';
 import { Logger, useToast } from '@/shared';
 
 import { deleteFeedback, submitFeedback } from '../api';
-import { FEEDBACK_ERROR_TOAST, FEEDBACK_TOAST } from '../model/constants';
-import type { FeedbackPayload, Message } from '../model/types';
-import { useChatStore } from '../model/useChatStore';
+import {
+  FEEDBACK_ERROR_TOAST,
+  FEEDBACK_TOAST,
+  type FeedbackPayload,
+  type Message,
+  useChatStore,
+} from '../model';
 
 interface DislikeFeedbackParams {
   reasonTag: string;

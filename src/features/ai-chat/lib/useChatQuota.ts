@@ -3,7 +3,7 @@ import { useCallback, useEffect } from 'react';
 import { useAuthStore, useUserQuotaStore } from '@/entities/user';
 import { Logger, supabase } from '@/shared';
 
-import { FREE_CHAT_LIMIT } from '../model/constants';
+import { FREE_CHAT_LIMIT } from '../model';
 
 export function useChatQuota(): void {
   const userId = useAuthStore((s) => s.user?.id);

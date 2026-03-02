@@ -4,7 +4,6 @@ import { ScrollView, StyleSheet, View } from 'react-native';
 import Animated from 'react-native-reanimated';
 
 import {
-  CategoryCard,
   categoryQueries,
   type CategorySelection,
   useCategorySettingStore,
@@ -20,6 +19,8 @@ import {
   useFloatingAnimation,
   useScreenLayout,
 } from '@/shared';
+
+import { CategoryCard } from './CategoryCard';
 
 const LOCAL_CATEGORIES: { selection: CategorySelection; name: string }[] = [
   { selection: 'all', name: '전체 주제' },

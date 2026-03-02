@@ -1,8 +1,21 @@
-import { QueryClient, useSuspenseQuery, UseSuspenseQueryOptions } from '@tanstack/react-query';
+import {
+  QueryClient,
+  queryOptions,
+  useSuspenseQuery,
+  UseSuspenseQueryOptions,
+} from '@tanstack/react-query';
 
 import { Category } from '../model/types';
 import { fetchCategories } from './fetchCategories';
 import { categoryKeys } from './queryKeys';
+
+const categoryQueryOptions = () =>
+  queryOptions({
+    queryKey: categoryKeys.list(),
+    queryFn: fetchCategories,
+    staleTime: 1000 * 60 * 60,
+    gcTime: 1000 * 60 * 60,
+  });
 
 type UseCategoriesOptions = Omit<
   UseSuspenseQueryOptions<Category[], Error, Category[], ReturnType<typeof categoryKeys.list>>,
@@ -11,20 +24,13 @@ type UseCategoriesOptions = Omit<
 
 export function useCategories(options?: UseCategoriesOptions) {
   return useSuspenseQuery({
-    queryKey: categoryKeys.list(),
-    queryFn: fetchCategories,
-    staleTime: 1000 * 60 * 60,
-    gcTime: 1000 * 60 * 60,
+    ...categoryQueryOptions(),
     ...options,
   });
 }
 
 function prefetchCategories(queryClient: QueryClient) {
-  return queryClient.prefetchQuery({
-    queryKey: categoryKeys.list(),
-    queryFn: fetchCategories,
-    staleTime: 1000 * 60 * 60,
-  });
+  return queryClient.prefetchQuery(categoryQueryOptions());
 }
 
 export const categoryQueries = {

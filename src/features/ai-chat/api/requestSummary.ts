@@ -1,6 +1,6 @@
 import { AppError, getDeviceFingerprint, getDeviceLocale, parseResponse, supabase } from '@/shared';
 
-import { AskQuestionResponseSchema } from '../model/types';
+import { AskQuestionResponseSchema } from '../model';
 
 const SUMMARY_PROMPTS = {
   ko: {

@@ -1,6 +1,6 @@
 import { AppError, supabase } from '@/shared';
 
-import type { FeedbackPayload } from '../model/types';
+import type { FeedbackPayload } from '../model';
 
 async function getAuthUserId(): Promise<string> {
   const { data } = await supabase.auth.getSession();

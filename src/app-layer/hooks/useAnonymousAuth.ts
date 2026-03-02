@@ -19,8 +19,8 @@ export function useAnonymousAuth() {
   const [retryCount, setRetryCount] = useState(0);
 
   const syncAuthState = useCallback(
-    (userId: string, email: string) => {
-      loginAnonymous({ id: userId, email });
+    (userId: string) => {
+      loginAnonymous({ id: userId });
     },
     [loginAnonymous],
   );
@@ -30,7 +30,7 @@ export function useAnonymousAuth() {
     const { data: subscription } = supabase.auth.onAuthStateChange((event, session) => {
       if (event === 'SIGNED_IN' || event === 'TOKEN_REFRESHED') {
         if (session?.user) {
-          syncAuthState(session.user.id, session.user.email ?? '');
+          syncAuthState(session.user.id);
         }
       }
 
@@ -56,7 +56,7 @@ export function useAnonymousAuth() {
         const { data: sessionData } = await supabase.auth.getSession();
 
         if (sessionData?.session?.user) {
-          syncAuthState(sessionData.session.user.id, sessionData.session.user.email ?? '');
+          syncAuthState(sessionData.session.user.id);
           setIsAuthReady(true);
           return;
         }
@@ -65,7 +65,7 @@ export function useAnonymousAuth() {
         const { data: refreshData } = await supabase.auth.refreshSession();
 
         if (refreshData?.session?.user) {
-          syncAuthState(refreshData.session.user.id, refreshData.session.user.email ?? '');
+          syncAuthState(refreshData.session.user.id);
           setIsAuthReady(true);
           return;
         }
@@ -84,7 +84,7 @@ export function useAnonymousAuth() {
         const { data, error } = await supabase.auth.signInAnonymously();
 
         if (!error && data.user) {
-          syncAuthState(data.user.id, data.user.email ?? '');
+          syncAuthState(data.user.id);
           setIsAuthReady(true);
           return;
         }

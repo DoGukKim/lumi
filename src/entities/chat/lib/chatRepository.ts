@@ -2,7 +2,7 @@ import { and, desc, eq, lt, sql } from 'drizzle-orm';
 
 import { chatMessages, chatRooms, db } from '@/shared';
 
-import type { ChatRoom, Message, VerseContext } from './types';
+import type { ChatRoom, Message, VerseContext } from '../model/types';
 
 // ---------------------------------------------------------------------------
 // Helpers

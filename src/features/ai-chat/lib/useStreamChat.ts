@@ -6,6 +6,9 @@ import { Logger, useToast } from '@/shared';
 
 import { requestSummary, streamQuestion } from '../api';
 import {
+  AskQuestionRequestSchema,
+  type ChatRoom,
+  DailyLimitError,
   ERROR_AUTH,
   ERROR_BACKGROUND_INTERRUPTED,
   ERROR_DAILY_LIMIT,
@@ -17,20 +20,17 @@ import {
   ERROR_TIMEOUT,
   FREE_CHAT_LIMIT,
   MAX_CONTEXT_MESSAGES,
+  type Message,
   MIN_SEND_INTERVAL_MS,
-  STREAM_INACTIVITY_TIMEOUT_MS,
-  SUMMARY_INITIAL_THRESHOLD,
-  SUMMARY_UPDATE_INTERVAL,
-} from '../model/constants';
-import type { ChatRoom, Message, VerseContext } from '../model/types';
-import {
-  AskQuestionRequestSchema,
-  DailyLimitError,
   QuotaExhaustedError,
   RateLimitError,
   ServerError,
-} from '../model/types';
-import { useChatStore } from '../model/useChatStore';
+  STREAM_INACTIVITY_TIMEOUT_MS,
+  SUMMARY_INITIAL_THRESHOLD,
+  SUMMARY_UPDATE_INTERVAL,
+  useChatStore,
+  type VerseContext,
+} from '../model';
 
 function isNetworkError(error: Error): boolean {
   const msg = error.message?.toLowerCase() ?? '';
