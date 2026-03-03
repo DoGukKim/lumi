@@ -2,9 +2,17 @@ import { Ionicons } from '@expo/vector-icons';
 import React, { useMemo } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { AppText, primitives, semantics, useColorScheme, useSemanticColor } from '@/shared';
+import {
+  AppText,
+  getTodayDayIndex,
+  getWeekDateStrings,
+  primitives,
+  semantics,
+  useColorScheme,
+  useSemanticColor,
+} from '@/shared';
 
-import { getTodayDayIndex, getWeekDateStrings, useStreakStore } from '../model';
+import { useStreakStore } from '../model';
 
 const DAY_LABELS = ['월', '화', '수', '목', '금', '토', '일'] as const;
 const CIRCLE_SIZE = 28;

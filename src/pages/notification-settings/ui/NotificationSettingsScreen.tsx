@@ -8,7 +8,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import {
   registerForPushNotificationsAsync,
   useNotificationSettingsStore,
-} from '@/features/notification';
+} from '@/features/notification-settings';
 import {
   AndroidHeaderButton,
   AndroidModalHeader,

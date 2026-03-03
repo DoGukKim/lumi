@@ -3,7 +3,7 @@ import { ArrowLeft } from 'lucide-react-native';
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { type ThemeMode, useThemeStore } from '@/features/theme';
+import { type ThemeMode, useThemeStore } from '@/features/theme-toggle';
 import {
   AndroidHeaderButton,
   AndroidModalHeader,

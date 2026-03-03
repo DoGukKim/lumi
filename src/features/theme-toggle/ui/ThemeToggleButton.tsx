@@ -6,7 +6,7 @@ import { FloatingActionButton, semantics, useColorScheme } from '@/shared';
 
 import { useThemeStore } from '../model/use-theme-store';
 
-export function ThemeToggle() {
+export function ThemeToggleButton() {
   const { setTheme } = useThemeStore();
   const insets = useSafeAreaInsets();
   const scheme = useColorScheme();

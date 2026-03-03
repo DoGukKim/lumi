@@ -5,7 +5,7 @@ import React from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import Animated from 'react-native-reanimated';
 
-import { StreakBoard } from '@/features/streak';
+import { StreakBoard } from '@/features/streak-tracking';
 import {
   AndroidHeaderButton,
   AndroidModalHeader,

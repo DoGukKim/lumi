@@ -1,9 +1,10 @@
 import { useCallback, useState } from 'react';
 import Purchases from 'react-native-purchases';
 
+import { useSubscriptionStore } from '@/entities/subscription';
 import { Logger, useToast } from '@/shared';
 
-import { ENTITLEMENT_ID, PAYWALL_COPY, useSubscriptionStore } from '../model';
+import { ENTITLEMENT_ID, PAYWALL_COPY } from '../model';
 
 export function useRestorePurchases() {
   const [loading, setLoading] = useState(false);

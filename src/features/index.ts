@@ -19,7 +19,7 @@ export {
   setupNotificationHandler,
   usePushNotifications,
   type UsePushNotificationsResult,
-} from './notification';
+} from './notification-settings';
 export {
   configureRevenueCat,
   PAYWALL_COPY,

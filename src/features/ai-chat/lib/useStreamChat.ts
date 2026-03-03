@@ -1,10 +1,11 @@
 import { useCallback, useEffect, useRef } from 'react';
 import { AppState } from 'react-native';
 
-import { useUserQuotaStore } from '@/entities/user';
+import { useSubscriptionStore } from '@/entities/subscription';
 import { Logger, useToast } from '@/shared';
 
 import { requestSummary, streamQuestion } from '../api';
+import { useChatQuotaStore } from '../model';
 import {
   AskQuestionRequestSchema,
   type ChatRoom,
@@ -139,11 +140,11 @@ export function useStreamChat() {
             Logger.warn('[StreamChat] Dev mode: server QUOTA_EXHAUSTED ignored');
             msg = '[DEV] 서버 쿼터 초과 - 개발 모드에서 무시됨';
             errorCode = 'QUOTA_EXHAUSTED';
-            useUserQuotaStore.getState().setQuota(FREE_CHAT_LIMIT, true);
+            useChatQuotaStore.getState().setQuota(FREE_CHAT_LIMIT);
           } else {
             msg = ERROR_QUOTA_EXHAUSTED;
             errorCode = 'QUOTA_EXHAUSTED';
-            useUserQuotaStore.getState().setQuota(0, false);
+            useChatQuotaStore.getState().setQuota(0);
           }
         } else if (error instanceof DailyLimitError) {
           msg = ERROR_DAILY_LIMIT;
@@ -239,7 +240,10 @@ export function useStreamChat() {
           getActions().setMessageStatus(assistantMsgId, 'sent');
           cleanup();
           if (headers) {
-            useUserQuotaStore.getState().decrement();
+            const isPremium = useSubscriptionStore.getState().status === 'active';
+            if (!isPremium) {
+              useChatQuotaStore.getState().decrement();
+            }
           }
           // Check summary after response
           const updatedRoom = getActions().getActiveRoom();

@@ -1,7 +1,8 @@
 import { useCallback } from 'react';
 
+import { useSubscriptionStore } from '@/entities/subscription';
+
 import { checkSubscriptionStatus } from '../api';
-import { useSubscriptionStore } from '../model';
 
 export function useSubscription() {
   const { status, expirationDate, setSubscription } = useSubscriptionStore();

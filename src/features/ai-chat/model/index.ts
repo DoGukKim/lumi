@@ -49,3 +49,4 @@ export {
   RateLimitError,
   ServerError,
 } from './types';
+export { type ChatQuotaState, useChatQuotaStore } from './useChatQuotaStore';

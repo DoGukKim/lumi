@@ -1,5 +1,5 @@
 -- Add premium per-minute rate limit (abuse prevention)
--- Premium users: 10 requests/minute (summary requests excluded)
+-- Premium users: 30 requests/minute (summary requests excluded)
 -- Free users: not affected (lifetime quota is sufficient)
 
 -- Drop the old 7-parameter version

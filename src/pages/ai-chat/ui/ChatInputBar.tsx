@@ -4,8 +4,13 @@ import { ArrowUp, Square } from 'lucide-react-native';
 import React, { useCallback, useRef, useState } from 'react';
 import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 
-import { useUserQuotaStore } from '@/entities/user';
-import { APPROACHING_LIMIT_CHARS, MAX_INPUT_CHARS, useChatStore } from '@/features/ai-chat';
+import { useSubscriptionStore } from '@/entities/subscription';
+import {
+  APPROACHING_LIMIT_CHARS,
+  MAX_INPUT_CHARS,
+  useChatQuotaStore,
+  useChatStore,
+} from '@/features/ai-chat';
 import { AppText, semantics, useAppNavigation, useSemanticColor } from '@/shared';
 
 import { useChatActions } from '../model';
@@ -32,8 +37,8 @@ export function ChatInputBar({ autoFocus = false }: ChatInputBarProps) {
 
   const { sendMessage, handleStop } = useChatActions();
   const isStreaming = useChatStore((s) => s.isStreaming);
-  const remaining = useUserQuotaStore((s) => s.remaining);
-  const isPremium = useUserQuotaStore((s) => s.isPremium);
+  const remaining = useChatQuotaStore((s) => s.remaining);
+  const isPremium = useSubscriptionStore((s) => s.status === 'active');
   const isQuotaExhausted = !isPremium && remaining <= 0;
 
   const trimmed = text.trim();

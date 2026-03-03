@@ -9,8 +9,8 @@ import { Platform, View } from 'react-native';
 
 import { AppProviders } from '@/app-layer';
 import { useChatStore } from '@/features/ai-chat';
-import { useStreakStore } from '@/features/streak';
-import { useThemeStore } from '@/features/theme';
+import { useStreakStore } from '@/features/streak-tracking';
+import { useThemeStore } from '@/features/theme-toggle';
 import { HeaderButton, Logger, useSemanticColor, useWidgetSync } from '@/shared';
 
 SplashScreen.preventAutoHideAsync();

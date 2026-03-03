@@ -20,11 +20,11 @@ export const useThemeStore = create<ThemeState>()(
       _hasHydrated: false,
     }),
     {
-      name: 'lumi.storage.theme-preference',
+      name: 'lumi.storage.theme-mode',
       storage: createJSONStorage(() => AsyncStorage),
       partialize: (state) => ({ userTheme: state.userTheme }),
       onRehydrateStorage: () => (_, error) => {
-        if (error) Logger.error('Failed to rehydrate theme preference:', error);
+        if (error) Logger.error('Failed to rehydrate theme mode:', error);
         useThemeStore.setState({ _hasHydrated: true });
       },
     },

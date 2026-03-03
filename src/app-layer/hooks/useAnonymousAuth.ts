@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
-import { useAuthStore } from '@/entities/user';
+import { useAuthStore } from '@/entities/auth';
 import { Logger, supabase } from '@/shared';
 
 const MAX_RETRY_COUNT = 3;

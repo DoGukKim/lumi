@@ -1,2 +1,2 @@
 export { type ThemeMode, useThemeStore } from './model';
-export { ThemeToggle } from './ui';
+export { ThemeToggleButton } from './ui';

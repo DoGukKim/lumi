@@ -6,6 +6,7 @@ export {
   AskQuestionRequestSchema,
   type AskQuestionResponse,
   AskQuestionResponseSchema,
+  type ChatQuotaState,
   type ChatRoom,
   COPY_TOAST,
   DailyLimitError,
@@ -39,6 +40,7 @@ export {
   STREAM_INACTIVITY_TIMEOUT_MS,
   SUMMARY_INITIAL_THRESHOLD,
   SUMMARY_UPDATE_INTERVAL,
+  useChatQuotaStore,
   useChatStore,
   type VerseContext,
 } from './model';

@@ -1,3 +1,4 @@
+export { type AuthState, type AuthUser, useAuthStore } from './auth';
 export { type Category } from './category';
 export {
   APPROACHING_LIMIT_CHARS,
@@ -12,7 +13,7 @@ export {
   useChatStore,
   type VerseContext,
 } from './chat';
-export { type AuthState, useAuthStore, type User } from './user';
+export { type SubscriptionStatus, useSubscriptionStore } from './subscription';
 export {
   EmptyVerseList,
   PAGE_SIZE,

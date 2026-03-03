@@ -90,11 +90,11 @@ src/
 │
 ├── features/                    # [Features Layer] 비즈니스 기능
 │   ├── ai-chat/                # AI 채팅 기능
-│   ├── notification/           # 푸시 알림
+│   ├── notification-settings/  # 알림 설정 (푸시 알림)
 │   ├── store-review/           # 앱스토어 리뷰
-│   ├── streak/                 # 연속 출석
+│   ├── streak-tracking/        # 연속 출석
 │   ├── subscription/           # 구독 (RevenueCat)
-│   ├── theme/                  # 테마 전환
+│   ├── theme-toggle/           # 테마 전환
 │   ├── verse-swipe/            # 말씀 스와이프 제스처
 │   └── storage-explorer/       # Debug tool
 │

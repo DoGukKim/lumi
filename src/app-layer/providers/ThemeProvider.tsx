@@ -1,7 +1,7 @@
 import React from 'react';
 import { useColorScheme as useNativeColorScheme } from 'react-native';
 
-import { useThemeStore } from '@/features/theme';
+import { useThemeStore } from '@/features/theme-toggle';
 import { ThemeContext } from '@/shared';
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {

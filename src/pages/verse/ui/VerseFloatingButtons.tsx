@@ -4,7 +4,7 @@ import { StyleSheet } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useChatStore } from '@/features/ai-chat';
-import { ThemeToggle } from '@/features/theme';
+import { ThemeToggleButton } from '@/features/theme-toggle';
 import { FloatingActionButton, semantics, useAppNavigation } from '@/shared';
 
 import { useVerseData } from '../model';
@@ -26,7 +26,7 @@ export function VerseFloatingButtons() {
 
   return (
     <>
-      <ThemeToggle />
+      <ThemeToggleButton />
 
       <FloatingActionButton
         icon={(color) => <Ionicons name="grid" size={24} color={color} />}

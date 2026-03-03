@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 
-import { useAuthStore } from '@/entities/user';
+import { useAuthStore } from '@/entities/auth';
 import { getDeviceFingerprint, IS_IOS, Logger, supabase } from '@/shared';
 
 export function useDeviceFingerprint() {

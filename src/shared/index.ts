@@ -54,9 +54,13 @@ export {
   env,
   expoDb,
   ExpoSecureStoreAdapter,
+  formatDate,
   formatNumber,
   getDeviceFingerprint,
   getDeviceLocale,
+  getTodayDayIndex,
+  getTodayString,
+  getWeekDateStrings,
   likedVerses,
   parseResponse,
 } from './lib';

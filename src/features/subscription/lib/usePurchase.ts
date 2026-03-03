@@ -2,10 +2,11 @@ import { router } from 'expo-router';
 import { useCallback, useState } from 'react';
 import Purchases from 'react-native-purchases';
 
+import { useSubscriptionStore } from '@/entities/subscription';
 import { Logger, useToast } from '@/shared';
 
 import { getMonthlyPackage } from '../api';
-import { PAYWALL_COPY, useSubscriptionStore } from '../model';
+import { PAYWALL_COPY } from '../model';
 
 export function usePurchase() {
   const [loading, setLoading] = useState(false);

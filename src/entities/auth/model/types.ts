@@ -1,18 +1,18 @@
 import { z } from 'zod';
 
-export const UserSchema = z.object({
+export const AuthUserSchema = z.object({
   id: z.string(),
 });
 
-export type User = z.infer<typeof UserSchema>;
+export type AuthUser = z.infer<typeof AuthUserSchema>;
 
 export interface AuthState {
-  user: User | null;
+  user: AuthUser | null;
   isAuthenticated: boolean;
   isAnonymous: boolean;
   isHydrated: boolean;
-  login: (user: User) => void;
-  loginAnonymous: (user: User) => void;
+  login: (user: AuthUser) => void;
+  loginAnonymous: (user: AuthUser) => void;
   logout: () => void;
   setHydrated: () => void;
 }
