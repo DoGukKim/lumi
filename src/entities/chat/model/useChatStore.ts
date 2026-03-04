@@ -1,5 +1,7 @@
 import { create } from 'zustand';
 
+import { safeDbWrite } from '@/shared';
+
 import * as repo from '../lib/chatRepository';
 import { MESSAGES_PAGE_SIZE } from './constants';
 import type { ChatRoom, Message, VerseContext } from './types';
@@ -8,22 +10,24 @@ interface ChatState {
   rooms: ChatRoom[];
   roomsMap: Record<string, ChatRoom>;
   activeRoomId: string | null;
+  pendingVerseContext: VerseContext | null;
   isStreaming: boolean;
   _isHydrated: boolean;
   hasMoreMessages: Record<string, boolean>;
   isLoadingMore: boolean;
   _oldestLoadedSortOrders: Record<string, number>;
   streamingContent: Record<string, string>;
-  _pendingVerseContext: VerseContext | null;
 
   // Hydration
-  hydrate: (activeRoomId?: string | null) => void;
+  hydrate: () => void;
 
   // Room actions
+  prepareNewRoom: (verseContext?: VerseContext | null) => void;
+  ensureActiveRoom: () => void;
   createRoom: (verseContext?: VerseContext | null) => string;
-  setPendingVerseContext: (vc: VerseContext | null) => void;
   setActiveRoom: (id: string) => void;
   deleteRoom: (id: string) => void;
+  deleteAllRooms: () => void;
 
   // Message actions
   addUserMessage: (content: string) => string;
@@ -74,47 +78,38 @@ export const useChatStore = create<ChatState>()((set, get) => ({
   rooms: [],
   roomsMap: {},
   activeRoomId: null,
+  pendingVerseContext: null,
   isStreaming: false,
   _isHydrated: false,
   hasMoreMessages: {},
   isLoadingMore: false,
   _oldestLoadedSortOrders: {},
   streamingContent: {},
-  _pendingVerseContext: null,
 
-  setPendingVerseContext: (vc) => set({ _pendingVerseContext: vc }),
-
-  hydrate: (restoredActiveRoomId) => {
+  hydrate: () => {
     if (get()._isHydrated) return;
-
-    const allRooms = repo.getAllRooms();
-
-    let activeId = restoredActiveRoomId ?? null;
-    let rooms = allRooms;
-    const hasMoreMessages: Record<string, boolean> = {};
-    const _oldestLoadedSortOrders: Record<string, number> = {};
-
-    if (activeId) {
-      const roomMeta = allRooms.find((r) => r.id === activeId);
-      if (roomMeta) {
-        const { messages, oldestSortOrder } = repo.getRecentMessages(activeId, MESSAGES_PAGE_SIZE);
-        const hasMore = (roomMeta.messageCount ?? 0) > messages.length;
-        hasMoreMessages[activeId] = hasMore;
-        if (oldestSortOrder !== null) _oldestLoadedSortOrders[activeId] = oldestSortOrder;
-        rooms = allRooms.map((r) => (r.id === activeId ? { ...r, messages } : r));
-      } else {
-        activeId = null;
-      }
-    }
-
+    const rooms = repo.getAllRooms();
     set({
       rooms,
       roomsMap: buildRoomsMap(rooms),
-      activeRoomId: activeId,
       _isHydrated: true,
-      hasMoreMessages,
-      _oldestLoadedSortOrders,
     });
+  },
+
+  prepareNewRoom: (verseContext) => {
+    set({
+      activeRoomId: null,
+      pendingVerseContext: verseContext ?? null,
+    });
+  },
+
+  ensureActiveRoom: () => {
+    if (get().activeRoomId) return;
+    const vc = get().pendingVerseContext;
+    const roomId = get().createRoom(vc);
+    if (roomId) {
+      set({ pendingVerseContext: null });
+    }
   },
 
   createRoom: (verseContext) => {
@@ -132,7 +127,8 @@ export const useChatStore = create<ChatState>()((set, get) => ({
       messageCount: 0,
     };
 
-    repo.insertRoom(room);
+    const write = safeDbWrite(() => repo.insertRoom(room));
+    if (!write.success) return '';
 
     set((state) => {
       const rooms = [room, ...state.rooms];
@@ -165,8 +161,23 @@ export const useChatStore = create<ChatState>()((set, get) => ({
     });
   },
 
+  deleteAllRooms: () => {
+    const write = safeDbWrite(() => repo.deleteAllRooms());
+    if (!write.success) return;
+
+    set({
+      rooms: [],
+      roomsMap: {},
+      activeRoomId: null,
+      hasMoreMessages: {},
+      _oldestLoadedSortOrders: {},
+      streamingContent: {},
+    });
+  },
+
   deleteRoom: (id) => {
-    repo.deleteRoomById(id);
+    const write = safeDbWrite(() => repo.deleteRoomById(id));
+    if (!write.success) return;
 
     set((state) => {
       const rooms = state.rooms.filter((r) => r.id !== id);
@@ -203,12 +214,15 @@ export const useChatStore = create<ChatState>()((set, get) => ({
       const sortOrder = room.messageCount ?? room.messages.length;
 
       // SQLite writes
-      repo.insertMessage(roomId, msg, sortOrder);
-      repo.incrementRoomMessageCount(roomId);
-      repo.updateRoomUpdatedAt(roomId, now);
-      if (isFirstMessage) {
-        repo.updateRoomTitle(roomId, newTitle, now);
-      }
+      const write = safeDbWrite(() => {
+        repo.insertMessage(roomId, msg, sortOrder);
+        repo.incrementRoomMessageCount(roomId);
+        repo.updateRoomUpdatedAt(roomId, now);
+        if (isFirstMessage) {
+          repo.updateRoomTitle(roomId, newTitle, now);
+        }
+      });
+      if (!write.success) return state;
 
       const updatedRoom = {
         ...room,
@@ -248,8 +262,11 @@ export const useChatStore = create<ChatState>()((set, get) => ({
       const sortOrder = room.messageCount ?? room.messages.length;
 
       // SQLite: insert empty placeholder
-      repo.insertMessage(roomId, msg, sortOrder);
-      repo.incrementRoomMessageCount(roomId);
+      const write = safeDbWrite(() => {
+        repo.insertMessage(roomId, msg, sortOrder);
+        repo.incrementRoomMessageCount(roomId);
+      });
+      if (!write.success) return state;
 
       const updatedRoom = {
         ...room,
@@ -282,15 +299,18 @@ export const useChatStore = create<ChatState>()((set, get) => ({
       const msg = room.messages.find((m) => m.id === id);
 
       // Finalize streaming → persist full content to SQLite
-      if (msg && (msg.status === 'streaming' || msg.status === 'pending')) {
-        if (status === 'sent' || status === 'error' || status === 'interrupted') {
-          repo.finalizeMessage(id, msg.content, status);
+      const write = safeDbWrite(() => {
+        if (msg && (msg.status === 'streaming' || msg.status === 'pending')) {
+          if (status === 'sent' || status === 'error' || status === 'interrupted') {
+            repo.finalizeMessage(id, msg.content, status);
+          } else {
+            repo.updateMessageStatus(id, status);
+          }
         } else {
           repo.updateMessageStatus(id, status);
         }
-      } else {
-        repo.updateMessageStatus(id, status);
-      }
+      });
+      if (!write.success) return state;
 
       const updatedRoom = {
         ...room,
@@ -305,7 +325,8 @@ export const useChatStore = create<ChatState>()((set, get) => ({
   },
 
   setMessageFeedback: (id, feedback) => {
-    repo.updateMessageFeedback(id, feedback ?? null);
+    const write = safeDbWrite(() => repo.updateMessageFeedback(id, feedback ?? null));
+    if (!write.success) return;
 
     set((state) => {
       const roomId = state.activeRoomId;
@@ -326,7 +347,8 @@ export const useChatStore = create<ChatState>()((set, get) => ({
   },
 
   setMessageReported: (id, reported) => {
-    repo.updateMessageReported(id, reported);
+    const write = safeDbWrite(() => repo.updateMessageReported(id, reported));
+    if (!write.success) return;
 
     set((state) => {
       const roomId = state.activeRoomId;
@@ -347,7 +369,8 @@ export const useChatStore = create<ChatState>()((set, get) => ({
   },
 
   setMessageErrorCode: (id, errorCode) => {
-    repo.updateMessageErrorCode(id, errorCode ?? null);
+    const write = safeDbWrite(() => repo.updateMessageErrorCode(id, errorCode ?? null));
+    if (!write.success) return;
 
     set((state) => {
       const roomId = state.activeRoomId;
@@ -375,8 +398,11 @@ export const useChatStore = create<ChatState>()((set, get) => ({
       const room = state.roomsMap[roomId];
       if (!room) return state;
 
-      repo.deleteMessage(id);
-      repo.decrementRoomMessageCount(roomId);
+      const write = safeDbWrite(() => {
+        repo.deleteMessage(id);
+        repo.decrementRoomMessageCount(roomId);
+      });
+      if (!write.success) return state;
 
       const updatedRoom = {
         ...room,
@@ -427,7 +453,8 @@ export const useChatStore = create<ChatState>()((set, get) => ({
   setStreaming: (streaming) => set({ isStreaming: streaming }),
 
   setRoomSummary: (roomId, summary, lastSummarizedIndex) => {
-    repo.updateRoomSummary(roomId, summary, lastSummarizedIndex);
+    const write = safeDbWrite(() => repo.updateRoomSummary(roomId, summary, lastSummarizedIndex));
+    if (!write.success) return;
 
     set((state) => {
       const room = state.roomsMap[roomId];

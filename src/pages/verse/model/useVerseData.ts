@@ -1,23 +1,22 @@
 import { useCallback, useEffect, useMemo, useRef } from 'react';
 
 import { CategorySelection, useCategorySettingStore } from '@/entities/category';
-import { useLikedVerses, useVerses, useVersesViewStore, Verse } from '@/entities/verse';
+import { useLikedVerses, useVerseDisplayStore, useVerses, Verse } from '@/entities/verse';
 
 export interface UseVerseDataReturn {
   verses: Verse[];
   categorySelection: CategorySelection;
-  lastViewedIndex: number;
   currentVerse: Verse | null;
   isApiFetching: boolean;
   fetchMore: (index: number) => void;
-  saveLastViewedIndex: (index: number) => void;
 }
 
 const PREFETCH_THRESHOLD = 5;
 
 export function useVerseData(): UseVerseDataReturn {
   const { categorySelection } = useCategorySettingStore();
-  const { lastViewedIndex, setLastViewedIndex } = useVersesViewStore();
+  const displayedIndex = useVerseDisplayStore((s) => s.displayedIndex);
+
   const likedVerses = useLikedVerses();
   const query = useVerses(categorySelection);
 
@@ -35,7 +34,7 @@ export function useVerseData(): UseVerseDataReturn {
   }, [categorySelection, likedVerses, allVerses]);
 
   const currentVerse =
-    verses.length > 0 ? (verses[Math.min(lastViewedIndex, verses.length - 1)] ?? verses[0]) : null;
+    verses.length > 0 ? (verses[Math.min(displayedIndex, verses.length - 1)] ?? verses[0]) : null;
 
   const fetchStateRef = useRef({
     totalCount: allVerses.length,
@@ -66,9 +65,7 @@ export function useVerseData(): UseVerseDataReturn {
     verses,
     currentVerse,
     categorySelection,
-    lastViewedIndex,
     isApiFetching: query.isFetchingNextPage,
     fetchMore,
-    saveLastViewedIndex: setLastViewedIndex,
   };
 }

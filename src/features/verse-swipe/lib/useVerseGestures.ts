@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef } from 'react';
 import { Gesture, PanGesture } from 'react-native-gesture-handler';
 import {
   Easing,
@@ -8,6 +8,8 @@ import {
   withTiming,
 } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
+
+import { useVerseDisplayStore } from '@/entities/verse';
 
 const GESTURE_CONFIG = {
   SWIPE_THRESHOLD: 100,
@@ -33,14 +35,13 @@ export interface UseVerseGesturesReturn {
     opacity: number;
   };
   displayedIndex: number;
-  setDisplayedIndex: React.Dispatch<React.SetStateAction<number>>;
   resetIndex: (index?: number) => void;
 }
 
-export function useVerseGestures<T>(verses: T[], initialIndex: number = 0): UseVerseGesturesReturn {
-  const [displayedIndex, setDisplayedIndex] = useState(initialIndex);
+export function useVerseGestures<T>(verses: T[]): UseVerseGesturesReturn {
+  const displayedIndex = useVerseDisplayStore((s) => s.displayedIndex);
+  const setDisplayedIndex = useVerseDisplayStore((s) => s.setDisplayedIndex);
 
-  // Refs to avoid recreating callbacks on every index/length change
   const displayedIndexRef = useRef(displayedIndex);
   const versesLengthRef = useRef(verses.length);
 
@@ -52,24 +53,22 @@ export function useVerseGestures<T>(verses: T[], initialIndex: number = 0): UseV
     versesLengthRef.current = verses.length;
   }, [verses.length]);
 
-  // Shared values
-  const currentIndexShared = useSharedValue(initialIndex);
+  const currentIndexShared = useSharedValue(0);
   const translateY = useSharedValue(0);
   const opacity = useSharedValue(1);
 
-  // Navigation functions — stable references via refs
   const nextVerse = useCallback(() => {
     const nextIndex = (displayedIndexRef.current + 1) % versesLengthRef.current;
     currentIndexShared.value = nextIndex;
     setDisplayedIndex(nextIndex);
-  }, [currentIndexShared]);
+  }, [currentIndexShared, setDisplayedIndex]);
 
   const prevVerse = useCallback(() => {
     const len = versesLengthRef.current;
     const prevIndex = displayedIndexRef.current === 0 ? len - 1 : displayedIndexRef.current - 1;
     currentIndexShared.value = prevIndex;
     setDisplayedIndex(prevIndex);
-  }, [currentIndexShared]);
+  }, [currentIndexShared, setDisplayedIndex]);
 
   const gesture = useMemo(
     () =>
@@ -77,7 +76,6 @@ export function useVerseGestures<T>(verses: T[], initialIndex: number = 0): UseV
         .minDistance(10)
         .onUpdate((event) => {
           'worklet';
-          // Smooth damping for natural feel
           translateY.value = event.translationY * GESTURE_CONFIG.DAMPING_FACTOR;
           opacity.value = Math.max(
             0.3,
@@ -107,7 +105,6 @@ export function useVerseGestures<T>(verses: T[], initialIndex: number = 0): UseV
                 if (finished) {
                   scheduleOnRN(nextVerse);
                   translateY.value = 0;
-                  // Add delay before fading in to ensure text update
                   opacity.value = withDelay(
                     GESTURE_CONFIG.ANIMATION.FADE_IN_DELAY,
                     withTiming(1, {
@@ -134,7 +131,6 @@ export function useVerseGestures<T>(verses: T[], initialIndex: number = 0): UseV
                 if (finished) {
                   scheduleOnRN(prevVerse);
                   translateY.value = 0;
-                  // Add delay before fading in to ensure text update
                   opacity.value = withDelay(
                     GESTURE_CONFIG.ANIMATION.FADE_IN_DELAY,
                     withTiming(1, {
@@ -171,7 +167,6 @@ export function useVerseGestures<T>(verses: T[], initialIndex: number = 0): UseV
     gesture,
     swipeAnimatedStyle,
     displayedIndex,
-    setDisplayedIndex,
     resetIndex: useCallback(
       (index: number = 0) => {
         setDisplayedIndex(index);
@@ -179,7 +174,7 @@ export function useVerseGestures<T>(verses: T[], initialIndex: number = 0): UseV
         translateY.value = 0;
         opacity.value = 1;
       },
-      [currentIndexShared, translateY, opacity],
+      [currentIndexShared, translateY, opacity, setDisplayedIndex],
     ),
   };
 }

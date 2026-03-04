@@ -3,15 +3,19 @@ import React from 'react';
 import { StyleSheet } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import type { Verse } from '@/entities/verse';
 import { useChatStore } from '@/features/ai-chat';
 import { ThemeToggleButton } from '@/features/theme-toggle';
 import { FloatingActionButton, semantics, useAppNavigation } from '@/shared';
 
-import { useVerseData } from '../model';
+interface VerseFloatingButtonsProps {
+  currentVerse: Verse | null;
+}
 
-export function VerseFloatingButtons() {
+export function VerseFloatingButtons({ currentVerse }: VerseFloatingButtonsProps) {
   const router = useAppNavigation();
-  const { currentVerse } = useVerseData();
+  const prepareNewRoom = useChatStore((state) => state.prepareNewRoom);
+
   const insets = useSafeAreaInsets();
   const adjustedBottom = Math.max(insets.bottom, semantics.safeArea.content.bottomMin);
 
@@ -43,7 +47,7 @@ export function VerseFloatingButtons() {
       <FloatingActionButton
         icon={(color) => <Ionicons name="flame" size={26} color={color} />}
         onPress={() => {
-          useChatStore.getState().setPendingVerseContext(verseContext);
+          prepareNewRoom(verseContext);
           router.push('/ai-chat');
         }}
         positionStyle={[styles.flameButton, { bottom: adjustedBottom }]}

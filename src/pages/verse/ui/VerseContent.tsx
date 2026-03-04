@@ -11,23 +11,16 @@ import {
 import { useVerseGestures } from '@/features/verse-swipe';
 import { Loading, semantics } from '@/shared';
 
-import { useVerseData } from '../model';
+import type { UseVerseDataReturn } from '../model';
 
-export function VerseContent() {
-  const {
-    verses,
-    currentVerse,
-    categorySelection,
-    lastViewedIndex,
-    isApiFetching,
-    fetchMore,
-    saveLastViewedIndex,
-  } = useVerseData();
-
-  const { gesture, swipeAnimatedStyle, displayedIndex, resetIndex } = useVerseGestures(
-    verses,
-    lastViewedIndex,
-  );
+export function VerseContent({
+  verses,
+  currentVerse,
+  categorySelection,
+  isApiFetching,
+  fetchMore,
+}: UseVerseDataReturn) {
+  const { gesture, swipeAnimatedStyle, displayedIndex, resetIndex } = useVerseGestures(verses);
 
   const [showLikeAnimation, setShowLikeAnimation] = useState(false);
 
@@ -46,9 +39,8 @@ export function VerseContent() {
   useEffect(() => {
     if (verses.length > 0) {
       fetchMore(displayedIndex);
-      saveLastViewedIndex(displayedIndex);
     }
-  }, [displayedIndex, verses.length, fetchMore, saveLastViewedIndex]);
+  }, [displayedIndex, verses.length, fetchMore]);
 
   if (verses.length === 0) {
     if (categorySelection === 'liked') {

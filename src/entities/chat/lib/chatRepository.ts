@@ -220,3 +220,8 @@ export function updateMessageErrorCode(id: string, errorCode: string | null): vo
 export function deleteMessage(id: string): void {
   db.delete(chatMessages).where(eq(chatMessages.id, id)).run();
 }
+
+export function deleteAllRooms(): void {
+  db.delete(chatMessages).run();
+  db.delete(chatRooms).run();
+}

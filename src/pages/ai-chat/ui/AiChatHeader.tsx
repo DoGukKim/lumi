@@ -1,4 +1,4 @@
-import { Clock, SquarePen, X } from 'lucide-react-native';
+import { Clock, X } from 'lucide-react-native';
 import React from 'react';
 import { View } from 'react-native';
 
@@ -17,11 +17,6 @@ export function AiChatHeader() {
     const room = s.rooms.find((r) => r.id === s.activeRoomId);
     return room?.title ?? '';
   });
-  const createRoom = useChatStore((s) => s.createRoom);
-  const isVerseContextRoom = useChatStore((s) => {
-    const room = s.activeRoomId ? s.roomsMap[s.activeRoomId] : undefined;
-    return !!(room && room.messages.length === 0 && room.verseContext);
-  });
 
   return (
     <AndroidModalHeader
@@ -35,17 +30,6 @@ export function AiChatHeader() {
       title={roomTitle}
       right={
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-          <AndroidHeaderButton
-            icon={
-              <SquarePen
-                size={24}
-                color={isVerseContextRoom ? colors.text.disabled : colors.text.primary}
-              />
-            }
-            onPress={() => createRoom()}
-            disabled={isVerseContextRoom}
-            accessibilityLabel="새 채팅 시작"
-          />
           <AndroidHeaderButton
             icon={<Clock size={24} color={colors.text.primary} />}
             onPress={() => router.push('/ai-chat-history')}

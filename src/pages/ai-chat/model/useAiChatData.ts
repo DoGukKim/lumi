@@ -1,41 +1,20 @@
 import { useNavigation } from 'expo-router';
 import { useEffect } from 'react';
-import { Platform } from 'react-native';
+import { Alert, Platform } from 'react-native';
 
 import { useChatQuota, useChatStore, useStreamChat } from '@/features/ai-chat';
+import { checkLowStorage } from '@/shared';
 
 export function useAiChatData() {
-  const isHydrated = useChatStore((s) => s._isHydrated);
-  const pendingVC = useChatStore((s) => s._pendingVerseContext);
-  const activeRoomId = useChatStore((s) => s.activeRoomId);
-  const createRoom = useChatStore((s) => s.createRoom);
-
-  // Lazy hydration: chat rooms are loaded on first chat screen entry
-  useEffect(() => {
-    if (!isHydrated) {
-      useChatStore.getState().hydrate();
-    }
-  }, [isHydrated]);
-
-  // Room creation: only after hydration completes
-  useEffect(() => {
-    if (!isHydrated) return;
-
-    if (pendingVC) {
-      createRoom(pendingVC);
-      useChatStore.getState().setPendingVerseContext(null);
-    } else if (!activeRoomId) {
-      createRoom();
-    }
-  }, [isHydrated, pendingVC, activeRoomId, createRoom]);
-
   useChatQuota();
 
   const { sendMessage, handleStop, handleRetry } = useStreamChat();
 
   const verseContext = useChatStore((s) => {
-    const room = s.activeRoomId ? s.roomsMap[s.activeRoomId] : undefined;
-    return room?.verseContext ?? null;
+    if (s.activeRoomId) {
+      return s.roomsMap[s.activeRoomId]?.verseContext ?? null;
+    }
+    return s.pendingVerseContext;
   });
 
   const hasMessages = useChatStore((s) => {
@@ -54,6 +33,16 @@ export function useAiChatData() {
       navigation.setOptions({ headerTitle: roomTitle });
     }
   }, [navigation, roomTitle]);
+
+  useEffect(() => {
+    if (checkLowStorage()) {
+      Alert.alert(
+        '저장 공간 부족',
+        '기기의 저장 공간이 부족합니다. 대화 내용이 저장되지 않을 수 있습니다.',
+        [{ text: '확인' }],
+      );
+    }
+  }, []);
 
   return { verseContext, hasMessages, sendMessage, handleStop, handleRetry };
 }

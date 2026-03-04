@@ -3,8 +3,8 @@ export { useVerseTruncation } from './lib';
 export {
   useLikedVerses,
   useLikedVersesStore,
+  useVerseDisplayStore,
   useVerseLikeInteraction,
-  useVersesViewStore,
   type Verse,
   VerseSchema,
 } from './model';

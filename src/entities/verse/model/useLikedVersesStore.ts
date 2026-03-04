@@ -1,5 +1,7 @@
 import { create } from 'zustand';
 
+import { safeDbWrite } from '@/shared';
+
 import {
   deleteAllLikedVerses,
   deleteLikedVerse,
@@ -26,12 +28,14 @@ export const useLikedVersesStore = create<LikedVersesState>()((set, get) => ({
   toggleLike: (verse: Verse) => {
     const isLiked = get().likedVerses.some((v) => v.id === verse.id);
     if (isLiked) {
-      deleteLikedVerse(verse.id);
+      const write = safeDbWrite(() => deleteLikedVerse(verse.id));
+      if (!write.success) return;
       set((state) => ({
         likedVerses: state.likedVerses.filter((v) => v.id !== verse.id),
       }));
     } else {
-      insertLikedVerse(verse);
+      const write = safeDbWrite(() => insertLikedVerse(verse));
+      if (!write.success) return;
       set((state) => ({
         likedVerses: [...state.likedVerses, verse],
       }));
@@ -39,17 +43,16 @@ export const useLikedVersesStore = create<LikedVersesState>()((set, get) => ({
   },
 
   clearLikedVerses: () => {
-    deleteAllLikedVerses();
+    const write = safeDbWrite(() => deleteAllLikedVerses());
+    if (!write.success) return;
     set({ likedVerses: [] });
   },
 }));
 
-/** 특정 구절이 좋아요되었는지 확인하는 selector */
 export function useIsVerseLiked(id: number) {
   return useLikedVersesStore((state) => state.likedVerses.some((v) => v.id === id));
 }
 
-/** 좋아요한 구절 목록 가져오기 */
 export function useLikedVerses() {
   return useLikedVersesStore((state) => state.likedVerses);
 }

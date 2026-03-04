@@ -3,6 +3,7 @@ import { useDrizzleStudio } from 'expo-drizzle-studio-plugin';
 import React, { useEffect, useState } from 'react';
 
 import { useLikedVersesStore } from '@/entities/verse';
+import { useChatStore } from '@/features/ai-chat';
 import { db, expoDb, Loading } from '@/shared';
 
 import migrations from '../../../drizzle/migrations';
@@ -16,6 +17,7 @@ export function DatabaseProvider({ children }: { children: React.ReactNode }) {
     if (!success) return;
 
     useLikedVersesStore.getState().hydrate();
+    useChatStore.getState().hydrate();
     setReady(true);
   }, [success]);
 

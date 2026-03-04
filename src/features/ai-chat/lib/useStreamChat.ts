@@ -115,6 +115,7 @@ export function useStreamChat() {
   const sendMessage = useCallback(
     (content: string) => {
       const store = getActions();
+      store.ensureActiveRoom();
       const room = store.getActiveRoom();
       if (!room || store.isStreaming) return;
 

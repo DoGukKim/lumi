@@ -1,7 +1,7 @@
 import { router } from 'expo-router';
-import { ArrowLeft, MessageSquare, SquarePen } from 'lucide-react-native';
-import React, { useCallback, useEffect, useMemo } from 'react';
-import { FlatList, StyleSheet, View } from 'react-native';
+import { ArrowLeft, MessageSquare, SquarePen, Trash2 } from 'lucide-react-native';
+import React, { useCallback, useMemo } from 'react';
+import { Alert, FlatList, StyleSheet, View } from 'react-native';
 
 import { type ChatRoom, useChatStore } from '@/features/ai-chat';
 import {
@@ -22,21 +22,13 @@ function Separator() {
 }
 
 export function AiChatHistoryScreen() {
-  const isHydrated = useChatStore((s) => s._isHydrated);
-
-  // Lazy hydration: ensure chat rooms are loaded when entering history
-  useEffect(() => {
-    if (!isHydrated) {
-      useChatStore.getState().hydrate();
-    }
-  }, [isHydrated]);
-
   const colors = useSemanticColor();
   const { paddingTop, paddingBottom } = useScreenLayout({
     headerOffset: IS_ANDROID ? semantics.safeArea.header.expanded : 0,
   });
   const rooms = useChatStore((s) => s.rooms);
-  const createRoom = useChatStore((s) => s.createRoom);
+  const prepareNewRoom = useChatStore((s) => s.prepareNewRoom);
+  const deleteAllRooms = useChatStore((s) => s.deleteAllRooms);
 
   const sortedRooms = useMemo(
     () =>
@@ -71,14 +63,26 @@ export function AiChatHistoryScreen() {
           />
         }
         right={
-          <AndroidHeaderButton
-            icon={<SquarePen size={24} color={colors.text.primary} />}
-            onPress={() => {
-              createRoom();
-              router.back();
-            }}
-            accessibilityLabel="새 채팅"
-          />
+          <View style={styles.headerRight}>
+            <AndroidHeaderButton
+              icon={<Trash2 size={24} color={colors.text.primary} />}
+              onPress={() => {
+                Alert.alert('모든 채팅 삭제', '모든 대화 기록을 삭제할까요?', [
+                  { text: '취소', style: 'cancel' },
+                  { text: '삭제', style: 'destructive', onPress: deleteAllRooms },
+                ]);
+              }}
+              accessibilityLabel="모든 채팅 삭제"
+            />
+            <AndroidHeaderButton
+              icon={<SquarePen size={24} color={colors.text.primary} />}
+              onPress={() => {
+                prepareNewRoom();
+                router.back();
+              }}
+              accessibilityLabel="새 채팅"
+            />
+          </View>
         }
       />
 
@@ -133,5 +137,8 @@ const styles = StyleSheet.create({
   },
   emptyText: {
     textAlign: 'center',
+  },
+  headerRight: {
+    flexDirection: 'row',
   },
 });

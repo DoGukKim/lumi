@@ -7,8 +7,7 @@ import { categoryQueries } from '@/entities/category';
 import { VerseErrorView } from '@/entities/verse';
 import { ErrorBoundary, Loading, preloadLogoImages, useThemeAnimatedBackground } from '@/shared';
 
-import { VerseContent } from './VerseContent';
-import { VerseFloatingButtons } from './VerseFloatingButtons';
+import { VersePageContent } from './VersePageContent';
 
 export function VerseScreen() {
   const queryClient = useQueryClient();
@@ -38,10 +37,7 @@ export function VerseScreen() {
                 <Loading fullScreen accessibilityLabel="말씀을 불러오는 중..." size="large" />
               }
             >
-              <VerseContent />
-            </Suspense>
-            <Suspense fallback={null}>
-              <VerseFloatingButtons />
+              <VersePageContent />
             </Suspense>
           </ErrorBoundary>
         )}
