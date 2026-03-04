@@ -47,14 +47,19 @@ export function PaywallBanner() {
             >
               루미와 더 깊은 묵상하기
             </AppText>
-            <Ionicons name="chevron-forward" size={20} color={colors.primary.onPrimary} />
+            <Ionicons
+              name="sparkles"
+              size={18}
+              color={colors.primary.onPrimary}
+              style={styles.icon}
+            />
           </View>
 
           <AppText typography="body2" style={{ color: colors.primary.onPrimary }}>
             내 삶을 바꾸는 묵상 습관을 만나보세요
           </AppText>
         </View>
-        <Ionicons name="sparkles" size={36} color={colors.primary.onPrimary} />
+        <Ionicons name="chevron-forward" size={24} color={colors.primary.onPrimary} />
       </Pressable>
     </Animated.View>
   );
@@ -78,5 +83,9 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     gap: semantics.spacing['3xs'],
+  },
+  icon: {
+    marginLeft: semantics.spacing['3xs'],
+    marginTop: 1,
   },
 });
