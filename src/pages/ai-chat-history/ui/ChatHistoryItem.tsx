@@ -10,7 +10,7 @@ import { AppText, haptic, primitives, semantics, useSemanticColor } from '@/shar
 import { formatRelativeDate } from '../lib/formatRelativeDate';
 
 const BLAZE_500 = primitives.color.blaze[500];
-const PRESS_SCALE = 0.96;
+const PRESS_SCALE = 0.97;
 
 interface ChatHistoryItemProps {
   room: ChatRoom;

@@ -48,7 +48,7 @@ export function ThemeToggleButton() {
       }}
       onPress={handleToggleTheme}
       icon={(color) => (
-        <Ionicons name={isDark ? 'moon' : 'sunny'} size={isDark ? 24 : 26} color={color} />
+        <Ionicons name={isDark ? 'moon' : 'sunny'} size={isDark ? 24 : 28} color={color} />
       )}
     />
   );

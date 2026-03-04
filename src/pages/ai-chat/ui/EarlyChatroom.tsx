@@ -15,7 +15,7 @@ import { AppText, logoV3_300, primitives, semantics, useSemanticColor } from '@/
 
 import { useChatActions } from '../model';
 
-const PRESS_SCALE = 0.96;
+const PRESS_SCALE = 0.97;
 
 interface EarlyChatroomProps {
   verseContext: VerseContext | null;

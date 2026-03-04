@@ -6,7 +6,7 @@ import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-na
 
 import { AppText, semantics, useSemanticColor } from '@/shared';
 
-const PRESS_SCALE = 0.96;
+const PRESS_SCALE = 0.97;
 const ICON_SIZE = 24;
 
 interface CategoryCardProps {
@@ -123,7 +123,7 @@ const styles = StyleSheet.create({
   selectedBadge: {
     position: 'absolute',
     top: 13,
-    right: 14,
+    right: 16,
     width: 18,
     height: 18,
     borderRadius: semantics.radius.round,

@@ -6,6 +6,7 @@ import { ScrollView, StyleSheet, View } from 'react-native';
 import Animated from 'react-native-reanimated';
 
 import { StreakBoard } from '@/features/streak-tracking';
+import { PaywallBanner } from '@/features/subscription';
 import {
   AndroidHeaderButton,
   AndroidModalHeader,
@@ -46,6 +47,8 @@ export function ProfileScreen() {
           </Animated.View>
         </View>
 
+        <PaywallBanner />
+
         <StreakBoard />
 
         {PROFILE_MENU_GROUPS.map((group) => (
@@ -62,7 +65,7 @@ const styles = StyleSheet.create({
   },
   contentContainer: {
     paddingHorizontal: 20,
-    gap: semantics.spacing.md,
+    gap: semantics.spacing.sm,
   },
   logoContainer: {
     width: '100%',

@@ -1,0 +1,82 @@
+import { Ionicons } from '@expo/vector-icons';
+import { useCallback } from 'react';
+import { Pressable, StyleSheet, View } from 'react-native';
+import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
+
+import { AppText, semantics, useAppNavigation, useSemanticColor } from '@/shared';
+
+import { useSubscription } from '../lib';
+
+const PRESS_SCALE = 0.97;
+
+export function PaywallBanner() {
+  const colors = useSemanticColor();
+  const { push } = useAppNavigation();
+  const { isPremium } = useSubscription();
+  const scale = useSharedValue(1);
+
+  const handlePressIn = useCallback(() => {
+    scale.value = withTiming(PRESS_SCALE, { duration: 100 });
+  }, [scale]);
+
+  const handlePressOut = useCallback(() => {
+    scale.value = withTiming(1, { duration: 100 });
+  }, [scale]);
+
+  const animatedStyle = useAnimatedStyle(() => ({
+    transform: [{ scale: scale.value }],
+  }));
+
+  if (isPremium) return null;
+
+  return (
+    <Animated.View style={animatedStyle}>
+      <Pressable
+        style={[styles.container, { backgroundColor: colors.primary.main }]}
+        onPress={() => push('/paywall')}
+        onPressIn={handlePressIn}
+        onPressOut={handlePressOut}
+        accessibilityRole="button"
+        accessibilityLabel="프리미엄 구독 배너"
+      >
+        <View style={styles.textContainer}>
+          <View style={styles.titleRow}>
+            <AppText
+              typography="h4"
+              style={{ color: colors.primary.onPrimary, fontWeight: 'bold' }}
+            >
+              루미와 더 깊은 묵상하기
+            </AppText>
+            <Ionicons name="chevron-forward" size={20} color={colors.primary.onPrimary} />
+          </View>
+
+          <AppText typography="body2" style={{ color: colors.primary.onPrimary }}>
+            내 삶을 바꾸는 묵상 습관을 만나보세요
+          </AppText>
+        </View>
+        <Ionicons name="sparkles" size={36} color={colors.primary.onPrimary} />
+      </Pressable>
+    </Animated.View>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    borderRadius: semantics.radius['2xl'],
+    boxShadow: semantics.shadow.card,
+    paddingHorizontal: semantics.spacing.lg,
+    paddingVertical: semantics.spacing.md,
+  },
+  textContainer: {
+    flex: 1,
+    gap: semantics.spacing['3xs'],
+  },
+  titleRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: semantics.spacing['3xs'],
+  },
+});

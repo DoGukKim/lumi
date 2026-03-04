@@ -9,6 +9,7 @@ import {
   useCategorySettingStore,
 } from '@/entities/category';
 import { useLikedVerses } from '@/entities/verse';
+import { PaywallBanner } from '@/features/subscription';
 import {
   AppText,
   formatNumber,
@@ -47,6 +48,10 @@ export function CategoryList() {
         <Animated.View style={floatingStyle}>
           <Image source={logoV2_300} style={styles.logo} contentFit="contain" />
         </Animated.View>
+      </View>
+
+      <View style={styles.bannerContainer}>
+        <PaywallBanner />
       </View>
 
       <View style={styles.selectionContainer}>
@@ -118,5 +123,8 @@ const styles = StyleSheet.create({
     width: '50%',
     maxWidth: 110,
     aspectRatio: 1,
+  },
+  bannerContainer: {
+    marginBottom: semantics.spacing.sm,
   },
 });

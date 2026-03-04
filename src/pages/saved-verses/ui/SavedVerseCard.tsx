@@ -7,7 +7,7 @@ import { useLikedVersesStore, type Verse } from '@/entities/verse';
 import { AppText, primitives, semantics, useAppNavigation, useSemanticColor } from '@/shared';
 
 const BLAZE_500 = primitives.color.blaze[500];
-const PRESS_SCALE = 0.96;
+const PRESS_SCALE = 0.97;
 
 interface SavedVerseCardProps {
   verse: Verse;
