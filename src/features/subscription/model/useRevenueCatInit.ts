@@ -1,7 +1,8 @@
 import { useEffect, useRef } from 'react';
 
 import { useAuthStore } from '@/entities/auth';
-import { configureRevenueCat } from '@/features/subscription';
+
+import { configureRevenueCat } from '../api';
 
 export function useRevenueCatInit() {
   const user = useAuthStore((s) => s.user);

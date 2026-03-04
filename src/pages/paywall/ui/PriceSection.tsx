@@ -12,6 +12,7 @@ export function PriceSection() {
       <AppText typography="h3" style={styles.price}>
         {PAYWALL_COPY.price}
       </AppText>
+
       <Button
         variant="primary"
         size="xlarge"

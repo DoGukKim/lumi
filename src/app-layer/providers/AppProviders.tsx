@@ -9,6 +9,7 @@ import { StyleSheet, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { KeyboardProvider } from 'react-native-keyboard-controller';
 
+import { useAnonymousAuth, useDeviceFingerprint, useRevenueCatInit } from '@/features';
 import {
   AppText,
   Button,
@@ -19,7 +20,6 @@ import {
   useSemanticColor,
 } from '@/shared';
 
-import { useAnonymousAuth, useDeviceFingerprint, useRevenueCatInit } from '../hooks';
 import { DatabaseProvider } from './DatabaseProvider';
 import { QueryProvider } from './QueryProvider';
 import { ThemeProvider as AppThemeProvider } from './ThemeProvider';

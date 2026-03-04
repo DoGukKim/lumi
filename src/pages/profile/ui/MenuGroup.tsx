@@ -54,7 +54,7 @@ const styles = StyleSheet.create({
     gap: semantics.spacing.xs,
   },
   card: {
-    padding: semantics.spacing.xs,
+    padding: semantics.spacing['3xs'],
     boxShadow: semantics.shadow.card,
   },
 });

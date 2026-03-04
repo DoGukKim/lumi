@@ -14,6 +14,8 @@ export {
   useFeedback,
   useStreamChat,
 } from './ai-chat';
+export { useAnonymousAuth } from './auth';
+export { useDeviceFingerprint } from './device-fingerprint';
 export {
   registerForPushNotificationsAsync,
   setupNotificationHandler,
@@ -26,6 +28,7 @@ export {
   type SubscriptionStatus,
   usePurchase,
   useRestorePurchases,
+  useRevenueCatInit,
   useSubscription,
   useSubscriptionStore,
 } from './subscription';
