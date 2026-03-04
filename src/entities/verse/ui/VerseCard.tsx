@@ -1,5 +1,6 @@
 import { Ionicons } from '@expo/vector-icons';
 import * as Clipboard from 'expo-clipboard';
+import { router } from 'expo-router';
 import React, { useCallback } from 'react';
 import {
   Platform,
@@ -20,7 +21,6 @@ import {
   haptic,
   Logger,
   semantics,
-  useAppNavigation,
   useColorScheme,
   useSemanticColor,
   useToast,
@@ -46,7 +46,6 @@ export const VerseCard = React.memo(function VerseCard({
   onLikeAnimation,
 }: VerseCardProps) {
   const formattedReference = `${verse.bookName} ${verse.chapter}:${verse.verse}`;
-  const router = useAppNavigation();
   const colors = useSemanticColor();
   const theme = useColorScheme() ?? 'light';
   const insets = useSafeAreaInsets();

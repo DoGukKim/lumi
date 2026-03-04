@@ -1,4 +1,5 @@
 import { Image } from 'expo-image';
+import { router } from 'expo-router';
 import React from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import Animated from 'react-native-reanimated';
@@ -16,7 +17,6 @@ import {
   getCategoryIcon,
   logoV2_300,
   semantics,
-  useAppNavigation,
   useFloatingAnimation,
   useScreenLayout,
 } from '@/shared';
@@ -31,7 +31,6 @@ const LOCAL_CATEGORIES: { selection: CategorySelection; name: string }[] = [
 export function CategoryList() {
   const { data: categories } = categoryQueries.useCategories();
   const { categorySelection, setCategorySelection } = useCategorySettingStore();
-  const navigation = useAppNavigation();
 
   const likedVerses = useLikedVerses();
   const likedCount = likedVerses.length;
@@ -68,7 +67,7 @@ export function CategoryList() {
               icon={getCategoryIcon(category.selection)}
               onPress={() => {
                 setCategorySelection(category.selection);
-                navigation.back();
+                router.back();
               }}
             />
           </View>
@@ -88,7 +87,7 @@ export function CategoryList() {
               icon={getCategoryIcon(category.slug)}
               onPress={() => {
                 setCategorySelection(category.id);
-                navigation.back();
+                router.back();
               }}
             />
           </View>

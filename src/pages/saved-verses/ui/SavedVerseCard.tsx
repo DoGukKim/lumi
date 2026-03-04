@@ -1,10 +1,11 @@
+import { router } from 'expo-router';
 import { Trash2 } from 'lucide-react-native';
 import React, { useCallback } from 'react';
 import { Alert, Pressable, StyleSheet, View } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 
 import { useLikedVersesStore, type Verse } from '@/entities/verse';
-import { AppText, primitives, semantics, useAppNavigation, useSemanticColor } from '@/shared';
+import { AppText, primitives, semantics, useSemanticColor } from '@/shared';
 
 const BLAZE_500 = primitives.color.blaze[500];
 const PRESS_SCALE = 0.97;
@@ -14,7 +15,6 @@ interface SavedVerseCardProps {
 }
 
 export function SavedVerseCard({ verse }: SavedVerseCardProps) {
-  const router = useAppNavigation();
   const colors = useSemanticColor();
   const toggleLike = useLikedVersesStore((s) => s.toggleLike);
   const scale = useSharedValue(1);
@@ -29,7 +29,7 @@ export function SavedVerseCard({ verse }: SavedVerseCardProps) {
         reference,
       },
     });
-  }, [router, verse.content, reference]);
+  }, [verse.content, reference]);
 
   const handleDelete = useCallback(() => {
     Alert.alert('말씀을 삭제하시겠어요?', '보관함에서 말씀이 삭제돼요.', [

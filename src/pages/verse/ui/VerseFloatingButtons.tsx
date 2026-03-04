@@ -1,4 +1,5 @@
 import { FontAwesome5, Ionicons } from '@expo/vector-icons';
+import { router } from 'expo-router';
 import React from 'react';
 import { StyleSheet } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
@@ -6,14 +7,13 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import type { Verse } from '@/entities/verse';
 import { useChatStore } from '@/features/ai-chat';
 import { ThemeToggleButton } from '@/features/theme-toggle';
-import { FloatingActionButton, semantics, useAppNavigation } from '@/shared';
+import { FloatingActionButton, semantics } from '@/shared';
 
 interface VerseFloatingButtonsProps {
   currentVerse: Verse | null;
 }
 
 export function VerseFloatingButtons({ currentVerse }: VerseFloatingButtonsProps) {
-  const router = useAppNavigation();
   const prepareNewRoom = useChatStore((state) => state.prepareNewRoom);
 
   const insets = useSafeAreaInsets();

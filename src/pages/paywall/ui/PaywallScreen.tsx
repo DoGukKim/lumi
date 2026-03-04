@@ -19,7 +19,6 @@ import { PriceSection } from './PriceSection';
 export function PaywallScreen() {
   const colors = useSemanticColor();
   const { paddingTop, paddingBottom } = useScreenLayout();
-
   return (
     <View style={[styles.container, { backgroundColor: colors.bg.base }]}>
       <AndroidModalHeader

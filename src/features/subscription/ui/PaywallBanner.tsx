@@ -1,9 +1,10 @@
 import { Ionicons } from '@expo/vector-icons';
+import { router } from 'expo-router';
 import { useCallback } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 
-import { AppText, semantics, useAppNavigation, useSemanticColor } from '@/shared';
+import { AppText, semantics, useSemanticColor } from '@/shared';
 
 import { useSubscription } from '../lib';
 
@@ -11,7 +12,6 @@ const PRESS_SCALE = 0.97;
 
 export function PaywallBanner() {
   const colors = useSemanticColor();
-  const { push } = useAppNavigation();
   const { isPremium } = useSubscription();
   const scale = useSharedValue(1);
 
@@ -33,7 +33,7 @@ export function PaywallBanner() {
     <Animated.View style={animatedStyle}>
       <Pressable
         style={[styles.container, { backgroundColor: colors.primary.main }]}
-        onPress={() => push('/paywall')}
+        onPress={() => router.push('/paywall')}
         onPressIn={handlePressIn}
         onPressOut={handlePressOut}
         accessibilityRole="button"

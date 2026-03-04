@@ -1,5 +1,5 @@
 import { Ionicons } from '@expo/vector-icons';
-import { useFocusEffect } from 'expo-router';
+import { router, useFocusEffect } from 'expo-router';
 import { ArrowUp, Square } from 'lucide-react-native';
 import React, { useCallback, useRef, useState } from 'react';
 import { Pressable, StyleSheet, TextInput, View } from 'react-native';
@@ -11,7 +11,7 @@ import {
   useChatQuotaStore,
   useChatStore,
 } from '@/features/ai-chat';
-import { AppText, semantics, useAppNavigation, useSemanticColor } from '@/shared';
+import { AppText, semantics, useSemanticColor } from '@/shared';
 
 import { useChatActions } from '../model';
 import { CharLimitWarning } from './CharLimitWarning';
@@ -21,7 +21,6 @@ interface ChatInputBarProps {
 }
 
 export function ChatInputBar({ autoFocus = false }: ChatInputBarProps) {
-  const router = useAppNavigation();
   const [text, setText] = useState('');
   const [lineCount, setLineCount] = useState(1);
   const inputRef = useRef<TextInput>(null);

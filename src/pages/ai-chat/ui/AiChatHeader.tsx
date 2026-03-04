@@ -1,18 +1,13 @@
+import { router } from 'expo-router';
 import { Clock, X } from 'lucide-react-native';
 import React from 'react';
 import { View } from 'react-native';
 
 import { useChatStore } from '@/features/ai-chat';
-import {
-  AndroidHeaderButton,
-  AndroidModalHeader,
-  useAppNavigation,
-  useSemanticColor,
-} from '@/shared';
+import { AndroidHeaderButton, AndroidModalHeader, useSemanticColor } from '@/shared';
 
 export function AiChatHeader() {
   const colors = useSemanticColor();
-  const router = useAppNavigation();
   const roomTitle = useChatStore((s) => {
     const room = s.rooms.find((r) => r.id === s.activeRoomId);
     return room?.title ?? '';

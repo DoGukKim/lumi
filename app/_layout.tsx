@@ -1,6 +1,6 @@
 import 'react-native-reanimated';
 
-import { Stack } from 'expo-router';
+import { router, Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { Clock, SquarePen, Trash2, X } from 'lucide-react-native';
@@ -11,7 +11,7 @@ import { AppProviders } from '@/app-layer';
 import { useChatStore } from '@/features/ai-chat';
 import { useStreakStore } from '@/features/streak-tracking';
 import { useThemeStore } from '@/features/theme-toggle';
-import { HeaderButton, Logger, useAppNavigation, useSemanticColor, useWidgetSync } from '@/shared';
+import { HeaderButton, Logger, useSemanticColor, useWidgetSync } from '@/shared';
 
 SplashScreen.preventAutoHideAsync();
 
@@ -36,7 +36,6 @@ function iosModalHeader(closeColor: string, onClose: () => void) {
 }
 
 function DefaultLayout() {
-  const { back, push } = useAppNavigation();
   const { updateWidgetText } = useWidgetSync();
   const { _hasHydrated } = useThemeStore();
   const prepareNewRoom = useChatStore((s) => s.prepareNewRoom);
@@ -74,23 +73,23 @@ function DefaultLayout() {
         <Stack.Screen name="profile" options={{ ...MODAL_BASE, headerShown: false }} />
         <Stack.Screen
           name="verse-detail"
-          options={{ ...MODAL_BASE, ...iosModalHeader(colors.text.primary, back) }}
+          options={{ ...MODAL_BASE, ...iosModalHeader(colors.text.primary, () => router.back()) }}
         />
         <Stack.Screen
           name="category-selection"
           options={{
             ...MODAL_BASE,
-            ...iosModalHeader(colors.text.primary, back),
+            ...iosModalHeader(colors.text.primary, () => router.back()),
           }}
         />
         <Stack.Screen
           name="ai-chat"
           options={{
             ...MODAL_BASE,
-            ...iosModalHeader(colors.text.primary, back),
+            ...iosModalHeader(colors.text.primary, () => router.back()),
             headerRight: () => (
               <HeaderButton
-                onPress={() => push('/ai-chat-history')}
+                onPress={() => router.push('/ai-chat-history')}
                 icon={<Clock size={24} color={colors.text.primary} />}
               />
             ),
@@ -101,7 +100,7 @@ function DefaultLayout() {
           options={{
             presentation: 'pageSheet',
             animation: 'default',
-            ...iosModalHeader(colors.text.primary, back),
+            ...iosModalHeader(colors.text.primary, () => router.back()),
             headerRight: () => (
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
                 <HeaderButton
@@ -116,7 +115,7 @@ function DefaultLayout() {
                 <HeaderButton
                   onPress={() => {
                     prepareNewRoom();
-                    back();
+                    router.back();
                   }}
                   icon={<SquarePen size={24} color={colors.text.primary} />}
                 />
@@ -128,20 +127,20 @@ function DefaultLayout() {
           name="ai-chat-feedback"
           options={{
             ...MODAL_BASE,
-            ...iosModalHeader(colors.text.primary, back),
+            ...iosModalHeader(colors.text.primary, () => router.back()),
           }}
         />
         <Stack.Screen
           name="paywall"
           options={{
-            ...iosModalHeader(colors.text.primary, back),
+            ...iosModalHeader(colors.text.primary, () => router.back()),
           }}
         />
         <Stack.Screen
           name="storage-explorer"
           options={{
             ...MODAL_BASE,
-            ...iosModalHeader(colors.text.primary, back),
+            ...iosModalHeader(colors.text.primary, () => router.back()),
           }}
         />
       </Stack>

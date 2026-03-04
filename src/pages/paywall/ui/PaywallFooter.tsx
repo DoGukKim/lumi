@@ -1,12 +1,11 @@
-import { type Href } from 'expo-router';
+import { type Href, router } from 'expo-router';
 import React from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { PAYWALL_COPY, useRestorePurchases } from '@/features/subscription';
-import { AppText, semantics, useAppNavigation } from '@/shared';
+import { AppText, semantics } from '@/shared';
 
 export function PaywallFooter() {
-  const router = useAppNavigation();
   const { restore, loading } = useRestorePurchases();
 
   return (
