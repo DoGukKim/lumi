@@ -1,22 +1,22 @@
 {
   "expo": {
-    "name": "Lume",
-    "slug": "lume",
+    "name": "Lumi",
+    "slug": "lumi",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
-    "scheme": "lume",
+    "scheme": "lumi",
     "userInterfaceStyle": "automatic",
     "newArchEnabled": true,
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.doguk.lume",
+      "bundleIdentifier": "com.doguk.lumi",
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false
       }
     },
     "android": {
-      "package": "com.doguk.lume",
+      "package": "com.doguk.lumi",
       "adaptiveIcon": {
         "backgroundColor": "#E6F4FE",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
@@ -32,7 +32,7 @@
       "favicon": "./assets/images/favicon.png"
     },
     "plugins": [
-      "./plugins/withLumeWidget",
+      "./plugins/withLumiWidget",
       "expo-router",
       [
         "expo-splash-screen",

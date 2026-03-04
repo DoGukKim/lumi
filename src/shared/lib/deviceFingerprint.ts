@@ -4,7 +4,7 @@ import * as Device from 'expo-device';
 import * as SecureStore from 'expo-secure-store';
 import { Platform } from 'react-native';
 
-const FINGERPRINT_KEY = 'lume_device_fingerprint';
+const FINGERPRINT_KEY = 'lumi_device_fingerprint';
 
 async function getVendorId(): Promise<string> {
   if (Platform.OS === 'ios') {

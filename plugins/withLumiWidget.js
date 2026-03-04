@@ -32,14 +32,14 @@ function withWidgetFiles(config) {
       const projectRoot = cfg.modRequest.projectRoot;
       const androidRoot = path.join(projectRoot, 'android', 'app', 'src', 'main');
 
-      const kotlinDest = path.join(androidRoot, 'java', 'com', 'doguk', 'lume', 'widget');
+      const kotlinDest = path.join(androidRoot, 'java', 'com', 'doguk', 'lumi', 'widget');
       copyDirRecursive(path.join(WIDGET_SRC_DIR, 'widget'), kotlinDest);
 
       const xmlDest = path.join(androidRoot, 'res', 'xml');
       fs.mkdirSync(xmlDest, { recursive: true });
       fs.copyFileSync(
-        path.join(WIDGET_SRC_DIR, 'res', 'xml', 'lume_widget_info.xml'),
-        path.join(xmlDest, 'lume_widget_info.xml'),
+        path.join(WIDGET_SRC_DIR, 'res', 'xml', 'lumi_widget_info.xml'),
+        path.join(xmlDest, 'lumi_widget_info.xml'),
       );
 
       return cfg;
@@ -59,13 +59,13 @@ function withWidgetManifest(config) {
     }
 
     const alreadyExists = app.receiver.some(
-      (r) => r.$?.['android:name'] === '.widget.LumeWidgetReceiver',
+      (r) => r.$?.['android:name'] === '.widget.LumiWidgetReceiver',
     );
     if (alreadyExists) return cfg;
 
     app.receiver.push({
       $: {
-        'android:name': '.widget.LumeWidgetReceiver',
+        'android:name': '.widget.LumiWidgetReceiver',
         'android:exported': 'true',
       },
       'intent-filter': [
@@ -77,7 +77,7 @@ function withWidgetManifest(config) {
         {
           $: {
             'android:name': 'android.appwidget.provider',
-            'android:resource': '@xml/lume_widget_info',
+            'android:resource': '@xml/lumi_widget_info',
           },
         },
       ],
@@ -138,13 +138,13 @@ function withWidgetBuildGradle(config) {
   });
 }
 
-// 5. MainApplication.kt 에 LumeWidgetPackage 등록
+// 5. MainApplication.kt 에 LumiWidgetPackage 등록
 function withWidgetMainApplication(config) {
   return withMainApplication(config, (cfg) => {
     let contents = cfg.modResults.contents;
 
     // 5a. import 추가
-    const importLine = 'import com.doguk.lume.widget.LumeWidgetPackage';
+    const importLine = 'import com.doguk.lumi.widget.LumiWidgetPackage';
     if (!contents.includes(importLine)) {
       contents = contents.replace(
         /import com\.facebook\.react\.PackageList/,
@@ -152,8 +152,8 @@ function withWidgetMainApplication(config) {
       );
     }
 
-    // 5b. packages.add(LumeWidgetPackage()) 추가
-    const addLine = 'LumeWidgetPackage()';
+    // 5b. packages.add(LumiWidgetPackage()) 추가
+    const addLine = 'LumiWidgetPackage()';
     if (!contents.includes(addLine)) {
       // Expo 54+ 템플릿: PackageList(this).packages.apply { ... }
       const applyPattern = /(PackageList\(this\)\.packages\.apply\s*\{)/;
@@ -161,11 +161,11 @@ function withWidgetMainApplication(config) {
       const valPattern = /val packages = PackageList\(this\)\.packages/;
 
       if (applyPattern.test(contents)) {
-        contents = contents.replace(applyPattern, `$1\n              add(LumeWidgetPackage())`);
+        contents = contents.replace(applyPattern, `$1\n              add(LumiWidgetPackage())`);
       } else if (valPattern.test(contents)) {
         contents = contents.replace(
           valPattern,
-          `val packages = PackageList(this).packages\n          packages.add(LumeWidgetPackage())`,
+          `val packages = PackageList(this).packages\n          packages.add(LumiWidgetPackage())`,
         );
       }
     }
@@ -175,7 +175,7 @@ function withWidgetMainApplication(config) {
   });
 }
 
-function withLumeWidget(config) {
+function withLumiWidget(config) {
   config = withWidgetFiles(config);
   config = withWidgetManifest(config);
   config = withWidgetProjectBuildGradle(config);
@@ -184,4 +184,4 @@ function withLumeWidget(config) {
   return config;
 }
 
-module.exports = withLumeWidget;
+module.exports = withLumiWidget;

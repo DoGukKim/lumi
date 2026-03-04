@@ -1,4 +1,4 @@
-export const PRODUCT_ID = 'lume_premium_monthly';
+export const PRODUCT_ID = 'lumi_premium_monthly';
 export const ENTITLEMENT_ID = 'premium';
 
 export const PAYWALL_COPY = {

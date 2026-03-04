@@ -1,4 +1,4 @@
-package com.doguk.lume.widget
+package com.doguk.lumi.widget
 
 import com.facebook.react.bridge.ReactApplicationContext
 import com.facebook.react.bridge.ReactContextBaseJavaModule
@@ -10,9 +10,9 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 
-class LumeWidgetModule(reactContext: ReactApplicationContext) : ReactContextBaseJavaModule(reactContext) {
+class LumiWidgetModule(reactContext: ReactApplicationContext) : ReactContextBaseJavaModule(reactContext) {
   override fun getName(): String {
-    return "LumeWidgetModule"
+    return "LumiWidgetModule"
   }
 
   @ReactMethod
@@ -21,9 +21,9 @@ class LumeWidgetModule(reactContext: ReactApplicationContext) : ReactContextBase
 
     CoroutineScope(Dispatchers.IO).launch {
       val manager = GlanceAppWidgetManager(context)
-      val widget = LumeWidget()
+      val widget = LumiWidget()
 
-      val glanceIds = manager.getGlanceIds(LumeWidget::class.java)
+      val glanceIds = manager.getGlanceIds(LumiWidget::class.java)
 
       glanceIds.forEach { glanceId ->
         updateAppWidgetState(context, glanceId) { prefs ->

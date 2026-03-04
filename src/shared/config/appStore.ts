@@ -2,7 +2,7 @@ import { Platform } from 'react-native';
 
 // TODO: Replace with actual App Store ID after release
 const APP_STORE_ID = 'YOUR_APP_STORE_ID';
-const PLAY_STORE_PACKAGE = 'com.doguk.lume';
+const PLAY_STORE_PACKAGE = 'com.doguk.lumi';
 
 export const STORE_URL =
   Platform.OS === 'ios'

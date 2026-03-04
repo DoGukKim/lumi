@@ -8,7 +8,7 @@ import { AndroidBackButton, useSemanticColor } from '@/shared';
 // const STEPS: StepItem[] = [
 //   { number: 1, text: 'Long press on your home screen' },
 //   { number: 2, text: 'Tap the + button in the top corner' },
-//   { number: 3, text: 'Search for "Lume" and add the widget' },
+//   { number: 3, text: 'Search for "Lumi" and add the widget' },
 // ];
 
 export function WidgetSettingsScreen() {

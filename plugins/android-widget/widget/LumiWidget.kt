@@ -1,4 +1,4 @@
-package com.doguk.lume.widget
+package com.doguk.lumi.widget
 
 import android.content.Context
 import androidx.compose.ui.graphics.Color
@@ -26,10 +26,10 @@ import android.content.Intent
 import android.net.Uri
 import android.content.ComponentName
 import androidx.glance.action.clickable
-import com.doguk.lume.MainActivity
+import com.doguk.lumi.MainActivity
 import androidx.glance.appwidget.action.actionStartActivity
 
-class LumeWidget: GlanceAppWidget(){
+class LumiWidget: GlanceAppWidget(){
   override val stateDefinition = PreferencesGlanceStateDefinition
   override suspend fun provideGlance(context: Context, id: GlanceId) {
     provideContent {
