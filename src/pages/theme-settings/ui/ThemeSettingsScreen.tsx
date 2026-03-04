@@ -11,6 +11,7 @@ import {
   haptic,
   IS_ANDROID,
   semantics,
+  useColorScheme,
   useScreenLayout,
   useSemanticColor,
 } from '@/shared';
@@ -38,6 +39,8 @@ export function ThemeSettingsScreen() {
   const { paddingTop, paddingBottom } = useScreenLayout();
 
   const { userTheme, setTheme } = useThemeStore();
+  const colorScheme = useColorScheme();
+  const displayTheme = IS_ANDROID && userTheme === 'system' ? (colorScheme ?? 'light') : userTheme;
 
   const options = IS_ANDROID ? ANDROID_OPTIONS : ALL_OPTIONS;
 
@@ -75,7 +78,7 @@ export function ThemeSettingsScreen() {
           <ThemeOptionCard
             key={option.mode}
             label={option.label}
-            isSelected={userTheme === option.mode}
+            isSelected={displayTheme === option.mode}
             onPress={() => handleSelect(option.mode)}
           />
         ))}
