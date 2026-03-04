@@ -14,6 +14,7 @@ import {
   ERROR_BACKGROUND_INTERRUPTED,
   ERROR_DAILY_LIMIT,
   ERROR_GENERIC,
+  ERROR_NAVIGATION_INTERRUPTED,
   ERROR_NETWORK,
   ERROR_QUOTA_EXHAUSTED,
   ERROR_RATE_LIMIT,
@@ -299,6 +300,16 @@ export function useStreamChat() {
       }
     });
     return () => subscription.remove();
+  }, [handleStop, toast]);
+
+  // Abort stream when screen unmounts (navigation away)
+  useEffect(() => {
+    return () => {
+      if (abortRef.current) {
+        handleStop();
+        toast.show({ message: ERROR_NAVIGATION_INTERRUPTED });
+      }
+    };
   }, [handleStop, toast]);
 
   return { sendMessage, handleStop, handleRetry, isStreaming };
