@@ -45,7 +45,7 @@ export function VerseFloatingButtons({ currentVerse }: VerseFloatingButtonsProps
       />
 
       <FloatingActionButton
-        icon={(color) => <Ionicons name="chatbubble" size={26} color={color} />}
+        icon={(color) => <Ionicons name="chatbubble" size={24} color={color} />}
         onPress={() => {
           prepareNewRoom(verseContext);
           router.push('/ai-chat');
