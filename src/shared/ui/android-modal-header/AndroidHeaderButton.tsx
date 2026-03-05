@@ -1,6 +1,8 @@
 import { type ReactNode } from 'react';
 import { Pressable, StyleSheet } from 'react-native';
 
+import { DISABLED_OPACITY, HIT_SLOP_MD } from '../../config/tokens/interactions';
+
 interface AndroidHeaderButtonProps {
   icon: ReactNode;
   onPress: () => void;
@@ -18,7 +20,7 @@ export function AndroidHeaderButton({
     <Pressable
       onPress={onPress}
       style={[styles.button, disabled && styles.disabled]}
-      hitSlop={10}
+      hitSlop={HIT_SLOP_MD}
       accessibilityLabel={accessibilityLabel}
       accessibilityRole="button"
       disabled={disabled}
@@ -36,6 +38,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   disabled: {
-    opacity: 0.4,
+    opacity: DISABLED_OPACITY,
   },
 });

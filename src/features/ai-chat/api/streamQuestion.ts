@@ -1,8 +1,17 @@
 import { fetch as expoFetch } from 'expo/fetch';
+import { z } from 'zod';
 
 import { env, getDeviceFingerprint, getDeviceLocale, Logger, supabase } from '@/shared';
 
 import { DailyLimitError, QuotaExhaustedError, RateLimitError, ServerError } from '../model/types';
+import { getAccessToken } from './auth';
+
+const ErrorResponseSchema = z.object({
+  error: z.string().optional(),
+  code: z.string().optional(),
+  usage: z.number().optional(),
+  limit: z.number().optional(),
+});
 
 interface StreamQuestionParams {
   question: string;
@@ -14,41 +23,6 @@ interface StreamQuestionParams {
   onDone: (headers?: { usage?: number; limit?: number; isPremium?: boolean }) => void;
   onError: (error: Error) => void;
   onActivity?: () => void; // 청크 수신마다 호출 (keepalive 포함)
-}
-
-const TOKEN_EXPIRY_BUFFER_SECONDS = 60;
-
-async function getAccessToken(): Promise<string | null> {
-  const { data } = await supabase.auth.getSession();
-
-  Logger.log('[Auth] Session state:', {
-    hasSession: !!data?.session,
-    expiresAt: data?.session?.expires_at,
-    nowSeconds: Math.floor(Date.now() / 1000),
-    tokenPreview: data?.session?.access_token
-      ? `${data.session.access_token.slice(0, 20)}...`
-      : 'null',
-  });
-
-  if (data?.session) {
-    const expiresAt = data.session.expires_at;
-    const nowSeconds = Math.floor(Date.now() / 1000);
-    const isValid = expiresAt && expiresAt - nowSeconds >= TOKEN_EXPIRY_BUFFER_SECONDS;
-
-    if (isValid) return data.session.access_token;
-    Logger.log('[Auth] Token expired or expiring soon, refreshing');
-  }
-
-  const { data: refreshData } = await supabase.auth.refreshSession();
-  if (refreshData?.session?.access_token) return refreshData.session.access_token;
-
-  Logger.log('[Auth] Refresh failed, attempting anonymous sign-in');
-  const { data: anonData, error } = await supabase.auth.signInAnonymously();
-  if (error || !anonData.session) {
-    Logger.error('[Auth] All token acquisition methods failed', error?.message);
-    return null;
-  }
-  return anonData.session.access_token;
 }
 
 async function fetchWithAuthRetry(
@@ -137,35 +111,31 @@ export async function streamQuestion({
     const response = await fetchWithAuthRetry(url, body, signal);
 
     if (!response.ok) {
-      const errorData = await response.json().catch(() => ({}));
-      const typedError = errorData as {
-        error?: string;
-        code?: string;
-        usage?: number;
-        limit?: number;
-      };
+      const raw = await response.json().catch(() => ({}));
+      const parsed = ErrorResponseSchema.safeParse(raw);
+      const errorData = parsed.success ? parsed.data : {};
 
-      if (response.status === 403 && typedError.code === 'QUOTA_EXHAUSTED') {
-        onError(new QuotaExhaustedError(typedError.usage ?? 0, typedError.limit ?? 10));
+      if (response.status === 403 && errorData.code === 'QUOTA_EXHAUSTED') {
+        onError(new QuotaExhaustedError(errorData.usage ?? 0, errorData.limit ?? 10));
         return;
       }
 
-      if (response.status === 429 && typedError.code === 'DAILY_LIMIT_EXCEEDED') {
-        onError(new DailyLimitError(typedError.error));
+      if (response.status === 429 && errorData.code === 'DAILY_LIMIT_EXCEEDED') {
+        onError(new DailyLimitError(errorData.error));
         return;
       }
 
       if (response.status === 429) {
-        onError(new RateLimitError(typedError.error));
+        onError(new RateLimitError(errorData.error));
         return;
       }
 
       if (response.status >= 500) {
-        onError(new ServerError(typedError.error));
+        onError(new ServerError(errorData.error));
         return;
       }
 
-      onError(new Error(typedError.error ?? 'AI 응답 요청에 실패했습니다.'));
+      onError(new Error(errorData.error ?? 'AI 응답 요청에 실패했습니다.'));
       return;
     }
 

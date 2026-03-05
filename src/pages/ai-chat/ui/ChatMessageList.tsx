@@ -4,6 +4,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
 
 import {
+  findPreviousUserMessage,
   LOAD_MORE_THRESHOLD,
   type Message,
   SCROLL_THRESHOLD,
@@ -50,11 +51,7 @@ const AssistantMessageItem = React.memo(function AssistantMessageItem({
 
   const onRetry = useCallback(() => {
     const currentMessages = useChatStore.getState().getActiveMessages();
-    const idx = currentMessages.findIndex((m) => m.id === message.id);
-    const userMsg = currentMessages
-      .slice(0, idx)
-      .reverse()
-      .find((m) => m.role === 'user');
+    const userMsg = findPreviousUserMessage(currentMessages, message.id);
     handleRetry(userMsg?.content ?? '', message.id);
   }, [message.id, handleRetry]);
 

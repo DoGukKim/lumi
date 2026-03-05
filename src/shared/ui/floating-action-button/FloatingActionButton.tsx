@@ -4,6 +4,8 @@ import { Pressable, type StyleProp, StyleSheet, View, type ViewStyle } from 'rea
 import { semantics } from '@/shared/config';
 import { useSemanticColor } from '@/shared/hooks';
 
+import { HIT_SLOP_MD } from '../../config/tokens/interactions';
+
 interface FloatingActionButtonProps {
   icon: (color: string) => React.ReactNode;
   onPress: () => void;
@@ -25,7 +27,7 @@ export function FloatingActionButton({
     <View style={[positionStyle, style]}>
       <Pressable
         onPress={onPress}
-        hitSlop={10}
+        hitSlop={HIT_SLOP_MD}
         style={({ pressed }) => ({ opacity: pressed ? 0.8 : 1 })}
       >
         <View

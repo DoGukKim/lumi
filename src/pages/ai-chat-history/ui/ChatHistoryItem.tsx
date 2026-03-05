@@ -5,12 +5,19 @@ import { Alert, Pressable, StyleSheet, View } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 
 import { type ChatRoom, useChatStore } from '@/features/ai-chat';
-import { AppText, haptic, primitives, semantics, useSemanticColor } from '@/shared';
+import {
+  AppText,
+  haptic,
+  HIT_SLOP_MD,
+  PRESS_SCALE,
+  primitives,
+  semantics,
+  useSemanticColor,
+} from '@/shared';
 
 import { formatRelativeDate } from '../lib/formatRelativeDate';
 
 const BLAZE_500 = primitives.color.blaze[500];
-const PRESS_SCALE = 0.97;
 
 interface ChatHistoryItemProps {
   room: ChatRoom;
@@ -59,7 +66,7 @@ export function ChatHistoryItem({ room }: ChatHistoryItemProps) {
           <AppText typography="body2" numberOfLines={2} style={styles.title}>
             {room.title || '새 대화'}
           </AppText>
-          <Pressable onPress={handleDelete} hitSlop={10}>
+          <Pressable onPress={handleDelete} hitSlop={HIT_SLOP_MD}>
             <Trash2 size={20} color={BLAZE_500} />
           </Pressable>
         </View>

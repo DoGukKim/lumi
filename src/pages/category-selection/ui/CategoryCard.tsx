@@ -4,9 +4,7 @@ import React from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 
-import { AppText, semantics, useSemanticColor } from '@/shared';
-
-const PRESS_SCALE = 0.97;
+import { AppText, PRESS_SCALE, semantics, useSemanticColor } from '@/shared';
 const ICON_SIZE = 24;
 
 interface CategoryCardProps {

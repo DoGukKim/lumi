@@ -8,7 +8,7 @@ import {
   type Message,
   useChatStore,
 } from '@/features/ai-chat';
-import { AppText, useSemanticColor } from '@/shared';
+import { AppText, HIT_SLOP_SM, useSemanticColor } from '@/shared';
 
 import { InterruptedMessage } from './InterruptedMessage';
 import { LoadingIndicator } from './LoadingIndicator';
@@ -66,7 +66,7 @@ export const AssistantMessage = React.memo(function AssistantMessage({
         )}
 
         {showRetry && isLastAssistant && (
-          <Pressable onPress={onRetry} hitSlop={8} style={styles.retryButton}>
+          <Pressable onPress={onRetry} hitSlop={HIT_SLOP_SM} style={styles.retryButton}>
             <RotateCcw size={14} color={colors.primary.main} />
             <AppText typography="label" style={{ color: colors.primary.main }}>
               재시도

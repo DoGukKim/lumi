@@ -4,11 +4,9 @@ import { useCallback } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 
-import { AppText, semantics, useSemanticColor } from '@/shared';
+import { AppText, PRESS_SCALE, semantics, useSemanticColor } from '@/shared';
 
 import { useSubscription } from '../lib';
-
-const PRESS_SCALE = 0.97;
 
 export function PaywallBanner() {
   const colors = useSemanticColor();

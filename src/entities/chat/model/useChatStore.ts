@@ -74,6 +74,35 @@ function buildRoomsMap(rooms: ChatRoom[]): Record<string, ChatRoom> {
   return map;
 }
 
+/** Replace a single room in both `rooms` array and `roomsMap`. */
+function updateRoom(
+  state: ChatState,
+  roomId: string,
+  updatedRoom: ChatRoom,
+): Pick<ChatState, 'rooms' | 'roomsMap'> {
+  return {
+    rooms: state.rooms.map((r) => (r.id === roomId ? updatedRoom : r)),
+    roomsMap: { ...state.roomsMap, [roomId]: updatedRoom },
+  };
+}
+
+/**
+ * Map messages of the active room and return updated `rooms` + `roomsMap`.
+ * Returns `state` unchanged when no active room exists.
+ */
+function updateActiveRoomMessages(
+  state: ChatState,
+  updater: (messages: Message[]) => Message[],
+): ChatState | Pick<ChatState, 'rooms' | 'roomsMap'> {
+  const roomId = state.activeRoomId;
+  if (!roomId) return state;
+  const room = state.roomsMap[roomId];
+  if (!room) return state;
+
+  const updatedRoom = { ...room, messages: updater(room.messages) };
+  return updateRoom(state, roomId, updatedRoom);
+}
+
 export const useChatStore = create<ChatState>()((set, get) => ({
   rooms: [],
   roomsMap: {},
@@ -232,10 +261,7 @@ export const useChatStore = create<ChatState>()((set, get) => ({
         messageCount: (room.messageCount ?? room.messages.length) + 1,
       };
 
-      return {
-        rooms: state.rooms.map((r) => (r.id === roomId ? updatedRoom : r)),
-        roomsMap: { ...state.roomsMap, [roomId]: updatedRoom },
-      };
+      return updateRoom(state, roomId, updatedRoom);
     });
     return msgId;
   },
@@ -275,10 +301,7 @@ export const useChatStore = create<ChatState>()((set, get) => ({
         messageCount: (room.messageCount ?? room.messages.length) + 1,
       };
 
-      return {
-        rooms: state.rooms.map((r) => (r.id === roomId ? updatedRoom : r)),
-        roomsMap: { ...state.roomsMap, [roomId]: updatedRoom },
-      };
+      return updateRoom(state, roomId, updatedRoom);
     });
     return msgId;
   },
@@ -292,7 +315,6 @@ export const useChatStore = create<ChatState>()((set, get) => ({
     set((state) => {
       const roomId = state.activeRoomId;
       if (!roomId) return state;
-
       const room = state.roomsMap[roomId];
       if (!room) return state;
 
@@ -312,15 +334,9 @@ export const useChatStore = create<ChatState>()((set, get) => ({
       });
       if (!write.success) return state;
 
-      const updatedRoom = {
-        ...room,
-        messages: room.messages.map((m) => (m.id === id ? { ...m, status } : m)),
-      };
-
-      return {
-        rooms: state.rooms.map((r) => (r.id === roomId ? updatedRoom : r)),
-        roomsMap: { ...state.roomsMap, [roomId]: updatedRoom },
-      };
+      return updateActiveRoomMessages(state, (msgs) =>
+        msgs.map((m) => (m.id === id ? { ...m, status } : m)),
+      );
     });
   },
 
@@ -328,66 +344,33 @@ export const useChatStore = create<ChatState>()((set, get) => ({
     const write = safeDbWrite(() => repo.updateMessageFeedback(id, feedback ?? null));
     if (!write.success) return;
 
-    set((state) => {
-      const roomId = state.activeRoomId;
-      if (!roomId) return state;
-      const room = state.roomsMap[roomId];
-      if (!room) return state;
-
-      const updatedRoom = {
-        ...room,
-        messages: room.messages.map((m) => (m.id === id ? { ...m, feedback } : m)),
-      };
-
-      return {
-        rooms: state.rooms.map((r) => (r.id === roomId ? updatedRoom : r)),
-        roomsMap: { ...state.roomsMap, [roomId]: updatedRoom },
-      };
-    });
+    set((state) =>
+      updateActiveRoomMessages(state, (msgs) =>
+        msgs.map((m) => (m.id === id ? { ...m, feedback } : m)),
+      ),
+    );
   },
 
   setMessageReported: (id, reported) => {
     const write = safeDbWrite(() => repo.updateMessageReported(id, reported));
     if (!write.success) return;
 
-    set((state) => {
-      const roomId = state.activeRoomId;
-      if (!roomId) return state;
-      const room = state.roomsMap[roomId];
-      if (!room) return state;
-
-      const updatedRoom = {
-        ...room,
-        messages: room.messages.map((m) => (m.id === id ? { ...m, reported } : m)),
-      };
-
-      return {
-        rooms: state.rooms.map((r) => (r.id === roomId ? updatedRoom : r)),
-        roomsMap: { ...state.roomsMap, [roomId]: updatedRoom },
-      };
-    });
+    set((state) =>
+      updateActiveRoomMessages(state, (msgs) =>
+        msgs.map((m) => (m.id === id ? { ...m, reported } : m)),
+      ),
+    );
   },
 
   setMessageErrorCode: (id, errorCode) => {
     const write = safeDbWrite(() => repo.updateMessageErrorCode(id, errorCode ?? null));
     if (!write.success) return;
 
-    set((state) => {
-      const roomId = state.activeRoomId;
-      if (!roomId) return state;
-      const room = state.roomsMap[roomId];
-      if (!room) return state;
-
-      const updatedRoom = {
-        ...room,
-        messages: room.messages.map((m) => (m.id === id ? { ...m, errorCode } : m)),
-      };
-
-      return {
-        rooms: state.rooms.map((r) => (r.id === roomId ? updatedRoom : r)),
-        roomsMap: { ...state.roomsMap, [roomId]: updatedRoom },
-      };
-    });
+    set((state) =>
+      updateActiveRoomMessages(state, (msgs) =>
+        msgs.map((m) => (m.id === id ? { ...m, errorCode } : m)),
+      ),
+    );
   },
 
   removeMessage: (id) => {
@@ -410,10 +393,7 @@ export const useChatStore = create<ChatState>()((set, get) => ({
         messageCount: Math.max((room.messageCount ?? room.messages.length) - 1, 0),
       };
 
-      return {
-        rooms: state.rooms.map((r) => (r.id === roomId ? updatedRoom : r)),
-        roomsMap: { ...state.roomsMap, [roomId]: updatedRoom },
-      };
+      return updateRoom(state, roomId, updatedRoom);
     });
   },
 
@@ -444,8 +424,7 @@ export const useChatStore = create<ChatState>()((set, get) => ({
           newOldest !== null
             ? { ...s._oldestLoadedSortOrders, [roomId]: newOldest }
             : s._oldestLoadedSortOrders,
-        rooms: s.rooms.map((r) => (r.id === roomId && updatedRoom ? updatedRoom : r)),
-        roomsMap: updatedRoom ? { ...s.roomsMap, [roomId]: updatedRoom } : s.roomsMap,
+        ...(updatedRoom ? updateRoom(s, roomId, updatedRoom) : {}),
       };
     });
   },
@@ -458,11 +437,8 @@ export const useChatStore = create<ChatState>()((set, get) => ({
 
     set((state) => {
       const room = state.roomsMap[roomId];
-      const updatedRoom = room ? { ...room, summary, lastSummarizedIndex } : undefined;
-      return {
-        rooms: state.rooms.map((r) => (r.id === roomId && updatedRoom ? updatedRoom : r)),
-        roomsMap: updatedRoom ? { ...state.roomsMap, [roomId]: updatedRoom } : state.roomsMap,
-      };
+      if (!room) return state;
+      return updateRoom(state, roomId, { ...room, summary, lastSummarizedIndex });
     });
   },
 
@@ -497,8 +473,7 @@ export const useChatStore = create<ChatState>()((set, get) => ({
 
     set({
       streamingContent: remainingStreaming,
-      rooms: state.rooms.map((r) => (r.id === roomId ? updatedRoom : r)),
-      roomsMap: { ...state.roomsMap, [roomId]: updatedRoom },
+      ...updateRoom(state, roomId, updatedRoom),
     });
   },
 

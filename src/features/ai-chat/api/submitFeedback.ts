@@ -1,18 +1,7 @@
 import { AppError, supabase } from '@/shared';
 
 import type { FeedbackPayload } from '../model';
-
-async function getAuthUserId(): Promise<string> {
-  const { data } = await supabase.auth.getSession();
-  if (data?.session?.user) return data.session.user.id;
-
-  const { data: refreshData } = await supabase.auth.refreshSession();
-  if (refreshData?.session?.user) return refreshData.session.user.id;
-
-  const { data: anonData, error } = await supabase.auth.signInAnonymously();
-  if (error || !anonData.user) throw new AppError('인증이 필요합니다.', 'AUTH_ERROR', error);
-  return anonData.user.id;
-}
+import { getAuthUserId } from './auth';
 
 const FEEDBACK_LIMITS = {
   userQuery: 2000,

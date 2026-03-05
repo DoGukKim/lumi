@@ -11,11 +11,16 @@ import Animated, {
 import { scheduleOnRN } from 'react-native-worklets';
 
 import { EARLY_CHAT_ACTIONS, EARLY_CHAT_TITLE, type VerseContext } from '@/features/ai-chat';
-import { AppText, logoV3_300, primitives, semantics, useSemanticColor } from '@/shared';
+import {
+  AppText,
+  logoV3_300,
+  PRESS_SCALE,
+  primitives,
+  semantics,
+  useSemanticColor,
+} from '@/shared';
 
 import { useChatActions } from '../model';
-
-const PRESS_SCALE = 0.97;
 
 interface EarlyChatroomProps {
   verseContext: VerseContext | null;

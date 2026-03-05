@@ -15,8 +15,12 @@ export { supabase } from './api';
 // Config
 export {
   components,
+  DISABLED_OPACITY,
   getCategoryIcon,
   getTypoConfig,
+  HIT_SLOP_MD,
+  HIT_SLOP_SM,
+  PRESS_SCALE,
   primitives,
   type PrimitiveTypoToken,
   semantics,

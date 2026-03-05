@@ -1,6 +1,8 @@
 import { ReactNode } from 'react';
 import { Pressable, StyleSheet } from 'react-native';
 
+import { HIT_SLOP_MD } from '../../config/tokens/interactions';
+
 interface HeaderButtonProps {
   icon: ReactNode;
   onPress: () => void;
@@ -8,7 +10,7 @@ interface HeaderButtonProps {
 
 export function HeaderButton({ icon, onPress }: HeaderButtonProps) {
   return (
-    <Pressable onPress={onPress} style={styles.button} hitSlop={10}>
+    <Pressable onPress={onPress} style={styles.button} hitSlop={HIT_SLOP_MD}>
       {icon}
     </Pressable>
   );

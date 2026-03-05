@@ -12,6 +12,9 @@ export {
   type TypoToken,
 } from './tokens';
 
+// Interaction tokens
+export { DISABLED_OPACITY, HIT_SLOP_MD, HIT_SLOP_SM, PRESS_SCALE } from './tokens';
+
 // Category Icons
 export { CATEGORY_ICONS, getCategoryIcon } from './categoryIcons';
 

@@ -10,6 +10,7 @@ import {
   type Message,
   useChatStore,
 } from '../model';
+import { findPreviousUserMessage } from './findPreviousUserMessage';
 
 interface DislikeFeedbackParams {
   reasonTag: string;
@@ -49,11 +50,7 @@ export function useFeedback() {
         toast.show({ message: FEEDBACK_TOAST });
 
         try {
-          const msgIndex = room.messages.findIndex((m) => m.id === message.id);
-          const userMsg = room.messages
-            .slice(0, msgIndex)
-            .reverse()
-            .find((m) => m.role === 'user');
+          const userMsg = findPreviousUserMessage(room.messages, message.id);
 
           if (previousFeedback) {
             await deleteFeedback(message.id);
@@ -90,11 +87,7 @@ export function useFeedback() {
       toast.show({ message: FEEDBACK_TOAST });
 
       try {
-        const msgIndex = room.messages.findIndex((m) => m.id === message.id);
-        const userMsg = room.messages
-          .slice(0, msgIndex)
-          .reverse()
-          .find((m) => m.role === 'user');
+        const userMsg = findPreviousUserMessage(room.messages, message.id);
 
         if (previousFeedback) {
           await deleteFeedback(message.id);

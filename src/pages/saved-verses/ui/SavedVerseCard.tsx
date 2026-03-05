@@ -5,10 +5,16 @@ import { Alert, Pressable, StyleSheet, View } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 
 import { useLikedVersesStore, type Verse } from '@/entities/verse';
-import { AppText, primitives, semantics, useSemanticColor } from '@/shared';
+import {
+  AppText,
+  HIT_SLOP_MD,
+  PRESS_SCALE,
+  primitives,
+  semantics,
+  useSemanticColor,
+} from '@/shared';
 
 const BLAZE_500 = primitives.color.blaze[500];
-const PRESS_SCALE = 0.97;
 
 interface SavedVerseCardProps {
   verse: Verse;
@@ -70,7 +76,7 @@ export function SavedVerseCard({ verse }: SavedVerseCardProps) {
             </AppText>
           </View>
 
-          <Pressable onPress={handleDelete} hitSlop={10}>
+          <Pressable onPress={handleDelete} hitSlop={HIT_SLOP_MD}>
             <Trash2 size={22} color={BLAZE_500} />
           </Pressable>
         </View>

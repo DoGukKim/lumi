@@ -1,5 +1,11 @@
 export { aiChatKeys, deleteFeedback, requestSummary, streamQuestion, submitFeedback } from './api';
-export { useChatQuota, useCopyMessage, useFeedback, useStreamChat } from './lib';
+export {
+  findPreviousUserMessage,
+  useChatQuota,
+  useCopyMessage,
+  useFeedback,
+  useStreamChat,
+} from './lib';
 export {
   APPROACHING_LIMIT_CHARS,
   type AskQuestionRequest,

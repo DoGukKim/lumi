@@ -3,7 +3,7 @@ import React from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { type Message } from '@/features/ai-chat';
-import { haptic, semantics, useSemanticColor } from '@/shared';
+import { haptic, HIT_SLOP_MD, semantics, useSemanticColor } from '@/shared';
 
 interface MessageActionsProps {
   message: Message;
@@ -23,13 +23,13 @@ export function MessageActions({ message, onFeedback, onCopy }: MessageActionsPr
 
   return (
     <View style={styles.container}>
-      <Pressable onPress={() => handlePress(() => onFeedback('like'))} hitSlop={10}>
+      <Pressable onPress={() => handlePress(() => onFeedback('like'))} hitSlop={HIT_SLOP_MD}>
         <ThumbsUp size={18} color={message.feedback === 'like' ? activeColor : mutedColor} />
       </Pressable>
-      <Pressable onPress={() => handlePress(() => onFeedback('dislike'))} hitSlop={10}>
+      <Pressable onPress={() => handlePress(() => onFeedback('dislike'))} hitSlop={HIT_SLOP_MD}>
         <ThumbsDown size={18} color={message.feedback === 'dislike' ? activeColor : mutedColor} />
       </Pressable>
-      <Pressable onPress={() => handlePress(onCopy)} hitSlop={10}>
+      <Pressable onPress={() => handlePress(onCopy)} hitSlop={HIT_SLOP_MD}>
         <Copy size={18} color={mutedColor} />
       </Pressable>
     </View>
