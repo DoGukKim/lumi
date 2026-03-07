@@ -8,8 +8,12 @@ import { db, expoDb, Loading } from '@/shared';
 
 import migrations from '../../../drizzle/migrations';
 
-export function DatabaseProvider({ children }: { children: React.ReactNode }) {
+function DrizzleStudioDev() {
   useDrizzleStudio(expoDb);
+  return null;
+}
+
+export function DatabaseProvider({ children }: { children: React.ReactNode }) {
   const { success, error } = useMigrations(db, migrations);
   const [ready, setReady] = useState(false);
 
@@ -29,5 +33,10 @@ export function DatabaseProvider({ children }: { children: React.ReactNode }) {
     return <Loading fullScreen accessibilityLabel="데이터베이스 초기화 중" />;
   }
 
-  return <>{children}</>;
+  return (
+    <>
+      <DrizzleStudioDev />
+      {children}
+    </>
+  );
 }
