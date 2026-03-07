@@ -1,4 +1,4 @@
-package com.doguk.lumi.widget
+package com.oneforall.lumi.widget
 
 import android.content.Context
 import androidx.compose.ui.graphics.Color
@@ -26,7 +26,7 @@ import android.content.Intent
 import android.net.Uri
 import android.content.ComponentName
 import androidx.glance.action.clickable
-import com.doguk.lumi.MainActivity
+import com.oneforall.lumi.MainActivity
 import androidx.glance.appwidget.action.actionStartActivity
 
 class LumiWidget: GlanceAppWidget(){

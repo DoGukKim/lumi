@@ -32,7 +32,7 @@ function withWidgetFiles(config) {
       const projectRoot = cfg.modRequest.projectRoot;
       const androidRoot = path.join(projectRoot, 'android', 'app', 'src', 'main');
 
-      const kotlinDest = path.join(androidRoot, 'java', 'com', 'doguk', 'lumi', 'widget');
+      const kotlinDest = path.join(androidRoot, 'java', 'com', 'oneforall', 'lumi', 'widget');
       copyDirRecursive(path.join(WIDGET_SRC_DIR, 'widget'), kotlinDest);
 
       const xmlDest = path.join(androidRoot, 'res', 'xml');
@@ -144,7 +144,7 @@ function withWidgetMainApplication(config) {
     let contents = cfg.modResults.contents;
 
     // 5a. import 추가
-    const importLine = 'import com.doguk.lumi.widget.LumiWidgetPackage';
+    const importLine = 'import com.oneforall.lumi.widget.LumiWidgetPackage';
     if (!contents.includes(importLine)) {
       contents = contents.replace(
         /import com\.facebook\.react\.PackageList/,

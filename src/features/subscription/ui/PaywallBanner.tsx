@@ -57,7 +57,7 @@ export function PaywallBanner() {
             내 삶을 바꾸는 묵상 습관을 만나보세요
           </AppText>
         </View>
-        <Ionicons name="chevron-forward" size={24} color={colors.primary.onPrimary} />
+        <Ionicons name="chevron-forward" size={22} color={colors.primary.onPrimary} />
       </Pressable>
     </Animated.View>
   );
@@ -80,7 +80,7 @@ const styles = StyleSheet.create({
   titleRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: semantics.spacing['3xs'],
+    gap: semantics.spacing['2xs'],
   },
   icon: {
     marginLeft: semantics.spacing['3xs'],

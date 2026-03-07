@@ -51,3 +51,6 @@ app-example
 
 # supabase
 supabase/.env
+
+# google services
+google-services.json

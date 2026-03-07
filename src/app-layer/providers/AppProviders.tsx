@@ -9,7 +9,12 @@ import { StyleSheet, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { KeyboardProvider } from 'react-native-keyboard-controller';
 
-import { useAnonymousAuth, useDeviceFingerprint, useRevenueCatInit } from '@/features';
+import {
+  useAnonymousAuth,
+  useDeviceFingerprint,
+  usePushNotifications,
+  useRevenueCatInit,
+} from '@/features';
 import {
   AppText,
   Button,
@@ -58,6 +63,7 @@ function AppInit({ children }: { children: React.ReactNode }) {
   const { isAuthReady, authError, retryAuth } = useAnonymousAuth();
   useRevenueCatInit();
   useDeviceFingerprint();
+  usePushNotifications();
 
   if (!isAuthReady) {
     return <Loading fullScreen accessibilityLabel="인증 초기화 중" />;

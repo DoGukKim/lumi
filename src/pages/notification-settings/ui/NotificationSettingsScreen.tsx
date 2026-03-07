@@ -26,7 +26,7 @@ import {
 } from '@/shared';
 
 const MIN_COUNT = 1;
-const MAX_COUNT = 10;
+const MAX_COUNT = 5;
 const BLAZE_500 = primitives.color.blaze[500];
 
 function formatTime(hour: number, minute: number): string {
@@ -115,6 +115,7 @@ export function NotificationSettingsScreen() {
     setCount,
     setStartTime,
     setEndTime,
+    setPushToken,
   } = useNotificationSettingsStore();
 
   const [showStartPicker, setShowStartPicker] = useState(false);
@@ -124,15 +125,20 @@ export function NotificationSettingsScreen() {
     const { status } = await Notifications.getPermissionsAsync();
 
     if (status === 'granted') {
+      const token = await registerForPushNotificationsAsync();
+      if (token) {
+        setPushToken(token);
+      }
       setEnabled(true);
       return;
     }
 
     const token = await registerForPushNotificationsAsync();
     if (token) {
+      setPushToken(token);
       setEnabled(true);
     }
-  }, [setEnabled]);
+  }, [setEnabled, setPushToken]);
 
   const handleToggle = useCallback(
     (checked: boolean) => {

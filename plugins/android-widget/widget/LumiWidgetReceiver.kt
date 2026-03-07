@@ -1,4 +1,4 @@
-package com.doguk.lumi.widget
+package com.oneforall.lumi.widget
 
 import androidx.glance.appwidget.GlanceAppWidget
 import androidx.glance.appwidget.GlanceAppWidgetReceiver

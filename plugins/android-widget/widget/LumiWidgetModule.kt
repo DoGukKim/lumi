@@ -1,4 +1,4 @@
-package com.doguk.lumi.widget
+package com.oneforall.lumi.widget
 
 import com.facebook.react.bridge.ReactApplicationContext
 import com.facebook.react.bridge.ReactContextBaseJavaModule

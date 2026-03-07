@@ -2,44 +2,105 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 
+import { Logger } from '@/shared';
+
+import { syncNotificationSettings } from '../api';
+
+const SYNC_DEBOUNCE_MS = 1500;
+let syncTimer: ReturnType<typeof setTimeout> | null = null;
+
 interface NotificationSettingsState {
-  /** 매일 알림 활성화 여부 */
   enabled: boolean;
-  /** 알림 횟수 (1~10) */
   count: number;
-  /** 시작 시간 (시) */
   startHour: number;
-  /** 시작 시간 (분) */
   startMinute: number;
-  /** 종료 시간 (시) */
   endHour: number;
-  /** 종료 시간 (분) */
   endMinute: number;
+  pushToken: string | null;
 
   setEnabled: (enabled: boolean) => void;
   setCount: (count: number) => void;
   setStartTime: (hour: number, minute: number) => void;
   setEndTime: (hour: number, minute: number) => void;
+  setPushToken: (token: string) => void;
+}
+
+function debouncedSync(state: NotificationSettingsState) {
+  if (syncTimer) clearTimeout(syncTimer);
+  syncTimer = setTimeout(() => {
+    syncNotificationSettings({
+      enabled: state.enabled,
+      count: state.count,
+      startHour: state.startHour,
+      startMinute: state.startMinute,
+      endHour: state.endHour,
+      endMinute: state.endMinute,
+      pushToken: state.pushToken,
+    }).catch((err: unknown) => {
+      Logger.warn('[NotificationSettings] Sync failed:', err);
+    });
+  }, SYNC_DEBOUNCE_MS);
+}
+
+function immediateSync(state: NotificationSettingsState) {
+  if (syncTimer) clearTimeout(syncTimer);
+  syncNotificationSettings({
+    enabled: state.enabled,
+    count: state.count,
+    startHour: state.startHour,
+    startMinute: state.startMinute,
+    endHour: state.endHour,
+    endMinute: state.endMinute,
+    pushToken: state.pushToken,
+  }).catch((err: unknown) => {
+    Logger.warn('[NotificationSettings] Sync failed:', err);
+  });
 }
 
 export const useNotificationSettingsStore = create<NotificationSettingsState>()(
   persist(
-    (set) => ({
+    (set, get) => ({
       enabled: false,
       count: 3,
       startHour: 9,
       startMinute: 0,
       endHour: 22,
       endMinute: 0,
+      pushToken: null,
 
-      setEnabled: (enabled) => set({ enabled }),
-      setCount: (count) => set({ count: Math.max(1, Math.min(10, count)) }),
-      setStartTime: (hour, minute) => set({ startHour: hour, startMinute: minute }),
-      setEndTime: (hour, minute) => set({ endHour: hour, endMinute: minute }),
+      setEnabled: (enabled) => {
+        set({ enabled });
+        debouncedSync(get());
+      },
+      setCount: (count) => {
+        set({ count: Math.max(1, Math.min(5, count)) });
+        debouncedSync(get());
+      },
+      setStartTime: (hour, minute) => {
+        set({ startHour: hour, startMinute: minute });
+        debouncedSync(get());
+      },
+      setEndTime: (hour, minute) => {
+        set({ endHour: hour, endMinute: minute });
+        debouncedSync(get());
+      },
+      setPushToken: (token) => {
+        set({ pushToken: token });
+        immediateSync(get());
+      },
     }),
     {
       name: 'lumi.storage.notification-settings',
       storage: createJSONStorage(() => AsyncStorage),
+      partialize: (state) => ({
+        enabled: state.enabled,
+        count: state.count,
+        startHour: state.startHour,
+        startMinute: state.startMinute,
+        endHour: state.endHour,
+        endMinute: state.endMinute,
+        pushToken: state.pushToken,
+      }),
     },
   ),
 );

@@ -11,7 +11,7 @@ import { AppProviders } from '@/app-layer';
 import { useChatStore } from '@/features/ai-chat';
 import { useStreakStore } from '@/features/streak-tracking';
 import { useThemeStore } from '@/features/theme-toggle';
-import { HeaderButton, Logger, useSemanticColor, useWidgetSync } from '@/shared';
+import { HeaderButton, Logger, useSemanticColor } from '@/shared';
 
 SplashScreen.preventAutoHideAsync();
 
@@ -36,17 +36,12 @@ function iosModalHeader(closeColor: string, onClose: () => void) {
 }
 
 function DefaultLayout() {
-  const { updateWidgetText } = useWidgetSync();
   const { _hasHydrated } = useThemeStore();
   const prepareNewRoom = useChatStore((s) => s.prepareNewRoom);
   const deleteAllRooms = useChatStore((s) => s.deleteAllRooms);
   useStreakStore();
 
   const colors = useSemanticColor();
-
-  useEffect(() => {
-    updateWidgetText('두려워 말라');
-  }, [updateWidgetText]);
 
   useEffect(() => {
     if (_hasHydrated) {

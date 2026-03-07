@@ -1,4 +1,4 @@
-package com.doguk.lumi.widget
+package com.oneforall.lumi.widget
 
 import com.facebook.react.ReactPackage
 import com.facebook.react.bridge.NativeModule

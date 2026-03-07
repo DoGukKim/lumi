@@ -19,8 +19,8 @@ export { useDeviceFingerprint } from './device-fingerprint';
 export {
   registerForPushNotificationsAsync,
   setupNotificationHandler,
+  useNotificationSettingsStore,
   usePushNotifications,
-  type UsePushNotificationsResult,
 } from './notification-settings';
 export {
   configureRevenueCat,
