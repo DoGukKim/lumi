@@ -4,11 +4,11 @@ import { createClient } from '@supabase/supabase-js';
 
 const EXPO_PUSH_API = 'https://exp.host/--/api/v2/push/send';
 const BATCH_SIZE = 100;
+const MAX_CONCURRENCY = 6;
 const SLOT_MINUTES = 10;
 
 interface NotificationUser {
   user_id: string;
-  enabled: boolean;
   count: number;
   start_hour: number;
   end_hour: number;
@@ -28,6 +28,11 @@ interface ExpoPushTicket {
   status: 'ok' | 'error';
   details?: { error?: string };
   id?: string;
+}
+
+interface BatchResult {
+  sent: number;
+  invalidTokens: string[];
 }
 
 function jsonResponse(body: object, status: number) {
@@ -87,6 +92,36 @@ function shouldNotifyInSlot(
   return false;
 }
 
+async function sendOneBatch(batch: ExpoMessage[], expoAccessToken: string): Promise<BatchResult> {
+  const response = await fetch(EXPO_PUSH_API, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Accept: 'application/json',
+      Authorization: `Bearer ${expoAccessToken}`,
+    },
+    body: JSON.stringify(batch),
+  });
+
+  if (!response.ok) {
+    console.error('[Notifications] Expo API error:', response.status, await response.text());
+    return { sent: 0, invalidTokens: [] };
+  }
+
+  const result = await response.json();
+  const tickets: ExpoPushTicket[] = result.data ?? [];
+  const invalidTokens: string[] = [];
+
+  for (let j = 0; j < tickets.length; j++) {
+    const ticket = tickets[j];
+    if (ticket.status === 'error' && ticket.details?.error === 'DeviceNotRegistered') {
+      invalidTokens.push(batch[j].to);
+    }
+  }
+
+  return { sent: batch.length - invalidTokens.length, invalidTokens };
+}
+
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') {
     return new Response(null, { status: 204 });
@@ -95,63 +130,40 @@ Deno.serve(async (req) => {
   try {
     const supabaseUrl = Deno.env.get('SUPABASE_URL') ?? '';
     const serviceRoleKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '';
+    const expoAccessToken = Deno.env.get('EXPO_ACCESS_TOKEN') ?? '';
     const supabase = createClient(supabaseUrl, serviceRoleKey);
 
-    // Query all enabled users with their push tokens
-    const { data: settingsRows, error: settingsError } = await supabase
-      .from('notification_settings')
-      .select('user_id, enabled, count, start_hour, end_hour, timezone')
-      .eq('enabled', true);
+    // Query all enabled users with their push tokens (single JOIN RPC)
+    const { data: rows, error: rpcError } = await supabase.rpc('get_enabled_users_with_tokens');
 
-    if (settingsError) {
-      console.error('[Notifications] Settings query error:', settingsError.message);
+    if (rpcError) {
+      console.error('[Notifications] RPC error:', rpcError.message);
       return jsonResponse({ error: 'DB error' }, 500);
     }
 
-    if (!settingsRows || settingsRows.length === 0) {
-      return jsonResponse({ sent: 0, message: 'No enabled users' }, 200);
+    if (!rows || rows.length === 0) {
+      return jsonResponse({ sent: 0, message: 'No enabled users with tokens' }, 200);
     }
 
-    // Get all push tokens for enabled users
-    const userIds = settingsRows.map((r: { user_id: string }) => r.user_id);
-    const { data: tokenRows, error: tokenError } = await supabase
-      .from('push_tokens')
-      .select('user_id, token')
-      .in('user_id', userIds);
-
-    if (tokenError) {
-      console.error('[Notifications] Token query error:', tokenError.message);
-      return jsonResponse({ error: 'DB error' }, 500);
+    // Group rows by user_id to build NotificationUser list
+    const userMap = new Map<string, NotificationUser>();
+    for (const row of rows) {
+      const existing = userMap.get(row.user_id);
+      if (existing) {
+        existing.tokens.push(row.token);
+      } else {
+        userMap.set(row.user_id, {
+          user_id: row.user_id,
+          count: row.count,
+          start_hour: row.start_hour,
+          end_hour: row.end_hour,
+          timezone: row.timezone,
+          tokens: [row.token],
+        });
+      }
     }
 
-    // Build token map: user_id -> tokens[]
-    const tokenMap = new Map<string, string[]>();
-    for (const row of tokenRows ?? []) {
-      const existing = tokenMap.get(row.user_id) ?? [];
-      existing.push(row.token);
-      tokenMap.set(row.user_id, existing);
-    }
-
-    // Build user list with tokens
-    const users: NotificationUser[] = settingsRows
-      .map(
-        (s: {
-          user_id: string;
-          enabled: boolean;
-          count: number;
-          start_hour: number;
-          end_hour: number;
-          timezone: string;
-        }) => ({
-          ...s,
-          tokens: tokenMap.get(s.user_id) ?? [],
-        }),
-      )
-      .filter((u: NotificationUser) => u.tokens.length > 0);
-
-    if (users.length === 0) {
-      return jsonResponse({ sent: 0, message: 'No users with tokens' }, 200);
-    }
+    const users = Array.from(userMap.values());
 
     // Determine current slot per timezone
     const now = new Date();
@@ -228,42 +240,29 @@ Deno.serve(async (req) => {
       ...(versePayload && { data: { verse: versePayload } }),
     }));
 
-    // Send in batches of 100
+    // Split into batches of 100
+    const batches: ExpoMessage[][] = [];
+    for (let i = 0; i < messages.length; i += BATCH_SIZE) {
+      batches.push(messages.slice(i, i + BATCH_SIZE));
+    }
+
+    // Send in waves of MAX_CONCURRENCY (6) using Promise.allSettled
     const invalidTokens: string[] = [];
     let totalSent = 0;
 
-    for (let i = 0; i < messages.length; i += BATCH_SIZE) {
-      const batch = messages.slice(i, i + BATCH_SIZE);
+    for (let i = 0; i < batches.length; i += MAX_CONCURRENCY) {
+      const wave = batches.slice(i, i + MAX_CONCURRENCY);
+      const results = await Promise.allSettled(
+        wave.map((batch) => sendOneBatch(batch, expoAccessToken)),
+      );
 
-      try {
-        const expoAccessToken = Deno.env.get('EXPO_ACCESS_TOKEN') ?? '';
-        const response = await fetch(EXPO_PUSH_API, {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-            Accept: 'application/json',
-            Authorization: `Bearer ${expoAccessToken}`,
-          },
-          body: JSON.stringify(batch),
-        });
-
-        if (response.ok) {
-          const result = await response.json();
-          const tickets: ExpoPushTicket[] = result.data ?? [];
-
-          for (let j = 0; j < tickets.length; j++) {
-            const ticket = tickets[j];
-            if (ticket.status === 'error' && ticket.details?.error === 'DeviceNotRegistered') {
-              invalidTokens.push(batch[j].to);
-            }
-          }
-
-          totalSent += batch.length - invalidTokens.length;
+      for (const result of results) {
+        if (result.status === 'fulfilled') {
+          totalSent += result.value.sent;
+          invalidTokens.push(...result.value.invalidTokens);
         } else {
-          console.error('[Notifications] Expo API error:', response.status, await response.text());
+          console.error('[Notifications] Wave batch error:', result.reason);
         }
-      } catch (error) {
-        console.error('[Notifications] Fetch error:', error);
       }
     }
 
