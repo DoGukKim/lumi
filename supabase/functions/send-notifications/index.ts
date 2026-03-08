@@ -4,16 +4,14 @@ import { createClient } from '@supabase/supabase-js';
 
 const EXPO_PUSH_API = 'https://exp.host/--/api/v2/push/send';
 const BATCH_SIZE = 100;
-const SLOT_MINUTES = 15;
+const SLOT_MINUTES = 10;
 
 interface NotificationUser {
   user_id: string;
   enabled: boolean;
   count: number;
   start_hour: number;
-  start_minute: number;
   end_hour: number;
-  end_minute: number;
   timezone: string;
   tokens: string[];
 }
@@ -54,27 +52,32 @@ function fnv1aHash(str: string): number {
 
 /**
  * Check if any of the user's scheduled notification times
- * fall within the current 15-minute slot.
+ * fall within the current 10-minute slot.
+ *
+ * Uses segment-based distribution: the time window is divided into
+ * `count` equal segments, and each notification is placed within its
+ * segment using a deterministic per-user offset. This guarantees all
+ * notifications land in different slots (segmentSize >= SLOT_MINUTES).
  */
 function shouldNotifyInSlot(
   userId: string,
   todayDate: string,
   count: number,
   startHour: number,
-  startMinute: number,
   endHour: number,
-  endMinute: number,
   slotStartMinute: number,
 ): boolean {
-  const windowStart = startHour * 60 + startMinute;
-  const windowEnd = endHour * 60 + endMinute;
+  const windowStart = startHour * 60;
+  const windowEnd = endHour * 60;
   const windowDuration = windowEnd - windowStart;
 
   if (windowDuration <= 0) return false;
 
+  const segmentSize = windowDuration / count;
+  const baseOffset = fnv1aHash(`${userId}:${todayDate}`) % Math.floor(segmentSize);
+
   for (let i = 0; i < count; i++) {
-    const seed = fnv1aHash(`${userId}:${todayDate}:${i}`);
-    const scheduledMinute = windowStart + (seed % windowDuration);
+    const scheduledMinute = windowStart + Math.floor(i * segmentSize) + baseOffset;
 
     if (scheduledMinute >= slotStartMinute && scheduledMinute < slotStartMinute + SLOT_MINUTES) {
       return true;
@@ -90,21 +93,14 @@ Deno.serve(async (req) => {
   }
 
   try {
-    // Auth: verify service_role_key
-    const authHeader = req.headers.get('Authorization');
-    const serviceRoleKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '';
-
-    if (!authHeader || authHeader !== `Bearer ${serviceRoleKey}`) {
-      return jsonResponse({ error: 'Unauthorized' }, 401);
-    }
-
     const supabaseUrl = Deno.env.get('SUPABASE_URL') ?? '';
+    const serviceRoleKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '';
     const supabase = createClient(supabaseUrl, serviceRoleKey);
 
     // Query all enabled users with their push tokens
     const { data: settingsRows, error: settingsError } = await supabase
       .from('notification_settings')
-      .select('user_id, enabled, count, start_hour, start_minute, end_hour, end_minute, timezone')
+      .select('user_id, enabled, count, start_hour, end_hour, timezone')
       .eq('enabled', true);
 
     if (settingsError) {
@@ -144,9 +140,7 @@ Deno.serve(async (req) => {
           enabled: boolean;
           count: number;
           start_hour: number;
-          start_minute: number;
           end_hour: number;
-          end_minute: number;
           timezone: string;
         }) => ({
           ...s,
@@ -185,9 +179,7 @@ Deno.serve(async (req) => {
           todayDate,
           user.count,
           user.start_hour,
-          user.start_minute,
           user.end_hour,
-          user.end_minute,
           slotStart,
         )
       ) {
@@ -234,11 +226,13 @@ Deno.serve(async (req) => {
       const batch = messages.slice(i, i + BATCH_SIZE);
 
       try {
+        const expoAccessToken = Deno.env.get('EXPO_ACCESS_TOKEN') ?? '';
         const response = await fetch(EXPO_PUSH_API, {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
             Accept: 'application/json',
+            Authorization: `Bearer ${expoAccessToken}`,
           },
           body: JSON.stringify(batch),
         });
