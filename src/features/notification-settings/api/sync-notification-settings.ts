@@ -6,9 +6,7 @@ interface SyncParams {
   enabled: boolean;
   count: number;
   startHour: number;
-  startMinute: number;
   endHour: number;
-  endMinute: number;
   pushToken: string | null;
 }
 
@@ -16,9 +14,7 @@ export async function syncNotificationSettings({
   enabled,
   count,
   startHour,
-  startMinute,
   endHour,
-  endMinute,
   pushToken,
 }: SyncParams): Promise<void> {
   const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone;
@@ -28,9 +24,7 @@ export async function syncNotificationSettings({
     p_enabled: enabled,
     p_count: count,
     p_start_hour: startHour,
-    p_start_minute: startMinute,
     p_end_hour: endHour,
-    p_end_minute: endMinute,
     p_timezone: timezone,
     p_push_token: pushToken,
     p_platform: pushToken ? platform : null,

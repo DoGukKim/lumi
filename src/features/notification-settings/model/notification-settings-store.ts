@@ -13,15 +13,13 @@ interface NotificationSettingsState {
   enabled: boolean;
   count: number;
   startHour: number;
-  startMinute: number;
   endHour: number;
-  endMinute: number;
   pushToken: string | null;
 
   setEnabled: (enabled: boolean) => void;
   setCount: (count: number) => void;
-  setStartTime: (hour: number, minute: number) => void;
-  setEndTime: (hour: number, minute: number) => void;
+  setStartTime: (hour: number) => void;
+  setEndTime: (hour: number) => void;
   setPushToken: (token: string) => void;
 }
 
@@ -32,9 +30,7 @@ function debouncedSync(state: NotificationSettingsState) {
       enabled: state.enabled,
       count: state.count,
       startHour: state.startHour,
-      startMinute: state.startMinute,
       endHour: state.endHour,
-      endMinute: state.endMinute,
       pushToken: state.pushToken,
     }).catch((err: unknown) => {
       Logger.warn('[NotificationSettings] Sync failed:', err);
@@ -48,9 +44,7 @@ function immediateSync(state: NotificationSettingsState) {
     enabled: state.enabled,
     count: state.count,
     startHour: state.startHour,
-    startMinute: state.startMinute,
     endHour: state.endHour,
-    endMinute: state.endMinute,
     pushToken: state.pushToken,
   }).catch((err: unknown) => {
     Logger.warn('[NotificationSettings] Sync failed:', err);
@@ -63,9 +57,7 @@ export const useNotificationSettingsStore = create<NotificationSettingsState>()(
       enabled: false,
       count: 3,
       startHour: 9,
-      startMinute: 0,
       endHour: 22,
-      endMinute: 0,
       pushToken: null,
 
       setEnabled: (enabled) => {
@@ -76,12 +68,12 @@ export const useNotificationSettingsStore = create<NotificationSettingsState>()(
         set({ count: Math.max(1, Math.min(5, count)) });
         debouncedSync(get());
       },
-      setStartTime: (hour, minute) => {
-        set({ startHour: hour, startMinute: minute });
+      setStartTime: (hour) => {
+        set({ startHour: hour });
         debouncedSync(get());
       },
-      setEndTime: (hour, minute) => {
-        set({ endHour: hour, endMinute: minute });
+      setEndTime: (hour) => {
+        set({ endHour: hour });
         debouncedSync(get());
       },
       setPushToken: (token) => {
@@ -96,9 +88,7 @@ export const useNotificationSettingsStore = create<NotificationSettingsState>()(
         enabled: state.enabled,
         count: state.count,
         startHour: state.startHour,
-        startMinute: state.startMinute,
         endHour: state.endHour,
-        endMinute: state.endMinute,
         pushToken: state.pushToken,
       }),
     },

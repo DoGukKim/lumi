@@ -16,6 +16,8 @@ const PREFETCH_THRESHOLD = 5;
 export function useVerseData(): UseVerseDataReturn {
   const { categorySelection } = useCategorySettingStore();
   const displayedIndex = useVerseDisplayStore((s) => s.displayedIndex);
+  const notificationVerse = useVerseDisplayStore((s) => s.notificationVerse);
+  const clearNotificationVerse = useVerseDisplayStore((s) => s.clearNotificationVerse);
 
   const likedVerses = useLikedVerses();
   const query = useVerses(categorySelection);
@@ -27,11 +29,21 @@ export function useVerseData(): UseVerseDataReturn {
   }, [query.data]);
 
   const verses = useMemo(() => {
-    if (categorySelection === 'liked') {
-      return likedVerses;
+    const base = categorySelection === 'liked' ? likedVerses : allVerses;
+    if (notificationVerse) {
+      return [notificationVerse, ...base.filter((v) => v.id !== notificationVerse.id)];
     }
-    return allVerses;
-  }, [categorySelection, likedVerses, allVerses]);
+    return base;
+  }, [categorySelection, likedVerses, allVerses, notificationVerse]);
+
+  const prevCategoryRef = useRef(categorySelection);
+
+  useEffect(() => {
+    if (prevCategoryRef.current !== categorySelection) {
+      prevCategoryRef.current = categorySelection;
+      clearNotificationVerse();
+    }
+  }, [categorySelection, clearNotificationVerse]);
 
   const currentVerse =
     verses.length > 0 ? (verses[Math.min(displayedIndex, verses.length - 1)] ?? verses[0]) : null;

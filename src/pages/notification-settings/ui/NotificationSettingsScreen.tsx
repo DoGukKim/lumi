@@ -29,23 +29,21 @@ const MIN_COUNT = 1;
 const MAX_COUNT = 5;
 const BLAZE_500 = primitives.color.blaze[500];
 
-function formatTime(hour: number, minute: number): string {
+function formatTime(hour: number): string {
   const period = hour < 12 ? '오전' : '오후';
   const displayHour = hour % 12 || 12;
-  const displayMinute = minute.toString().padStart(2, '0');
-  return `${period} ${displayHour}:${displayMinute}`;
+  return `${period} ${displayHour}시`;
 }
 
-function createDateFromTime(hour: number, minute: number): Date {
+function createDateFromTime(hour: number): Date {
   const date = new Date();
-  date.setHours(hour, minute, 0, 0);
+  date.setHours(hour, 0, 0, 0);
   return date;
 }
 
 interface TimePickerRowProps {
   label: string;
   hour: number;
-  minute: number;
   showPicker: boolean;
   onShowPicker: () => void;
   onChange: (event: DateTimePickerEvent, date?: Date) => void;
@@ -55,7 +53,6 @@ interface TimePickerRowProps {
 function TimePickerRow({
   label,
   hour,
-  minute,
   showPicker,
   onShowPicker,
   onChange,
@@ -71,15 +68,16 @@ function TimePickerRow({
             style={[styles.timeBadge, { backgroundColor: timeBadgeBg }]}
           >
             <AppText typography="label" style={{ color: primitives.color.base.white }}>
-              {formatTime(hour, minute)}
+              {formatTime(hour)}
             </AppText>
           </Pressable>
         ) : (
           <DateTimePicker
-            value={createDateFromTime(hour, minute)}
+            value={createDateFromTime(hour)}
             mode="time"
             display="compact"
             themeVariant="dark"
+            minuteInterval={30}
             onChange={onChange}
           />
         )}
@@ -87,8 +85,9 @@ function TimePickerRow({
 
       {IS_ANDROID && showPicker && (
         <DateTimePicker
-          value={createDateFromTime(hour, minute)}
+          value={createDateFromTime(hour)}
           mode="time"
+          display="spinner"
           is24Hour={false}
           onChange={onChange}
         />
@@ -108,9 +107,7 @@ export function NotificationSettingsScreen() {
     enabled,
     count,
     startHour,
-    startMinute,
     endHour,
-    endMinute,
     setEnabled,
     setCount,
     setStartTime,
@@ -170,7 +167,7 @@ export function NotificationSettingsScreen() {
     (_event: DateTimePickerEvent, date?: Date) => {
       setShowStartPicker(false);
       if (date) {
-        setStartTime(date.getHours(), date.getMinutes());
+        setStartTime(date.getHours());
       }
     },
     [setStartTime],
@@ -180,7 +177,7 @@ export function NotificationSettingsScreen() {
     (_event: DateTimePickerEvent, date?: Date) => {
       setShowEndPicker(false);
       if (date) {
-        setEndTime(date.getHours(), date.getMinutes());
+        setEndTime(date.getHours());
       }
     },
     [setEndTime],
@@ -252,7 +249,6 @@ export function NotificationSettingsScreen() {
           <TimePickerRow
             label="시작 시간"
             hour={startHour}
-            minute={startMinute}
             showPicker={showStartPicker}
             onShowPicker={() => setShowStartPicker(true)}
             onChange={handleStartTimeChange}
@@ -264,7 +260,6 @@ export function NotificationSettingsScreen() {
           <TimePickerRow
             label="종료 시간"
             hour={endHour}
-            minute={endMinute}
             showPicker={showEndPicker}
             onShowPicker={() => setShowEndPicker(true)}
             onChange={handleEndTimeChange}
@@ -272,7 +267,7 @@ export function NotificationSettingsScreen() {
           />
 
           <AppText typography="caption" colorToken="secondary" style={styles.descriptionText}>
-            {`매일 ${formatTime(startHour, startMinute)}부터 ${formatTime(endHour, endMinute)}까지\n${count}번의 말씀 알림을 받아요`}
+            {`매일 ${formatTime(startHour)}부터 ${formatTime(endHour)}까지\n${count}번의 말씀 알림을 받아요`}
           </AppText>
         </View>
       </View>

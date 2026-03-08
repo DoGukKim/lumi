@@ -198,6 +198,7 @@ Deno.serve(async (req) => {
 
     let title = '오늘의 말씀';
     let body = '새로운 말씀이 도착했어요';
+    let versePayload: Record<string, unknown> | undefined;
 
     if (verseError || !verseData) {
       console.error('[Notifications] Verse query error:', verseError?.message);
@@ -207,6 +208,14 @@ Deno.serve(async (req) => {
       if (verse) {
         title = `${verse.book_name} ${verse.chapter}:${verse.verse}`;
         body = verse.content;
+        versePayload = {
+          id: verse.id,
+          content: verse.content,
+          bookName: verse.book_name,
+          chapter: verse.chapter,
+          verse: verse.verse,
+          bookId: verse.book_id,
+        };
       }
     }
 
@@ -216,6 +225,7 @@ Deno.serve(async (req) => {
       title,
       body,
       sound: 'default' as const,
+      ...(versePayload && { data: { verse: versePayload } }),
     }));
 
     // Send in batches of 100

@@ -1,10 +1,24 @@
 import * as Notifications from 'expo-notifications';
+import { router } from 'expo-router';
 import { useEffect, useRef } from 'react';
 
+import { useVerseDisplayStore, VerseSchema } from '@/entities/verse';
 import { Logger } from '@/shared';
 
 import { useNotificationSettingsStore } from '../model';
 import { registerForPushNotificationsAsync, setupNotificationHandler } from './push-notifications';
+
+function handleNotificationResponse(response: Notifications.NotificationResponse): void {
+  const data = response.notification.request.content.data;
+  if (!data?.verse) return;
+
+  const parsed = VerseSchema.safeParse(data.verse);
+  if (!parsed.success) return;
+
+  useVerseDisplayStore.getState().setNotificationVerse(parsed.data);
+  useVerseDisplayStore.getState().setDisplayedIndex(0);
+  router.navigate('/');
+}
 
 /**
  * Initializes push notification listeners and registers token if permission is already granted.
@@ -39,9 +53,15 @@ export function usePushNotifications(): void {
       Logger.info('[Push Notifications] Received:', notification.request.content.title);
     });
 
-    responseListener.current = Notifications.addNotificationResponseReceivedListener((response) => {
-      const data = response.notification.request.content.data;
-      Logger.info('[Push Notifications] Notification tapped:', data);
+    responseListener.current = Notifications.addNotificationResponseReceivedListener(
+      handleNotificationResponse,
+    );
+
+    // Cold start: handle notification that launched the app
+    Notifications.getLastNotificationResponseAsync().then((response) => {
+      if (response) {
+        handleNotificationResponse(response);
+      }
     });
 
     return () => {
