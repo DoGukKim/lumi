@@ -1,14 +1,14 @@
 import { openStoreReview } from '@/features/store-review';
 
 export type ProfileMenuIconName =
-  | 'premium'
   | 'theme'
   | 'notification'
   | 'widget'
   | 'saved-verses'
   | 'terms'
   | 'privacy'
-  | 'flame';
+  | 'flame'
+  | 'card-outline';
 
 export interface ProfileMenuRouteItem {
   id: string;
@@ -36,8 +36,12 @@ export const PROFILE_MENU_GROUPS: ProfileMenuGroup[] = [
   {
     id: 'settings',
     items: [
-      { id: 'premium', label: '루미 프리미엄', route: '/paywall', icon: 'premium' },
-      { id: 'theme', label: '화면 테마', route: '/profile/settings/theme', icon: 'theme' },
+      {
+        id: 'customer-center',
+        label: '고객센터',
+        route: '/profile/customer-center',
+        icon: 'card-outline',
+      },
       {
         id: 'notification',
         label: '알림',
@@ -46,6 +50,7 @@ export const PROFILE_MENU_GROUPS: ProfileMenuGroup[] = [
       },
       // TODO: MVP에선 미지원 기능
       // { id: 'widget', label: '위젯', route: '/profile/settings/widget', icon: 'widget' },
+      { id: 'theme', label: '화면 테마', route: '/profile/settings/theme', icon: 'theme' },
       {
         id: 'saved-verses',
         label: '마음에 새긴 말씀',

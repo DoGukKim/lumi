@@ -3,9 +3,8 @@ import { ChevronLeft, X } from 'lucide-react-native';
 import React from 'react';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { semantics } from '@/shared/config';
-import { IS_ANDROID } from '@/shared/hooks';
-
+import { semantics } from '../../config';
+import { IS_ANDROID } from '../../hooks';
 import { FloatingActionButton } from '../floating-action-button';
 
 interface AndroidBackButtonProps {

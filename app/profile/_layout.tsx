@@ -1,3 +1,4 @@
+import { BottomSheetModalProvider } from '@gorhom/bottom-sheet';
 import { router, Stack } from 'expo-router';
 import { ChevronLeft, X } from 'lucide-react-native';
 import { Platform } from 'react-native';
@@ -23,29 +24,31 @@ export default function ProfileLayout() {
   const settingsOptions = getSettingsScreenOptions(colors);
 
   return (
-    <Stack
-      screenOptions={{
-        contentStyle: { backgroundColor: colors.bg.base },
-      }}
-    >
-      <Stack.Screen
-        name="index"
-        options={{
-          headerShown: Platform.OS === 'ios',
-          headerTransparent: Platform.OS === 'ios',
-          headerTitle: '',
-          headerLeft: () => (
-            <HeaderButton
-              onPress={() => router.back()}
-              icon={<X size={24} color={colors.text.primary} />}
-            />
-          ),
+    <BottomSheetModalProvider>
+      <Stack
+        screenOptions={{
+          contentStyle: { backgroundColor: colors.bg.base },
         }}
-      />
-      <Stack.Screen name="settings/theme" options={settingsOptions} />
-      <Stack.Screen name="settings/saved-verses" options={settingsOptions} />
-      <Stack.Screen name="settings/widget" options={settingsOptions} />
-      <Stack.Screen name="settings/notification" options={settingsOptions} />
-    </Stack>
+      >
+        <Stack.Screen
+          name="index"
+          options={{
+            headerShown: Platform.OS === 'ios',
+            headerTransparent: Platform.OS === 'ios',
+            headerTitle: '',
+            headerLeft: () => (
+              <HeaderButton
+                onPress={() => router.back()}
+                icon={<X size={24} color={colors.text.primary} />}
+              />
+            ),
+          }}
+        />
+        <Stack.Screen name="settings/theme" options={settingsOptions} />
+        <Stack.Screen name="settings/saved-verses" options={settingsOptions} />
+        <Stack.Screen name="settings/widget" options={settingsOptions} />
+        <Stack.Screen name="settings/notification" options={settingsOptions} />
+      </Stack>
+    </BottomSheetModalProvider>
   );
 }

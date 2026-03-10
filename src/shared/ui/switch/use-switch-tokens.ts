@@ -1,5 +1,5 @@
-import { components } from '@/shared/config';
-import { useComponentTokens } from '@/shared/hooks';
+import { components } from '../../config';
+import { useComponentTokens } from '../../hooks';
 
 export type SwitchVariant = keyof typeof components.switch;
 

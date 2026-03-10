@@ -10,8 +10,7 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 
-import { semantics } from '@/shared/config';
-
+import { semantics } from '../../config';
 import { SwitchVariant, useSwitchTokens } from './use-switch-tokens';
 
 interface SwitchProps {

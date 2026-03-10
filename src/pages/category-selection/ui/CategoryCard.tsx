@@ -101,10 +101,10 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   card: {
-    minHeight: 96,
-    maxHeight: 96,
+    minHeight: 100,
+    maxHeight: 100,
     paddingHorizontal: 13,
-    paddingVertical: 10,
+    paddingVertical: 11,
     borderRadius: semantics.radius['xl'],
     boxShadow: semantics.shadow.card,
   },

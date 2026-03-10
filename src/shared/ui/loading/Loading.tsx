@@ -1,7 +1,7 @@
 import { ActivityIndicator, type ActivityIndicatorProps, StyleSheet, View } from 'react-native';
 
-import { semantics } from '@/shared/config';
-import { useSemanticColor } from '@/shared/hooks';
+import { semantics } from '../../config';
+import { useSemanticColor } from '../../hooks';
 
 interface LoadingProps extends Omit<ActivityIndicatorProps, 'color'> {
   fullScreen?: boolean;

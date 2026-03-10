@@ -1,8 +1,7 @@
 import { useHeaderHeight } from '@react-navigation/elements';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { semantics } from '@/shared/config';
-
+import { semantics } from '../config';
 import { IS_ANDROID } from './use-platform';
 
 interface ScreenLayoutOptions {

@@ -1,8 +1,7 @@
-import DateTimePicker, { type DateTimePickerEvent } from '@react-native-community/datetimepicker';
 import * as Notifications from 'expo-notifications';
 import { router } from 'expo-router';
 import { ArrowLeft, Minus, Plus } from 'lucide-react-native';
-import React, { useCallback, useState } from 'react';
+import React, { useCallback, useRef, useState } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import {
@@ -13,6 +12,7 @@ import {
   AndroidHeaderButton,
   AndroidModalHeader,
   AppText,
+  type BottomSheetRef,
   DISABLED_OPACITY,
   haptic,
   HIT_SLOP_SM,
@@ -20,9 +20,11 @@ import {
   primitives,
   semantics,
   Switch,
+  TimePickerBottomSheet,
   useColorScheme,
   useScreenLayout,
   useSemanticColor,
+  useToast,
 } from '@/shared';
 
 const MIN_COUNT = 1;
@@ -35,70 +37,30 @@ function formatTime(hour: number): string {
   return `${period} ${displayHour}시`;
 }
 
-function createDateFromTime(hour: number): Date {
-  const date = new Date();
-  date.setHours(hour, 0, 0, 0);
-  return date;
-}
-
 interface TimePickerRowProps {
   label: string;
   hour: number;
-  showPicker: boolean;
-  onShowPicker: () => void;
-  onChange: (event: DateTimePickerEvent, date?: Date) => void;
+  onPress: () => void;
   timeBadgeBg: string;
 }
 
-function TimePickerRow({
-  label,
-  hour,
-  showPicker,
-  onShowPicker,
-  onChange,
-  timeBadgeBg,
-}: TimePickerRowProps) {
+function TimePickerRow({ label, hour, onPress, timeBadgeBg }: TimePickerRowProps) {
   return (
-    <>
-      <View style={styles.timeRow}>
-        <AppText typography="bodyBold">{label}</AppText>
-        {IS_ANDROID ? (
-          <Pressable
-            onPress={onShowPicker}
-            style={[styles.timeBadge, { backgroundColor: timeBadgeBg }]}
-          >
-            <AppText typography="label" style={{ color: primitives.color.base.white }}>
-              {formatTime(hour)}
-            </AppText>
-          </Pressable>
-        ) : (
-          <DateTimePicker
-            value={createDateFromTime(hour)}
-            mode="time"
-            display="compact"
-            themeVariant="dark"
-            minuteInterval={30}
-            onChange={onChange}
-          />
-        )}
-      </View>
-
-      {IS_ANDROID && showPicker && (
-        <DateTimePicker
-          value={createDateFromTime(hour)}
-          mode="time"
-          display="spinner"
-          is24Hour={false}
-          onChange={onChange}
-        />
-      )}
-    </>
+    <View style={styles.timeRow}>
+      <AppText typography="bodyBold">{label}</AppText>
+      <Pressable onPress={onPress} style={[styles.timeBadge, { backgroundColor: timeBadgeBg }]}>
+        <AppText typography="label" style={{ color: primitives.color.base.white }}>
+          {formatTime(hour)}
+        </AppText>
+      </Pressable>
+    </View>
   );
 }
 
 export function NotificationSettingsScreen() {
   const colors = useSemanticColor();
   const theme = useColorScheme();
+  const toast = useToast();
   const timeBadgeBg = theme === 'dark' ? primitives.color.gray[700] : primitives.color.slate[700];
 
   const { paddingTop, paddingBottom } = useScreenLayout();
@@ -115,8 +77,33 @@ export function NotificationSettingsScreen() {
     setPushToken,
   } = useNotificationSettingsStore();
 
-  const [showStartPicker, setShowStartPicker] = useState(false);
-  const [showEndPicker, setShowEndPicker] = useState(false);
+  const bottomSheetRef = useRef<BottomSheetRef>(null);
+  const [editingField, setEditingField] = useState<'start' | 'end'>('start');
+
+  const handleOpenPicker = useCallback((field: 'start' | 'end') => {
+    setEditingField(field);
+    bottomSheetRef.current?.present();
+  }, []);
+
+  const handleTimeConfirm = useCallback(
+    (hour: number) => {
+      if (editingField === 'start' && hour === endHour) {
+        toast.show({ message: '시간을 다르게 설정해 주세요' });
+        return false;
+      }
+      if (editingField === 'end' && hour === startHour) {
+        toast.show({ message: '시간을 다르게 설정해 주세요' });
+        return false;
+      }
+
+      if (editingField === 'start') {
+        setStartTime(hour);
+      } else {
+        setEndTime(hour);
+      }
+    },
+    [editingField, startHour, endHour, setStartTime, setEndTime, toast],
+  );
 
   const requestPermissionAndEnable = useCallback(async () => {
     const { status } = await Notifications.getPermissionsAsync();
@@ -139,7 +126,7 @@ export function NotificationSettingsScreen() {
 
   const handleToggle = useCallback(
     (checked: boolean) => {
-      haptic('light');
+      haptic('selection');
       if (checked) {
         requestPermissionAndEnable();
       } else {
@@ -151,37 +138,17 @@ export function NotificationSettingsScreen() {
 
   const handleDecrement = useCallback(() => {
     if (count > MIN_COUNT) {
-      haptic('light');
+      haptic('selection');
       setCount(count - 1);
     }
   }, [count, setCount]);
 
   const handleIncrement = useCallback(() => {
     if (count < MAX_COUNT) {
-      haptic('light');
+      haptic('selection');
       setCount(count + 1);
     }
   }, [count, setCount]);
-
-  const handleStartTimeChange = useCallback(
-    (_event: DateTimePickerEvent, date?: Date) => {
-      setShowStartPicker(false);
-      if (date) {
-        setStartTime(date.getHours());
-      }
-    },
-    [setStartTime],
-  );
-
-  const handleEndTimeChange = useCallback(
-    (_event: DateTimePickerEvent, date?: Date) => {
-      setShowEndPicker(false);
-      if (date) {
-        setEndTime(date.getHours());
-      }
-    },
-    [setEndTime],
-  );
 
   return (
     <View
@@ -249,9 +216,7 @@ export function NotificationSettingsScreen() {
           <TimePickerRow
             label="시작 시간"
             hour={startHour}
-            showPicker={showStartPicker}
-            onShowPicker={() => setShowStartPicker(true)}
-            onChange={handleStartTimeChange}
+            onPress={() => handleOpenPicker('start')}
             timeBadgeBg={timeBadgeBg}
           />
 
@@ -260,17 +225,21 @@ export function NotificationSettingsScreen() {
           <TimePickerRow
             label="종료 시간"
             hour={endHour}
-            showPicker={showEndPicker}
-            onShowPicker={() => setShowEndPicker(true)}
-            onChange={handleEndTimeChange}
+            onPress={() => handleOpenPicker('end')}
             timeBadgeBg={timeBadgeBg}
           />
 
           <AppText typography="caption" colorToken="secondary" style={styles.descriptionText}>
-            {`매일 ${formatTime(startHour)}부터 ${formatTime(endHour)}까지\n${count}번의 말씀 알림을 받아요`}
+            {`매일 ${formatTime(startHour)}부터 ${endHour < startHour ? `익일 ${formatTime(endHour)}` : formatTime(endHour)}까지\n${count}번의 말씀 알림을 받아요`}
           </AppText>
         </View>
       </View>
+
+      <TimePickerBottomSheet
+        ref={bottomSheetRef}
+        initialHour={editingField === 'start' ? startHour : endHour}
+        onConfirm={handleTimeConfirm}
+      />
     </View>
   );
 }
@@ -285,7 +254,7 @@ const styles = StyleSheet.create({
     gap: semantics.spacing.sm,
   },
   card: {
-    borderRadius: semantics.radius.lg,
+    borderRadius: semantics.radius['2xl'],
     paddingHorizontal: 20,
     paddingVertical: 18,
   },
@@ -299,7 +268,7 @@ const styles = StyleSheet.create({
     gap: 2,
   },
   settingsGroup: {
-    borderRadius: semantics.radius.lg,
+    borderRadius: semantics.radius['2xl'],
     paddingHorizontal: 20,
     paddingVertical: 20,
   },
@@ -337,11 +306,11 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingVertical: semantics.spacing.sm,
+    paddingVertical: semantics.spacing.xs,
   },
   timeBadge: {
-    paddingHorizontal: semantics.spacing.md,
-    paddingVertical: semantics.spacing.sm,
+    paddingHorizontal: semantics.spacing.sm,
+    paddingVertical: semantics.spacing['xs'],
     borderRadius: semantics.radius.round,
   },
   descriptionText: {

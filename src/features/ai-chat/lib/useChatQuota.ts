@@ -28,14 +28,23 @@ export function useChatQuota(): void {
     setLoading(true);
 
     try {
-      const { data: quota } = await supabase
-        .from('user_quotas')
-        .select('lifetime_usage')
-        .eq('user_id', userId)
-        .maybeSingle();
+      const now = new Date().toISOString();
+      const [usageResult, rewardsResult] = await Promise.all([
+        supabase
+          .from('free_chat_usage')
+          .select('lifetime_usage')
+          .eq('user_id', userId)
+          .maybeSingle(),
+        supabase
+          .from('chat_quota_rewards')
+          .select('amount')
+          .eq('user_id', userId)
+          .or(`expires_at.is.null,expires_at.gt.${now}`),
+      ]);
 
-      const usage = quota?.lifetime_usage ?? 0;
-      setQuota(Math.max(0, FREE_CHAT_LIMIT - usage));
+      const usage = usageResult.data?.lifetime_usage ?? 0;
+      const bonusQuota = (rewardsResult.data ?? []).reduce((sum, r) => sum + r.amount, 0);
+      setQuota(Math.max(0, FREE_CHAT_LIMIT + bonusQuota - usage));
     } catch (error) {
       Logger.error('[ChatQuota] Failed to fetch quota', error);
     } finally {

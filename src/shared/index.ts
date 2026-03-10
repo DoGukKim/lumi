@@ -79,8 +79,13 @@ export {
   AppText,
   type AppTextProps,
   BottomSheet,
+  BottomSheetFlatList,
   BottomSheetHandle,
   type BottomSheetProps,
+  type BottomSheetRef,
+  BottomSheetScrollView,
+  BottomSheetTextInput,
+  BottomSheetView,
   Button,
   createBottomSheetHandleWithTitle,
   ErrorBoundary,
@@ -88,8 +93,13 @@ export {
   HeaderButton,
   Loading,
   Switch,
+  TimePickerBottomSheet,
+  type TimePickerBottomSheetProps,
+  type TimePickerBottomSheetRef,
   ToastProvider,
   useToast,
+  WheelPicker,
+  type WheelPickerProps,
 } from './ui';
 
 // Utils

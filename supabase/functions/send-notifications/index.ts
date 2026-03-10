@@ -64,6 +64,10 @@ function fnv1aHash(str: string): number {
  * segment using a deterministic per-user offset. This guarantees all
  * notifications land in different slots (segmentSize >= SLOT_MINUTES).
  */
+function formatDate(d: Date): string {
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
 function shouldNotifyInSlot(
   userId: string,
   todayDate: string,
@@ -74,17 +78,33 @@ function shouldNotifyInSlot(
 ): boolean {
   const windowStart = startHour * 60;
   const windowEnd = endHour * 60;
-  const windowDuration = windowEnd - windowStart;
+
+  // 1. Detect midnight crossing and calculate correct duration
+  const crossesMidnight = windowEnd < windowStart;
+  const windowDuration = crossesMidnight ? 1440 - windowStart + windowEnd : windowEnd - windowStart;
 
   if (windowDuration <= 0) return false;
 
+  // 2. Hash date correction for slots after midnight
+  let hashDate = todayDate;
+  if (crossesMidnight && slotStartMinute < windowEnd) {
+    const [year, month, day] = todayDate.split('-').map(Number);
+    const d = new Date(year, month - 1, day);
+    d.setDate(d.getDate() - 1);
+    hashDate = formatDate(d);
+  }
+
+  // 3. Normalize slot for comparison on extended timeline
+  const normalizedSlot =
+    crossesMidnight && slotStartMinute < windowEnd ? slotStartMinute + 1440 : slotStartMinute;
+
   const segmentSize = windowDuration / count;
-  const baseOffset = fnv1aHash(`${userId}:${todayDate}`) % Math.floor(segmentSize);
+  const baseOffset = fnv1aHash(`${userId}:${hashDate}`) % Math.floor(segmentSize);
 
   for (let i = 0; i < count; i++) {
     const scheduledMinute = windowStart + Math.floor(i * segmentSize) + baseOffset;
 
-    if (scheduledMinute >= slotStartMinute && scheduledMinute < slotStartMinute + SLOT_MINUTES) {
+    if (scheduledMinute >= normalizedSlot && scheduledMinute < normalizedSlot + SLOT_MINUTES) {
       return true;
     }
   }

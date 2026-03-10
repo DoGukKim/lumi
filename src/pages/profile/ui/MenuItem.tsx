@@ -11,7 +11,6 @@ const CHEVRON_SIZE = 14;
 const MENU_ICON_SIZE = 22;
 
 const ICON_MAP: Record<ProfileMenuIconName, keyof typeof Ionicons.glyphMap> = {
-  premium: 'diamond-outline',
   theme: 'contrast-outline',
   notification: 'notifications-outline',
   widget: 'grid',
@@ -19,6 +18,7 @@ const ICON_MAP: Record<ProfileMenuIconName, keyof typeof Ionicons.glyphMap> = {
   terms: 'document-text-outline',
   privacy: 'shield-checkmark-outline',
   flame: 'flame',
+  'card-outline': 'card-outline',
 };
 
 interface MenuItemProps {

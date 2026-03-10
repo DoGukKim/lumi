@@ -1,8 +1,8 @@
 import React, { Component, ErrorInfo, ReactNode } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
-import { primitives } from '@/shared/config';
-import { Logger } from '@/shared/utils';
+import { primitives } from '../../config';
+import { Logger } from '../../utils';
 
 interface FallbackRenderProps {
   resetErrorBoundary: () => void;

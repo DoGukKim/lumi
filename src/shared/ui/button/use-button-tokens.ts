@@ -1,6 +1,5 @@
-import { components } from '@/shared/config';
-import { useComponentTokens } from '@/shared/hooks';
-
+import { components } from '../../config';
+import { useComponentTokens } from '../../hooks';
 import { ButtonVariant } from './types';
 
 export function useButtonTokens(variant: ButtonVariant = 'primary') {

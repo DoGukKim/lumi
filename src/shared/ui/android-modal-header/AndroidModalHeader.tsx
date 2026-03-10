@@ -2,8 +2,7 @@ import { type ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { IS_ANDROID } from '@/shared/hooks';
-
+import { IS_ANDROID } from '../../hooks';
 import { AppText } from '../app-text';
 
 interface AndroidModalHeaderProps {

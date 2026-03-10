@@ -1,10 +1,9 @@
 import React from 'react';
 import { Pressable, type StyleProp, StyleSheet, View, type ViewStyle } from 'react-native';
 
-import { semantics } from '@/shared/config';
-import { useSemanticColor } from '@/shared/hooks';
-
+import { semantics } from '../../config';
 import { HIT_SLOP_MD } from '../../config/tokens/interactions';
+import { useSemanticColor } from '../../hooks';
 
 interface FloatingActionButtonProps {
   icon: (color: string) => React.ReactNode;
