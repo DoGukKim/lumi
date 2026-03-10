@@ -251,8 +251,11 @@ Deno.serve(async (req) => {
       }
     }
 
+    // Deduplicate tokens (same token may exist under multiple user_ids)
+    const uniqueTokens = [...new Set(eligibleTokens)];
+
     // Build Expo push messages
-    const messages: ExpoMessage[] = eligibleTokens.map((token) => ({
+    const messages: ExpoMessage[] = uniqueTokens.map((token) => ({
       to: token,
       title,
       body,
@@ -303,7 +306,7 @@ Deno.serve(async (req) => {
     return jsonResponse(
       {
         sent: totalSent,
-        eligible: eligibleTokens.length,
+        eligible: uniqueTokens.length,
         invalidTokensCleaned: invalidTokens.length,
       },
       200,

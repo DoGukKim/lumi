@@ -10,9 +10,9 @@
       "WebFetch",
       "Grep",
       "Glob",
-      "mcp__*",
-      "mcp__supabase__list_projects",
-      "mcp__supabase__execute_sql"
+      "mcp__context7",
+      "mcp__supabase",
+      "mcp__claude_ai_Supabase"
     ]
   },
   "enableAllProjectMcpServers": true,
