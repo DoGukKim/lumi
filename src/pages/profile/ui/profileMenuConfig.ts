@@ -1,4 +1,5 @@
 import { openStoreReview } from '@/features/store-review';
+import { openSubscriptionManagement } from '@/features/subscription';
 
 export type ProfileMenuIconName =
   | 'theme'
@@ -37,10 +38,11 @@ export const PROFILE_MENU_GROUPS: ProfileMenuGroup[] = [
     id: 'settings',
     items: [
       {
-        id: 'customer-center',
-        label: '고객센터',
-        route: '/profile/customer-center',
+        id: 'subscription-management',
+        label: '구독 관리',
         icon: 'card-outline',
+        type: 'action',
+        action: openSubscriptionManagement,
       },
       {
         id: 'notification',

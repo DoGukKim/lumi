@@ -54,7 +54,7 @@ export function PaywallBanner() {
           </View>
 
           <AppText typography="body2" style={{ color: colors.primary.onPrimary }}>
-            내 삶을 바꾸는 묵상 습관을 만들어요
+            내 삶을 바꾸는 묵상 습관을 만들어보아요
           </AppText>
         </View>
         <Ionicons name="chevron-forward" size={22} color={colors.primary.onPrimary} />
