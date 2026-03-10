@@ -9,7 +9,9 @@ export function useSubscription() {
 
   const refresh = useCallback(async () => {
     const result = await checkSubscriptionStatus();
-    setSubscription(result.isActive ? 'active' : 'none', result.expirationDate);
+    if (result) {
+      setSubscription(result.isActive ? 'active' : 'none', result.expirationDate);
+    }
   }, [setSubscription]);
 
   return {

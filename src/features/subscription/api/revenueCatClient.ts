@@ -35,7 +35,7 @@ export async function getMonthlyPackage(): Promise<PurchasesPackage | null> {
 export async function checkSubscriptionStatus(): Promise<{
   isActive: boolean;
   expirationDate: string | null;
-}> {
+} | null> {
   try {
     const customerInfo = await Purchases.getCustomerInfo();
     const entitlement = customerInfo.entitlements.active[ENTITLEMENT_ID];
@@ -50,6 +50,6 @@ export async function checkSubscriptionStatus(): Promise<{
     return { isActive: false, expirationDate: null };
   } catch (error) {
     Logger.error('[RevenueCat] Failed to check subscription status', error);
-    return { isActive: false, expirationDate: null };
+    return null;
   }
 }

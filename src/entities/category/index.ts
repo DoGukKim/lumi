@@ -4,5 +4,6 @@ export {
   type CategoryId,
   CategorySchema,
   type CategorySelection,
+  isLockedCategory,
   useCategorySettingStore,
 } from './model';

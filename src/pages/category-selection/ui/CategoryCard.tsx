@@ -1,16 +1,18 @@
 import { Ionicons } from '@expo/vector-icons';
 import type { LucideIcon } from 'lucide-react-native';
+import { Lock } from 'lucide-react-native';
 import React from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 
-import { AppText, PRESS_SCALE, semantics, useSemanticColor } from '@/shared';
+import { AppText, DISABLED_OPACITY, PRESS_SCALE, semantics, useSemanticColor } from '@/shared';
 const ICON_SIZE = 24;
 
 interface CategoryCardProps {
   name: string;
   description?: string;
   isSelected: boolean;
+  isLocked?: boolean;
   onPress: () => void;
   icon?: LucideIcon;
 }
@@ -19,6 +21,7 @@ export function CategoryCard({
   name,
   description,
   isSelected,
+  isLocked,
   onPress,
   icon: Icon,
 }: CategoryCardProps) {
@@ -44,8 +47,8 @@ export function CategoryCard({
           styles.card,
           {
             backgroundColor: colors.bg.surface,
-            borderWidth: isSelected ? 2 : 0,
-            borderColor: isSelected ? colors.primary.main : 'transparent',
+            borderWidth: isSelected && !isLocked ? 2 : 0,
+            borderColor: isSelected && !isLocked ? colors.primary.main : 'transparent',
           },
         ]}
         onPressIn={handlePressIn}
@@ -67,9 +70,15 @@ export function CategoryCard({
           <View style={styles.checkPlaceholder} />
         </View>
 
-        {isSelected && (
+        {isSelected && !isLocked && (
           <View style={[styles.selectedBadge, { backgroundColor: colors.primary.main }]}>
             <Ionicons name="checkmark" size={12} color={colors.primary.onPrimary} />
+          </View>
+        )}
+
+        {isLocked && (
+          <View style={[styles.selectedBadge, { top: 14.5 }]}>
+            <Lock size={16} color={colors.text.disabled} strokeWidth={2.5} />
           </View>
         )}
 
@@ -87,7 +96,7 @@ export function CategoryCard({
         )}
 
         {Icon && (
-          <View style={styles.iconContainer}>
+          <View style={[styles.iconContainer, isLocked && { opacity: DISABLED_OPACITY }]}>
             <Icon size={ICON_SIZE} color={colors.primary.main} strokeWidth={2} />
           </View>
         )}

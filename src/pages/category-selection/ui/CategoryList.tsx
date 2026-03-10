@@ -7,10 +7,11 @@ import Animated from 'react-native-reanimated';
 import {
   categoryQueries,
   type CategorySelection,
+  isLockedCategory,
   useCategorySettingStore,
 } from '@/entities/category';
 import { useLikedVerses } from '@/entities/verse';
-import { PaywallBanner } from '@/features/subscription';
+import { PaywallBanner, useSubscription } from '@/features/subscription';
 import {
   AppText,
   formatNumber,
@@ -32,6 +33,7 @@ export function CategoryList() {
   const { data: categories } = categoryQueries.useCategories();
   const { categorySelection, setCategorySelection } = useCategorySettingStore();
 
+  const { isPremium } = useSubscription();
   const likedVerses = useLikedVerses();
   const likedCount = likedVerses.length;
 
@@ -41,7 +43,7 @@ export function CategoryList() {
   return (
     <ScrollView
       showsVerticalScrollIndicator={false}
-      contentContainerStyle={[styles.container, { paddingTop, paddingBottom }]}
+      contentContainerStyle={[styles.container, { paddingTop, paddingBottom: paddingBottom - 12 }]}
     >
       <View style={[styles.logoContainer]}>
         <Animated.View style={floatingStyle}>
@@ -79,19 +81,27 @@ export function CategoryList() {
       </View>
 
       <View style={styles.selectionContainer}>
-        {categories.map((category) => (
-          <View key={category.id} style={styles.cardWrapper}>
-            <CategoryCard
-              name={category.name}
-              isSelected={categorySelection === category.id}
-              icon={getCategoryIcon(category.slug)}
-              onPress={() => {
-                setCategorySelection(category.id);
-                router.back();
-              }}
-            />
-          </View>
-        ))}
+        {categories.map((category) => {
+          const locked = !isPremium && isLockedCategory(category.slug);
+          return (
+            <View key={category.id} style={styles.cardWrapper}>
+              <CategoryCard
+                name={category.name}
+                isSelected={categorySelection === category.id}
+                isLocked={locked}
+                icon={getCategoryIcon(category.slug)}
+                onPress={() => {
+                  if (locked) {
+                    router.push('/paywall');
+                  } else {
+                    setCategorySelection(category.id);
+                    router.back();
+                  }
+                }}
+              />
+            </View>
+          );
+        })}
       </View>
     </ScrollView>
   );
@@ -101,9 +111,11 @@ const styles = StyleSheet.create({
   container: {
     paddingHorizontal: 20,
   },
+  bannerContainer: {
+    marginBottom: semantics.spacing.sm,
+  },
   titleContainer: {
-    marginTop: semantics.spacing['sm'],
-    marginBottom: semantics.spacing['sm'],
+    marginVertical: semantics.spacing['sm'],
   },
   selectionContainer: {
     flexDirection: 'row',
@@ -111,8 +123,8 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   cardWrapper: {
-    width: '48.5%',
-    marginBottom: 10,
+    width: '48.3%',
+    marginBottom: semantics.spacing.sm,
   },
   logoContainer: {
     width: '100%',
@@ -122,8 +134,5 @@ const styles = StyleSheet.create({
     width: '50%',
     maxWidth: 110,
     aspectRatio: 1,
-  },
-  bannerContainer: {
-    marginBottom: semantics.spacing.sm,
   },
 });

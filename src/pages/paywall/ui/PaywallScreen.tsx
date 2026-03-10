@@ -13,7 +13,6 @@ import {
 
 import { BenefitsList } from './BenefitsList';
 import { PaywallFooter } from './PaywallFooter';
-import { PaywallHero } from './PaywallHero';
 import { PriceSection } from './PriceSection';
 
 export function PaywallScreen() {
@@ -35,7 +34,6 @@ export function PaywallScreen() {
         contentContainerStyle={[styles.content, { paddingTop, paddingBottom }]}
         showsVerticalScrollIndicator={false}
       >
-        <PaywallHero />
         <BenefitsList />
         <PriceSection />
         <PaywallFooter />

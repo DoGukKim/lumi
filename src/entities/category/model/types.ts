@@ -13,3 +13,18 @@ export const CategorySchema = z.object({
 export type Category = z.infer<typeof CategorySchema>;
 
 export type CategorySelection = 'all' | 'liked' | CategoryId;
+
+export const LOCKED_CATEGORY_SLUGS: ReadonlySet<string> = new Set([
+  'burnout',
+  'finance',
+  'temptation',
+  'patience',
+  'anger',
+  'hope',
+  'sadness',
+  'courage',
+]);
+
+export function isLockedCategory(slug: string): boolean {
+  return LOCKED_CATEGORY_SLUGS.has(slug);
+}
