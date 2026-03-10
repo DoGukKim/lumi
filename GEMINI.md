@@ -12,15 +12,16 @@ Lumi is a React Native mobile app built with Expo, featuring daily verses with K
 - **Language:** TypeScript (strict, no `any`)
 - **State:** Zustand 5 (global), React Query 5 (server state with caching)
 - **Backend:** Supabase with RPC functions
+- **Local DB:** Drizzle ORM + Expo SQLite
 - **Animations:** React Native Reanimated 4 + Gesture Handler + Lottie
 - **Storage:** AsyncStorage (cache), Expo Secure Store (auth)
 - **IAP:** RevenueCat (`react-native-purchases`)
-- **Validation:** Zod
+- **Validation:** Zod 4
 - **Icons:** Lucide React Native + Expo Symbols
 - **Lists:** FlashList (`@shopify/flash-list`)
 - **Bottom Sheet:** `@gorhom/bottom-sheet`
 
-## Project Status (2026-02-27)
+## Project Status (2026-03-10)
 
 - **FSD Architecture**: Strict adherence enforced.
   - **Public API**: All slices/segments MUST have `index.ts`.
@@ -54,8 +55,7 @@ app/                              # Expo Router (라우팅 진입점만)
         └── widget.tsx           # -> pages/widget-settings
 
 src/
-├── app-layer/                   # [App Layer] 앱 초기화 (Renamed from app)
-│   ├── hooks/                  # 앱 레벨 훅
+├── app-layer/                   # [App Layer] 앱 초기화
 │   └── providers/              # QueryProvider 등
 │
 ├── pages/                       # [Pages Layer] 페이지 컴포지션
@@ -76,27 +76,31 @@ src/
 │
 ├── features/                    # [Features Layer] 비즈니스 기능
 │   ├── ai-chat/                # AI 채팅 기능 (api, lib, model)
-│   ├── notification/           # 푸시 알림 (lib, model)
+│   ├── auth/                   # 익명 인증 (model)
+│   ├── device-fingerprint/     # 디바이스 핑거프린트 (model)
+│   ├── notification-settings/  # 알림 설정 (api, lib, model)
+│   ├── storage-explorer/       # Debug tool (model, ui)
 │   ├── store-review/           # 앱스토어 리뷰 (lib)
-│   ├── streak/                 # 연속 출석 (model, ui)
-│   ├── subscription/           # 구독/결제 RevenueCat (api, lib, model)
-│   ├── theme/                  # 테마 전환 (model, ui)
-│   ├── verse-swipe/            # 말씀 스와이프 제스처 (lib)
-│   └── storage-explorer/       # Debug tool (model, ui)
+│   ├── streak-tracking/        # 연속 출석 (model, ui)
+│   ├── subscription/           # 구독/결제 RevenueCat (api, lib, model, ui)
+│   ├── theme-toggle/           # 테마 전환 (model, ui)
+│   └── verse-swipe/            # 말씀 스와이프 제스처 (lib)
 │
 ├── entities/                    # [Entities Layer] 비즈니스 엔티티
-│   ├── verse/                  # 말씀 (types, api, hooks, ui)
-│   ├── category/               # 카테고리 (types, api, ui)
-│   └── user/                   # 사용자 (types, auth store)
+│   ├── auth/                   # 인증 (types, store)
+│   ├── category/               # 카테고리 (api, model)
+│   ├── chat/                   # 채팅 (lib, model)
+│   ├── subscription/           # 구독 상태 (model)
+│   └── verse/                  # 말씀 (api, lib, model, ui)
 │
 └── shared/                      # [Shared Layer] 재사용 가능 코드
-    ├── api/                    # Supabase client, queryKeys
+    ├── api/                    # Supabase client
     ├── assets/                 # 정적 에셋
     ├── config/
     │   └── tokens/             # 디자인 토큰 (primitives, semantics)
     ├── context/                # React Context
     ├── hooks/                  # 공통 훅
-    ├── lib/                    # supabase-adapter 등
+    ├── lib/                    # supabase-adapter, drizzle 등
     ├── ui/                     # 공통 UI 컴포넌트
     └── utils/                  # logger 등
 ```
@@ -169,6 +173,7 @@ src/
   @/*           -> ./src/*
   @/app-layer/* -> ./src/app-layer/*
   @/pages/*     -> ./src/pages/*
+  @/widgets/*   -> ./src/widgets/*
   @/features/*  -> ./src/features/*
   @/entities/*  -> ./src/entities/*
   @/shared/*    -> ./src/shared/*
@@ -194,6 +199,14 @@ src/
 
 - **Internal Access**: Use relative paths (`./`, `../`) within the same slice to avoid circular dependencies.
 - **Absolute Paths**: Use `@/` aliases for FSD layers (e.g., `@/app-layer`, `@/entities`).
+
+### shared 레이어 임포트 규칙
+
+- `@/shared`를 단일 진입점으로 사용 (세그먼트 직접 접근 금지)
+- ❌ `import { AppText } from '@/shared/ui'`
+- ❌ `import { semantics } from '@/shared/config'`
+- ❌ `import { useSemanticColor } from '@/shared/hooks'`
+- ✅ `import { AppText, semantics, useSemanticColor } from '@/shared'`
 
 ## Environment Variables
 

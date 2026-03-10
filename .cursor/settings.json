@@ -8,6 +8,9 @@
     },
     "context7-plugin": {
       "enabled": true
+    },
+    "notion-workspace": {
+      "enabled": true
     }
   }
 }
