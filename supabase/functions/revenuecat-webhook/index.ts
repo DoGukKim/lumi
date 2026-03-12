@@ -97,6 +97,19 @@ Deno.serve(async (req) => {
       return jsonResponse({ error: 'Failed to update subscription' }, 500);
     }
 
+    // --- Clamp notification count for downgraded users ---
+    if (isRevoke) {
+      const { error: clampError } = await supabase
+        .from('notification_settings')
+        .update({ count: 5, updated_at: new Date().toISOString() })
+        .eq('user_id', appUserId)
+        .gt('count', 5);
+
+      if (clampError) {
+        console.error('[Webhook] Failed to clamp notification count:', clampError.message);
+      }
+    }
+
     return jsonResponse({ ok: true, event_type: eventType, is_premium: isPremium }, 200);
   } catch {
     return jsonResponse({ error: 'Unexpected error' }, 500);

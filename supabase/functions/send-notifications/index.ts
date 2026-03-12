@@ -5,7 +5,7 @@ import { createClient } from '@supabase/supabase-js';
 const EXPO_PUSH_API = 'https://exp.host/--/api/v2/push/send';
 const BATCH_SIZE = 100;
 const MAX_CONCURRENCY = 6;
-const SLOT_MINUTES = 10;
+const SLOT_MINUTES = 5;
 
 interface NotificationUser {
   user_id: string;
@@ -14,6 +14,8 @@ interface NotificationUser {
   end_hour: number;
   timezone: string;
   tokens: string[];
+  sent_today: number;
+  sent_date: string | null;
 }
 
 interface ExpoMessage {
@@ -179,6 +181,8 @@ Deno.serve(async (req) => {
           end_hour: row.end_hour,
           timezone: row.timezone,
           tokens: [row.token],
+          sent_today: row.sent_today,
+          sent_date: row.sent_date,
         });
       }
     }
@@ -188,6 +192,8 @@ Deno.serve(async (req) => {
     // Determine current slot per timezone
     const now = new Date();
     const eligibleTokens: string[] = [];
+    const notifiedUserIds: string[] = [];
+    const userDateMap = new Map<string, string>();
 
     for (const user of users) {
       // Get current time in user's timezone
@@ -205,6 +211,10 @@ Deno.serve(async (req) => {
       const currentMinuteOfDay = userNow.getHours() * 60 + userNow.getMinutes();
       const slotStart = Math.floor(currentMinuteOfDay / SLOT_MINUTES) * SLOT_MINUTES;
 
+      // Daily limit check: skip if already sent count times today
+      const effectiveSent = user.sent_date === todayDate ? user.sent_today : 0;
+      if (effectiveSent >= user.count) continue;
+
       if (
         shouldNotifyInSlot(
           user.user_id,
@@ -216,6 +226,8 @@ Deno.serve(async (req) => {
         )
       ) {
         eligibleTokens.push(...user.tokens);
+        notifiedUserIds.push(user.user_id);
+        userDateMap.set(user.user_id, todayDate);
       }
     }
 
@@ -286,6 +298,25 @@ Deno.serve(async (req) => {
         } else {
           console.error('[Notifications] Wave batch error:', result.reason);
         }
+      }
+    }
+
+    // Increment daily notification counters (grouped by date for timezone differences)
+    if (notifiedUserIds.length > 0) {
+      const dateGroups = new Map<string, string[]>();
+      for (const userId of notifiedUserIds) {
+        const date = userDateMap.get(userId)!;
+        const group = dateGroups.get(date);
+        if (group) group.push(userId);
+        else dateGroups.set(date, [userId]);
+      }
+
+      for (const [date, userIds] of dateGroups) {
+        const { error } = await supabase.rpc('increment_notification_sent', {
+          p_user_ids: userIds,
+          p_date: date,
+        });
+        if (error) console.error('[Notifications] Counter increment error:', error.message);
       }
     }
 

@@ -6,7 +6,7 @@ description: >
   React Native, Expo, Expo Router, Supabase, Zustand, React Query, TanStack Query, Reanimated, 
   RevenueCat, FlashList, Bottom Sheet, or pastes code with import statements from npm packages.
   Also trigger for requests like "add X feature", "fix this bug", "why isn't Y working", 
-  "implement Z", "migrate to new version", "코드 짜줘", "추가해줘", "왜 안 돼", "어떻게 써".
+  "implement Z", "migrate to new version", "코드 짜줘", "추가해줘", "왜 안 돼", "어떻게 써", "최신 정보".
   Never skip this skill when external library APIs are involved — skipping causes deprecated 
   or broken code. The cost of a 30-second doc check is far lower than a 30-minute debug session.
 ---

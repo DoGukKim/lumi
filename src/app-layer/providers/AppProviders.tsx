@@ -4,7 +4,7 @@ import {
   DefaultTheme,
   ThemeProvider as NavigationThemeProvider,
 } from '@react-navigation/native';
-import React from 'react';
+import React, { useEffect } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { KeyboardProvider } from 'react-native-keyboard-controller';
@@ -12,8 +12,10 @@ import { KeyboardProvider } from 'react-native-keyboard-controller';
 import {
   useAnonymousAuth,
   useDeviceFingerprint,
+  useNotificationSettingsStore,
   usePushNotifications,
   useRevenueCatInit,
+  useSubscriptionStore,
 } from '@/features';
 import {
   AppText,
@@ -59,11 +61,28 @@ const authErrorStyles = StyleSheet.create({
   },
 });
 
+const FREE_MAX_NOTIFICATION_COUNT = 5;
+
 function AppInit({ children }: { children: React.ReactNode }) {
   const { isAuthReady, authError, retryAuth } = useAnonymousAuth();
   useRevenueCatInit();
   useDeviceFingerprint();
   usePushNotifications();
+
+  // Downgrade guard: clamp notification count for non-premium users
+  const subscriptionStatus = useSubscriptionStore((s) => s.status);
+  const notifCount = useNotificationSettingsStore((s) => s.count);
+  const setNotifCount = useNotificationSettingsStore((s) => s.setCount);
+
+  useEffect(() => {
+    if (
+      subscriptionStatus !== 'unknown' &&
+      subscriptionStatus !== 'active' &&
+      notifCount > FREE_MAX_NOTIFICATION_COUNT
+    ) {
+      setNotifCount(FREE_MAX_NOTIFICATION_COUNT);
+    }
+  }, [subscriptionStatus, notifCount, setNotifCount]);
 
   if (!isAuthReady) {
     return <Loading fullScreen accessibilityLabel="인증 초기화 중" />;

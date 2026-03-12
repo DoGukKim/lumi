@@ -65,7 +65,7 @@ export const useNotificationSettingsStore = create<NotificationSettingsState>()(
         debouncedSync(get());
       },
       setCount: (count) => {
-        set({ count: Math.max(1, Math.min(5, count)) });
+        set({ count: Math.max(1, Math.min(10, count)) });
         debouncedSync(get());
       },
       setStartTime: (hour) => {

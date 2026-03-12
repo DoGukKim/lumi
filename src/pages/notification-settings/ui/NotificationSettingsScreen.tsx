@@ -8,6 +8,7 @@ import {
   registerForPushNotificationsAsync,
   useNotificationSettingsStore,
 } from '@/features/notification-settings';
+import { useSubscription } from '@/features/subscription';
 import {
   AndroidHeaderButton,
   AndroidModalHeader,
@@ -28,7 +29,8 @@ import {
 } from '@/shared';
 
 const MIN_COUNT = 1;
-const MAX_COUNT = 5;
+const FREE_MAX_COUNT = 5;
+const PREMIUM_MAX_COUNT = 10;
 const BLAZE_500 = primitives.color.blaze[500];
 
 function formatTime(hour: number): string {
@@ -58,6 +60,8 @@ function TimePickerRow({ label, hour, onPress, timeBadgeBg }: TimePickerRowProps
 }
 
 export function NotificationSettingsScreen() {
+  const { isPremium } = useSubscription();
+  const maxCount = isPremium ? PREMIUM_MAX_COUNT : FREE_MAX_COUNT;
   const colors = useSemanticColor();
   const theme = useColorScheme();
   const toast = useToast();
@@ -136,6 +140,9 @@ export function NotificationSettingsScreen() {
     [requestPermissionAndEnable, setEnabled],
   );
 
+  const isMinCount = count <= MIN_COUNT;
+  const isMaxCount = count >= maxCount;
+
   const handleDecrement = useCallback(() => {
     if (count > MIN_COUNT) {
       haptic('selection');
@@ -144,11 +151,11 @@ export function NotificationSettingsScreen() {
   }, [count, setCount]);
 
   const handleIncrement = useCallback(() => {
-    if (count < MAX_COUNT) {
+    if (count < maxCount) {
       haptic('selection');
       setCount(count + 1);
     }
-  }, [count, setCount]);
+  }, [count, maxCount, setCount]);
 
   return (
     <View
@@ -193,7 +200,12 @@ export function NotificationSettingsScreen() {
             <View style={styles.counter}>
               <Pressable
                 onPress={handleDecrement}
-                style={[styles.counterButton, { backgroundColor: BLAZE_500 }]}
+                disabled={isMinCount}
+                style={[
+                  styles.counterButton,
+                  { backgroundColor: BLAZE_500 },
+                  isMinCount && styles.counterButtonDisabled,
+                ]}
                 hitSlop={HIT_SLOP_SM}
               >
                 <Minus size={18} color={primitives.color.base.white} strokeWidth={3} />
@@ -203,7 +215,12 @@ export function NotificationSettingsScreen() {
               </AppText>
               <Pressable
                 onPress={handleIncrement}
-                style={[styles.counterButton, { backgroundColor: BLAZE_500 }]}
+                disabled={isMaxCount}
+                style={[
+                  styles.counterButton,
+                  { backgroundColor: BLAZE_500 },
+                  isMaxCount && styles.counterButtonDisabled,
+                ]}
                 hitSlop={HIT_SLOP_SM}
               >
                 <Plus size={18} color={primitives.color.base.white} strokeWidth={3} />
@@ -292,6 +309,9 @@ const styles = StyleSheet.create({
     borderRadius: semantics.radius.round,
     alignItems: 'center',
     justifyContent: 'center',
+  },
+  counterButtonDisabled: {
+    opacity: DISABLED_OPACITY,
   },
   countText: {
     minWidth: 48,
