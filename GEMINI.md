@@ -76,6 +76,7 @@ src/
 │
 ├── features/                    # [Features Layer] 비즈니스 기능
 │   ├── ai-chat/                # AI 채팅 기능 (api, lib, model)
+│   ├── account-recovery/       # 계정 복구 (api, model)
 │   ├── auth/                   # 익명 인증 (model)
 │   ├── device-fingerprint/     # 디바이스 핑거프린트 (model)
 │   ├── notification-settings/  # 알림 설정 (api, lib, model)
