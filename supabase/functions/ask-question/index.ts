@@ -258,10 +258,6 @@ Deno.serve(async (req) => {
       }
     }
 
-    // --- 개발 환경 우회 (BYPASS_QUOTA=true in supabase/.env.local) ---
-    // 절대 프로덕션에서 설정하지 말 것.
-    const bypassQuota = Deno.env.get('BYPASS_QUOTA') === 'true';
-
     // --- 접근 권한 체크 (쿼터 + 요청 제한) ---
     let accessResult: {
       allowed?: boolean;
@@ -271,61 +267,59 @@ Deno.serve(async (req) => {
       is_premium?: boolean;
     } | null = null;
 
-    if (!bypassQuota) {
-      const { data, error: accessError } = await supabase.rpc('check_chat_access', {
-        p_user_id: user.id,
-        p_ip_address: ip,
-        p_fingerprint: fingerprint,
-        p_free_limit: FREE_QUOTA_LIMIT,
-        p_skip_quota: isSummaryRequest === true,
-        p_premium_daily_limit: PREMIUM_DAILY_LIMIT,
-        p_daily_window_seconds: DAILY_WINDOW_SECONDS,
-        p_premium_minute_limit: PREMIUM_MINUTE_LIMIT,
-        p_minute_window_seconds: MINUTE_WINDOW_SECONDS,
-      });
+    const { data, error: accessError } = await supabase.rpc('check_chat_access', {
+      p_user_id: user.id,
+      p_ip_address: ip,
+      p_fingerprint: fingerprint,
+      p_free_limit: FREE_QUOTA_LIMIT,
+      p_skip_quota: isSummaryRequest === true,
+      p_premium_daily_limit: PREMIUM_DAILY_LIMIT,
+      p_daily_window_seconds: DAILY_WINDOW_SECONDS,
+      p_premium_minute_limit: PREMIUM_MINUTE_LIMIT,
+      p_minute_window_seconds: MINUTE_WINDOW_SECONDS,
+    });
 
-      // RPC/DB 에러 → 500
-      if (accessError) {
-        console.error('[Access] RPC error:', accessError.message);
-        return jsonResponse({ error: '서버 오류가 발생했습니다.', code: 'SERVER_ERROR' }, 500);
-      }
+    // RPC/DB 에러 → 500
+    if (accessError) {
+      console.error('[Access] RPC error:', accessError.message);
+      return jsonResponse({ error: '서버 오류가 발생했습니다.', code: 'SERVER_ERROR' }, 500);
+    }
 
-      accessResult = data;
+    accessResult = data;
 
-      // 접근 거부 → QUOTA_EXHAUSTED(403) / RATE_LIMITED(429)
-      if (!accessResult?.allowed) {
-        const reason = accessResult?.reason ?? 'UNKNOWN';
+    // 접근 거부 → QUOTA_EXHAUSTED(403) / RATE_LIMITED(429)
+    if (!accessResult?.allowed) {
+      const reason = accessResult?.reason ?? 'UNKNOWN';
 
-        if (reason === 'QUOTA_EXHAUSTED') {
-          return jsonResponse(
-            {
-              error: '무료 사용 횟수를 모두 사용했습니다.',
-              code: 'QUOTA_EXHAUSTED',
-              usage: accessResult?.usage ?? 0,
-              limit: accessResult?.limit ?? FREE_QUOTA_LIMIT,
-            },
-            403,
-          );
-        }
-
-        if (reason === 'DAILY_LIMIT_EXCEEDED') {
-          return jsonResponse(
-            {
-              error: '오늘의 질문 횟수를 모두 사용했습니다. 내일 다시 이용해 주세요.',
-              code: 'DAILY_LIMIT_EXCEEDED',
-            },
-            429,
-          );
-        }
-
+      if (reason === 'QUOTA_EXHAUSTED') {
         return jsonResponse(
           {
-            error: '요청 한도를 초과했습니다. 잠시 후 다시 시도해주세요.',
-            code: 'RATE_LIMITED',
+            error: '무료 사용 횟수를 모두 사용했습니다.',
+            code: 'QUOTA_EXHAUSTED',
+            usage: accessResult?.usage ?? 0,
+            limit: accessResult?.limit ?? FREE_QUOTA_LIMIT,
+          },
+          403,
+        );
+      }
+
+      if (reason === 'DAILY_LIMIT_EXCEEDED') {
+        return jsonResponse(
+          {
+            error: '오늘의 질문 횟수를 모두 사용했습니다. 내일 다시 이용해 주세요.',
+            code: 'DAILY_LIMIT_EXCEEDED',
           },
           429,
         );
       }
+
+      return jsonResponse(
+        {
+          error: '요청 한도를 초과했습니다. 잠시 후 다시 시도해주세요.',
+          code: 'RATE_LIMITED',
+        },
+        429,
+      );
     }
 
     // --- OpenAI API 키 확인 ---
@@ -383,7 +377,7 @@ Deno.serve(async (req) => {
           max_completion_tokens: 2048,
           temperature: 0.7,
           frequency_penalty: 0.3,
-          store: false,
+          store: true,
         }),
         signal: req.signal,
       });
@@ -413,7 +407,7 @@ Deno.serve(async (req) => {
         max_completion_tokens: 3072,
         temperature: 0.7,
         frequency_penalty: 0.3,
-        store: false,
+        store: true,
         stream: true,
       }),
       signal: abortController.signal,
@@ -431,8 +425,15 @@ Deno.serve(async (req) => {
     const reader = openaiResponse.body.getReader();
     const decoder = new TextDecoder();
 
+    const STREAM_TIMEOUT_MS = 90_000;
+
     const stream = new ReadableStream({
       async start(controller) {
+        const timeout = setTimeout(() => {
+          abortController.abort();
+          controller.close();
+        }, STREAM_TIMEOUT_MS);
+
         let buffer = '';
 
         // Reasoning 단계에서 클라이언트 연결 유지를 위한 keepalive
@@ -478,6 +479,7 @@ Deno.serve(async (req) => {
         } catch (error) {
           controller.error(error);
         } finally {
+          clearTimeout(timeout);
           clearInterval(keepaliveInterval);
         }
       },

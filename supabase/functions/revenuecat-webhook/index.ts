@@ -8,7 +8,7 @@ import { createClient } from '@supabase/supabase-js';
 const PREMIUM_GRANT_EVENTS = ['INITIAL_PURCHASE', 'RENEWAL', 'UNCANCELLATION'];
 
 // RevenueCat event types that revoke premium
-const PREMIUM_REVOKE_EVENTS = ['CANCELLATION', 'EXPIRATION', 'BILLING_ISSUE'];
+const PREMIUM_REVOKE_EVENTS = ['EXPIRATION', 'BILLING_ISSUE'];
 
 function jsonResponse(body: object, status: number) {
   return new Response(JSON.stringify(body), {
@@ -95,19 +95,6 @@ Deno.serve(async (req) => {
 
     if (upsertError) {
       return jsonResponse({ error: 'Failed to update subscription' }, 500);
-    }
-
-    // --- Clamp notification count for downgraded users ---
-    if (isRevoke) {
-      const { error: clampError } = await supabase
-        .from('notification_settings')
-        .update({ count: 5, updated_at: new Date().toISOString() })
-        .eq('user_id', appUserId)
-        .gt('count', 5);
-
-      if (clampError) {
-        console.error('[Webhook] Failed to clamp notification count:', clampError.message);
-      }
     }
 
     return jsonResponse({ ok: true, event_type: eventType, is_premium: isPremium }, 200);

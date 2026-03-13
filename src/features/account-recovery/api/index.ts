@@ -1,0 +1,1 @@
+export { recoverAccount } from './recoverAccount';

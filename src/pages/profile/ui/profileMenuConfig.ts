@@ -8,7 +8,7 @@ export type ProfileMenuIconName =
   | 'saved-verses'
   | 'terms'
   | 'privacy'
-  | 'flame'
+  | 'star-lucide'
   | 'card-outline';
 
 export interface ProfileMenuRouteItem {
@@ -62,7 +62,7 @@ export const PROFILE_MENU_GROUPS: ProfileMenuGroup[] = [
       {
         id: 'feedback',
         label: '서비스 응원하기',
-        icon: 'flame',
+        icon: 'star-lucide',
         type: 'action',
         action: openStoreReview,
       },

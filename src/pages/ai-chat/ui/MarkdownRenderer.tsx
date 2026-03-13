@@ -1,6 +1,6 @@
 import React, { useMemo } from 'react';
 import { StyleSheet } from 'react-native';
-import Markdown from 'react-native-markdown-display';
+import Markdown, { MarkdownIt } from 'react-native-markdown-display';
 
 import {
   IS_ANDROID,
@@ -13,6 +13,8 @@ import {
 interface MarkdownRendererProps {
   content: string;
 }
+
+const markdownItInstance = MarkdownIt({ typographer: true }).disable(['link', 'image']);
 
 export const MarkdownRenderer = React.memo(function MarkdownRenderer({
   content,
@@ -59,10 +61,6 @@ export const MarkdownRenderer = React.memo(function MarkdownRenderer({
           textDecorationLine: 'line-through',
           color: colors.text.muted,
         },
-        link: {
-          color: colors.primary.main,
-          textDecorationLine: 'underline',
-        },
         bullet_list: {
           marginVertical: semantics.spacing['xs'],
         },
@@ -94,5 +92,9 @@ export const MarkdownRenderer = React.memo(function MarkdownRenderer({
     [colors, body1, h3, h4, bodyBold],
   );
 
-  return <Markdown style={markdownStyles}>{content}</Markdown>;
+  return (
+    <Markdown markdownit={markdownItInstance} style={markdownStyles}>
+      {content}
+    </Markdown>
+  );
 });

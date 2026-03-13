@@ -1,23 +1,12 @@
 import { router } from 'expo-router';
 import { X } from 'lucide-react-native';
 import React from 'react';
-import { ScrollView, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
-import {
-  AndroidHeaderButton,
-  AndroidModalHeader,
-  semantics,
-  useScreenLayout,
-  useSemanticColor,
-} from '@/shared';
-
-import { BenefitsList } from './BenefitsList';
-import { PaywallFooter } from './PaywallFooter';
-import { PriceSection } from './PriceSection';
+import { AndroidHeaderButton, AndroidModalHeader, semantics, useSemanticColor } from '@/shared';
 
 export function PaywallScreen() {
   const colors = useSemanticColor();
-  const { paddingTop, paddingBottom } = useScreenLayout();
   return (
     <View style={[styles.container, { backgroundColor: colors.bg.base }]}>
       <AndroidModalHeader
@@ -29,15 +18,6 @@ export function PaywallScreen() {
           />
         }
       />
-
-      <ScrollView
-        contentContainerStyle={[styles.content, { paddingTop, paddingBottom }]}
-        showsVerticalScrollIndicator={false}
-      >
-        <BenefitsList />
-        <PriceSection />
-        <PaywallFooter />
-      </ScrollView>
     </View>
   );
 }

@@ -23,10 +23,13 @@ export const useAuthStore = create<AuthState>()(
       isAuthenticated: false,
       isAnonymous: false,
       isHydrated: false,
+      isNewSession: false,
       login: (user) => set({ user, isAuthenticated: true, isAnonymous: false }),
       loginAnonymous: (user) => set({ user, isAuthenticated: true, isAnonymous: true }),
-      logout: () => set({ user: null, isAuthenticated: false, isAnonymous: false }),
+      logout: () =>
+        set({ user: null, isAuthenticated: false, isAnonymous: false, isNewSession: false }),
       setHydrated: () => set({ isHydrated: true }),
+      setIsNewSession: (isNewSession) => set({ isNewSession }),
     }),
     {
       name: 'lumi.storage.auth',

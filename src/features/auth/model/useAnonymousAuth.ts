@@ -80,6 +80,9 @@ export function useAnonymousAuth() {
     }
 
     async function signInWithRetry() {
+      // 새 익명 세션 생성 전 플래그 설정 → RevenueCat에서 restorePurchases() 트리거
+      useAuthStore.getState().setIsNewSession(true);
+
       for (let attempt = 1; attempt <= MAX_RETRY_COUNT; attempt++) {
         const { data, error } = await supabase.auth.signInAnonymously();
 
@@ -100,6 +103,7 @@ export function useAnonymousAuth() {
       }
 
       Logger.error('[Auth] All sign-in attempts exhausted');
+      useAuthStore.getState().setIsNewSession(false);
       setAuthError(true);
       setIsAuthReady(true);
     }

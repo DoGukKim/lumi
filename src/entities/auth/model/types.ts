@@ -11,8 +11,10 @@ export interface AuthState {
   isAuthenticated: boolean;
   isAnonymous: boolean;
   isHydrated: boolean;
+  isNewSession: boolean;
   login: (user: AuthUser) => void;
   loginAnonymous: (user: AuthUser) => void;
   logout: () => void;
   setHydrated: () => void;
+  setIsNewSession: (value: boolean) => void;
 }

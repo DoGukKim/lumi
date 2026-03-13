@@ -53,3 +53,28 @@ export async function checkSubscriptionStatus(): Promise<{
     return null;
   }
 }
+
+export async function restoreSubscription(): Promise<{
+  isActive: boolean;
+  expirationDate: string | null;
+} | null> {
+  try {
+    Logger.log('[RevenueCat] Restoring purchases for new session...');
+    const customerInfo = await Purchases.restorePurchases();
+    const entitlement = customerInfo.entitlements.active[ENTITLEMENT_ID];
+
+    if (entitlement) {
+      Logger.log('[RevenueCat] Subscription restored successfully');
+      return {
+        isActive: true,
+        expirationDate: entitlement.expirationDate,
+      };
+    }
+
+    Logger.log('[RevenueCat] No subscription to restore');
+    return { isActive: false, expirationDate: null };
+  } catch (error) {
+    Logger.error('[RevenueCat] Failed to restore purchases', error);
+    return null;
+  }
+}

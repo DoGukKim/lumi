@@ -26,13 +26,8 @@ export async function getAccessToken(): Promise<string | null> {
   const { data: refreshData } = await supabase.auth.refreshSession();
   if (refreshData?.session?.access_token) return refreshData.session.access_token;
 
-  Logger.log('[Auth] Refresh failed, attempting anonymous sign-in');
-  const { data: anonData, error } = await supabase.auth.signInAnonymously();
-  if (error || !anonData.session) {
-    Logger.error('[Auth] All token acquisition methods failed', error?.message);
-    return null;
-  }
-  return anonData.session.access_token;
+  Logger.error('[Auth] All token acquisition methods failed');
+  return null;
 }
 
 export async function getAuthUserId(): Promise<string> {
@@ -42,7 +37,5 @@ export async function getAuthUserId(): Promise<string> {
   const { data: refreshData } = await supabase.auth.refreshSession();
   if (refreshData?.session?.user) return refreshData.session.user.id;
 
-  const { data: anonData, error } = await supabase.auth.signInAnonymously();
-  if (error || !anonData.user) throw new AppError('인증이 필요합니다.', 'AUTH_ERROR', error);
-  return anonData.user.id;
+  throw new AppError('인증이 필요합니다.', 'AUTH_ERROR');
 }

@@ -57,10 +57,8 @@ async function fetchWithAuthRetry(
     if (refreshData?.session) {
       accessToken = refreshData.session.access_token;
     } else {
-      Logger.log('[Auth] Refresh failed, creating new anonymous session');
-      const { data: anonData, error } = await supabase.auth.signInAnonymously();
-      if (error || !anonData.session) throw new Error('인증이 필요합니다.');
-      accessToken = anonData.session.access_token;
+      Logger.error('[Auth] Refresh failed, unable to recover session');
+      throw new Error('인증이 필요합니다.');
     }
 
     response = await expoFetch(url, buildOptions(accessToken));

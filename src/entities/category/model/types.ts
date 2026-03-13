@@ -23,6 +23,7 @@ export const LOCKED_CATEGORY_SLUGS: ReadonlySet<string> = new Set([
   'hope',
   'sadness',
   'courage',
+  'gratitude',
 ]);
 
 export function isLockedCategory(slug: string): boolean {

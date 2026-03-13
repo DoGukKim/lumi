@@ -29,7 +29,7 @@ import {
 } from '@/shared';
 
 const MIN_COUNT = 1;
-const FREE_MAX_COUNT = 5;
+const FREE_MAX_COUNT = 3;
 const PREMIUM_MAX_COUNT = 10;
 const BLAZE_500 = primitives.color.blaze[500];
 

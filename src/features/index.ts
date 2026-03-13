@@ -1,3 +1,4 @@
+export { useAccountRecovery } from './account-recovery';
 export {
   aiChatKeys,
   type AskQuestionRequest,

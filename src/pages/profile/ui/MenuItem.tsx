@@ -1,4 +1,5 @@
 import { Ionicons } from '@expo/vector-icons';
+import { Star } from 'lucide-react-native';
 import React from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
@@ -17,7 +18,7 @@ const ICON_MAP: Record<ProfileMenuIconName, keyof typeof Ionicons.glyphMap> = {
   'saved-verses': 'heart-outline',
   terms: 'document-text-outline',
   privacy: 'shield-checkmark-outline',
-  flame: 'flame',
+  'star-lucide': 'star', // fallback, won't be used directly by Ionicons
   'card-outline': 'card-outline',
 };
 
@@ -41,12 +42,21 @@ export function MenuItem({ label, icon, onPress, showSeparator = true }: MenuIte
     >
       <View style={styles.content}>
         <View style={styles.leftContent}>
-          <Ionicons
-            name={resolvedIconName}
-            size={MENU_ICON_SIZE}
-            color={colors.primary.main}
-            style={styles.icon}
-          />
+          {icon === 'star-lucide' ? (
+            <Star
+              size={MENU_ICON_SIZE}
+              color={colors.primary.main}
+              style={styles.icon}
+              strokeWidth={2}
+            />
+          ) : (
+            <Ionicons
+              name={resolvedIconName}
+              size={MENU_ICON_SIZE}
+              color={colors.primary.main}
+              style={styles.icon}
+            />
+          )}
           <AppText typography="body1" colorToken="primary">
             {label}
           </AppText>

@@ -10,18 +10,20 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { KeyboardProvider } from 'react-native-keyboard-controller';
 
 import {
+  useAccountRecovery,
   useAnonymousAuth,
   useDeviceFingerprint,
   useNotificationSettingsStore,
   usePushNotifications,
   useRevenueCatInit,
-  useSubscriptionStore,
+  useSubscription,
 } from '@/features';
 import {
   AppText,
   Button,
   ErrorBoundary,
   Loading,
+  supabase,
   ToastProvider,
   useColorScheme,
   useSemanticColor,
@@ -61,28 +63,52 @@ const authErrorStyles = StyleSheet.create({
   },
 });
 
-const FREE_MAX_NOTIFICATION_COUNT = 5;
+const FREE_MAX_NOTIFICATION_COUNT = 3;
 
 function AppInit({ children }: { children: React.ReactNode }) {
   const { isAuthReady, authError, retryAuth } = useAnonymousAuth();
   useRevenueCatInit();
+  const { isRecovered } = useAccountRecovery();
   useDeviceFingerprint();
   usePushNotifications();
 
   // Downgrade guard: clamp notification count for non-premium users
-  const subscriptionStatus = useSubscriptionStore((s) => s.status);
+  const { status: subscriptionStatus, isPremium } = useSubscription();
   const notifCount = useNotificationSettingsStore((s) => s.count);
   const setNotifCount = useNotificationSettingsStore((s) => s.setCount);
 
   useEffect(() => {
     if (
       subscriptionStatus !== 'unknown' &&
-      subscriptionStatus !== 'active' &&
+      !isPremium &&
       notifCount > FREE_MAX_NOTIFICATION_COUNT
     ) {
       setNotifCount(FREE_MAX_NOTIFICATION_COUNT);
     }
-  }, [subscriptionStatus, notifCount, setNotifCount]);
+  }, [subscriptionStatus, isPremium, notifCount, setNotifCount]);
+
+  // Sync recovered notification settings to local store (bypass setter to avoid debouncedSync)
+  useEffect(() => {
+    if (!isRecovered) return;
+
+    async function syncRecoveredSettings() {
+      const { data } = await supabase
+        .from('notification_settings')
+        .select('enabled, count, start_hour, end_hour')
+        .single();
+
+      if (data) {
+        useNotificationSettingsStore.setState({
+          enabled: data.enabled,
+          count: data.count,
+          startHour: data.start_hour,
+          endHour: data.end_hour,
+        });
+      }
+    }
+
+    syncRecoveredSettings();
+  }, [isRecovered]);
 
   if (!isAuthReady) {
     return <Loading fullScreen accessibilityLabel="인증 초기화 중" />;

@@ -5,7 +5,7 @@ import { useAuthStore } from '@/entities/auth';
 import { useCategorySettingStore } from '@/entities/category';
 import { useSubscriptionStore } from '@/entities/subscription';
 
-import { checkSubscriptionStatus, configureRevenueCat } from '../api';
+import { checkSubscriptionStatus, configureRevenueCat, restoreSubscription } from '../api';
 import { ENTITLEMENT_ID } from './constants';
 
 export function useRevenueCatInit() {
@@ -20,12 +20,24 @@ export function useRevenueCatInit() {
 
     configureRevenueCat(user.id);
 
-    // 앱 시작 시 구독 상태 동기화
-    checkSubscriptionStatus().then((result) => {
-      if (result) {
-        setSubscription(result.isActive ? 'active' : 'none', result.expirationDate);
-      }
-    });
+    const { isNewSession } = useAuthStore.getState();
+
+    if (isNewSession) {
+      // 재설치 시: Apple/Google 영수증 기반으로 구독 복원 (토스트 없이)
+      restoreSubscription().then((result) => {
+        if (result) {
+          setSubscription(result.isActive ? 'active' : 'none', result.expirationDate);
+        }
+        useAuthStore.getState().setIsNewSession(false);
+      });
+    } else {
+      // 일반 앱 시작: 기존 구독 상태 확인
+      checkSubscriptionStatus().then((result) => {
+        if (result) {
+          setSubscription(result.isActive ? 'active' : 'none', result.expirationDate);
+        }
+      });
+    }
 
     // 실시간 구독 변경 감지 리스너
     const listener = (customerInfo: CustomerInfo) => {

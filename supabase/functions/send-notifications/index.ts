@@ -6,6 +6,7 @@ const EXPO_PUSH_API = 'https://exp.host/--/api/v2/push/send';
 const BATCH_SIZE = 100;
 const MAX_CONCURRENCY = 6;
 const SLOT_MINUTES = 5;
+const FREE_MAX_NOTIFICATION_COUNT = 3;
 
 interface NotificationUser {
   user_id: string;
@@ -150,8 +151,14 @@ Deno.serve(async (req) => {
   }
 
   try {
-    const supabaseUrl = Deno.env.get('SUPABASE_URL') ?? '';
     const serviceRoleKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '';
+
+    const authHeader = req.headers.get('Authorization');
+    if (authHeader !== `Bearer ${serviceRoleKey}`) {
+      return jsonResponse({ error: 'Forbidden' }, 403);
+    }
+
+    const supabaseUrl = Deno.env.get('SUPABASE_URL') ?? '';
     const expoAccessToken = Deno.env.get('EXPO_ACCESS_TOKEN') ?? '';
     const supabase = createClient(supabaseUrl, serviceRoleKey);
 
@@ -188,6 +195,22 @@ Deno.serve(async (req) => {
     }
 
     const users = Array.from(userMap.values());
+
+    // Cap notification count for non-premium users
+    const userIds = Array.from(userMap.keys());
+    const { data: premiumRows } = await supabase
+      .from('user_subscriptions')
+      .select('user_id')
+      .in('user_id', userIds)
+      .eq('is_premium', true);
+
+    const premiumUserIds = new Set((premiumRows ?? []).map((r: { user_id: string }) => r.user_id));
+
+    for (const user of users) {
+      if (!premiumUserIds.has(user.user_id)) {
+        user.count = Math.min(user.count, FREE_MAX_NOTIFICATION_COUNT);
+      }
+    }
 
     // Determine current slot per timezone
     const now = new Date();
