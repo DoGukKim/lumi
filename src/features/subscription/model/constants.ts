@@ -1,5 +1,6 @@
+export { ENTITLEMENT_ID } from '../api/constants';
+
 export const PRODUCT_ID = 'lumi_premium_monthly';
-export const ENTITLEMENT_ID = 'premium';
 
 export const PAYWALL_COPY = {
   heroTitle: '루미 프리미엄',
