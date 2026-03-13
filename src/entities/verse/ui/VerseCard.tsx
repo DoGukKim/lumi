@@ -47,7 +47,8 @@ export const VerseCard = React.memo(function VerseCard({
 }: VerseCardProps) {
   const formattedReference = `${verse.bookName} ${verse.chapter}:${verse.verse}`;
   const colors = useSemanticColor();
-  const theme = useColorScheme() ?? 'light';
+  const rawTheme = useColorScheme();
+  const theme = rawTheme === 'light' || rawTheme === 'dark' ? rawTheme : 'light';
   const insets = useSafeAreaInsets();
   const toast = useToast();
 

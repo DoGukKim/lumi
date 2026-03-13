@@ -10,7 +10,6 @@ function defineConfig({ config }: ConfigContext): ExpoConfig {
     icon: './assets/images/icon.png',
     scheme: 'lumi',
     userInterfaceStyle: 'automatic',
-    newArchEnabled: true,
     ios: {
       supportsTablet: true,
       bundleIdentifier: 'com.oneforall.lumi',
@@ -27,7 +26,6 @@ function defineConfig({ config }: ConfigContext): ExpoConfig {
         backgroundImage: './assets/images/android-icon-background.png',
         monochromeImage: './assets/images/android-icon-monochrome.png',
       },
-      edgeToEdgeEnabled: true,
       predictiveBackGestureEnabled: false,
       // @ts-expect-error -- adjustResize is valid at runtime but missing from Expo's type definitions
       softwareKeyboardLayoutMode: 'adjustResize',
@@ -79,6 +77,10 @@ function defineConfig({ config }: ConfigContext): ExpoConfig {
       '@react-native-community/datetimepicker',
       'expo-localization',
       'expo-sqlite',
+      'expo-font',
+      'expo-image',
+      'expo-sharing',
+      'expo-web-browser',
     ],
     experiments: {
       typedRoutes: true,
