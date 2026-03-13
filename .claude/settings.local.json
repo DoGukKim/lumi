@@ -8,6 +8,7 @@
       "Read",
       "Edit",
       "WebFetch",
+      "WebSearch",
       "Grep",
       "Glob",
       "mcp__context7",
