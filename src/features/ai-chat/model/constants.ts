@@ -32,9 +32,6 @@ export const ERROR_PARTIAL_INTERRUPTED = '응답이 중단되었습니다.';
 export const ERROR_BACKGROUND_INTERRUPTED = '앱이 백그라운드로 전환되어 응답이 중단되었습니다.';
 export const ERROR_NAVIGATION_INTERRUPTED = '화면을 이탈해 응답이 중단되었습니다.';
 
-// --- Free tier quota ---
-export const FREE_CHAT_LIMIT = 10;
-
 // --- Feedback ---
 export const FEEDBACK_TOAST = '피드백 감사해요! 더 따뜻한 루미가 될게요.';
 export const FEEDBACK_ERROR_TOAST = '피드백 전송에 실패했어요. 다시 시도해 주세요.';

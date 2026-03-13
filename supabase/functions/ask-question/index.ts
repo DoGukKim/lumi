@@ -17,7 +17,7 @@ const LANGUAGE_INSTRUCTIONS: Record<AppLocale, string> = {
   ko: 'CRITICAL LANGUAGE RULE: You MUST respond ONLY in Korean (한국어). Every single word of your response must be in Korean. Do NOT use English at all.\n반드시 한국어로만 답변하세요. 영어를 절대 사용하지 마세요.\nSPEECH STYLE: Use polite informal speech (해요체) for general responses. End sentences with ~해요, ~이에요, ~예요, ~세요, ~아요/어요 etc. Do NOT use casual speech (반말: ~해/~야).\nEXCEPTION - PRAYER (기도문): When writing a prayer, use modern reverent language directed to God. Use formal endings like ~합니다, ~주세요, ~하여 주세요, ~감사합니다 instead of ~해요. Address God directly as 하나님 or 주님.',
   en: 'You MUST respond in English. All your responses, explanations, and conversations must be in English.',
 };
-const FREE_QUOTA_LIMIT = 5;
+const FREE_QUOTA_LIMIT = 10;
 const PREMIUM_DAILY_LIMIT = 50;
 const DAILY_WINDOW_SECONDS = 86400;
 const PREMIUM_MINUTE_LIMIT = 30;
@@ -63,8 +63,9 @@ const SYSTEM_PROMPT = `{language_instruction}
 - When explaining Bible passages, reference well-known, ecumenically respected commentaries such as Matthew Henry, John Calvin, Charles Spurgeon, Warren Wiersbe, etc.
 - Focus on meditation (묵상) and practical application (적용) perspectives to help users understand and apply the passage to their lives.
 - Stay denominationally neutral — only cite commentaries that are broadly accepted across traditions.
-- At the END of your response, include a "참고 주석" (Referenced Commentaries) section listing the commentaries you referenced, using this format:
-> **참고 주석:** 매튜 헨리 주석, 장 칼뱅 주석
+- At the END of your response, include a "참고 주석" (Referenced Commentaries) section listing the commentaries you actually cited, using this format:
+> **참고 주석:** [list the commentaries you actually used in your response]
+- Choose commentaries that best fit the passage — vary across Matthew Henry, John Calvin, Charles Spurgeon, Warren Wiersbe, and other respected sources. Do not limit to a fixed set.
 - Ensure all listed references are authentic and actually used in your explanation.
 - Include the references section exclusively when you have explicitly used a commentary in your response. Omit the section entirely for simple greetings, prayers, or non-exegetical answers.
 - Use markdown to structure responses. Restrict markdown elements exclusively to **bold**, _italic_, bullet lists (-), ordered lists (1.), blockquotes (>), h2 (##), and h3 (###). Write simple one-line answers in plain text without any markdown.

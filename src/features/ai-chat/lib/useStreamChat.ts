@@ -20,7 +20,6 @@ import {
   ERROR_RATE_LIMIT,
   ERROR_SERVER,
   ERROR_TIMEOUT,
-  FREE_CHAT_LIMIT,
   MAX_CONTEXT_MESSAGES,
   type Message,
   MIN_SEND_INTERVAL_MS,
@@ -138,16 +137,9 @@ export function useStreamChat() {
         let msg = ERROR_GENERIC;
         let errorCode: Message['errorCode'];
         if (error instanceof QuotaExhaustedError) {
-          if (__DEV__) {
-            Logger.warn('[StreamChat] Dev mode: server QUOTA_EXHAUSTED ignored');
-            msg = '[DEV] 서버 쿼터 초과 - 개발 모드에서 무시됨';
-            errorCode = 'QUOTA_EXHAUSTED';
-            useChatQuotaStore.getState().setQuota(FREE_CHAT_LIMIT);
-          } else {
-            msg = ERROR_QUOTA_EXHAUSTED;
-            errorCode = 'QUOTA_EXHAUSTED';
-            useChatQuotaStore.getState().setQuota(0);
-          }
+          msg = ERROR_QUOTA_EXHAUSTED;
+          errorCode = 'QUOTA_EXHAUSTED';
+          useChatQuotaStore.getState().setQuota(0);
         } else if (error instanceof DailyLimitError) {
           msg = ERROR_DAILY_LIMIT;
           errorCode = 'DAILY_LIMIT';
@@ -243,8 +235,8 @@ export function useStreamChat() {
           cleanup();
           if (headers) {
             const isPremium = useSubscriptionStore.getState().status === 'active';
-            if (!isPremium) {
-              useChatQuotaStore.getState().decrement();
+            if (!isPremium && headers.usage != null && headers.limit != null) {
+              useChatQuotaStore.getState().setQuota(Math.max(0, headers.limit - headers.usage));
             }
           }
           // Check summary after response

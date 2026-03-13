@@ -4,7 +4,7 @@ import { useAuthStore } from '@/entities/auth';
 import { useSubscriptionStore } from '@/entities/subscription';
 import { Logger, supabase } from '@/shared';
 
-import { FREE_CHAT_LIMIT, useChatQuotaStore } from '../model';
+import { useChatQuotaStore } from '../model';
 
 export function useChatQuota(): void {
   const userId = useAuthStore((s) => s.user?.id);
@@ -13,38 +13,32 @@ export function useChatQuota(): void {
   const setLoading = useChatQuotaStore((s) => s.setLoading);
 
   const refresh = useCallback(async () => {
-    if (__DEV__) {
-      setQuota(FREE_CHAT_LIMIT);
-      return;
-    }
-
     if (!userId) return;
 
     if (isPremium) {
-      setQuota(FREE_CHAT_LIMIT);
+      setQuota(-1);
       return;
     }
 
     setLoading(true);
 
     try {
-      const now = new Date().toISOString();
-      const [usageResult, rewardsResult] = await Promise.all([
-        supabase
-          .from('free_chat_usage')
-          .select('lifetime_usage')
-          .eq('user_id', userId)
-          .maybeSingle(),
-        supabase
-          .from('chat_quota_rewards')
-          .select('amount')
-          .eq('user_id', userId)
-          .or(`expires_at.is.null,expires_at.gt.${now}`),
-      ]);
+      const { data, error } = await supabase.rpc('get_chat_quota', {
+        p_user_id: userId,
+      });
 
-      const usage = usageResult.data?.lifetime_usage ?? 0;
-      const bonusQuota = (rewardsResult.data ?? []).reduce((sum, r) => sum + r.amount, 0);
-      setQuota(Math.max(0, FREE_CHAT_LIMIT + bonusQuota - usage));
+      if (error) {
+        Logger.error('[ChatQuota] RPC error', error);
+        return;
+      }
+
+      const result = data as { remaining: number; limit: number; is_premium: boolean } | null;
+
+      if (result?.is_premium) {
+        setQuota(-1);
+      } else {
+        setQuota(result?.remaining ?? 0);
+      }
     } catch (error) {
       Logger.error('[ChatQuota] Failed to fetch quota', error);
     } finally {

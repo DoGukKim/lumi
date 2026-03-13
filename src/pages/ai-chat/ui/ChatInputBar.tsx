@@ -37,8 +37,9 @@ export function ChatInputBar({ autoFocus = false }: ChatInputBarProps) {
   const { sendMessage, handleStop } = useChatActions();
   const isStreaming = useChatStore((s) => s.isStreaming);
   const remaining = useChatQuotaStore((s) => s.remaining);
+  const isQuotaLoading = useChatQuotaStore((s) => s.isLoading);
   const { isPremium } = useSubscription();
-  const isQuotaExhausted = !isPremium && remaining <= 0;
+  const isQuotaExhausted = !isPremium && !isQuotaLoading && remaining <= 0;
 
   const trimmed = text.trim();
   const isApproachingLimit =
