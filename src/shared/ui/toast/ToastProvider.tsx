@@ -5,8 +5,8 @@ import Animated, { useAnimatedStyle } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { FullWindowOverlay } from 'react-native-screens';
 
-import { IS_ANDROID, semantics } from '@/shared';
-
+import { semantics } from '../../config';
+import { IS_ANDROID } from '../../hooks';
 import { Toast } from './Toast';
 import { ToastContext, type ToastOptions } from './useToast';
 
