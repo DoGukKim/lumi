@@ -25,7 +25,7 @@ export {
 } from './notification-settings';
 export {
   configureRevenueCat,
-  PAYWALL_COPY,
+  PAYWALL_BENEFITS,
   type SubscriptionStatus,
   usePurchase,
   useRestorePurchases,

@@ -24,7 +24,9 @@
   },
   "dependencies": {
     "@expo-google-fonts/inter": "^0.4.2",
+    "@expo/ui": "^55.0.2",
     "@expo/vector-icons": "^15.0.3",
+    "@floating-ui/react-native": "^0.10.9",
     "@gorhom/bottom-sheet": "^5.2.8",
     "@react-native-async-storage/async-storage": "2.2.0",
     "@react-native-community/datetimepicker": "8.6.0",

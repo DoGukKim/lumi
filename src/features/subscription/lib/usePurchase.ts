@@ -6,7 +6,13 @@ import { useSubscriptionStore } from '@/entities/subscription';
 import { Logger, useToast } from '@/shared';
 
 import { getMonthlyPackage } from '../api';
-import { PAYWALL_COPY } from '../model';
+
+const PURCHASE_TOAST = {
+  notReady: '아직 준비 중이에요',
+  success: '프리미엄이 활성화되었어요!',
+  cancelled: '구매가 취소되었어요',
+  failed: '구매 중 오류가 발생했어요',
+} as const;
 
 export function usePurchase() {
   const [loading, setLoading] = useState(false);
@@ -19,7 +25,7 @@ export function usePurchase() {
       const pkg = await getMonthlyPackage();
 
       if (!pkg) {
-        toast.show({ message: PAYWALL_COPY.toastNotReady });
+        toast.show({ message: PURCHASE_TOAST.notReady });
         return;
       }
 
@@ -28,7 +34,7 @@ export function usePurchase() {
 
       if (entitlement) {
         setSubscription('active', entitlement.expirationDate);
-        toast.show({ message: PAYWALL_COPY.toastPurchaseSuccess });
+        toast.show({ message: PURCHASE_TOAST.success });
         router.back();
       }
     } catch (error: unknown) {
@@ -38,10 +44,10 @@ export function usePurchase() {
         (error as { userCancelled: boolean }).userCancelled;
 
       if (isCancelled) {
-        toast.show({ message: PAYWALL_COPY.toastPurchaseCancelled });
+        toast.show({ message: PURCHASE_TOAST.cancelled });
       } else {
         Logger.error('[Purchase] Failed', error);
-        toast.show({ message: PAYWALL_COPY.toastPurchaseFailed });
+        toast.show({ message: PURCHASE_TOAST.failed });
       }
     } finally {
       setLoading(false);

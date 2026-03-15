@@ -5,6 +5,6 @@ export {
   useRestorePurchases,
   useSubscription,
 } from './lib';
-export { PAYWALL_COPY, useRevenueCatInit } from './model';
+export { PAYWALL_BENEFITS, useRevenueCatInit } from './model';
 export { PaywallBanner } from './ui';
 export { type SubscriptionStatus, useSubscriptionStore } from '@/entities/subscription';

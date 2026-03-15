@@ -45,13 +45,13 @@ function DefaultLayout() {
 
   useEffect(() => {
     if (_hasHydrated) {
-      SplashScreen.hideAsync();
+      SplashScreen.hide();
       return;
     }
 
     const timeout = setTimeout(() => {
       Logger.warn('Hydration took too long, forcing splash hide.');
-      SplashScreen.hideAsync();
+      SplashScreen.hide();
     }, 4000);
 
     return () => clearTimeout(timeout);
