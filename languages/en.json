@@ -1,0 +1,8 @@
+{
+  "ios": {
+    "CFBundleDisplayName": "Lumi"
+  },
+  "android": {
+    "app_name": "Lumi"
+  }
+}

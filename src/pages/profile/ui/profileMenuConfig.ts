@@ -71,8 +71,13 @@ export const PROFILE_MENU_GROUPS: ProfileMenuGroup[] = [
   {
     id: 'legal',
     items: [
-      { id: 'terms', label: '이용약관', route: '/legal/terms', icon: 'terms' },
-      { id: 'privacy', label: '개인정보 처리방침', route: '/legal/privacy', icon: 'privacy' },
+      { id: 'terms', label: '이용약관', route: '/profile/legal/terms', icon: 'terms' },
+      {
+        id: 'privacy',
+        label: '개인정보 처리방침',
+        route: '/profile/legal/privacy',
+        icon: 'privacy',
+      },
     ],
   },
 ];

@@ -11,10 +11,10 @@ function defineConfig({ config }: ConfigContext): ExpoConfig {
     scheme: 'lumi',
     userInterfaceStyle: 'automatic',
     ios: {
-      supportsTablet: true,
       bundleIdentifier: 'com.oneforall.lumi',
       infoPlist: {
         ITSAppUsesNonExemptEncryption: false,
+        CFBundleAllowMixedLocalizations: true,
       },
     },
     android: {
@@ -27,24 +27,11 @@ function defineConfig({ config }: ConfigContext): ExpoConfig {
         monochromeImage: './assets/images/android-icon-monochrome.png',
       },
       predictiveBackGestureEnabled: false,
-      // @ts-expect-error -- adjustResize is valid at runtime but missing from Expo's type definitions
-      softwareKeyboardLayoutMode: 'adjustResize',
-      permissions: [
-        'android.permission.READ_EXTERNAL_STORAGE',
-        'android.permission.WRITE_EXTERNAL_STORAGE',
-        'android.permission.READ_MEDIA_VISUAL_USER_SELECTED',
-        'android.permission.ACCESS_MEDIA_LOCATION',
-        'android.permission.READ_MEDIA_IMAGES',
-        'android.permission.READ_MEDIA_VIDEO',
-        'android.permission.READ_MEDIA_AUDIO',
-      ],
-    },
-    web: {
-      output: 'static',
-      favicon: './assets/images/favicon.png',
+      softwareKeyboardLayoutMode: 'resize',
+      permissions: [],
     },
     plugins: [
-      './plugins/withLumiWidget',
+      // './plugins/withLumiWidget'(MVP 단계에서는 제외),
       'expo-router',
       [
         'expo-splash-screen',
@@ -65,23 +52,17 @@ function defineConfig({ config }: ConfigContext): ExpoConfig {
           color: '#ffffff',
         },
       ],
-      [
-        'expo-media-library',
-        {
-          photosPermission: '루미가 기기의 사진에 접근하도록 허용해 주세요.',
-          savePhotosPermission: '루미가 묵상 카드를 사진에 저장할 수 있도록 허용해 주세요.',
-          isAccessMediaLocationEnabled: true,
-        },
-      ],
       'expo-secure-store',
-      '@react-native-community/datetimepicker',
       'expo-localization',
       'expo-sqlite',
       'expo-font',
       'expo-image',
-      'expo-sharing',
       'expo-web-browser',
     ],
+    locales: {
+      ko: './languages/ko.json',
+      en: './languages/en.json',
+    },
     experiments: {
       typedRoutes: true,
       reactCompiler: true,

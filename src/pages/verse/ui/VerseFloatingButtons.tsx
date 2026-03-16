@@ -6,7 +6,6 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import type { Verse } from '@/entities/verse';
 import { useChatStore } from '@/features/ai-chat';
-import { ThemeToggleButton } from '@/features/theme-toggle';
 import { FloatingActionButton, semantics } from '@/shared';
 
 interface VerseFloatingButtonsProps {
@@ -30,8 +29,6 @@ export function VerseFloatingButtons({ currentVerse }: VerseFloatingButtonsProps
 
   return (
     <>
-      <ThemeToggleButton />
-
       <FloatingActionButton
         icon={(color) => <Ionicons name="grid" size={24} color={color} />}
         onPress={() => router.push('/category-selection')}

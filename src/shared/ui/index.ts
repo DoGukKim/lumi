@@ -5,6 +5,7 @@ export {
   AndroidModalHeader,
 } from './android-modal-header';
 export { AppText, type AppTextProps } from './app-text';
+export { BottomCTA, type BottomCTAProps, type BottomCTARef, FixedBottomCTA } from './bottom-cta';
 export {
   BottomSheet,
   BottomSheetFlatList,

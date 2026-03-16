@@ -46,8 +46,8 @@ export default function ProfileLayout() {
         />
         <Stack.Screen name="settings/theme" options={settingsOptions} />
         <Stack.Screen name="settings/saved-verses" options={settingsOptions} />
-        <Stack.Screen name="settings/widget" options={settingsOptions} />
         <Stack.Screen name="settings/notification" options={settingsOptions} />
+        <Stack.Screen name="legal/[type]" options={settingsOptions} />
       </Stack>
     </BottomSheetModalProvider>
   );

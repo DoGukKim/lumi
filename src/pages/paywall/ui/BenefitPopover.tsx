@@ -48,7 +48,7 @@ export function BenefitPopover({ content }: BenefitPopoverProps) {
 
   return (
     <>
-      <Pressable ref={iconRef} onPress={handleOpen} hitSlop={8} collapsable={false}>
+      <Pressable ref={iconRef} onPress={handleOpen} hitSlop={10} collapsable={false}>
         <BadgeInfo size={18} color={colors.text.secondary} />
       </Pressable>
 

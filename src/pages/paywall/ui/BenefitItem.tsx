@@ -27,7 +27,7 @@ export function BenefitItem({ icon: Icon, title, description, popover }: Benefit
             {title}
           </AppText>
 
-          {popover != null && <BenefitPopover content={popover} />}
+          {popover && <BenefitPopover content={popover} />}
         </View>
 
         <AppText typography="caption" colorToken="secondary" numberOfLines={1}>
@@ -57,7 +57,7 @@ const styles = StyleSheet.create({
   titleRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: semantics.spacing['xs'],
+    gap: semantics.spacing['2xs'],
   },
   titleText: {
     flexShrink: 0,

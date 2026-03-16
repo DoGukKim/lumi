@@ -1,0 +1,1 @@
+export { LegalDocumentScreen } from './LegalDocumentScreen';
