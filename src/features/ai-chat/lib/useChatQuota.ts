@@ -11,6 +11,7 @@ export function useChatQuota(): void {
   const isPremium = useSubscriptionStore((s) => s.status === 'active');
   const setQuota = useChatQuotaStore((s) => s.setQuota);
   const setLoading = useChatQuotaStore((s) => s.setLoading);
+  const setError = useChatQuotaStore((s) => s.setError);
 
   const refresh = useCallback(async () => {
     if (!userId) return;
@@ -29,6 +30,7 @@ export function useChatQuota(): void {
 
       if (error) {
         Logger.error('[ChatQuota] RPC error', error);
+        setError();
         return;
       }
 
@@ -41,10 +43,9 @@ export function useChatQuota(): void {
       }
     } catch (error) {
       Logger.error('[ChatQuota] Failed to fetch quota', error);
-    } finally {
-      setLoading(false);
+      setError();
     }
-  }, [userId, isPremium, setQuota, setLoading]);
+  }, [userId, isPremium, setQuota, setLoading, setError]);
 
   useEffect(() => {
     refresh();
