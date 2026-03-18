@@ -56,7 +56,7 @@ export function Toast({ id, message, duration, onDismiss }: ToastProps) {
 
   return (
     <Animated.View style={[styles.container, animatedStyle]}>
-      <AppText typography="body2" style={styles.text}>
+      <AppText typography="bodyMedium" style={styles.text}>
         {message}
       </AppText>
     </Animated.View>
@@ -68,12 +68,12 @@ const styles = StyleSheet.create({
     backgroundColor: 'rgba(0, 0, 0, 0.8)',
     paddingHorizontal: 20,
     paddingVertical: 12,
-    borderRadius: semantics.radius['2xl'],
+    borderRadius: semantics.radius.round,
     alignSelf: 'center',
     maxWidth: '85%',
   },
   text: {
-    color: primitives.color.base.white,
+    color: primitives.color.white,
     textAlign: 'center',
   },
 });

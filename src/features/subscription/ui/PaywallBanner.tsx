@@ -30,7 +30,7 @@ export function PaywallBanner() {
   return (
     <Animated.View style={animatedStyle}>
       <Pressable
-        style={[styles.container, { backgroundColor: colors.primary.main, opacity: 0.9 }]}
+        style={[styles.container, { backgroundColor: colors.primary.main, boxShadow: colors.shadow.card }]}
         onPress={() => router.push('/paywall')}
         onPressIn={handlePressIn}
         onPressOut={handlePressOut}
@@ -40,7 +40,7 @@ export function PaywallBanner() {
         <View style={styles.textContainer}>
           <View style={styles.titleRow}>
             <AppText
-              typography="h4"
+              typography="titleMedium"
               style={{ color: colors.primary.onPrimary, fontWeight: 'bold' }}
             >
               루미와 더 깊은 묵상하기
@@ -53,7 +53,7 @@ export function PaywallBanner() {
             />
           </View>
 
-          <AppText typography="body2" style={{ color: colors.primary.onPrimary }}>
+          <AppText typography="bodyMedium" style={{ color: colors.primary.onPrimary }}>
             내 삶을 바꾸는 묵상 습관을 만들어요
           </AppText>
         </View>
@@ -68,8 +68,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    borderRadius: semantics.radius['2xl'],
-    boxShadow: semantics.shadow.card,
+    borderRadius: semantics.radius['xl'],
     paddingHorizontal: semantics.spacing.lg,
     paddingVertical: semantics.spacing.md,
   },

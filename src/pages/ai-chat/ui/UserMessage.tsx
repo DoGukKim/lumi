@@ -22,13 +22,13 @@ export function UserMessage({ message }: UserMessageProps) {
         styles.container,
         {
           backgroundColor: colors.primary.main,
-          borderRadius: isSingleLine ? semantics.radius.round : semantics.radius['2xl'],
-          borderTopRightRadius: isSingleLine ? semantics.radius.round : semantics.radius['2xl'],
+          borderRadius: isSingleLine ? semantics.radius.round : semantics.radius.lg,
+          borderTopRightRadius: isSingleLine ? semantics.radius.round : semantics.radius.lg,
         },
       ]}
     >
       <AppText
-        typography="body1"
+        typography="bodyLarge"
         colorToken="inverse"
         style={{ lineHeight: 20 }}
         lineBreakStrategyIOS="hangul-word"

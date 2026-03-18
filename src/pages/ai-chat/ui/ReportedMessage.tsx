@@ -10,7 +10,7 @@ export function ReportedMessage() {
   return (
     <View style={[styles.container, { backgroundColor: primitives.color.gray[800] }]}>
       <ShieldAlert size={18} color={colors.text.inverse} />
-      <AppText typography="body2" style={{ color: colors.text.inverse }}>
+      <AppText typography="bodyMedium" style={{ color: colors.text.inverse }}>
         신고된 답변입니다.
       </AppText>
     </View>

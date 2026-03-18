@@ -16,6 +16,8 @@ import {
   useSemanticColor,
 } from '@/shared';
 
+const HEADER_EXPANDED_OFFSET = 72;
+
 const REASON_TAGS = [
   { key: 'inappropriate', label: '부적절하거나 불쾌해요' },
   { key: 'unhelpful', label: '도움이 되지 않아요' },
@@ -29,7 +31,7 @@ export function AiChatFeedbackScreen() {
   const colors = useSemanticColor();
   const { messageId } = useLocalSearchParams<{ messageId: string }>();
   const { paddingTop, paddingBottom } = useScreenLayout({
-    headerOffset: IS_ANDROID ? semantics.safeArea.header.expanded : 0,
+    headerOffset: IS_ANDROID ? HEADER_EXPANDED_OFFSET : 0,
   });
 
   const message = useChatStore((s) => {
@@ -113,7 +115,7 @@ export function AiChatFeedbackScreen() {
         keyboardShouldPersistTaps="handled"
       >
         {/* Title */}
-        <AppText typography="h3" style={styles.title}>
+        <AppText typography="headlineSmall" style={styles.title}>
           이렇게 평가하신 이유는 무엇인가요?
         </AppText>
 
@@ -128,7 +130,7 @@ export function AiChatFeedbackScreen() {
             onPress={() => setIsAccordionOpen((prev) => !prev)}
             style={styles.accordionHeader}
           >
-            <AppText typography="body1" style={{ flex: 1 }}>
+            <AppText typography="bodyLarge" style={{ flex: 1 }}>
               발생한 모든 문제를 선택하세요.
             </AppText>
             {isAccordionOpen ? (
@@ -142,7 +144,7 @@ export function AiChatFeedbackScreen() {
             <View style={styles.accordionContent}>
               {REASON_TAGS.map((tag) => (
                 <View key={tag.key} style={styles.reasonRow}>
-                  <AppText typography="body1" style={styles.reasonLabel}>
+                  <AppText typography="bodyLarge" style={styles.reasonLabel}>
                     {tag.label}
                   </AppText>
                   <Switch
@@ -183,7 +185,7 @@ export function AiChatFeedbackScreen() {
           disabled={!hasSelection}
           onPress={handleSubmit}
         >
-          <AppText typography="bodyBold" style={{ color: semantics.color.light.primary.onPrimary }}>
+          <AppText typography="titleSmall" style={{ color: semantics.color.light.primary.onPrimary }}>
             보내기
           </AppText>
         </Button>

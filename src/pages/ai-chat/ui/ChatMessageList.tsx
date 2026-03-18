@@ -201,7 +201,7 @@ export function ChatMessageList() {
         ListFooterComponent={
           hasAssistantMessage ? (
             <View style={styles.disclaimer}>
-              <AppText typography="caption" colorToken="secondary">
+              <AppText typography="captionMedium" colorToken="secondary">
                 루미는 AI이며 답변에 실수가 있을 수 있습니다.
               </AppText>
             </View>

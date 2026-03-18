@@ -3,16 +3,14 @@ import { router } from 'expo-router';
 import { X } from 'lucide-react-native';
 import React from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
-import Animated from 'react-native-reanimated';
 
 import { StreakBoard } from '@/features/streak-tracking';
 import { PaywallBanner } from '@/features/subscription';
 import {
   AndroidHeaderButton,
   AndroidModalHeader,
-  logoV3_300,
+  logo2,
   semantics,
-  useFloatingAnimation,
   useScreenLayout,
   useSemanticColor,
 } from '@/shared';
@@ -23,7 +21,6 @@ import { PROFILE_MENU_GROUPS } from './profileMenuConfig';
 export function ProfileScreen() {
   const colors = useSemanticColor();
   const { paddingTop, paddingBottom } = useScreenLayout();
-  const { floatingStyle } = useFloatingAnimation();
 
   return (
     <View style={[styles.screen, { backgroundColor: colors.bg.base }]}>
@@ -41,10 +38,8 @@ export function ProfileScreen() {
         contentContainerStyle={[styles.contentContainer, { paddingTop, paddingBottom }]}
         showsVerticalScrollIndicator={false}
       >
-        <View style={[styles.logoContainer]}>
-          <Animated.View style={floatingStyle}>
-            <Image source={logoV3_300} style={styles.logo} contentFit="contain" />
-          </Animated.View>
+        <View style={styles.logoContainer}>
+          <Image source={logo2} style={styles.logo} contentFit="contain" />
         </View>
 
         <PaywallBanner />
@@ -72,8 +67,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   logo: {
-    width: '50%',
-    maxWidth: 110,
+    width: '56%',
     aspectRatio: 1,
   },
 });

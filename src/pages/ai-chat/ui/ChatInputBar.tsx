@@ -1,4 +1,3 @@
-import { Ionicons } from '@expo/vector-icons';
 import { router, useFocusEffect } from 'expo-router';
 import { ArrowUp, Square } from 'lucide-react-native';
 import React, { useCallback, useRef, useState } from 'react';
@@ -38,8 +37,9 @@ export function ChatInputBar({ autoFocus = false }: ChatInputBarProps) {
   const isStreaming = useChatStore((s) => s.isStreaming);
   const remaining = useChatQuotaStore((s) => s.remaining);
   const isQuotaLoading = useChatQuotaStore((s) => s.isLoading);
+  const hasQuotaError = useChatQuotaStore((s) => s.hasError);
   const { isPremium } = useSubscription();
-  const isQuotaExhausted = !isPremium && !isQuotaLoading && remaining <= 0;
+  const isQuotaExhausted = !isPremium && !isQuotaLoading && !hasQuotaError && remaining <= 0;
 
   const trimmed = text.trim();
   const isApproachingLimit =
@@ -61,10 +61,34 @@ export function ChatInputBar({ autoFocus = false }: ChatInputBarProps) {
     }
   }, [isStreaming, handleStop, handleSend]);
 
+  if (!isPremium && isQuotaLoading) {
+    return (
+      <View style={[styles.wrapper]}>
+        <View
+          style={[
+            styles.container,
+            {
+              backgroundColor: colors.bg.surface,
+              borderColor: colors.bg.surface,
+              borderRadius: semantics.radius.round,
+            },
+          ]}
+        >
+          <AppText typography="bodyLarge" style={[styles.input, { color: colors.text.muted }]}>
+            무엇이든 루미에게 물어보세요.
+          </AppText>
+          <View style={[styles.sendButton, { backgroundColor: colors.text.disabled }]}>
+            <ArrowUp size={18} color={colors.text.inverse} />
+          </View>
+        </View>
+      </View>
+    );
+  }
+
   if (isQuotaExhausted) {
     return (
       <View style={styles.wrapper}>
-        <AppText typography="caption" colorToken="muted" style={styles.quotaDescription}>
+        <AppText typography="captionMedium" colorToken="muted" style={styles.quotaDescription}>
           무료 질문을 모두 사용했어요
         </AppText>
         <Pressable
@@ -74,8 +98,7 @@ export function ChatInputBar({ autoFocus = false }: ChatInputBarProps) {
             { backgroundColor: colors.primary.main, opacity: pressed ? 0.8 : 1 },
           ]}
         >
-          <Ionicons name="flame" size={18} color={colors.text.inverse} />
-          <AppText typography="body1" colorToken="inverse" style={styles.paywallText}>
+          <AppText typography="bodyLarge" colorToken="inverse" style={styles.paywallText}>
             루미 프리미엄 구독하기
           </AppText>
         </Pressable>
@@ -86,7 +109,7 @@ export function ChatInputBar({ autoFocus = false }: ChatInputBarProps) {
   const buttonActive = isStreaming || canSend;
   const buttonBg = buttonActive ? colors.primary.main : colors.text.disabled;
 
-  const dynamicRadius = lineCount >= 2 ? semantics.radius['2xl'] : semantics.radius.round;
+  const dynamicRadius = lineCount >= 2 ? semantics.radius.lg : semantics.radius.round;
 
   return (
     <View style={[styles.wrapper]}>
@@ -100,6 +123,7 @@ export function ChatInputBar({ autoFocus = false }: ChatInputBarProps) {
             backgroundColor: colors.bg.surface,
             borderColor: isOverLimit ? colors.feedback.warning : colors.bg.surface,
             borderRadius: dynamicRadius,
+            boxShadow: semantics.color.light.shadow.card,
           },
         ]}
       >
@@ -170,7 +194,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: semantics.spacing.xs,
-    borderRadius: semantics.radius['2xl'],
+    borderRadius: semantics.radius.lg,
     paddingVertical: 14,
     marginHorizontal: semantics.spacing['2xs'],
   },

@@ -6,13 +6,14 @@ export const PAYWALL_BENEFITS = [
   {
     icon: 'message-circle-plus',
     title: 'AI 루미와 자유로운 대화',
-    description: '언제든 말씀에 대한 궁금한 점을 묻고 깊이 이해해요',
+    description: '언제든 말씀에 대해 묻고 깊이 이해해요',
     popover: '매일 50달란트가 충전돼요. \n1달란트 = 1회 대화',
   },
   {
     icon: 'bell-plus',
     title: '더 많은 말씀 알림',
-    description: '원하는 시간대에 하루 최대 10회 말씀 알림을 받아요',
+    description: '말씀이 일상이 되도록 하루 최대 10번 알림을 보내드려요',
+    popover: '알림 설정 화면에서 시간대와 횟수를 설정할 수 있어요',
   },
   {
     icon: 'lock-open',

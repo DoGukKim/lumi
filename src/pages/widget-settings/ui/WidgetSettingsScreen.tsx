@@ -3,7 +3,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { AndroidBackButton, useSemanticColor } from '@/shared';
 
-// const BLAZE_500 = primitives.color.blaze[500];
+// const ORANGE_500 = primitives.color.orange[500];
 
 // const STEPS: StepItem[] = [
 //   { number: 1, text: 'Long press on your home screen' },

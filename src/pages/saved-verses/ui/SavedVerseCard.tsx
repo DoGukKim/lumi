@@ -14,7 +14,7 @@ import {
   useSemanticColor,
 } from '@/shared';
 
-const BLAZE_500 = primitives.color.blaze[500];
+const ORANGE_500 = primitives.color.orange[500];
 
 interface SavedVerseCardProps {
   verse: Verse;
@@ -66,22 +66,23 @@ export function SavedVerseCard({ verse }: SavedVerseCardProps) {
           styles.card,
           {
             backgroundColor: colors.bg.surface,
+            boxShadow: colors.shadow.card,
           },
         ]}
       >
         <View style={styles.topRow}>
           <View style={styles.contentContainer}>
-            <AppText typography="body1" numberOfLines={2} lineBreakStrategyIOS="hangul-word">
+            <AppText typography="bodyLarge" numberOfLines={2} lineBreakStrategyIOS="hangul-word">
               {verse.content}
             </AppText>
           </View>
 
           <Pressable onPress={handleDelete} hitSlop={HIT_SLOP_MD}>
-            <Trash2 size={22} color={BLAZE_500} />
+            <Trash2 size={22} color={ORANGE_500} />
           </Pressable>
         </View>
 
-        <AppText typography="label" colorToken="secondary">
+        <AppText typography="labelLarge" colorToken="secondary">
           {reference}
         </AppText>
       </Pressable>
@@ -95,7 +96,6 @@ const styles = StyleSheet.create({
     borderRadius: semantics.radius.lg,
     paddingHorizontal: semantics.spacing.lg,
     paddingVertical: semantics.spacing.md,
-    boxShadow: semantics.shadow.card,
   },
   topRow: {
     flexDirection: 'row',

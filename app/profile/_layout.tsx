@@ -38,7 +38,7 @@ export default function ProfileLayout() {
             headerTitle: '',
             headerLeft: () => (
               <HeaderButton
-                onPress={() => router.back()}
+                onPress={() => router.dismiss()}
                 icon={<X size={24} color={colors.text.primary} />}
               />
             ),

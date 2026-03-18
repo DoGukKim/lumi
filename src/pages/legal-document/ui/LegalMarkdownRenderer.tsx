@@ -12,9 +12,9 @@ export const LegalMarkdownRenderer = React.memo(function LegalMarkdownRenderer({
   content,
 }: LegalMarkdownRendererProps) {
   const colors = useSemanticColor();
-  const body1 = useResponsiveTypography('body1');
-  const h3 = useResponsiveTypography('h3');
-  const h4 = useResponsiveTypography('h4');
+  const body1 = useResponsiveTypography('bodyLarge');
+  const h3 = useResponsiveTypography('headlineSmall');
+  const h4 = useResponsiveTypography('titleMedium');
 
   const markdownStyle: MarkdownStyle = useMemo(
     () => ({
@@ -64,7 +64,7 @@ export const LegalMarkdownRenderer = React.memo(function LegalMarkdownRenderer({
         height: 0,
       },
       link: {
-        color: primitives.color.blaze[500],
+        color: primitives.color.orange[500],
         underline: true,
       },
     }),

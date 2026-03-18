@@ -21,7 +21,8 @@ export function MenuGroup({ group }: MenuGroupProps) {
           styles.card,
           {
             backgroundColor: colors.bg.surface,
-            borderRadius: semantics.radius['2xl'],
+            boxShadow: colors.shadow.card,
+            borderRadius: semantics.radius['xl'],
           },
         ]}
       >
@@ -54,6 +55,5 @@ const styles = StyleSheet.create({
   },
   card: {
     padding: semantics.spacing['3xs'],
-    boxShadow: semantics.shadow.card,
   },
 });

@@ -59,7 +59,7 @@ export function LoadingIndicator() {
 
   return (
     <Animated.View style={[styles.container, animatedStyle]}>
-      <AppText typography="body2" colorToken="muted">
+      <AppText typography="bodyMedium" colorToken="muted">
         {message}
       </AppText>
     </Animated.View>

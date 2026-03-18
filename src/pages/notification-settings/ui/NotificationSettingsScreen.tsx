@@ -2,7 +2,7 @@ import * as Notifications from 'expo-notifications';
 import { router } from 'expo-router';
 import { ArrowLeft, Minus, Plus } from 'lucide-react-native';
 import React, { useCallback, useRef, useState } from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Alert, Linking, Pressable, StyleSheet, View } from 'react-native';
 
 import {
   registerForPushNotificationsAsync,
@@ -22,7 +22,6 @@ import {
   semantics,
   Switch,
   TimePickerBottomSheet,
-  useColorScheme,
   useScreenLayout,
   useSemanticColor,
   useToast,
@@ -31,7 +30,7 @@ import {
 const MIN_COUNT = 1;
 const FREE_MAX_COUNT = 3;
 const PREMIUM_MAX_COUNT = 10;
-const BLAZE_500 = primitives.color.blaze[500];
+const ORANGE_500 = primitives.color.orange[500];
 
 function formatTime(hour: number): string {
   const period = hour < 12 ? '오전' : '오후';
@@ -49,9 +48,9 @@ interface TimePickerRowProps {
 function TimePickerRow({ label, hour, onPress, timeBadgeBg }: TimePickerRowProps) {
   return (
     <View style={styles.timeRow}>
-      <AppText typography="bodyBold">{label}</AppText>
+      <AppText typography="titleSmall">{label}</AppText>
       <Pressable onPress={onPress} style={[styles.timeBadge, { backgroundColor: timeBadgeBg }]}>
-        <AppText typography="label" style={{ color: primitives.color.base.white }}>
+        <AppText typography="labelLarge" style={{ color: primitives.color.white }}>
           {formatTime(hour)}
         </AppText>
       </Pressable>
@@ -63,9 +62,8 @@ export function NotificationSettingsScreen() {
   const { isPremium } = useSubscription();
   const maxCount = isPremium ? PREMIUM_MAX_COUNT : FREE_MAX_COUNT;
   const colors = useSemanticColor();
-  const theme = useColorScheme();
   const toast = useToast();
-  const timeBadgeBg = theme === 'dark' ? primitives.color.gray[700] : primitives.color.slate[700];
+  const timeBadgeBg = primitives.color.gray[700];
 
   const { paddingTop, paddingBottom } = useScreenLayout();
 
@@ -110,22 +108,28 @@ export function NotificationSettingsScreen() {
   );
 
   const requestPermissionAndEnable = useCallback(async () => {
-    const { status } = await Notifications.getPermissionsAsync();
+    const { status: existingStatus } = await Notifications.getPermissionsAsync();
 
-    if (status === 'granted') {
+    if (existingStatus === 'granted') {
       const token = await registerForPushNotificationsAsync();
-      if (token) {
-        setPushToken(token);
-      }
       setEnabled(true);
+      if (token) setPushToken(token);
       return;
     }
 
-    const token = await registerForPushNotificationsAsync();
-    if (token) {
-      setPushToken(token);
+    const { status } = await Notifications.requestPermissionsAsync();
+
+    if (status === 'granted') {
+      const token = await registerForPushNotificationsAsync();
       setEnabled(true);
+      if (token) setPushToken(token);
+      return;
     }
+
+    Alert.alert('알림 권한 필요', '알림이 꺼져 있어요. 설정에서 알림을 허용해 주세요.', [
+      { text: '취소', style: 'cancel' },
+      { text: '설정으로 이동', onPress: () => Linking.openSettings() },
+    ]);
   }, [setEnabled, setPushToken]);
 
   const handleToggle = useCallback(
@@ -178,8 +182,8 @@ export function NotificationSettingsScreen() {
         <View style={[styles.card, { backgroundColor: colors.bg.surface }]}>
           <View style={styles.cardContent}>
             <View style={styles.cardTextGroup}>
-              <AppText typography="bodyBold">매일 알림</AppText>
-              <AppText typography="caption" colorToken="secondary">
+              <AppText typography="titleSmall">매일 알림</AppText>
+              <AppText typography="captionMedium" colorToken="secondary">
                 일상 속 말씀을 보내드려요
               </AppText>
             </View>
@@ -196,21 +200,21 @@ export function NotificationSettingsScreen() {
           pointerEvents={enabled ? 'auto' : 'none'}
         >
           <View style={styles.countRow}>
-            <AppText typography="bodyBold">알림 횟수</AppText>
+            <AppText typography="titleSmall">알림 횟수</AppText>
             <View style={styles.counter}>
               <Pressable
                 onPress={handleDecrement}
                 disabled={isMinCount}
                 style={[
                   styles.counterButton,
-                  { backgroundColor: BLAZE_500 },
+                  { backgroundColor: ORANGE_500 },
                   isMinCount && styles.counterButtonDisabled,
                 ]}
                 hitSlop={HIT_SLOP_SM}
               >
-                <Minus size={18} color={primitives.color.base.white} strokeWidth={3} />
+                <Minus size={18} color={primitives.color.white} strokeWidth={3} />
               </Pressable>
-              <AppText typography="h2" style={styles.countText}>
+              <AppText typography="headlineMedium" style={styles.countText}>
                 {count}회
               </AppText>
               <Pressable
@@ -218,12 +222,12 @@ export function NotificationSettingsScreen() {
                 disabled={isMaxCount}
                 style={[
                   styles.counterButton,
-                  { backgroundColor: BLAZE_500 },
+                  { backgroundColor: ORANGE_500 },
                   isMaxCount && styles.counterButtonDisabled,
                 ]}
                 hitSlop={HIT_SLOP_SM}
               >
-                <Plus size={18} color={primitives.color.base.white} strokeWidth={3} />
+                <Plus size={18} color={primitives.color.white} strokeWidth={3} />
               </Pressable>
             </View>
           </View>
@@ -246,7 +250,7 @@ export function NotificationSettingsScreen() {
             timeBadgeBg={timeBadgeBg}
           />
 
-          <AppText typography="caption" colorToken="secondary" style={styles.descriptionText}>
+          <AppText typography="captionMedium" colorToken="secondary" style={styles.descriptionText}>
             {`매일 ${formatTime(startHour)}부터 ${endHour < startHour ? `익일 ${formatTime(endHour)}` : formatTime(endHour)}까지\n${count}번의 말씀 알림을 받아요`}
           </AppText>
         </View>
@@ -271,7 +275,7 @@ const styles = StyleSheet.create({
     gap: semantics.spacing.sm,
   },
   card: {
-    borderRadius: semantics.radius['2xl'],
+    borderRadius: semantics.radius.xl,
     paddingHorizontal: 20,
     paddingVertical: 18,
   },
@@ -285,7 +289,7 @@ const styles = StyleSheet.create({
     gap: 2,
   },
   settingsGroup: {
-    borderRadius: semantics.radius['2xl'],
+    borderRadius: semantics.radius.xl,
     paddingHorizontal: 20,
     paddingVertical: 20,
   },

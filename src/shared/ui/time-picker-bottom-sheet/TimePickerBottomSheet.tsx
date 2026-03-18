@@ -63,7 +63,7 @@ export function TimePickerBottomSheet({
     ref?.current?.dismiss();
   }, [onConfirm, ref]);
 
-  const highlightBg = isDark ? colors.bg.base : primitives.color.base.white;
+  const highlightBg = isDark ? colors.bg.base : primitives.color.white;
 
   return (
     <BottomSheet
@@ -74,7 +74,7 @@ export function TimePickerBottomSheet({
       <View style={styles.content}>
         <View style={styles.pickerRow}>
           <View
-            style={[styles.highlight, { top: ITEM_HEIGHT * 2, backgroundColor: highlightBg }]}
+            style={[styles.highlight, { top: ITEM_HEIGHT * 2, backgroundColor: highlightBg, boxShadow: colors.shadow.card }]}
           />
           <WheelPicker
             items={PERIOD_ITEMS}
@@ -91,12 +91,12 @@ export function TimePickerBottomSheet({
             width={80}
           />
 
-          <AppText typography="h4" style={styles.hourSuffix}>
+          <AppText typography="titleMedium" style={styles.hourSuffix}>
             시
           </AppText>
         </View>
         <Button display="block" size="xlarge" haptic={false} onPress={handleConfirm}>
-          <AppText typography="bodyBold" colorToken="inverse">
+          <AppText typography="titleSmall" colorToken="inverse">
             설정하기
           </AppText>
         </Button>
@@ -124,7 +124,6 @@ const styles = StyleSheet.create({
     right: 20,
     height: ITEM_HEIGHT,
     borderRadius: semantics.radius.md,
-    boxShadow: semantics.shadow.card,
   },
   hourSuffix: {},
 });

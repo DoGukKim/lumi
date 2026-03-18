@@ -65,8 +65,7 @@ app/                              # Expo Router (라우팅 진입점만)
     └── settings/
         ├── notification.tsx     # -> pages/notification-settings
         ├── saved-verses.tsx     # -> pages/saved-verses
-        ├── theme.tsx            # -> pages/theme-settings
-        └── widget.tsx           # -> pages/widget-settings
+        └── theme.tsx            # -> pages/theme-settings
 
 src/
 ├── app-layer/                   # [App Layer] 앱 초기화
@@ -84,7 +83,6 @@ src/
 │   ├── saved-verses/           # 저장된 말씀
 │   ├── notification-settings/  # 알림 설정
 │   ├── theme-settings/         # 테마 설정
-│   ├── widget-settings/        # 위젯 설정
 │   ├── legal-privacy/          # 개인정보처리방침
 │   └── legal-terms/            # 이용약관
 │

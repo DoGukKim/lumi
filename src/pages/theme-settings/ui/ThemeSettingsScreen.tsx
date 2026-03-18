@@ -67,8 +67,8 @@ export function ThemeSettingsScreen() {
       />
 
       <View style={styles.header}>
-        <AppText typography="h1">화면 테마</AppText>
-        <AppText typography="label" colorToken="muted" style={styles.subtitle}>
+        <AppText typography="headlineLarge">화면 테마</AppText>
+        <AppText typography="labelLarge" colorToken="muted" style={styles.subtitle}>
           루미가 보이는 방식을 선택해요
         </AppText>
       </View>

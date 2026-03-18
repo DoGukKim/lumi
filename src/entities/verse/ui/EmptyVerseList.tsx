@@ -11,10 +11,10 @@ export function EmptyVerseList() {
     <View style={styles.container}>
       <Ionicons name="documents-outline" size={60} color={colors.text.muted} />
       <View style={styles.textContainer}>
-        <AppText typography="bodyBold" style={{ color: colors.text.muted }}>
+        <AppText typography="titleSmall" style={{ color: colors.text.muted }}>
           이 주제에는 아직 말씀이 없어요
         </AppText>
-        <AppText typography="bodyBold" style={[styles.centeredText, { color: colors.text.muted }]}>
+        <AppText typography="titleSmall" style={[styles.centeredText, { color: colors.text.muted }]}>
           다른 주제를 선택해보세요
         </AppText>
       </View>

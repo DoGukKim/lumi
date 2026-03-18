@@ -32,12 +32,12 @@ export function StreakBoard() {
   const inactiveColor = scheme === 'dark' ? primitives.color.gray[700] : primitives.color.gray[100];
 
   return (
-    <View style={[styles.card, { backgroundColor: colors.bg.surface }]}>
+    <View style={[styles.card, { backgroundColor: colors.bg.surface, boxShadow: colors.shadow.card }]}>
       <View style={styles.countSection}>
-        <AppText typography="display" style={{ color: colors.primary.main }}>
+        <AppText typography="displayLarge" style={{ color: colors.primary.main }}>
           {streakCount}
         </AppText>
-        <AppText typography="caption" colorToken="muted">
+        <AppText typography="captionMedium" colorToken="muted">
           일
         </AppText>
       </View>
@@ -50,7 +50,7 @@ export function StreakBoard() {
           return (
             <View key={label} style={styles.dayColumn}>
               <AppText
-                typography={isToday ? 'captionBold' : 'caption'}
+                typography={isToday ? 'labelLarge' : 'captionMedium'}
                 colorToken={isToday ? 'primary' : 'muted'}
               >
                 {label}
@@ -77,10 +77,9 @@ const styles = StyleSheet.create({
   card: {
     flexDirection: 'row',
     alignItems: 'center',
-    borderRadius: semantics.radius['2xl'],
+    borderRadius: semantics.radius['xl'],
     paddingHorizontal: semantics.spacing.lg,
     paddingVertical: semantics.spacing.md,
-    boxShadow: semantics.shadow.card,
   },
   countSection: {
     alignItems: 'center',

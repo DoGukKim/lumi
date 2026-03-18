@@ -5,7 +5,7 @@ import { AppText, primitives, semantics, useSemanticColor } from '@/shared';
 
 const RADIO_OUTER = 24;
 const RADIO_INNER = 14;
-const BLAZE_500 = primitives.color.blaze[500];
+const ORANGE_500 = primitives.color.orange[500];
 
 interface ThemeOptionCardProps {
   label: string;
@@ -23,18 +23,18 @@ export function ThemeOptionCard({ label, isSelected, onPress }: ThemeOptionCardP
         styles.card,
         {
           backgroundColor: colors.bg.surface,
-          borderColor: isSelected ? BLAZE_500 : 'transparent',
+          borderColor: isSelected ? ORANGE_500 : 'transparent',
           opacity: pressed ? 0.85 : 1,
         },
       ]}
     >
-      <AppText typography="body1">{label}</AppText>
+      <AppText typography="bodyLarge">{label}</AppText>
 
       <View
         style={[
           styles.radioOuter,
           {
-            borderColor: isSelected ? BLAZE_500 : colors.text.muted,
+            borderColor: isSelected ? ORANGE_500 : colors.text.muted,
           },
         ]}
       >
@@ -66,6 +66,6 @@ const styles = StyleSheet.create({
     width: RADIO_INNER,
     height: RADIO_INNER,
     borderRadius: semantics.radius.round,
-    backgroundColor: BLAZE_500,
+    backgroundColor: ORANGE_500,
   },
 });

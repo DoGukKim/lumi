@@ -24,9 +24,9 @@ export const MarkdownRenderer = React.memo(function MarkdownRenderer({
   content,
 }: MarkdownRendererProps) {
   const colors = useSemanticColor();
-  const body1 = useResponsiveTypography('body1');
-  const h3 = useResponsiveTypography('h3');
-  const h4 = useResponsiveTypography('h4');
+  const body1 = useResponsiveTypography('bodyLarge');
+  const h3 = useResponsiveTypography('headlineSmall');
+  const h4 = useResponsiveTypography('titleMedium');
 
   const markdownStyle: MarkdownStyle = useMemo(
     () => ({

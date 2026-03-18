@@ -17,7 +17,7 @@ import {
 
 import { formatRelativeDate } from '../lib/formatRelativeDate';
 
-const BLAZE_500 = primitives.color.blaze[500];
+const ORANGE_500 = primitives.color.orange[500];
 
 interface ChatHistoryItemProps {
   room: ChatRoom;
@@ -60,17 +60,17 @@ export function ChatHistoryItem({ room }: ChatHistoryItemProps) {
         onPressIn={handlePressIn}
         onPressOut={handlePressOut}
         onPress={handlePress}
-        style={[styles.card, { backgroundColor: colors.bg.surface }]}
+        style={[styles.card, { backgroundColor: colors.bg.surface, boxShadow: colors.shadow.card }]}
       >
         <View style={styles.topRow}>
-          <AppText typography="body2" numberOfLines={2} style={styles.title}>
+          <AppText typography="bodyMedium" numberOfLines={2} style={styles.title}>
             {room.title || '새 대화'}
           </AppText>
           <Pressable onPress={handleDelete} hitSlop={HIT_SLOP_MD}>
-            <Trash2 size={20} color={BLAZE_500} />
+            <Trash2 size={20} color={ORANGE_500} />
           </Pressable>
         </View>
-        <AppText typography="caption" colorToken="muted">
+        <AppText typography="captionMedium" colorToken="muted">
           {formatRelativeDate(room.updatedAt)}
         </AppText>
       </Pressable>
@@ -84,7 +84,6 @@ const styles = StyleSheet.create({
     borderRadius: semantics.radius.lg,
     paddingHorizontal: semantics.spacing.lg,
     paddingVertical: semantics.spacing.md,
-    boxShadow: semantics.shadow.card,
   },
   topRow: {
     flexDirection: 'row',

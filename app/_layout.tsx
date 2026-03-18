@@ -24,14 +24,16 @@ const MODAL_BASE = {
   animation: Platform.OS === 'android' ? 'slide_from_bottom' : 'default',
 } as const;
 
-function iosModalHeader(closeColor: string, onClose: () => void) {
+function iosModalHeader(closeColor: string) {
   if (Platform.OS !== 'ios') return { headerShown: false } as const;
 
   return {
     headerShown: true,
     headerTransparent: true,
     headerTitle: '',
-    headerLeft: () => <HeaderButton onPress={onClose} icon={<X size={24} color={closeColor} />} />,
+    headerLeft: () => (
+      <HeaderButton onPress={() => router.dismiss()} icon={<X size={24} color={closeColor} />} />
+    ),
   } as const;
 }
 
@@ -68,20 +70,20 @@ function DefaultLayout() {
         <Stack.Screen name="profile" options={{ ...MODAL_BASE, headerShown: false }} />
         <Stack.Screen
           name="verse-detail"
-          options={{ ...MODAL_BASE, ...iosModalHeader(colors.text.primary, () => router.back()) }}
+          options={{ ...MODAL_BASE, ...iosModalHeader(colors.text.primary) }}
         />
         <Stack.Screen
           name="category-selection"
           options={{
             ...MODAL_BASE,
-            ...iosModalHeader(colors.text.primary, () => router.back()),
+            ...iosModalHeader(colors.text.primary),
           }}
         />
         <Stack.Screen
           name="ai-chat"
           options={{
             ...MODAL_BASE,
-            ...iosModalHeader(colors.text.primary, () => router.back()),
+            ...iosModalHeader(colors.text.primary),
             headerRight: () => (
               <HeaderButton
                 onPress={() => router.push('/ai-chat-history')}
@@ -95,7 +97,7 @@ function DefaultLayout() {
           options={{
             presentation: 'pageSheet',
             animation: 'default',
-            ...iosModalHeader(colors.text.primary, () => router.back()),
+            ...iosModalHeader(colors.text.primary),
             headerRight: () => (
               <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
                 <HeaderButton
@@ -110,7 +112,7 @@ function DefaultLayout() {
                 <HeaderButton
                   onPress={() => {
                     prepareNewRoom();
-                    router.back();
+                    router.dismiss();
                   }}
                   icon={<SquarePen size={24} color={colors.text.primary} />}
                 />
@@ -122,20 +124,21 @@ function DefaultLayout() {
           name="ai-chat-feedback"
           options={{
             ...MODAL_BASE,
-            ...iosModalHeader(colors.text.primary, () => router.back()),
+            ...iosModalHeader(colors.text.primary),
           }}
         />
         <Stack.Screen
           name="paywall"
           options={{
-            ...iosModalHeader(colors.text.primary, () => router.back()),
+            ...MODAL_BASE,
+            ...iosModalHeader(colors.text.primary),
           }}
         />
         <Stack.Screen
           name="storage-explorer"
           options={{
             ...MODAL_BASE,
-            ...iosModalHeader(colors.text.primary, () => router.back()),
+            ...iosModalHeader(colors.text.primary),
           }}
         />
       </Stack>

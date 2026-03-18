@@ -6,7 +6,6 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 
 import { AppText, DISABLED_OPACITY, PRESS_SCALE, semantics, useSemanticColor } from '@/shared';
-const ICON_SIZE = 24;
 
 interface CategoryCardProps {
   name: string;
@@ -47,6 +46,7 @@ export function CategoryCard({
           styles.card,
           {
             backgroundColor: colors.bg.surface,
+            boxShadow: colors.shadow.card,
             borderWidth: isSelected && !isLocked ? 2 : 0,
             borderColor: isSelected && !isLocked ? colors.primary.main : 'transparent',
           },
@@ -60,33 +60,31 @@ export function CategoryCard({
       >
         <View style={styles.header}>
           <AppText
-            typography="bodyBold"
-            style={[{ color: colors.text.primary }, styles.title]}
+            typography="titleSmall"
+            style={[{ color: colors.text.primary, opacity: isLocked ? DISABLED_OPACITY : 1 }]}
             numberOfLines={1}
           >
             {name}
           </AppText>
-
-          <View style={styles.checkPlaceholder} />
         </View>
 
         {isSelected && !isLocked && (
           <View style={[styles.selectedBadge, { backgroundColor: colors.primary.main }]}>
-            <Ionicons name="checkmark" size={12} color={colors.primary.onPrimary} />
+            <Ionicons name="checkmark" size={14} color={colors.primary.onPrimary} />
           </View>
         )}
 
         {isLocked && (
           <View style={[styles.selectedBadge, { top: 14.5 }]}>
-            <Lock size={16} color={colors.text.disabled} strokeWidth={2.5} />
+            <Lock size={18} color={colors.text.muted} strokeWidth={2.5} />
           </View>
         )}
 
         {description && (
           <View style={styles.footer}>
             <AppText
-              typography="caption"
-              style={[{ color: colors.text.secondary }, styles.description]}
+              typography="captionMedium"
+              style={[{ color: colors.text.secondary }]}
               numberOfLines={1}
             >
               {description}
@@ -96,8 +94,8 @@ export function CategoryCard({
         )}
 
         {Icon && (
-          <View style={[styles.iconContainer, isLocked && { opacity: DISABLED_OPACITY }]}>
-            <Icon size={ICON_SIZE} color={colors.primary.main} strokeWidth={2} />
+          <View style={[styles.iconContainer, { opacity: isLocked ? DISABLED_OPACITY : 1 }]}>
+            <Icon size={24} color={colors.primary.main} strokeWidth={2} />
           </View>
         )}
       </Pressable>
@@ -115,24 +113,17 @@ const styles = StyleSheet.create({
     paddingHorizontal: 13,
     paddingVertical: 11,
     borderRadius: semantics.radius['xl'],
-    boxShadow: semantics.shadow.card,
   },
   header: {
     flexDirection: 'row',
     alignItems: 'center',
   },
-  title: {
-    flex: 1,
-  },
-  checkPlaceholder: {
-    width: 10,
-  },
   selectedBadge: {
     position: 'absolute',
     top: 13,
     right: 16,
-    width: 18,
-    height: 18,
+    width: 20,
+    height: 20,
     borderRadius: semantics.radius.round,
     alignItems: 'center',
     justifyContent: 'center',
@@ -145,9 +136,6 @@ const styles = StyleSheet.create({
   footer: {
     flexDirection: 'row',
     alignItems: 'center',
-  },
-  description: {
-    flex: 1,
   },
   iconPlaceholder: {
     width: 10,

@@ -1,5 +1,6 @@
-import React, { forwardRef, useImperativeHandle } from 'react';
+import React, { forwardRef, useEffect, useImperativeHandle } from 'react';
 import {
+  type LayoutChangeEvent,
   type NativeScrollEvent,
   type StyleProp,
   StyleSheet,
@@ -7,12 +8,22 @@ import {
   type ViewStyle,
 } from 'react-native';
 import { useReanimatedKeyboardAnimation } from 'react-native-keyboard-controller';
-import Animated, { interpolate, useAnimatedStyle } from 'react-native-reanimated';
+import Animated, {
+  Easing,
+  interpolate,
+  useAnimatedStyle,
+  useSharedValue,
+  withDelay,
+  withTiming,
+} from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { semantics } from '../../config';
-import { useSemanticColor } from '../../hooks';
+import { SAFE_AREA_BOTTOM_MIN, useSemanticColor } from '../../hooks';
 import { useScrollAwareVisibility } from '../../hooks/use-scroll-aware-visibility';
+
+const ENTRANCE_DURATION = 300;
+const ENTRANCE_EASING = Easing.out(Easing.cubic);
 
 export interface BottomCTARef {
   onScroll: (event: { nativeEvent: NativeScrollEvent }) => void;
@@ -27,7 +38,12 @@ export interface BottomCTAProps {
   fixedAboveKeyboard?: boolean;
   hideOnScroll?: boolean;
   hideOnScrollDistanceThreshold?: number;
+  showAfterDelay?: {
+    animation: 'slide' | 'fade' | 'scale';
+    delay: number;
+  };
   style?: StyleProp<ViewStyle>;
+  onLayout?: (event: LayoutChangeEvent) => void;
 }
 
 export const BottomCTA = forwardRef<BottomCTARef, BottomCTAProps>(function BottomCTA(
@@ -40,7 +56,9 @@ export const BottomCTA = forwardRef<BottomCTARef, BottomCTAProps>(function Botto
     fixedAboveKeyboard = false,
     hideOnScroll = false,
     hideOnScrollDistanceThreshold = 1,
+    showAfterDelay,
     style,
+    onLayout,
   },
   ref,
 ) {
@@ -54,34 +72,63 @@ export const BottomCTA = forwardRef<BottomCTARef, BottomCTAProps>(function Botto
 
   useImperativeHandle(ref, () => ({ onScroll }), [onScroll]);
 
+  const measuredHeight = useSharedValue(200);
+
+  function handleLayout(event: LayoutChangeEvent) {
+    measuredHeight.value = event.nativeEvent.layout.height;
+    onLayout?.(event);
+  }
+
+  const entranceAnimation = showAfterDelay?.animation;
+  const entranceProgress = useSharedValue(showAfterDelay ? 0 : 1);
+
+  useEffect(() => {
+    if (showAfterDelay) {
+      entranceProgress.value = withDelay(
+        showAfterDelay.delay,
+        withTiming(1, { duration: ENTRANCE_DURATION, easing: ENTRANCE_EASING }),
+      );
+    }
+  }, [entranceProgress, showAfterDelay]);
+
   const animatedStyle = useAnimatedStyle(() => {
     let translateY = 0;
+    let opacity = 1;
+    let scale = 1;
 
-    if (fixedAboveKeyboard) {
-      translateY = keyboardHeight.value;
+    // Entrance animation
+    if (entranceAnimation === 'slide') {
+      translateY += interpolate(entranceProgress.value, [0, 1], [measuredHeight.value, 0]);
+    } else if (entranceAnimation === 'fade') {
+      opacity *= entranceProgress.value;
+    } else if (entranceAnimation === 'scale') {
+      scale *= interpolate(entranceProgress.value, [0, 1], [0.85, 1]);
+      opacity *= entranceProgress.value;
     }
 
+    // Keyboard
+    if (fixedAboveKeyboard) {
+      translateY += keyboardHeight.value;
+    }
+
+    // Scroll hide
     if (hideOnScroll) {
       const isKeyboardActive = keyboardHeight.value < 0;
       const scrollVisibility = isKeyboardActive ? 1 : visibility.value;
-      const scrollTranslateY = interpolate(scrollVisibility, [0, 1], [100, 0]);
-
-      return {
-        opacity: scrollVisibility,
-        transform: [{ translateY: translateY + scrollTranslateY }],
-      };
+      translateY += interpolate(scrollVisibility, [0, 1], [measuredHeight.value, 0]);
+      opacity *= scrollVisibility;
     }
 
     return {
-      opacity: 1,
-      transform: [{ translateY }],
+      opacity,
+      transform: [{ translateY }, { scale }],
     };
   });
 
   const containerStyle: StyleProp<ViewStyle> = [
     styles.container,
     fixed && styles.fixed,
-    fixed && { paddingBottom: Math.max(insets.bottom, semantics.safeArea.content.bottomMin) },
+    fixed && { paddingBottom: Math.max(insets.bottom, SAFE_AREA_BOTTOM_MIN) },
     {
       backgroundColor: background === 'default' ? colors.bg.base : 'transparent',
     },
@@ -89,7 +136,7 @@ export const BottomCTA = forwardRef<BottomCTARef, BottomCTAProps>(function Botto
   ];
 
   return (
-    <Animated.View style={[containerStyle, animatedStyle]}>
+    <Animated.View style={[containerStyle, animatedStyle]} onLayout={handleLayout}>
       {topAccessory}
       <View style={styles.content}>{children}</View>
       {bottomAccessory}

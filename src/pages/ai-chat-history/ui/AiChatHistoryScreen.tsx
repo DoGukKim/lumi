@@ -17,6 +17,8 @@ import {
 
 import { ChatHistoryItem } from './ChatHistoryItem';
 
+const HEADER_EXPANDED_OFFSET = 72;
+
 function Separator() {
   return <View style={styles.separator} />;
 }
@@ -24,7 +26,7 @@ function Separator() {
 export function AiChatHistoryScreen() {
   const colors = useSemanticColor();
   const { paddingTop, paddingBottom } = useScreenLayout({
-    headerOffset: IS_ANDROID ? semantics.safeArea.header.expanded : 0,
+    headerOffset: IS_ANDROID ? HEADER_EXPANDED_OFFSET : 0,
   });
   const rooms = useChatStore((s) => s.rooms);
   const prepareNewRoom = useChatStore((s) => s.prepareNewRoom);
@@ -46,7 +48,7 @@ export function AiChatHistoryScreen() {
   const renderEmpty = () => (
     <View style={styles.emptyContainer}>
       <MessageSquare size={60} color={colors.text.muted} />
-      <AppText typography="body2" colorToken="muted" style={styles.emptyText}>
+      <AppText typography="bodyMedium" colorToken="muted" style={styles.emptyText}>
         아직 대화 기록이 없어요
       </AppText>
     </View>
@@ -92,10 +94,10 @@ export function AiChatHistoryScreen() {
         renderItem={renderItem}
         ListHeaderComponent={
           <View style={[styles.header, { paddingTop: IS_ANDROID ? 0 : paddingTop }]}>
-            <AppText typography={IS_IOS ? 'h1' : 'h2'} style={styles.headerText}>
+            <AppText typography={IS_IOS ? 'headlineLarge' : 'headlineMedium'} style={styles.headerText}>
               대화 기록
             </AppText>
-            <AppText typography="label" colorToken="muted" style={styles.subtitle}>
+            <AppText typography="labelLarge" colorToken="muted" style={styles.subtitle}>
               이전 대화 내역이 여기 모여요
             </AppText>
           </View>

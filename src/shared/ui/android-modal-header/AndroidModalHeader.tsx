@@ -20,7 +20,7 @@ export function AndroidModalHeader({ left, title, right }: AndroidModalHeaderPro
 
   const titleNode =
     title === undefined ? null : typeof title === 'string' ? (
-      <AppText typography="h4" colorToken="primary" numberOfLines={1}>
+      <AppText typography="titleMedium" colorToken="primary" numberOfLines={1}>
         {title}
       </AppText>
     ) : (

@@ -52,10 +52,10 @@ export function VerseDetailScreen() {
         ]}
         showsVerticalScrollIndicator={false}
       >
-        <AppText typography="h3" style={styles.verseText} lineBreakStrategyIOS="hangul-word">
+        <AppText typography="headlineSmall" style={styles.verseText} lineBreakStrategyIOS="hangul-word">
           {applyWordBreak(content)}
         </AppText>
-        <AppText typography="h4" style={[styles.referenceText, { color: colors.text.secondary }]}>
+        <AppText typography="titleMedium" style={[styles.referenceText, { color: colors.text.secondary }]}>
           - {reference} -
         </AppText>
       </ScrollView>

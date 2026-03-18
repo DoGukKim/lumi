@@ -71,7 +71,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     padding: 20,
-    backgroundColor: primitives.color.base.white,
+    backgroundColor: primitives.color.white,
   },
   title: {
     fontSize: 20,

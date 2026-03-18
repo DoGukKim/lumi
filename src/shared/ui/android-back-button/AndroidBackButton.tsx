@@ -7,6 +7,8 @@ import { semantics } from '../../config';
 import { IS_ANDROID } from '../../hooks';
 import { FloatingActionButton } from '../floating-action-button';
 
+const FLOATING_OFFSET = 16;
+
 interface AndroidBackButtonProps {
   variant?: 'back' | 'close';
   onPress?: () => void;
@@ -31,7 +33,7 @@ export function AndroidBackButton({ variant = 'back', onPress }: AndroidBackButt
       size={46}
       positionStyle={{
         position: 'absolute',
-        top: insets.top + semantics.safeArea.header.floating,
+        top: insets.top + FLOATING_OFFSET,
         left: 20,
         zIndex: semantics.zIndex.floating,
       }}

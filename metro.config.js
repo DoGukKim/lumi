@@ -11,4 +11,7 @@ config.resolver.unstable_enablePackageExports = false;
 // Allow Metro to bundle .sql files for Drizzle ORM migrations
 config.resolver.sourceExts.push('sql');
 
+// Allow Metro to bundle .xml files for Android vector drawables (@expo/ui Icon)
+config.resolver.sourceExts.push('xml');
+
 module.exports = config;

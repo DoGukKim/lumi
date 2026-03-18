@@ -20,7 +20,7 @@ import {
   components,
   haptic,
   Logger,
-  semantics,
+  SAFE_AREA_BOTTOM_MIN,
   useColorScheme,
   useSemanticColor,
   useToast,
@@ -61,7 +61,7 @@ export const VerseCard = React.memo(function VerseCard({
   const { isTruncated, onTextLayout, numberOfLines } = useVerseTruncation(maxLines, verse.id);
 
   const likeColor = isLiked ? components.icon.like.on[theme] : components.icon.like.off[theme];
-  const bottomPadding = Math.max(insets.bottom, semantics.safeArea.content.bottomMin);
+  const bottomPadding = Math.max(insets.bottom, SAFE_AREA_BOTTOM_MIN);
 
   function handleShowMore() {
     router.push({
@@ -96,7 +96,7 @@ export const VerseCard = React.memo(function VerseCard({
     >
       <View style={styles.verseContainer}>
         <AppText
-          typography="h2"
+          typography="headlineMedium"
           style={[styles.verseText, { letterSpacing: Platform.OS === 'ios' ? 0.5 : 0 }]}
           lineBreakStrategyIOS="hangul-word"
           numberOfLines={numberOfLines}
@@ -107,13 +107,16 @@ export const VerseCard = React.memo(function VerseCard({
 
         {isTruncated && (
           <Pressable onPress={handleShowMore}>
-            <AppText typography="bodyBold" style={styles.readMoreButtonText}>
+            <AppText typography="titleSmall" style={styles.readMoreButtonText}>
               더보기
             </AppText>
           </Pressable>
         )}
 
-        <AppText typography="h4" style={[styles.referenceText, { color: colors.text.secondary }]}>
+        <AppText
+          typography="titleMedium"
+          style={[styles.referenceText, { color: colors.text.secondary }]}
+        >
           - {formattedReference} -
         </AppText>
       </View>

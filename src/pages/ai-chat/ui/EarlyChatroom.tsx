@@ -11,14 +11,7 @@ import Animated, {
 import { scheduleOnRN } from 'react-native-worklets';
 
 import { EARLY_CHAT_ACTIONS, EARLY_CHAT_TITLE, type VerseContext } from '@/features/ai-chat';
-import {
-  AppText,
-  logoV3_300,
-  PRESS_SCALE,
-  primitives,
-  semantics,
-  useSemanticColor,
-} from '@/shared';
+import { AppText, logo, PRESS_SCALE, primitives, semantics, useSemanticColor } from '@/shared';
 
 import { useChatActions } from '../model';
 
@@ -37,13 +30,13 @@ export function EarlyChatroom({ verseContext }: EarlyChatroomProps) {
         showsVerticalScrollIndicator={false}
       >
         <View style={[styles.logoContainer, { marginBottom: semantics.spacing['xs'] }]}>
-          <Image source={logoV3_300} style={styles.logo} contentFit="contain" />
+          <Image source={logo} style={styles.logo} contentFit="contain" />
         </View>
 
-        <AppText typography="h3">{EARLY_CHAT_TITLE}</AppText>
+        <AppText typography="headlineSmall">{EARLY_CHAT_TITLE}</AppText>
 
         {verseContext && (
-          <AppText typography="label" colorToken="secondary">
+          <AppText typography="labelLarge" colorToken="secondary">
             {`현재 ${verseContext.bookName} ${verseContext.chapter}장 ${verseContext.verse}절을 보고 계시네요!`}
           </AppText>
         )}
@@ -115,9 +108,9 @@ function ActionChip({ action, verseContext, sendMessage }: ActionChipProps) {
         onPressOut={handlePressOut}
         onPress={handlePress}
         disabled={!verseContext}
-        style={[styles.actionButton, { backgroundColor: colors.bg.surface }]}
+        style={[styles.actionButton, { backgroundColor: colors.bg.surface, boxShadow: colors.shadow.card }]}
       >
-        <AppText typography="body1">{action.label}</AppText>
+        <AppText typography="bodyLarge">{action.label}</AppText>
       </Pressable>
     </Animated.View>
   );
@@ -134,16 +127,15 @@ const styles = StyleSheet.create({
     height: 76,
   },
   actions: {
-    marginTop: primitives.spacing[10],
+    marginTop: primitives.spacing[8],
     marginBottom: primitives.spacing[16],
-    gap: primitives.spacing[10],
+    gap: primitives.spacing[8],
   },
   actionButton: {
     alignSelf: 'flex-start',
     justifyContent: 'center',
-    paddingVertical: primitives.spacing[10],
+    paddingVertical: primitives.spacing[8],
     paddingHorizontal: 18,
-    borderRadius: semantics.radius['2xl'],
-    boxShadow: semantics.shadow.card,
+    borderRadius: semantics.radius['xl'],
   },
 });

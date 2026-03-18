@@ -6,7 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import type { Verse } from '@/entities/verse';
 import { useChatStore } from '@/features/ai-chat';
-import { FloatingActionButton, semantics } from '@/shared';
+import { FloatingActionButton, SAFE_AREA_BOTTOM_MIN, semantics } from '@/shared';
 
 interface VerseFloatingButtonsProps {
   currentVerse: Verse | null;
@@ -16,7 +16,7 @@ export function VerseFloatingButtons({ currentVerse }: VerseFloatingButtonsProps
   const prepareNewRoom = useChatStore((state) => state.prepareNewRoom);
 
   const insets = useSafeAreaInsets();
-  const adjustedBottom = Math.max(insets.bottom, semantics.safeArea.content.bottomMin);
+  const adjustedBottom = Math.max(insets.bottom, SAFE_AREA_BOTTOM_MIN);
 
   const verseContext = currentVerse
     ? {
@@ -30,19 +30,19 @@ export function VerseFloatingButtons({ currentVerse }: VerseFloatingButtonsProps
   return (
     <>
       <FloatingActionButton
-        icon={(color) => <Ionicons name="grid" size={24} color={color} />}
+        icon={(color) => <Ionicons name="grid" size={26} color={color} />}
         onPress={() => router.push('/category-selection')}
         positionStyle={[styles.categoryButton, { bottom: adjustedBottom }]}
       />
 
       <FloatingActionButton
-        icon={(color) => <FontAwesome5 name="user-alt" size={22} color={color} />}
+        icon={(color) => <FontAwesome5 name="user-alt" size={24} color={color} />}
         onPress={() => router.push('/profile')}
         positionStyle={[styles.profileButton, { bottom: adjustedBottom + 70 }]}
       />
 
       <FloatingActionButton
-        icon={(color) => <Ionicons name="chatbubble" size={24} color={color} />}
+        icon={(color) => <Ionicons name="chatbubble" size={26} color={color} />}
         onPress={() => {
           prepareNewRoom(verseContext);
           router.push('/ai-chat');

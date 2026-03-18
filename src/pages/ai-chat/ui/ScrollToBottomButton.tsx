@@ -21,7 +21,7 @@ export function ScrollToBottomButton({ visible, onPress }: ScrollToBottomButtonP
       exiting={FadeOut.duration(200)}
       style={styles.container}
     >
-      <Pressable onPress={onPress} style={[styles.button, { backgroundColor: colors.bg.surface }]}>
+      <Pressable onPress={onPress} style={[styles.button, { backgroundColor: colors.bg.surface, boxShadow: colors.shadow.elevated }]}>
         <ArrowDown size={18} color={colors.text.secondary} />
       </Pressable>
     </Animated.View>
@@ -41,6 +41,5 @@ const styles = StyleSheet.create({
     borderRadius: semantics.radius.round,
     justifyContent: 'center',
     alignItems: 'center',
-    boxShadow: semantics.shadow.elevated,
   },
 });

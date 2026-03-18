@@ -3,7 +3,7 @@ export { useComponentTokens } from './use-component-tokens';
 export { useFloatingAnimation } from './use-floating-animation';
 export { haptic, type HapticType } from './use-haptic';
 export { IS_ANDROID, IS_IOS } from './use-platform';
-export { useScreenLayout } from './use-screen-layout';
+export { SAFE_AREA_BOTTOM_MIN, useScreenLayout } from './use-screen-layout';
 export { useScrollAwareVisibility } from './use-scroll-aware-visibility';
 export { useSemanticColor } from './use-semantic-color';
 export { useThemeAnimatedBackground } from './use-theme-animated-background';

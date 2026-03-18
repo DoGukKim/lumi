@@ -16,7 +16,7 @@ import {
   AppText,
   formatNumber,
   getCategoryIcon,
-  logoV2_300,
+  logo,
   semantics,
   useFloatingAnimation,
   useScreenLayout,
@@ -47,7 +47,7 @@ export function CategoryList() {
     >
       <View style={[styles.logoContainer]}>
         <Animated.View style={floatingStyle}>
-          <Image source={logoV2_300} style={styles.logo} contentFit="contain" />
+          <Image source={logo} style={styles.logo} contentFit="contain" />
         </Animated.View>
       </View>
 
@@ -77,7 +77,7 @@ export function CategoryList() {
       </View>
 
       <View style={styles.titleContainer}>
-        <AppText typography="h4">어떤 말씀을 들려드릴까요?</AppText>
+        <AppText typography="headlineSmall">어떤 말씀을 들려드릴까요?</AppText>
       </View>
 
       <View style={styles.selectionContainer}>
@@ -113,6 +113,7 @@ const styles = StyleSheet.create({
   },
   bannerContainer: {
     marginBottom: semantics.spacing.sm,
+    marginTop: semantics.spacing.xs,
   },
   titleContainer: {
     marginVertical: semantics.spacing['sm'],
@@ -127,12 +128,10 @@ const styles = StyleSheet.create({
     marginBottom: semantics.spacing.sm,
   },
   logoContainer: {
-    width: '100%',
     alignItems: 'center',
   },
   logo: {
-    width: '50%',
-    maxWidth: 110,
+    width: '53%',
     aspectRatio: 1,
   },
 });

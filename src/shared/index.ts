@@ -1,13 +1,5 @@
 // Assets
-export {
-  logoV1_100,
-  logoV1_200,
-  logoV1_300,
-  logoV2_100,
-  logoV2_200,
-  logoV2_300,
-  logoV3_300,
-} from './assets';
+export { logo, logo2 } from './assets';
 
 // API
 export { supabase } from './api';
@@ -17,16 +9,15 @@ export {
   components,
   DISABLED_OPACITY,
   getCategoryIcon,
-  getTypoConfig,
   HIT_SLOP_MD,
   HIT_SLOP_SM,
   PRESS_SCALE,
   primitives,
-  type PrimitiveTypoToken,
+  type PrimitiveSizeToken,
+  type PrimitiveWeightValue,
   semantics,
   STORE_URL,
-  type TypoToken,
-  type TypoWeight,
+  type TypographyToken,
 } from './config';
 
 // Hooks
@@ -35,6 +26,7 @@ export {
   type HapticType,
   IS_ANDROID,
   IS_IOS,
+  SAFE_AREA_BOTTOM_MIN,
   useColorScheme,
   useComponentTokens,
   useFloatingAnimation,
