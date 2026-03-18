@@ -82,7 +82,7 @@ export function BenefitPopover({ content }: BenefitPopoverProps) {
           <Pressable ref={refs.setFloating} collapsable={false} style={floatingStyles}>
             {/* Bubble */}
             <View style={[styles.bubble, { backgroundColor: colors.bg.surface }]}>
-              <AppText typography="body2">{content}</AppText>
+              <AppText typography="bodyMedium">{content}</AppText>
             </View>
             {/* Arrow */}
             <View

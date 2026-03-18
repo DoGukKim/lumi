@@ -1,27 +1,41 @@
+import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import { X } from 'lucide-react-native';
-import React from 'react';
-import { Pressable, StyleSheet, View } from 'react-native';
+import React, { useRef, useState } from 'react';
+import { type LayoutChangeEvent, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 
+import { useRestorePurchases } from '@/features/subscription';
 import {
   AndroidHeaderButton,
   AndroidModalHeader,
   AppText,
+  type BottomCTARef,
   Button,
   FixedBottomCTA,
+  IS_IOS,
+  logo,
   semantics,
   useScreenLayout,
   useSemanticColor,
 } from '@/shared';
 
 import { BenefitList } from './BenefitList';
+import { PromotionBanner } from './PromotionBanner';
+import { ReviewCarousel } from './ReviewCarousel';
 
 export function PaywallScreen() {
   const colors = useSemanticColor();
   const { paddingTop } = useScreenLayout();
+  const ctaRef = useRef<BottomCTARef>(null);
+  const [ctaHeight, setCtaHeight] = useState(0);
+  const { restore, loading } = useRestorePurchases();
+
+  function handleCTALayout(event: LayoutChangeEvent) {
+    setCtaHeight(event.nativeEvent.layout.height);
+  }
 
   return (
-    <View style={[styles.container, { backgroundColor: colors.bg.base, paddingTop }]}>
+    <View style={[styles.container, { backgroundColor: colors.bg.base }]}>
       <AndroidModalHeader
         left={
           <AndroidHeaderButton
@@ -31,30 +45,65 @@ export function PaywallScreen() {
           />
         }
       />
-      <View style={styles.content}>
-        <BenefitList />
-      </View>
+      <ScrollView
+        scrollEventThrottle={16}
+        onScroll={(e) => ctaRef.current?.onScroll(e)}
+        style={styles.scroll}
+        contentContainerStyle={[
+          styles.scrollContent,
+          {
+            paddingTop: IS_IOS ? paddingTop : 0,
+            paddingBottom: ctaHeight || semantics.spacing['6xl'],
+          },
+        ]}
+      >
+        <View style={styles.header}>
+          <AppText typography="headlineSmall" style={{ fontWeight: 'bold' }}>
+            하나님께 한 걸음 더 가까워지세요
+          </AppText>
+          <AppText typography="titleSmall" colorToken="muted">
+            묵상 메이트 루미가 함께 할게요
+          </AppText>
+        </View>
+        <View style={styles.logoContainer}>
+          <Image source={logo} style={styles.logo} contentFit="contain" />
+        </View>
+        <View style={styles.benefitSection}>
+          <BenefitList />
+        </View>
+        <ReviewCarousel />
+        <PromotionBanner />
+      </ScrollView>
       <FixedBottomCTA
+        ref={ctaRef}
+        hideOnScroll
+        showAfterDelay={{ animation: 'slide', delay: 350 }}
+        onLayout={handleCTALayout}
+        topAccessory={
+          <AppText typography="captionMedium" colorToken="secondary" style={styles.renewalNotice}>
+            6개월 후 월 7,000원 자동 갱신 · 언제든 해지 가능해요
+          </AppText>
+        }
         bottomAccessory={
           <View style={styles.actions}>
-            <Pressable>
-              <AppText typography="caption" colorToken="secondary">
+            <Pressable onPress={restore} disabled={loading}>
+              <AppText typography="captionMedium" colorToken="secondary">
                 구매 복원
               </AppText>
             </Pressable>
-            <AppText typography="caption" colorToken="muted">
+            <AppText typography="captionMedium" colorToken="muted">
               ·
             </AppText>
-            <Pressable>
-              <AppText typography="caption" colorToken="secondary">
+            <Pressable onPress={() => router.push('/profile/legal/terms')}>
+              <AppText typography="captionMedium" colorToken="secondary">
                 이용약관
               </AppText>
             </Pressable>
-            <AppText typography="caption" colorToken="muted">
+            <AppText typography="captionMedium" colorToken="muted">
               ·
             </AppText>
-            <Pressable>
-              <AppText typography="caption" colorToken="secondary">
+            <Pressable onPress={() => router.push('/profile/legal/privacy')}>
+              <AppText typography="captionMedium" colorToken="secondary">
                 개인정보 처리방침
               </AppText>
             </Pressable>
@@ -62,8 +111,8 @@ export function PaywallScreen() {
         }
       >
         <Button display="block" size="large">
-          <AppText typography="bodyBold" colorToken="inverse">
-            결제하기
+          <AppText typography="titleSmall" colorToken="inverse">
+            월 4,900원으로 구독하기
           </AppText>
         </Button>
       </FixedBottomCTA>
@@ -75,8 +124,24 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
   },
-  content: {
+  scroll: {
+    flex: 1,
+  },
+  header: {},
+  logoContainer: {
+    alignItems: 'center',
+  },
+  logo: {
+    width: '56%',
+    aspectRatio: 1,
+  },
+  scrollContent: {
     paddingHorizontal: semantics.spacing.lg,
+  },
+  benefitSection: {},
+  renewalNotice: {
+    textAlign: 'center',
+    marginBottom: semantics.spacing.xs,
   },
   actions: {
     flexDirection: 'row',
