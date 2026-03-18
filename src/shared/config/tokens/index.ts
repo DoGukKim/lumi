@@ -1,24 +1,22 @@
 export { type ButtonVariant, components } from './components';
 export { DISABLED_OPACITY, HIT_SLOP_MD, HIT_SLOP_SM, PRESS_SCALE } from './interactions';
 export {
-  type LetterSpacingToken,
+  type PrimitiveLetterSpacingToken,
+  type PrimitiveRadiusToken,
   primitives,
-  type PrimitiveTypoToken,
-  type RadiusToken,
-  type ShadowToken,
-  type SpacingToken,
-  type TypoWeight,
-  type ZIndexToken,
+  type PrimitiveShadowToken,
+  type PrimitiveSizeToken,
+  type PrimitiveSpacingToken,
+  type PrimitiveWeightValue,
 } from './primitives';
 export {
-  getTypoConfig,
-  type SemanticRadiusToken,
+  type RadiusToken,
   semantics,
-  type SemanticShadowToken,
-  type SemanticSpacingToken,
-  type SemanticTypoConfig,
-  type SemanticZIndexToken,
+  type ShadowToken,
+  type SpacingToken,
   type TextColorToken,
   type ThemeColors,
-  type TypoToken,
+  type TypographyToken,
+  type ZIndexToken,
 } from './semantics';
+export { type SemanticTypoConfig } from './typography';

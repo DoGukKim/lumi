@@ -1,15 +1,14 @@
 // Primitives (unified color + typography)
-export { primitives, type PrimitiveTypoToken, type TypoWeight } from './tokens';
+export { primitives, type PrimitiveSizeToken, type PrimitiveWeightValue } from './tokens';
 
 // Semantics (unified color + typography)
 export {
   components,
-  getTypoConfig,
   semantics,
   type SemanticTypoConfig,
   type TextColorToken,
   type ThemeColors,
-  type TypoToken,
+  type TypographyToken,
 } from './tokens';
 
 // Interaction tokens

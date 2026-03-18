@@ -1,17 +1,17 @@
 import React from 'react';
 import { Text, TextProps, TextStyle } from 'react-native';
 
-import { primitives, type TextColorToken, type TypoToken } from '../../config';
+import { type TextColorToken, type TypographyToken } from '../../config';
 import { useResponsiveTypography, useSemanticColor } from '../../hooks';
 
 export interface AppTextProps extends TextProps {
-  typography?: TypoToken;
+  typography?: TypographyToken;
   colorToken?: TextColorToken;
 }
 
 export function AppText({
   style,
-  typography = 'body1',
+  typography = 'bodyLarge',
   colorToken = 'primary',
   children,
   ...props
@@ -27,7 +27,6 @@ export function AppText({
     lineHeight,
     letterSpacing,
     color: textColor,
-    ...primitives.typography.platformNormalize,
   };
 
   return (

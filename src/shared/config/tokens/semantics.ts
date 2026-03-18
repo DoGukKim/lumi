@@ -1,42 +1,41 @@
-import {
-  type LetterSpacingToken,
-  primitives,
-  type PrimitiveTypoToken,
-  type TypoWeight,
-} from './primitives';
+import { primitives } from './primitives';
+import { createTypoConfig } from './typography';
 
 export const semantics = {
   color: {
     light: {
       bg: {
         base: primitives.color.cream[100],
-        surface: primitives.color.base.white,
+        surface: primitives.color.white,
+        elevated: primitives.color.white,
+        inverse: primitives.color.cream[900],
       },
 
       text: {
-        primary: primitives.color.slate[700],
-        secondary: primitives.color.slate[500],
-        muted: primitives.color.slate[400],
-        inverse: primitives.color.base.white,
-        disabled: primitives.color.slate[300],
+        primary: primitives.color.cream[900],
+        secondary: primitives.color.cream[600],
+        muted: primitives.color.cream[500],
+        inverse: primitives.color.cream[50],
+        disabled: primitives.color.cream[300],
       },
 
       primary: {
-        main: primitives.color.blaze[500],
-        light: primitives.color.blaze[100],
-        dark: primitives.color.blaze[600],
-        onPrimary: primitives.color.base.white,
+        main: primitives.color.orange[500],
+        light: primitives.color.orange[100],
+        dark: primitives.color.orange[600],
+        onPrimary: primitives.color.white,
       },
 
       secondary: {
-        main: primitives.color.slate[700],
-        onSecondary: primitives.color.base.white,
-        pressed: primitives.color.slate[600],
+        main: primitives.color.gray[700],
+        onSecondary: primitives.color.white,
+        pressed: primitives.color.gray[600],
         disabled: primitives.color.cream[400],
       },
 
       border: {
         transparent: 'transparent',
+        subtle: primitives.color.cream[200],
       },
 
       feedback: {
@@ -49,34 +48,43 @@ export const semantics = {
         info: primitives.color.blue[500],
         infoContainer: primitives.color.blue[50],
       },
+
+      shadow: {
+        card: `${primitives.shadow.xs} ${primitives.color.black}08`, // 3% opacity
+        cardProminent: `${primitives.shadow.sm} ${primitives.color.black}0D`, // 5% opacity
+        elevated: `${primitives.shadow.lg} ${primitives.color.black}1A`, // 10% opacity
+        modal: `${primitives.shadow.xl} ${primitives.color.black}1F`, // 12% opacity
+      },
     },
 
     dark: {
       bg: {
-        base: primitives.color.base.black,
-        surface: primitives.color.gray[800],
+        base: primitives.color.gray[950],
+        surface: primitives.color.gray[900],
+        elevated: primitives.color.gray[800],
+        inverse: primitives.color.cream[50],
       },
 
       text: {
-        primary: primitives.color.base.white,
+        primary: primitives.color.white,
         secondary: primitives.color.gray[400],
         muted: primitives.color.gray[500],
-        inverse: primitives.color.base.white,
+        inverse: primitives.color.white,
         disabled: primitives.color.gray[600],
       },
 
       primary: {
-        main: primitives.color.blaze[500],
-        light: primitives.color.blaze[100],
-        dark: primitives.color.blaze[600],
-        onPrimary: primitives.color.base.white,
+        main: primitives.color.orange[500],
+        light: primitives.color.orange[900],
+        dark: primitives.color.orange[600],
+        onPrimary: primitives.color.white,
       },
 
       secondary: {
         main: primitives.color.gray[800],
-        onSecondary: primitives.color.base.white,
+        onSecondary: primitives.color.white,
         pressed: primitives.color.gray[700],
-        disabled: primitives.color.gray[400],
+        disabled: primitives.color.gray[600],
       },
 
       border: {
@@ -93,28 +101,39 @@ export const semantics = {
         info: primitives.color.blue[400],
         infoContainer: primitives.color.blue[900],
       },
+
+      shadow: {
+        card: `${primitives.shadow.xs} ${primitives.color.black}26`, // 15% opacity
+        cardProminent: `${primitives.shadow.sm} ${primitives.color.black}33`, // 20% opacity
+        elevated: `${primitives.shadow.lg} ${primitives.color.black}66`, // 40% opacity
+        modal: `${primitives.shadow.xl} ${primitives.color.black}80`, // 50% opacity
+      },
     },
   },
 
   typography: {
-    // Headings (제목)
-    display: createSemanticToken('4xl', '700', 'tighter'), // 36px → letterSpacing: -1
-    h1: createSemanticToken('3xl', '700', 'tighter'), // 30px → letterSpacing: -1
-    h2: createSemanticToken('2xl', '700', 'tight'), // 26px → letterSpacing: -0.25
-    h3: createSemanticToken('xl', '600', 'normal'), // 22px → letterSpacing: 0
-    h4: createSemanticToken('lg', '600', 'normal'), // 18px → letterSpacing: 0
+    // Display
+    displayLarge: createTypoConfig('4xl', '700', 'tight'), // 36px
 
-    // Body (본문)
-    body1: createSemanticToken('md', '400', 'normal'), // 16px → letterSpacing: 0
-    body2: createSemanticToken('sm', '400', 'normal'), // 14px → letterSpacing: 0
+    // Headlines
+    headlineLarge: createTypoConfig('3xl', '700', 'tight'), // 30px
+    headlineMedium: createTypoConfig('2xl', '700', 'snug'), // 24px
+    headlineSmall: createTypoConfig('xl', '600', 'normal'), // 20px
 
-    // UI Elements
-    label: createSemanticToken('sm', '500', 'normal'), // 14px → letterSpacing: 0
-    caption: createSemanticToken('xs', '400', 'wide'), // 12px → letterSpacing: 0.1
+    // Titles
+    titleMedium: createTypoConfig('lg', '600', 'normal'), // 18px
+    titleSmall: createTypoConfig('md', '600', 'normal'), // 16px
 
-    // Emphasis (강조)
-    bodyBold: createSemanticToken('md', '600', 'normal'), // 16px → letterSpacing: 0
-    captionBold: createSemanticToken('xs', '600', 'wide'), // 12px → letterSpacing: 0.1
+    // Body
+    bodyLarge: createTypoConfig('md', '400', 'normal'), // 16px
+    bodyMedium: createTypoConfig('sm', '400', 'normal'), // 14px
+
+    // Label
+    labelLarge: createTypoConfig('sm', '500', 'normal'), // 14px
+
+    // Caption
+    captionMedium: createTypoConfig('xs', '400', 'wide'), // 12px
+    captionSmall: createTypoConfig('2xs', '400', 'wide'), // 11px
   },
 
   radius: {
@@ -122,8 +141,7 @@ export const semantics = {
     sm: primitives.radius[8],
     md: primitives.radius[12],
     lg: primitives.radius[16],
-    xl: primitives.radius[20],
-    '2xl': primitives.radius[24],
+    xl: primitives.radius[24],
     round: primitives.radius.circle,
   },
   spacing: {
@@ -141,58 +159,27 @@ export const semantics = {
     '6xl': primitives.spacing[80],
   },
   zIndex: {
-    local: primitives.zIndex[10],
-    localOverlay: primitives.zIndex[20],
-    floating: primitives.zIndex[30],
-    elevated: primitives.zIndex[40],
-    overlay: primitives.zIndex[1200],
-    system: primitives.zIndex[1400],
-  },
-  safeArea: {
-    header: {
-      base: primitives.spacing[10],
-      floating: primitives.spacing[16],
-      expanded: primitives.spacing[72],
-    },
-    content: {
-      bottomOffset: primitives.spacing[10],
-      bottomMin: primitives.spacing[10],
-    },
-  },
-  shadow: {
-    card: primitives.shadow.xs,
-    cardProminent: primitives.shadow.sm,
-    floating: primitives.shadow.sm,
-    elevated: primitives.shadow.lg,
+    // Component-level z-index
+    base: 0,
+    local: 10,
+    localOverlay: 20,
+    floating: 30,
+    elevated: 40,
+    dropdown: 50,
+    sticky: 100,
+
+    // Global-level z-index (1000+ is used to render above 3rd-party libs, navigation borders, or modals)
+    overlay: 1200,
+    modal: 1300,
+    system: 1400, // Toasts, system alerts
+    toast: 1500,
   },
 } as const;
 
-export interface SemanticTypoConfig {
-  size: number;
-  lineHeightRatio: number;
-  scaleLimit: number;
-  weight: TypoWeight;
-  letterSpacing: number;
-}
-
 export type ThemeColors = typeof semantics.color.light;
-export type TextColorToken = keyof typeof semantics.color.light.text;
-export type TypoToken = keyof typeof semantics.typography;
-export type SemanticRadiusToken = keyof typeof semantics.radius;
-export type SemanticSpacingToken = keyof typeof semantics.spacing;
-export type SemanticZIndexToken = keyof typeof semantics.zIndex;
-export type SemanticShadowToken = keyof typeof semantics.shadow;
-
-function createSemanticToken(
-  primitive: PrimitiveTypoToken,
-  weight: TypoWeight,
-  letterSpacingToken: LetterSpacingToken,
-): SemanticTypoConfig {
-  const base = primitives.typography.size[primitive];
-  const letterSpacing = primitives.typography.letterSpacing[letterSpacingToken];
-  return { ...base, weight, letterSpacing };
-}
-
-export function getTypoConfig(token: TypoToken): SemanticTypoConfig {
-  return semantics.typography[token];
-}
+export type TextColorToken = keyof ThemeColors['text'];
+export type TypographyToken = keyof typeof semantics.typography;
+export type RadiusToken = keyof typeof semantics.radius;
+export type SpacingToken = keyof typeof semantics.spacing;
+export type ZIndexToken = keyof typeof semantics.zIndex;
+export type ShadowToken = keyof ThemeColors['shadow'];

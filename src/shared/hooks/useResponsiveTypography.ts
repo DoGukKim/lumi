@@ -1,18 +1,18 @@
 import { useMemo } from 'react';
 import { useWindowDimensions } from 'react-native';
 
-import { getTypoConfig, type SemanticTypoConfig, type TypoToken, type TypoWeight } from '../config';
+import { type PrimitiveWeightValue, semantics, type SemanticTypoConfig, type TypographyToken } from '../config';
 
 export interface ResponsiveTypography {
   fontSize: number;
   lineHeight: number;
-  fontWeight: TypoWeight;
+  fontWeight: PrimitiveWeightValue;
   letterSpacing: number;
 }
 
-export function useResponsiveTypography(token: TypoToken): ResponsiveTypography {
+export function useResponsiveTypography(token: TypographyToken): ResponsiveTypography {
   const { fontScale } = useWindowDimensions();
-  const config: SemanticTypoConfig = getTypoConfig(token);
+  const config: SemanticTypoConfig = semantics.typography[token];
 
   const result = useMemo(() => {
     // 1. 스케일 적용 (scaleLimit을 초과하지 않도록 제한)

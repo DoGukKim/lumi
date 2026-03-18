@@ -10,7 +10,7 @@ export const components = {
         border: semantics.color.light.border.transparent,
         backgroundPressed: semantics.color.light.primary.dark,
         backgroundDisabled: semantics.color.light.secondary.disabled,
-        textDisabled: primitives.color.slate[400],
+        textDisabled: semantics.color.light.text.disabled,
         borderDisabled: semantics.color.light.border.transparent,
       },
       dark: {
@@ -19,7 +19,7 @@ export const components = {
         border: semantics.color.dark.border.transparent,
         backgroundPressed: semantics.color.dark.primary.dark,
         backgroundDisabled: semantics.color.dark.secondary.disabled,
-        textDisabled: primitives.color.slate[400],
+        textDisabled: semantics.color.dark.text.disabled,
         borderDisabled: semantics.color.dark.border.transparent,
       },
     },
@@ -30,7 +30,7 @@ export const components = {
         border: semantics.color.light.border.transparent,
         backgroundPressed: semantics.color.light.secondary.pressed,
         backgroundDisabled: semantics.color.light.secondary.disabled,
-        textDisabled: primitives.color.slate[400],
+        textDisabled: semantics.color.light.text.disabled,
         borderDisabled: semantics.color.light.border.transparent,
       },
       dark: {
@@ -39,7 +39,7 @@ export const components = {
         border: semantics.color.dark.border.transparent,
         backgroundPressed: semantics.color.dark.secondary.pressed,
         backgroundDisabled: semantics.color.dark.secondary.disabled,
-        textDisabled: primitives.color.slate[400],
+        textDisabled: semantics.color.dark.text.disabled,
         borderDisabled: semantics.color.dark.border.transparent,
       },
     },
@@ -62,58 +62,59 @@ export const components = {
       small: {
         height: primitives.spacing[32],
         paddingHorizontal: primitives.spacing[12],
-        borderRadius: primitives.radius[6],
+        borderRadius: primitives.radius[4],
       },
     },
     shape: {
       pill: primitives.radius.circle,
       square: 0,
     },
+    pressOverlay: primitives.color.black,
   },
   switch: {
     primary: {
       light: {
         trackOn: semantics.color.light.primary.main,
         trackOff: primitives.color.gray[200],
-        handle: primitives.color.base.white,
+        handle: primitives.color.white,
       },
       dark: {
         trackOn: semantics.color.dark.primary.main,
         trackOff: primitives.color.gray[600],
-        handle: primitives.color.base.white,
+        handle: primitives.color.white,
       },
     },
     dark: {
       light: {
         trackOn: semantics.color.light.secondary.main,
         trackOff: primitives.color.gray[200],
-        handle: primitives.color.base.white,
+        handle: primitives.color.white,
       },
       dark: {
         trackOn: semantics.color.dark.secondary.main,
         trackOff: primitives.color.gray[600],
-        handle: primitives.color.base.white,
+        handle: primitives.color.white,
       },
     },
   },
   bottomSheet: {
     overlay: {
-      color: 'rgba(0, 0, 0, 0.2)', // Dim color 20%
+      color: `${primitives.color.black}20`,
     },
     container: {
-      borderRadius: primitives.radius[32],
       backgroundColor: {
         light: semantics.color.light.bg.base,
         dark: semantics.color.dark.bg.surface,
       },
+      borderRadius: primitives.radius[16],
     },
     handle: {
       width: 46,
       height: 4,
       borderRadius: primitives.radius.circle,
       backgroundColor: {
-        light: primitives.color.slate[700], // TDS style light gray
-        dark: primitives.color.gray[700], // Dark mode alternative
+        light: primitives.color.gray[700],
+        dark: primitives.color.gray[700],
       },
       marginTop: primitives.spacing[12],
     },
@@ -121,8 +122,8 @@ export const components = {
   icon: {
     like: {
       on: {
-        light: primitives.color.blaze[500],
-        dark: primitives.color.blaze[500],
+        light: primitives.color.red[300],
+        dark: primitives.color.red[300],
       },
       off: {
         light: semantics.color.light.text.primary,
