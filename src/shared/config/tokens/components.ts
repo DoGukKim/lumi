@@ -122,8 +122,8 @@ export const components = {
   icon: {
     like: {
       on: {
-        light: primitives.color.red[300],
-        dark: primitives.color.red[300],
+        light: semantics.color.light.primary.main,
+        dark: semantics.color.dark.primary.main,
       },
       off: {
         light: semantics.color.light.text.primary,

@@ -19,7 +19,7 @@ const CARD_GAP = semantics.spacing.sm;
 const SCREEN_WIDTH = Dimensions.get('window').width;
 const CARD_WIDTH = SCREEN_WIDTH - HORIZONTAL_PADDING * 2 - PEEK_WIDTH;
 const SNAP_INTERVAL = CARD_WIDTH + CARD_GAP;
-const INDICATOR_SIZE = 6;
+const INDICATOR_SIZE = semantics.spacing.xs;
 
 export function ReviewCarousel() {
   const colors = useSemanticColor();
@@ -47,7 +47,7 @@ export function ReviewCarousel() {
   return (
     <View style={styles.container}>
       <View style={styles.header}>
-        <AppText typography="titleMedium">이런 후기가 쌓이고 있어요</AppText>
+        <AppText typography="headlineSmall">많은 분들이 이런 변화를 경험하고 있어요</AppText>
       </View>
 
       <FlatList
@@ -88,7 +88,7 @@ function Separator() {
 
 const styles = StyleSheet.create({
   container: {
-    gap: semantics.spacing.sm,
+    gap: semantics.spacing.md,
   },
   header: {},
   listContent: {},

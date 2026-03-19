@@ -59,7 +59,7 @@ export function SavedVersesScreen() {
             <AppText typography="headlineLarge" style={styles.headerText}>
               마음에 새긴 말씀
             </AppText>
-            <AppText typography="labelLarge" colorToken="muted" style={styles.subtitle}>
+            <AppText typography="labelLarge" colorToken="secondary" style={styles.subtitle}>
               좋아요한 말씀이 여기 모여요
             </AppText>
           </View>

@@ -17,9 +17,8 @@ export function BenefitList() {
   return (
     <>
       <View style={styles.header}>
-        <AppText typography="titleMedium">구독하면 이런 혜택이 있어요</AppText>
+        <AppText typography="headlineSmall">구독하면 이런 점이 달라져요</AppText>
       </View>
-
       <View style={styles.container}>
         {PAYWALL_BENEFITS.map(function (benefit) {
           const IconComponent = BENEFIT_ICON_MAP[benefit.icon];
@@ -42,7 +41,7 @@ export function BenefitList() {
 
 const styles = StyleSheet.create({
   container: {
-    gap: semantics.spacing.lg,
+    gap: semantics.spacing.md,
   },
   header: {
     marginBottom: semantics.spacing.sm,

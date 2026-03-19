@@ -24,14 +24,15 @@ export function ReviewCard({ title, rating, body, width }: ReviewCardProps) {
           return (
             <Star
               key={i}
-              size={16}
+              size={18}
               color={primitives.color.yellow[500]}
               fill={primitives.color.yellow[500]}
             />
           );
         })}
       </View>
-      <AppText typography="bodyMedium" colorToken="secondary">
+
+      <AppText typography="bodyMedium" colorToken="primary">
         {body}
       </AppText>
     </View>
@@ -40,8 +41,9 @@ export function ReviewCard({ title, rating, body, width }: ReviewCardProps) {
 
 const styles = StyleSheet.create({
   card: {
-    borderRadius: semantics.radius.lg,
-    padding: semantics.spacing.lg,
+    borderRadius: semantics.radius.xl,
+    paddingHorizontal: semantics.spacing.lg,
+    paddingVertical: semantics.spacing.md,
   },
   title: {
     marginBottom: semantics.spacing['2xs'],
@@ -49,6 +51,6 @@ const styles = StyleSheet.create({
   stars: {
     flexDirection: 'row',
     gap: semantics.spacing['3xs'],
-    marginBottom: semantics.spacing['sm'],
+    marginBottom: semantics.spacing.lg,
   },
 });

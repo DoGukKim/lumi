@@ -25,7 +25,7 @@ export function usePurchase() {
       const pkg = await getMonthlyPackage();
 
       if (!pkg) {
-        toast.show({ message: PURCHASE_TOAST.notReady });
+        toast.show({ message: PURCHASE_TOAST.notReady, higherThanCTA: true });
         return;
       }
 
@@ -34,7 +34,7 @@ export function usePurchase() {
 
       if (entitlement) {
         setSubscription('active', entitlement.expirationDate);
-        toast.show({ message: PURCHASE_TOAST.success });
+        toast.show({ message: PURCHASE_TOAST.success, higherThanCTA: true });
         router.back();
       }
     } catch (error: unknown) {
@@ -44,10 +44,10 @@ export function usePurchase() {
         (error as { userCancelled: boolean }).userCancelled;
 
       if (isCancelled) {
-        toast.show({ message: PURCHASE_TOAST.cancelled });
+        toast.show({ message: PURCHASE_TOAST.cancelled, higherThanCTA: true });
       } else {
         Logger.error('[Purchase] Failed', error);
-        toast.show({ message: PURCHASE_TOAST.failed });
+        toast.show({ message: PURCHASE_TOAST.failed, higherThanCTA: true });
       }
     } finally {
       setLoading(false);

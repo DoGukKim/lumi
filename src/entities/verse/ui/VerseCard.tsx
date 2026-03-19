@@ -17,11 +17,9 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import {
   applyWordBreak,
   AppText,
-  components,
   haptic,
   Logger,
   SAFE_AREA_BOTTOM_MIN,
-  useColorScheme,
   useSemanticColor,
   useToast,
 } from '@/shared';
@@ -47,8 +45,6 @@ export const VerseCard = React.memo(function VerseCard({
 }: VerseCardProps) {
   const formattedReference = `${verse.bookName} ${verse.chapter}:${verse.verse}`;
   const colors = useSemanticColor();
-  const rawTheme = useColorScheme();
-  const theme = rawTheme === 'light' || rawTheme === 'dark' ? rawTheme : 'light';
   const insets = useSafeAreaInsets();
   const toast = useToast();
 
@@ -60,7 +56,7 @@ export const VerseCard = React.memo(function VerseCard({
   const maxLines = fontScale >= LARGE_FONT_THRESHOLD ? MAX_LINES_LARGE_FONT : MAX_LINES_DEFAULT;
   const { isTruncated, onTextLayout, numberOfLines } = useVerseTruncation(maxLines, verse.id);
 
-  const likeColor = isLiked ? components.icon.like.on[theme] : components.icon.like.off[theme];
+  const likeColor = isLiked ? colors.primary.main : colors.text.primary;
   const bottomPadding = Math.max(insets.bottom, SAFE_AREA_BOTTOM_MIN);
 
   function handleShowMore() {

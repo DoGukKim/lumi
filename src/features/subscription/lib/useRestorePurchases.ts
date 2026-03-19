@@ -25,13 +25,13 @@ export function useRestorePurchases() {
 
       if (entitlement) {
         setSubscription('active', entitlement.expirationDate);
-        toast.show({ message: RESTORE_TOAST.success });
+        toast.show({ message: RESTORE_TOAST.success, higherThanCTA: true });
       } else {
-        toast.show({ message: RESTORE_TOAST.none });
+        toast.show({ message: RESTORE_TOAST.none, higherThanCTA: true });
       }
     } catch (error) {
       Logger.error('[Restore] Failed', error);
-      toast.show({ message: RESTORE_TOAST.failed });
+      toast.show({ message: RESTORE_TOAST.failed, higherThanCTA: true });
     } finally {
       setLoading(false);
     }

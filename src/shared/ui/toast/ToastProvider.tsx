@@ -10,10 +10,13 @@ import { IS_ANDROID } from '../../hooks';
 import { Toast } from './Toast';
 import { ToastContext, type ToastOptions } from './useToast';
 
+const CTA_HEIGHT = 32;
+
 interface ToastItem {
   id: number;
   message: string;
   duration: number;
+  higherThanCTA: boolean;
 }
 
 function ToastOverlayWrapper({ children: wrapperChildren }: { children: React.ReactNode }) {
@@ -32,7 +35,8 @@ function ToastOverlay({ toast, dismiss }: ToastOverlayProps) {
   const insets = useSafeAreaInsets();
   const { height } = useReanimatedKeyboardAnimation();
 
-  const baseBottom = insets.bottom + (IS_ANDROID ? 80 : 60);
+  const baseBottom =
+    insets.bottom + (IS_ANDROID ? 80 : 60) + (toast.higherThanCTA ? CTA_HEIGHT : 0);
   const overlayStyle = useAnimatedStyle(() => {
     const keyboardBottom = -height.value + 70;
     return {
@@ -77,7 +81,12 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
     const id = ++nextId.current;
     setOverlayState({
       mounted: true,
-      toast: { id, message: options.message, duration: options.duration ?? 2000 },
+      toast: {
+        id,
+        message: options.message,
+        duration: options.duration ?? 2000,
+        higherThanCTA: options.higherThanCTA ?? false,
+      },
     });
   }, []);
 

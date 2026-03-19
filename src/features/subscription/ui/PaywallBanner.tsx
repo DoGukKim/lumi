@@ -30,7 +30,10 @@ export function PaywallBanner() {
   return (
     <Animated.View style={animatedStyle}>
       <Pressable
-        style={[styles.container, { backgroundColor: colors.primary.main, boxShadow: colors.shadow.card }]}
+        style={[
+          styles.container,
+          { backgroundColor: colors.primary.main, boxShadow: colors.shadow.card },
+        ]}
         onPress={() => router.push('/paywall')}
         onPressIn={handlePressIn}
         onPressOut={handlePressOut}
@@ -43,7 +46,7 @@ export function PaywallBanner() {
               typography="titleMedium"
               style={{ color: colors.primary.onPrimary, fontWeight: 'bold' }}
             >
-              루미와 더 깊은 묵상하기
+              루미 프리미엄 시작하기
             </AppText>
             <Ionicons
               name="sparkles"

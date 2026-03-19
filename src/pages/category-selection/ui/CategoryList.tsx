@@ -77,7 +77,7 @@ export function CategoryList() {
       </View>
 
       <View style={styles.titleContainer}>
-        <AppText typography="headlineSmall">어떤 말씀을 들려드릴까요?</AppText>
+        <AppText typography="titleMedium">어떤 말씀을 들려드릴까요?</AppText>
       </View>
 
       <View style={styles.selectionContainer}>
@@ -116,7 +116,8 @@ const styles = StyleSheet.create({
     marginTop: semantics.spacing.xs,
   },
   titleContainer: {
-    marginVertical: semantics.spacing['sm'],
+    marginBottom: semantics.spacing['xs'],
+    marginTop: semantics.spacing['2xs'],
   },
   selectionContainer: {
     flexDirection: 'row',

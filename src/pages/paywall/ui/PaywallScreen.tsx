@@ -3,6 +3,7 @@ import { router } from 'expo-router';
 import { X } from 'lucide-react-native';
 import React, { useRef, useState } from 'react';
 import { type LayoutChangeEvent, Pressable, ScrollView, StyleSheet, View } from 'react-native';
+import Animated from 'react-native-reanimated';
 
 import { useRestorePurchases } from '@/features/subscription';
 import {
@@ -15,6 +16,7 @@ import {
   IS_IOS,
   logo,
   semantics,
+  useFloatingAnimation,
   useScreenLayout,
   useSemanticColor,
 } from '@/shared';
@@ -29,6 +31,7 @@ export function PaywallScreen() {
   const ctaRef = useRef<BottomCTARef>(null);
   const [ctaHeight, setCtaHeight] = useState(0);
   const { restore, loading } = useRestorePurchases();
+  const { floatingStyle } = useFloatingAnimation();
 
   function handleCTALayout(event: LayoutChangeEvent) {
     setCtaHeight(event.nativeEvent.layout.height);
@@ -53,27 +56,38 @@ export function PaywallScreen() {
           styles.scrollContent,
           {
             paddingTop: IS_IOS ? paddingTop : 0,
-            paddingBottom: ctaHeight || semantics.spacing['6xl'],
+            paddingBottom: (ctaHeight || semantics.spacing['6xl']) + semantics.spacing.xl,
           },
         ]}
       >
         <View style={styles.header}>
-          <AppText typography="headlineSmall" style={{ fontWeight: 'bold' }}>
+          <AppText typography="headlineMedium" style={{ fontWeight: 'bold' }}>
             하나님께 한 걸음 더 가까워지세요
           </AppText>
-          <AppText typography="titleSmall" colorToken="muted">
-            묵상 메이트 루미가 함께 할게요
+          <AppText typography="titleMedium" colorToken="secondary">
+            묵상 메이트 루미가 함께할게요
           </AppText>
         </View>
+
         <View style={styles.logoContainer}>
-          <Image source={logo} style={styles.logo} contentFit="contain" />
+          <Animated.View style={floatingStyle}>
+            <Image source={logo} style={styles.logo} contentFit="contain" />
+          </Animated.View>
         </View>
+
         <View style={styles.benefitSection}>
           <BenefitList />
         </View>
-        <ReviewCarousel />
-        <PromotionBanner />
+
+        <View style={styles.promotionSection}>
+          <PromotionBanner />
+        </View>
+
+        <View style={styles.reviewSection}>
+          <ReviewCarousel />
+        </View>
       </ScrollView>
+
       <FixedBottomCTA
         ref={ctaRef}
         hideOnScroll
@@ -110,7 +124,7 @@ export function PaywallScreen() {
           </View>
         }
       >
-        <Button display="block" size="large">
+        <Button display="block" size="xlarge">
           <AppText typography="titleSmall" colorToken="inverse">
             월 4,900원으로 구독하기
           </AppText>
@@ -130,15 +144,23 @@ const styles = StyleSheet.create({
   header: {},
   logoContainer: {
     alignItems: 'center',
+    marginTop: semantics.spacing['3xl'],
+    marginBottom: semantics.spacing['2xl'],
   },
   logo: {
-    width: '56%',
+    width: '60%',
     aspectRatio: 1,
   },
   scrollContent: {
     paddingHorizontal: semantics.spacing.lg,
   },
-  benefitSection: {},
+  benefitSection: {
+    marginBottom: semantics.spacing['4xl'],
+  },
+  promotionSection: {
+    marginBottom: semantics.spacing['4xl'],
+  },
+  reviewSection: {},
   renewalNotice: {
     textAlign: 'center',
     marginBottom: semantics.spacing.xs,

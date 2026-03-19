@@ -3,6 +3,7 @@ import { createContext, useContext } from 'react';
 export interface ToastOptions {
   message: string;
   duration?: number;
+  higherThanCTA?: boolean;
 }
 
 export interface ToastContextValue {
