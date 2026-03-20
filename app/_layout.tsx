@@ -5,7 +5,7 @@ import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { Clock, SquarePen, Trash2, X } from 'lucide-react-native';
 import { useEffect } from 'react';
-import { Alert, Platform, View } from 'react-native';
+import { Alert, Platform, StyleSheet, View } from 'react-native';
 
 import { AppProviders } from '@/app-layer';
 import { useChatStore } from '@/features/ai-chat';
@@ -99,7 +99,7 @@ function DefaultLayout() {
             animation: 'default',
             ...iosModalHeader(colors.text.primary),
             headerRight: () => (
-              <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+              <View style={styles.headerActionsRow}>
                 <HeaderButton
                   onPress={() => {
                     Alert.alert('모든 채팅 삭제', '모든 대화 기록을 삭제할까요?', [
@@ -154,3 +154,11 @@ export default function RootLayout() {
     </AppProviders>
   );
 }
+
+const styles = StyleSheet.create({
+  headerActionsRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+});

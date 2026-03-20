@@ -6,9 +6,7 @@ import {
   AppText,
   getTodayDayIndex,
   getWeekDateStrings,
-  primitives,
   semantics,
-  useColorScheme,
   useSemanticColor,
 } from '@/shared';
 
@@ -19,7 +17,6 @@ const CIRCLE_SIZE = 28;
 
 export function StreakBoard() {
   const colors = useSemanticColor();
-  const scheme = useColorScheme();
   const visitedDates = useStreakStore((s) => s.visitedDates);
 
   const todayIndex = getTodayDayIndex();
@@ -29,10 +26,10 @@ export function StreakBoard() {
   const weeklyVisits = weekDates.map((date) => visitedSet.has(date));
   const streakCount = weeklyVisits.filter(Boolean).length;
 
-  const inactiveColor = scheme === 'dark' ? primitives.color.gray[700] : primitives.color.gray[100];
-
   return (
-    <View style={[styles.card, { backgroundColor: colors.bg.surface, boxShadow: colors.shadow.card }]}>
+    <View
+      style={[styles.card, { backgroundColor: colors.bg.surface, boxShadow: colors.shadow.card }]}
+    >
       <View style={styles.countSection}>
         <AppText typography="displayLarge" style={{ color: colors.primary.main }}>
           {streakCount}
@@ -58,7 +55,7 @@ export function StreakBoard() {
               <View
                 style={[
                   styles.circle,
-                  { backgroundColor: isVisited ? colors.primary.main : inactiveColor },
+                  { backgroundColor: isVisited ? colors.primary.main : colors.bg.muted },
                 ]}
               >
                 {isVisited && (

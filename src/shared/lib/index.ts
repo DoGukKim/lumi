@@ -1,4 +1,5 @@
 export { type Brand } from './brand';
+export { confirmDelete } from './confirm-delete';
 export { chatMessages, chatRooms, db, expoDb, likedVerses } from './database';
 export { formatDate, getTodayDayIndex, getTodayString, getWeekDateStrings } from './date';
 export { getDeviceFingerprint } from './deviceFingerprint';

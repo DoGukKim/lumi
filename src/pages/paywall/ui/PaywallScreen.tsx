@@ -5,7 +5,12 @@ import React, { useRef, useState } from 'react';
 import { type LayoutChangeEvent, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import Animated from 'react-native-reanimated';
 
-import { useRestorePurchases } from '@/features/subscription';
+import {
+  openSubscriptionManagement,
+  usePurchase,
+  useRestorePurchases,
+  useSubscription,
+} from '@/features/subscription';
 import {
   AndroidHeaderButton,
   AndroidModalHeader,
@@ -30,7 +35,9 @@ export function PaywallScreen() {
   const { paddingTop } = useScreenLayout();
   const ctaRef = useRef<BottomCTARef>(null);
   const [ctaHeight, setCtaHeight] = useState(0);
-  const { restore, loading } = useRestorePurchases();
+  const { restore, loading: restoreLoading } = useRestorePurchases();
+  const { purchase, loading: purchaseLoading } = usePurchase();
+  const { isPremium } = useSubscription();
   const { floatingStyle } = useFloatingAnimation();
 
   function handleCTALayout(event: LayoutChangeEvent) {
@@ -56,14 +63,12 @@ export function PaywallScreen() {
           styles.scrollContent,
           {
             paddingTop: IS_IOS ? paddingTop : 0,
-            paddingBottom: (ctaHeight || semantics.spacing['6xl']) + semantics.spacing.xl,
+            paddingBottom: ctaHeight + semantics.spacing['3xl'],
           },
         ]}
       >
         <View style={styles.header}>
-          <AppText typography="headlineMedium" style={{ fontWeight: 'bold' }}>
-            하나님께 한 걸음 더 가까워지세요
-          </AppText>
+          <AppText typography="headlineMedium">하나님께 한 걸음 더 가까워지세요</AppText>
           <AppText typography="titleMedium" colorToken="secondary">
             묵상 메이트 루미가 함께할게요
           </AppText>
@@ -94,20 +99,26 @@ export function PaywallScreen() {
         showAfterDelay={{ animation: 'slide', delay: 350 }}
         onLayout={handleCTALayout}
         topAccessory={
-          <AppText typography="captionMedium" colorToken="secondary" style={styles.renewalNotice}>
-            6개월 후 월 7,000원 자동 갱신 · 언제든 해지 가능해요
-          </AppText>
+          isPremium ? undefined : (
+            <AppText typography="captionMedium" colorToken="secondary" style={styles.renewalNotice}>
+              6개월 후 월 7,000원 자동 갱신 · 언제든 해지 가능해요
+            </AppText>
+          )
         }
         bottomAccessory={
           <View style={styles.actions}>
-            <Pressable onPress={restore} disabled={loading}>
-              <AppText typography="captionMedium" colorToken="secondary">
-                구매 복원
-              </AppText>
-            </Pressable>
-            <AppText typography="captionMedium" colorToken="muted">
-              ·
-            </AppText>
+            {!isPremium && (
+              <>
+                <Pressable onPress={restore} disabled={restoreLoading}>
+                  <AppText typography="captionMedium" colorToken="secondary">
+                    구매 복원
+                  </AppText>
+                </Pressable>
+                <AppText typography="captionMedium" colorToken="muted">
+                  ·
+                </AppText>
+              </>
+            )}
             <Pressable onPress={() => router.push('/profile/legal/terms')}>
               <AppText typography="captionMedium" colorToken="secondary">
                 이용약관
@@ -124,9 +135,14 @@ export function PaywallScreen() {
           </View>
         }
       >
-        <Button display="block" size="xlarge">
-          <AppText typography="titleSmall" colorToken="inverse">
-            월 4,900원으로 구독하기
+        <Button
+          display="block"
+          size="xlarge"
+          onPress={isPremium ? openSubscriptionManagement : purchase}
+          loading={!isPremium && purchaseLoading}
+        >
+          <AppText typography="titleMedium" colorToken="inverse">
+            {isPremium ? '내 구독 관리하기' : '월 4,900원으로 구독하기'}
           </AppText>
         </Button>
       </FixedBottomCTA>
@@ -155,10 +171,10 @@ const styles = StyleSheet.create({
     paddingHorizontal: semantics.spacing.lg,
   },
   benefitSection: {
-    marginBottom: semantics.spacing['4xl'],
+    marginBottom: semantics.spacing['6xl'],
   },
   promotionSection: {
-    marginBottom: semantics.spacing['4xl'],
+    marginBottom: semantics.spacing['6xl'],
   },
   reviewSection: {},
   renewalNotice: {

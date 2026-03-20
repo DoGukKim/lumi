@@ -2,13 +2,13 @@ import { ShieldAlert } from 'lucide-react-native';
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { AppText, primitives, semantics, useSemanticColor } from '@/shared';
+import { AppText, semantics, useSemanticColor } from '@/shared';
 
 export function ReportedMessage() {
   const colors = useSemanticColor();
 
   return (
-    <View style={[styles.container, { backgroundColor: primitives.color.gray[800] }]}>
+    <View style={[styles.container, { backgroundColor: colors.secondary.main }]}>
       <ShieldAlert size={18} color={colors.text.inverse} />
       <AppText typography="bodyMedium" style={{ color: colors.text.inverse }}>
         신고된 답변입니다.

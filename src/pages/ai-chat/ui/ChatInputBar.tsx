@@ -45,7 +45,8 @@ export function ChatInputBar({ autoFocus = false }: ChatInputBarProps) {
   const isApproachingLimit =
     text.length >= APPROACHING_LIMIT_CHARS && text.length <= MAX_INPUT_CHARS;
   const isOverLimit = text.length > MAX_INPUT_CHARS;
-  const canSend = trimmed.length > 0 && !isOverLimit && !isStreaming && !isQuotaExhausted;
+  const isQuotaBlocked = !isPremium && (isQuotaLoading || isQuotaExhausted);
+  const canSend = trimmed.length > 0 && !isOverLimit && !isStreaming && !isQuotaBlocked;
 
   const handleSend = useCallback(() => {
     if (!canSend) return;
@@ -60,30 +61,6 @@ export function ChatInputBar({ autoFocus = false }: ChatInputBarProps) {
       handleSend();
     }
   }, [isStreaming, handleStop, handleSend]);
-
-  if (!isPremium && isQuotaLoading) {
-    return (
-      <View style={[styles.wrapper]}>
-        <View
-          style={[
-            styles.container,
-            {
-              backgroundColor: colors.bg.surface,
-              borderColor: colors.bg.surface,
-              borderRadius: semantics.radius.round,
-            },
-          ]}
-        >
-          <AppText typography="bodyLarge" style={[styles.input, { color: colors.text.muted }]}>
-            무엇이든 루미에게 물어보세요.
-          </AppText>
-          <View style={[styles.sendButton, { backgroundColor: colors.text.disabled }]}>
-            <ArrowUp size={18} color={colors.text.inverse} />
-          </View>
-        </View>
-      </View>
-    );
-  }
 
   if (isQuotaExhausted) {
     return (

@@ -9,7 +9,8 @@ import Animated, {
 } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 
-import { primitives, semantics } from '../../config';
+import { semantics } from '../../config';
+import { ANIMATION } from '../../config/tokens/interactions';
 import { AppText } from '../app-text';
 
 interface ToastProps {
@@ -19,8 +20,6 @@ interface ToastProps {
   onDismiss: (id: number) => void;
 }
 
-const ENTER_DURATION = 150;
-const EXIT_DURATION = 250;
 const ENTER_EASING = Easing.out(Easing.cubic);
 const EXIT_EASING = Easing.in(Easing.cubic);
 
@@ -29,13 +28,19 @@ export function Toast({ id, message, duration, onDismiss }: ToastProps) {
   const translateY = useSharedValue(30);
 
   useEffect(() => {
-    opacity.value = withTiming(1, { duration: ENTER_DURATION, easing: ENTER_EASING });
-    translateY.value = withTiming(0, { duration: ENTER_DURATION, easing: ENTER_EASING });
+    opacity.value = withTiming(1, {
+      duration: ANIMATION.toast.enter.duration,
+      easing: ENTER_EASING,
+    });
+    translateY.value = withTiming(0, {
+      duration: ANIMATION.toast.enter.duration,
+      easing: ENTER_EASING,
+    });
 
     const timer = setTimeout(() => {
       opacity.value = withTiming(
         0,
-        { duration: EXIT_DURATION, easing: EXIT_EASING },
+        { duration: ANIMATION.toast.exit.duration, easing: EXIT_EASING },
         (finished) => {
           'worklet';
           if (finished) {
@@ -65,7 +70,7 @@ export function Toast({ id, message, duration, onDismiss }: ToastProps) {
 
 const styles = StyleSheet.create({
   container: {
-    backgroundColor: 'rgba(0, 0, 0, 0.8)',
+    backgroundColor: semantics.color.light.bg.scrim,
     paddingHorizontal: 20,
     paddingVertical: 12,
     borderRadius: semantics.radius.round,
@@ -73,7 +78,7 @@ const styles = StyleSheet.create({
     maxWidth: '85%',
   },
   text: {
-    color: primitives.color.white,
+    color: semantics.color.light.text.inverse,
     textAlign: 'center',
   },
 });

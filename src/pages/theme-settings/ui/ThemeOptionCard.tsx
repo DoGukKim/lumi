@@ -1,11 +1,10 @@
 import React from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import { AppText, primitives, semantics, useSemanticColor } from '@/shared';
+import { AppText, semantics, useSemanticColor } from '@/shared';
 
 const RADIO_OUTER = 24;
 const RADIO_INNER = 14;
-const ORANGE_500 = primitives.color.orange[500];
 
 interface ThemeOptionCardProps {
   label: string;
@@ -23,7 +22,7 @@ export function ThemeOptionCard({ label, isSelected, onPress }: ThemeOptionCardP
         styles.card,
         {
           backgroundColor: colors.bg.surface,
-          borderColor: isSelected ? ORANGE_500 : 'transparent',
+          borderColor: isSelected ? colors.primary.main : 'transparent',
           opacity: pressed ? 0.85 : 1,
         },
       ]}
@@ -34,11 +33,13 @@ export function ThemeOptionCard({ label, isSelected, onPress }: ThemeOptionCardP
         style={[
           styles.radioOuter,
           {
-            borderColor: isSelected ? ORANGE_500 : colors.text.muted,
+            borderColor: isSelected ? colors.primary.main : colors.text.muted,
           },
         ]}
       >
-        {isSelected && <View style={styles.radioInner} />}
+        {isSelected && (
+          <View style={[styles.radioInner, { backgroundColor: colors.primary.main }]} />
+        )}
       </View>
     </Pressable>
   );
@@ -66,6 +67,5 @@ const styles = StyleSheet.create({
     width: RADIO_INNER,
     height: RADIO_INNER,
     borderRadius: semantics.radius.round,
-    backgroundColor: ORANGE_500,
   },
 });

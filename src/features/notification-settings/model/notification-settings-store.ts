@@ -23,9 +23,10 @@ interface NotificationSettingsState {
   setPushToken: (token: string) => void;
 }
 
-function debouncedSync(state: NotificationSettingsState) {
+function syncSettings(state: NotificationSettingsState, delay?: number) {
   if (syncTimer) clearTimeout(syncTimer);
-  syncTimer = setTimeout(() => {
+
+  const sync = () => {
     syncNotificationSettings({
       enabled: state.enabled,
       count: state.count,
@@ -35,20 +36,13 @@ function debouncedSync(state: NotificationSettingsState) {
     }).catch((err: unknown) => {
       Logger.warn('[NotificationSettings] Sync failed:', err);
     });
-  }, SYNC_DEBOUNCE_MS);
-}
+  };
 
-function immediateSync(state: NotificationSettingsState) {
-  if (syncTimer) clearTimeout(syncTimer);
-  syncNotificationSettings({
-    enabled: state.enabled,
-    count: state.count,
-    startHour: state.startHour,
-    endHour: state.endHour,
-    pushToken: state.pushToken,
-  }).catch((err: unknown) => {
-    Logger.warn('[NotificationSettings] Sync failed:', err);
-  });
+  if (delay) {
+    syncTimer = setTimeout(sync, delay);
+  } else {
+    sync();
+  }
 }
 
 export const useNotificationSettingsStore = create<NotificationSettingsState>()(
@@ -62,23 +56,23 @@ export const useNotificationSettingsStore = create<NotificationSettingsState>()(
 
       setEnabled: (enabled) => {
         set({ enabled });
-        debouncedSync(get());
+        syncSettings(get(), SYNC_DEBOUNCE_MS);
       },
       setCount: (count) => {
         set({ count: Math.max(1, Math.min(10, count)) });
-        debouncedSync(get());
+        syncSettings(get(), SYNC_DEBOUNCE_MS);
       },
       setStartTime: (hour) => {
         set({ startHour: hour });
-        debouncedSync(get());
+        syncSettings(get(), SYNC_DEBOUNCE_MS);
       },
       setEndTime: (hour) => {
         set({ endHour: hour });
-        debouncedSync(get());
+        syncSettings(get(), SYNC_DEBOUNCE_MS);
       },
       setPushToken: (token) => {
         set({ pushToken: token });
-        immediateSync(get());
+        syncSettings(get());
       },
     }),
     {

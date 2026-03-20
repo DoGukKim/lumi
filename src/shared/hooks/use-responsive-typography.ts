@@ -1,7 +1,12 @@
 import { useMemo } from 'react';
 import { useWindowDimensions } from 'react-native';
 
-import { type PrimitiveWeightValue, semantics, type SemanticTypoConfig, type TypographyToken } from '../config';
+import {
+  type PrimitiveWeightValue,
+  semantics,
+  type SemanticTypoConfig,
+  type TypographyToken,
+} from '../config';
 
 export interface ResponsiveTypography {
   fontSize: number;

@@ -30,7 +30,7 @@ export function UserMessage({ message }: UserMessageProps) {
       <AppText
         typography="bodyLarge"
         colorToken="inverse"
-        style={{ lineHeight: 20 }}
+        style={styles.messageText}
         lineBreakStrategyIOS="hangul-word"
         onTextLayout={handleTextLayout}
       >
@@ -46,5 +46,8 @@ const styles = StyleSheet.create({
     maxWidth: '86%',
     paddingHorizontal: semantics.spacing.md,
     paddingVertical: 10,
+  },
+  messageText: {
+    lineHeight: 20,
   },
 });

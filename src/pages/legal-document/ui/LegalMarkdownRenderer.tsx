@@ -2,7 +2,7 @@ import { openBrowserAsync } from 'expo-web-browser';
 import React, { useMemo } from 'react';
 import { EnrichedMarkdownText, type MarkdownStyle } from 'react-native-enriched-markdown';
 
-import { primitives, semantics, useResponsiveTypography, useSemanticColor } from '@/shared';
+import { semantics, useResponsiveTypography, useSemanticColor } from '@/shared';
 
 interface LegalMarkdownRendererProps {
   content: string;
@@ -64,7 +64,7 @@ export const LegalMarkdownRenderer = React.memo(function LegalMarkdownRenderer({
         height: 0,
       },
       link: {
-        color: primitives.color.orange[500],
+        color: colors.primary.main,
         underline: true,
       },
     }),

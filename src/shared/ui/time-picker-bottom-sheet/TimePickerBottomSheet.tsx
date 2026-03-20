@@ -2,7 +2,7 @@ import { useTheme } from '@react-navigation/native';
 import React, { useCallback, useMemo, useRef } from 'react';
 import { Platform, StyleSheet, View } from 'react-native';
 
-import { primitives, semantics } from '../../config';
+import { semantics } from '../../config';
 import { useSemanticColor } from '../../hooks';
 import { AppText } from '../app-text/AppText';
 import { BottomSheet } from '../bottom-sheet/BottomSheet';
@@ -63,7 +63,7 @@ export function TimePickerBottomSheet({
     ref?.current?.dismiss();
   }, [onConfirm, ref]);
 
-  const highlightBg = isDark ? colors.bg.base : primitives.color.white;
+  const highlightBg = isDark ? colors.bg.base : colors.bg.surface;
 
   return (
     <BottomSheet
@@ -74,7 +74,7 @@ export function TimePickerBottomSheet({
       <View style={styles.content}>
         <View style={styles.pickerRow}>
           <View
-            style={[styles.highlight, { top: ITEM_HEIGHT * 2, backgroundColor: highlightBg, boxShadow: colors.shadow.card }]}
+            style={[styles.highlight, { top: ITEM_HEIGHT * 2, backgroundColor: highlightBg }]}
           />
           <WheelPicker
             items={PERIOD_ITEMS}
@@ -96,7 +96,7 @@ export function TimePickerBottomSheet({
           </AppText>
         </View>
         <Button display="block" size="xlarge" haptic={false} onPress={handleConfirm}>
-          <AppText typography="titleSmall" colorToken="inverse">
+          <AppText typography="titleMedium" colorToken="inverse">
             설정하기
           </AppText>
         </Button>

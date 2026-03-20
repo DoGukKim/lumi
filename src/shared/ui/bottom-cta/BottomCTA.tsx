@@ -19,10 +19,10 @@ import Animated, {
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { semantics } from '../../config';
+import { ANIMATION } from '../../config/tokens/interactions';
 import { SAFE_AREA_BOTTOM_MIN, useSemanticColor } from '../../hooks';
 import { useScrollAwareVisibility } from '../../hooks/use-scroll-aware-visibility';
 
-const ENTRANCE_DURATION = 300;
 const ENTRANCE_EASING = Easing.out(Easing.cubic);
 
 export interface BottomCTARef {
@@ -86,7 +86,7 @@ export const BottomCTA = forwardRef<BottomCTARef, BottomCTAProps>(function Botto
     if (showAfterDelay) {
       entranceProgress.value = withDelay(
         showAfterDelay.delay,
-        withTiming(1, { duration: ENTRANCE_DURATION, easing: ENTRANCE_EASING }),
+        withTiming(1, { duration: ANIMATION.entrance.duration, easing: ENTRANCE_EASING }),
       );
     }
   }, [entranceProgress, showAfterDelay]);

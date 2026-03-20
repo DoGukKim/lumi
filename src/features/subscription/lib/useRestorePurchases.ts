@@ -27,6 +27,7 @@ export function useRestorePurchases() {
         setSubscription('active', entitlement.expirationDate);
         toast.show({ message: RESTORE_TOAST.success, higherThanCTA: true });
       } else {
+        setSubscription('none');
         toast.show({ message: RESTORE_TOAST.none, higherThanCTA: true });
       }
     } catch (error) {

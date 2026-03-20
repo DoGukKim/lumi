@@ -130,7 +130,7 @@ export function AiChatFeedbackScreen() {
             onPress={() => setIsAccordionOpen((prev) => !prev)}
             style={styles.accordionHeader}
           >
-            <AppText typography="bodyLarge" style={{ flex: 1 }}>
+            <AppText typography="bodyLarge" style={styles.accordionTitle}>
               발생한 모든 문제를 선택하세요.
             </AppText>
             {isAccordionOpen ? (
@@ -185,7 +185,10 @@ export function AiChatFeedbackScreen() {
           disabled={!hasSelection}
           onPress={handleSubmit}
         >
-          <AppText typography="titleSmall" style={{ color: semantics.color.light.primary.onPrimary }}>
+          <AppText
+            typography="titleSmall"
+            style={{ color: semantics.color.light.primary.onPrimary }}
+          >
             보내기
           </AppText>
         </Button>
@@ -214,6 +217,9 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     paddingVertical: semantics.spacing.md,
     paddingHorizontal: semantics.spacing.md,
+  },
+  accordionTitle: {
+    flex: 1,
   },
   accordionContent: {
     paddingHorizontal: semantics.spacing.md,

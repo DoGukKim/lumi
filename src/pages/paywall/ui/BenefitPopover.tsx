@@ -81,7 +81,12 @@ export function BenefitPopover({ content }: BenefitPopoverProps) {
           {/* Floating popover */}
           <Pressable ref={refs.setFloating} collapsable={false} style={floatingStyles}>
             {/* Bubble */}
-            <View style={[styles.bubble, { backgroundColor: colors.bg.surface }]}>
+            <View
+              style={[
+                styles.bubble,
+                { backgroundColor: colors.bg.surface, boxShadow: colors.shadow.elevated },
+              ]}
+            >
               <AppText typography="bodyMedium">{content}</AppText>
             </View>
             {/* Arrow */}
@@ -109,11 +114,6 @@ const styles = StyleSheet.create({
     paddingVertical: semantics.spacing.md,
     borderRadius: semantics.radius.lg,
     maxWidth: 240,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.12,
-    shadowRadius: 8,
-    elevation: 4,
   },
   arrow: {
     position: 'absolute',

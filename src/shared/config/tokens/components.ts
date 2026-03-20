@@ -106,7 +106,7 @@ export const components = {
         light: semantics.color.light.bg.base,
         dark: semantics.color.dark.bg.surface,
       },
-      borderRadius: primitives.radius[16],
+      borderRadius: primitives.radius[24],
     },
     handle: {
       width: 46,

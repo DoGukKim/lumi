@@ -63,6 +63,12 @@ const authErrorStyles = StyleSheet.create({
   },
 });
 
+const navigationWrapperStyles = StyleSheet.create({
+  root: {
+    flex: 1,
+  },
+});
+
 const FREE_MAX_NOTIFICATION_COUNT = 3;
 
 function AppInit({ children }: { children: React.ReactNode }) {
@@ -125,7 +131,7 @@ function NavigationThemeWrapper({ children }: { children: React.ReactNode }) {
   const theme = useColorScheme();
 
   return (
-    <GestureHandlerRootView style={{ flex: 1 }}>
+    <GestureHandlerRootView style={navigationWrapperStyles.root}>
       <KeyboardProvider>
         <BottomSheetModalProvider>
           <NavigationThemeProvider value={theme === 'dark' ? DarkTheme : DefaultTheme}>

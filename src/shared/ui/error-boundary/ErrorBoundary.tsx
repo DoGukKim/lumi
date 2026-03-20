@@ -1,7 +1,7 @@
 import React, { Component, ErrorInfo, ReactNode } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
-import { primitives } from '../../config';
+import { semantics } from '../../config';
 import { Logger } from '../../utils';
 
 interface FallbackRenderProps {
@@ -71,7 +71,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     padding: 20,
-    backgroundColor: primitives.color.white,
+    backgroundColor: semantics.color.light.bg.surface,
   },
   title: {
     fontSize: 20,
@@ -80,7 +80,7 @@ const styles = StyleSheet.create({
   },
   message: {
     fontSize: 16,
-    color: primitives.color.red[500],
+    color: semantics.color.light.feedback.error,
     textAlign: 'center',
   },
 });

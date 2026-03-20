@@ -18,7 +18,6 @@ import {
   haptic,
   HIT_SLOP_SM,
   IS_ANDROID,
-  primitives,
   semantics,
   Switch,
   TimePickerBottomSheet,
@@ -30,7 +29,6 @@ import {
 const MIN_COUNT = 1;
 const FREE_MAX_COUNT = 3;
 const PREMIUM_MAX_COUNT = 10;
-const ORANGE_500 = primitives.color.orange[500];
 
 function formatTime(hour: number): string {
   const period = hour < 12 ? '오전' : '오후';
@@ -43,14 +41,21 @@ interface TimePickerRowProps {
   hour: number;
   onPress: () => void;
   timeBadgeBg: string;
+  timeBadgeTextColor: string;
 }
 
-function TimePickerRow({ label, hour, onPress, timeBadgeBg }: TimePickerRowProps) {
+function TimePickerRow({
+  label,
+  hour,
+  onPress,
+  timeBadgeBg,
+  timeBadgeTextColor,
+}: TimePickerRowProps) {
   return (
     <View style={styles.timeRow}>
       <AppText typography="titleSmall">{label}</AppText>
       <Pressable onPress={onPress} style={[styles.timeBadge, { backgroundColor: timeBadgeBg }]}>
-        <AppText typography="labelLarge" style={{ color: primitives.color.white }}>
+        <AppText typography="labelLarge" style={{ color: timeBadgeTextColor }}>
           {formatTime(hour)}
         </AppText>
       </Pressable>
@@ -63,7 +68,8 @@ export function NotificationSettingsScreen() {
   const maxCount = isPremium ? PREMIUM_MAX_COUNT : FREE_MAX_COUNT;
   const colors = useSemanticColor();
   const toast = useToast();
-  const timeBadgeBg = primitives.color.gray[700];
+  const timeBadgeBg = colors.secondary.main;
+  const timeBadgeTextColor = colors.secondary.onSecondary;
 
   const { paddingTop, paddingBottom } = useScreenLayout();
 
@@ -207,12 +213,12 @@ export function NotificationSettingsScreen() {
                 disabled={isMinCount}
                 style={[
                   styles.counterButton,
-                  { backgroundColor: ORANGE_500 },
+                  { backgroundColor: colors.primary.main },
                   isMinCount && styles.counterButtonDisabled,
                 ]}
                 hitSlop={HIT_SLOP_SM}
               >
-                <Minus size={18} color={primitives.color.white} strokeWidth={3} />
+                <Minus size={18} color={colors.primary.onPrimary} strokeWidth={3} />
               </Pressable>
               <AppText typography="headlineMedium" style={styles.countText}>
                 {count}회
@@ -222,12 +228,12 @@ export function NotificationSettingsScreen() {
                 disabled={isMaxCount}
                 style={[
                   styles.counterButton,
-                  { backgroundColor: ORANGE_500 },
+                  { backgroundColor: colors.primary.main },
                   isMaxCount && styles.counterButtonDisabled,
                 ]}
                 hitSlop={HIT_SLOP_SM}
               >
-                <Plus size={18} color={primitives.color.white} strokeWidth={3} />
+                <Plus size={18} color={colors.primary.onPrimary} strokeWidth={3} />
               </Pressable>
             </View>
           </View>
@@ -239,6 +245,7 @@ export function NotificationSettingsScreen() {
             hour={startHour}
             onPress={() => handleOpenPicker('start')}
             timeBadgeBg={timeBadgeBg}
+            timeBadgeTextColor={timeBadgeTextColor}
           />
 
           <View style={[styles.divider, { backgroundColor: colors.text.disabled }]} />
@@ -248,10 +255,23 @@ export function NotificationSettingsScreen() {
             hour={endHour}
             onPress={() => handleOpenPicker('end')}
             timeBadgeBg={timeBadgeBg}
+            timeBadgeTextColor={timeBadgeTextColor}
           />
 
           <AppText typography="captionMedium" colorToken="secondary" style={styles.descriptionText}>
-            {`매일 ${formatTime(startHour)}부터 ${endHour < startHour ? `익일 ${formatTime(endHour)}` : formatTime(endHour)}까지\n${count}번의 말씀 알림을 받아요`}
+            {'매일 '}
+            <AppText typography="captionMedium" style={styles.boldText}>
+              {formatTime(startHour)}
+            </AppText>
+            {'부터 '}
+            <AppText typography="captionMedium" style={styles.boldText}>
+              {endHour < startHour ? `익일 ${formatTime(endHour)}` : formatTime(endHour)}
+            </AppText>
+            {'까지\n'}
+            <AppText typography="captionMedium" style={styles.boldText}>
+              {count}번
+            </AppText>
+            {'의 말씀 알림을 받아요'}
           </AppText>
         </View>
       </View>
@@ -340,5 +360,8 @@ const styles = StyleSheet.create({
   descriptionText: {
     textAlign: 'center',
     marginTop: semantics.spacing.md,
+  },
+  boldText: {
+    fontWeight: '600',
   },
 });

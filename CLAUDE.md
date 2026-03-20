@@ -22,7 +22,7 @@ Pre-commit hooks (Husky + lint-staged) automatically run ESLint and Prettier on 
 
 ## Tech Stack
 
-- **Framework:** React Native 0.81.5 + Expo 54 + Expo Router 6 (typed routes)
+- **Framework:** React Native 0.83.2 + Expo 55 + Expo Router 55 (typed routes)
 - **Language:** TypeScript (strict, no `any`)
 - **State:** Zustand 5 (global), React Query 5 (server state with caching)
 - **Backend:** Supabase with RPC functions
@@ -35,7 +35,7 @@ Pre-commit hooks (Husky + lint-staged) automatically run ESLint and Prettier on 
 - **Lists:** FlashList (`@shopify/flash-list`)
 - **Bottom Sheet:** `@gorhom/bottom-sheet`
 
-## Project Status (2026-03-10)
+## Project Status (2026-03-20)
 
 - **FSD Architecture**: Strict adherence enforced.
   - **Public API**: All slices/segments MUST have `index.ts`.
@@ -61,7 +61,8 @@ app/                              # Expo Router (라우팅 진입점만)
 └── profile/
     ├── _layout.tsx
     ├── index.tsx                # -> pages/profile
-    ├── legal/                   # 법적 문서 (개인정보, 이용약관)
+    ├── legal/
+    │   └── [type].tsx           # -> pages/legal-document (동적 라우트)
     └── settings/
         ├── notification.tsx     # -> pages/notification-settings
         ├── saved-verses.tsx     # -> pages/saved-verses
@@ -83,8 +84,8 @@ src/
 │   ├── saved-verses/           # 저장된 말씀
 │   ├── notification-settings/  # 알림 설정
 │   ├── theme-settings/         # 테마 설정
-│   ├── legal-privacy/          # 개인정보처리방침
-│   └── legal-terms/            # 이용약관
+│   ├── widget-settings/        # 위젯 설정
+│   └── legal-document/         # 법적 문서 (개인정보, 이용약관)
 │
 ├── features/                    # [Features Layer] 비즈니스 기능
 │   ├── ai-chat/                # AI 채팅 기능 (api, lib, model)
@@ -96,13 +97,14 @@ src/
 │   ├── store-review/           # 앱스토어 리뷰 (lib)
 │   ├── streak-tracking/        # 연속 출석 (model, ui)
 │   ├── subscription/           # 구독/결제 RevenueCat (api, lib, model, ui)
-│   ├── theme-toggle/           # 테마 전환 (model, ui)
+│   ├── theme-toggle/           # 테마 전환 (model)
 │   └── verse-swipe/            # 말씀 스와이프 제스처 (lib)
 │
 ├── entities/                    # [Entities Layer] 비즈니스 엔티티
-│   ├── auth/                   # 인증 (types, store)
+│   ├── auth/                   # 인증 (model)
 │   ├── category/               # 카테고리 (api, model)
 │   ├── chat/                   # 채팅 (lib, model)
+│   ├── legal-document/         # 법적 문서 (api, model)
 │   ├── subscription/           # 구독 상태 (model)
 │   └── verse/                  # 말씀 (api, lib, model, ui)
 │

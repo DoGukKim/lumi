@@ -3,9 +3,15 @@ import type { LucideIcon } from 'lucide-react-native';
 import { Lock } from 'lucide-react-native';
 import React from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
-import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
+import Animated from 'react-native-reanimated';
 
-import { AppText, DISABLED_OPACITY, PRESS_SCALE, semantics, useSemanticColor } from '@/shared';
+import {
+  AppText,
+  DISABLED_OPACITY,
+  semantics,
+  usePressAnimation,
+  useSemanticColor,
+} from '@/shared';
 
 interface CategoryCardProps {
   name: string;
@@ -25,19 +31,7 @@ export function CategoryCard({
   icon: Icon,
 }: CategoryCardProps) {
   const colors = useSemanticColor();
-  const scale = useSharedValue(1);
-
-  function handlePressIn() {
-    scale.value = withTiming(PRESS_SCALE, { duration: 100 });
-  }
-
-  function handlePressOut() {
-    scale.value = withTiming(1, { duration: 100 });
-  }
-
-  const animatedStyle = useAnimatedStyle(() => ({
-    transform: [{ scale: scale.value }],
-  }));
+  const { animatedStyle, handlePressIn, handlePressOut } = usePressAnimation();
 
   return (
     <Animated.View style={[styles.container, animatedStyle]}>

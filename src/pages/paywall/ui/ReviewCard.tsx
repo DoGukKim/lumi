@@ -2,7 +2,7 @@ import { Star } from 'lucide-react-native';
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { AppText, primitives, semantics, useSemanticColor } from '@/shared';
+import { AppText, semantics, useSemanticColor } from '@/shared';
 
 interface ReviewCardProps {
   title: string;
@@ -25,8 +25,8 @@ export function ReviewCard({ title, rating, body, width }: ReviewCardProps) {
             <Star
               key={i}
               size={18}
-              color={primitives.color.yellow[500]}
-              fill={primitives.color.yellow[500]}
+              color={colors.feedback.warning}
+              fill={colors.feedback.warning}
             />
           );
         })}

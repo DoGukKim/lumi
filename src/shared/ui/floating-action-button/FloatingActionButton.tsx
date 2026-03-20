@@ -1,10 +1,10 @@
 import React from 'react';
 import { Pressable, type StyleProp, StyleSheet, View, type ViewStyle } from 'react-native';
-import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
+import Animated from 'react-native-reanimated';
 
 import { semantics } from '../../config';
-import { HIT_SLOP_MD, PRESS_SCALE } from '../../config/tokens/interactions';
-import { useSemanticColor } from '../../hooks';
+import { HIT_SLOP_MD } from '../../config/tokens/interactions';
+import { usePressAnimation, useSemanticColor } from '../../hooks';
 
 interface FloatingActionButtonProps {
   icon: (color: string) => React.ReactNode;
@@ -22,19 +22,7 @@ export function FloatingActionButton({
   style,
 }: FloatingActionButtonProps) {
   const colors = useSemanticColor();
-  const scale = useSharedValue(1);
-
-  function handlePressIn() {
-    scale.value = withTiming(PRESS_SCALE, { duration: 100 });
-  }
-
-  function handlePressOut() {
-    scale.value = withTiming(1, { duration: 100 });
-  }
-
-  const animatedStyle = useAnimatedStyle(() => ({
-    transform: [{ scale: scale.value }],
-  }));
+  const { animatedStyle, handlePressIn, handlePressOut } = usePressAnimation();
 
   return (
     <Animated.View style={[positionStyle, style, animatedStyle]}>

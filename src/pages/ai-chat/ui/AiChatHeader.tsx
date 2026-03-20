@@ -1,7 +1,7 @@
 import { router } from 'expo-router';
 import { Clock, X } from 'lucide-react-native';
 import React from 'react';
-import { View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { useChatStore } from '@/features/ai-chat';
 import { AndroidHeaderButton, AndroidModalHeader, useSemanticColor } from '@/shared';
@@ -24,7 +24,7 @@ export function AiChatHeader() {
       }
       title={roomTitle}
       right={
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+        <View style={styles.headerActionsRow}>
           <AndroidHeaderButton
             icon={<Clock size={24} color={colors.text.primary} />}
             onPress={() => router.push('/ai-chat-history')}
@@ -35,3 +35,11 @@ export function AiChatHeader() {
     />
   );
 }
+
+const styles = StyleSheet.create({
+  headerActionsRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+  },
+});

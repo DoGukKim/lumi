@@ -1,29 +1,16 @@
 import { Ionicons } from '@expo/vector-icons';
 import { router } from 'expo-router';
-import { useCallback } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
-import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
+import Animated from 'react-native-reanimated';
 
-import { AppText, PRESS_SCALE, semantics, useSemanticColor } from '@/shared';
+import { AppText, semantics, usePressAnimation, useSemanticColor } from '@/shared';
 
 import { useSubscription } from '../lib';
 
 export function PaywallBanner() {
   const colors = useSemanticColor();
   const { isPremium } = useSubscription();
-  const scale = useSharedValue(1);
-
-  const handlePressIn = useCallback(() => {
-    scale.value = withTiming(PRESS_SCALE, { duration: 100 });
-  }, [scale]);
-
-  const handlePressOut = useCallback(() => {
-    scale.value = withTiming(1, { duration: 100 });
-  }, [scale]);
-
-  const animatedStyle = useAnimatedStyle(() => ({
-    transform: [{ scale: scale.value }],
-  }));
+  const { animatedStyle, handlePressIn, handlePressOut } = usePressAnimation();
 
   if (isPremium) return null;
 
