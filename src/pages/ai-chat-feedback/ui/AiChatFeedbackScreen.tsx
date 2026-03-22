@@ -185,10 +185,7 @@ export function AiChatFeedbackScreen() {
           disabled={!hasSelection}
           onPress={handleSubmit}
         >
-          <AppText
-            typography="titleSmall"
-            style={{ color: semantics.color.light.primary.onPrimary }}
-          >
+          <AppText typography="titleMedium" colorToken="inverse">
             보내기
           </AppText>
         </Button>

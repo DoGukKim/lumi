@@ -7,8 +7,8 @@ import { Logger, useToast } from '@/shared';
 import { ENTITLEMENT_ID } from '../model';
 
 const RESTORE_TOAST = {
-  success: '구매가 복원되었어요!',
-  none: '복원할 구매 내역이 없어요',
+  success: '구독이 복원되었어요!',
+  none: '복원할 구독 내역이 없어요',
   failed: '복원 중 오류가 발생했어요',
 } as const;
 

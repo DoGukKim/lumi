@@ -1,7 +1,7 @@
 import { createContext, useContext } from 'react';
 
 export interface ChatActions {
-  sendMessage: (content: string) => void;
+  sendMessage: (content: string, prompt?: string) => void;
   handleStop: () => void;
   handleRetry: (userContent: string, failedMsgId: string) => void;
 }

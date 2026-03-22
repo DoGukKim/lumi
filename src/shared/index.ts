@@ -1,5 +1,5 @@
 // Assets
-export { coffee, logo, logo2 } from './assets';
+export { coffee, logo, logo2, logoHeart } from './assets';
 
 // API
 export { supabase } from './api';

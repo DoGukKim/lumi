@@ -1,1 +1,1 @@
-export type SubscriptionStatus = 'unknown' | 'active' | 'expired' | 'none';
+export type SubscriptionStatus = 'unknown' | 'active' | 'none';

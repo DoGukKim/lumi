@@ -9,7 +9,7 @@ const API_KEY = process.env.EXPO_PUBLIC_REVENUECAT_API_KEY;
 
 export function configureRevenueCat(appUserID?: string): void {
   if (!API_KEY) {
-    Logger.warn('[RevenueCat] API key not set — skipping configuration');
+    Logger.error('[RevenueCat] API key not set — skipping configuration');
     return;
   }
 

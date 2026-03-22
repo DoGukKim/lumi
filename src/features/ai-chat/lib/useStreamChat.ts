@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useRef } from 'react';
 import { AppState } from 'react-native';
 
-import { useSubscriptionStore } from '@/entities/subscription';
 import { Logger, useToast } from '@/shared';
 
 import { requestSummary, streamQuestion } from '../api';
@@ -113,7 +112,8 @@ export function useStreamChat() {
   }, []);
 
   const sendMessage = useCallback(
-    (content: string) => {
+    (content: string, prompt?: string) => {
+      const question = prompt ?? content;
       const store = getActions();
       store.ensureActiveRoom();
       const room = store.getActiveRoom();
@@ -123,7 +123,7 @@ export function useStreamChat() {
       if (now - lastSendRef.current < MIN_SEND_INTERVAL_MS) return;
       lastSendRef.current = now;
 
-      const validation = AskQuestionRequestSchema.safeParse({ question: content });
+      const validation = AskQuestionRequestSchema.safeParse({ question });
       if (!validation.success) return;
 
       store.addUserMessage(content);
@@ -187,7 +187,7 @@ export function useStreamChat() {
       const verseContext = room.verseContext ? formatVerseContext(room.verseContext) : undefined;
 
       streamQuestion({
-        question: content,
+        question,
         conversationHistory,
         summary,
         verseContext,
@@ -233,11 +233,8 @@ export function useStreamChat() {
 
           getActions().setMessageStatus(assistantMsgId, 'sent');
           cleanup();
-          if (headers) {
-            const isPremium = useSubscriptionStore.getState().status === 'active';
-            if (!isPremium && headers.usage != null && headers.limit != null) {
-              useChatQuotaStore.getState().setQuota(Math.max(0, headers.limit - headers.usage));
-            }
+          if (headers && headers.usage != null && headers.limit != null) {
+            useChatQuotaStore.getState().setQuota(Math.max(0, headers.limit - headers.usage));
           }
           // Check summary after response
           const updatedRoom = getActions().getActiveRoom();

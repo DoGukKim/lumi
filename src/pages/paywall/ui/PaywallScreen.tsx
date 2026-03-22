@@ -111,7 +111,7 @@ export function PaywallScreen() {
               <>
                 <Pressable onPress={restore} disabled={restoreLoading}>
                   <AppText typography="captionMedium" colorToken="secondary">
-                    구매 복원
+                    구독 복원
                   </AppText>
                 </Pressable>
                 <AppText typography="captionMedium" colorToken="muted">

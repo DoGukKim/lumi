@@ -32,6 +32,7 @@ export interface BottomCTARef {
 export interface BottomCTAProps {
   children: React.ReactNode;
   fixed?: boolean;
+  safeAreaBottom?: boolean;
   background?: 'default' | 'none';
   topAccessory?: React.ReactNode;
   bottomAccessory?: React.ReactNode;
@@ -50,6 +51,7 @@ export const BottomCTA = forwardRef<BottomCTARef, BottomCTAProps>(function Botto
   {
     children,
     fixed = false,
+    safeAreaBottom = true,
     background = 'default',
     topAccessory,
     bottomAccessory,
@@ -128,7 +130,7 @@ export const BottomCTA = forwardRef<BottomCTARef, BottomCTAProps>(function Botto
   const containerStyle: StyleProp<ViewStyle> = [
     styles.container,
     fixed && styles.fixed,
-    fixed && { paddingBottom: Math.max(insets.bottom, SAFE_AREA_BOTTOM_MIN) },
+    safeAreaBottom && { paddingBottom: Math.max(insets.bottom, SAFE_AREA_BOTTOM_MIN) },
     {
       backgroundColor: background === 'default' ? colors.bg.base : 'transparent',
     },

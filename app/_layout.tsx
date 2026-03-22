@@ -135,6 +135,13 @@ function DefaultLayout() {
           }}
         />
         <Stack.Screen
+          name="subscription-success"
+          options={{
+            ...MODAL_BASE,
+            headerShown: false,
+          }}
+        />
+        <Stack.Screen
           name="storage-explorer"
           options={{
             ...MODAL_BASE,

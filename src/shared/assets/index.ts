@@ -1,1 +1,1 @@
-export { coffee, logo, logo2 } from './images';
+export { coffee, logo, logo2, logoHeart } from './images';

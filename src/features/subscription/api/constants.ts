@@ -1,1 +1,1 @@
-export const ENTITLEMENT_ID = 'premium';
+export const ENTITLEMENT_ID = 'Lumi Pro';

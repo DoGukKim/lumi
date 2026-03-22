@@ -1,0 +1,65 @@
+import { Image } from 'expo-image';
+import { router } from 'expo-router';
+import { StyleSheet, View } from 'react-native';
+
+import { AppText, BottomCTA, Button, logoHeart, semantics, useSemanticColor } from '@/shared';
+
+const { spacing } = semantics;
+
+export function SubscriptionSuccessScreen() {
+  const colors = useSemanticColor();
+
+  function handleStart() {
+    router.dismissAll();
+  }
+
+  return (
+    <View style={[styles.container, { backgroundColor: colors.bg.base }]}>
+      <View style={styles.content}>
+        <View style={styles.imageContainer}>
+          <Image source={logoHeart} style={styles.image} contentFit="contain" />
+        </View>
+        <AppText typography="headlineMedium" style={styles.title}>
+          프리미엄 구독이 시작되었어요
+        </AppText>
+        <AppText typography="bodyLarge" colorToken="secondary" style={styles.description}>
+          루미가 가진 모든 기능을 자유롭게 쓸 수 있어요.{'\n'}지금 바로 풍성한 묵상을 시작해 볼까요?
+        </AppText>
+      </View>
+      <BottomCTA>
+        <Button variant="primary" size="xlarge" display="block" onPress={handleStart}>
+          <AppText typography="titleMedium" colorToken="inverse">
+            시작하기
+          </AppText>
+        </Button>
+      </BottomCTA>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+  },
+  content: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    paddingHorizontal: spacing.lg,
+  },
+  imageContainer: {
+    alignItems: 'center',
+  },
+  image: {
+    width: '65%',
+    aspectRatio: 1,
+  },
+  title: {
+    marginTop: spacing.xl,
+    textAlign: 'center',
+  },
+  description: {
+    marginTop: spacing['2xs'],
+    textAlign: 'center',
+  },
+});

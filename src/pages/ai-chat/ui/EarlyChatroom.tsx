@@ -59,17 +59,17 @@ export function EarlyChatroom({ verseContext }: EarlyChatroomProps) {
 interface ActionChipProps {
   action: (typeof EARLY_CHAT_ACTIONS)[number];
   verseContext: VerseContext | null;
-  sendMessage: (message: string) => void;
+  sendMessage: (content: string, prompt?: string) => void;
 }
 
 function ActionChip({ action, verseContext, sendMessage }: ActionChipProps) {
   const colors = useSemanticColor();
   const scale = useSharedValue(1);
-  const pendingMessage = useRef<string | null>(null);
+  const pendingMessage = useRef<{ label: string; prompt: string } | null>(null);
 
   const flushPendingMessage = useCallback(() => {
     if (pendingMessage.current !== null) {
-      sendMessage(pendingMessage.current);
+      sendMessage(pendingMessage.current.label, pendingMessage.current.prompt);
       pendingMessage.current = null;
     }
   }, [sendMessage]);
@@ -89,11 +89,10 @@ function ActionChip({ action, verseContext, sendMessage }: ActionChipProps) {
 
   const handlePress = useCallback(() => {
     if (verseContext) {
-      pendingMessage.current = action.buildPrompt(
-        verseContext.bookName,
-        verseContext.chapter,
-        verseContext.verse,
-      );
+      pendingMessage.current = {
+        label: action.label,
+        prompt: action.buildPrompt(verseContext.bookName, verseContext.chapter, verseContext.verse),
+      };
     }
   }, [action, verseContext]);
 
@@ -108,7 +107,10 @@ function ActionChip({ action, verseContext, sendMessage }: ActionChipProps) {
         onPressOut={handlePressOut}
         onPress={handlePress}
         disabled={!verseContext}
-        style={[styles.actionButton, { backgroundColor: colors.bg.surface, boxShadow: colors.shadow.card }]}
+        style={[
+          styles.actionButton,
+          { backgroundColor: colors.bg.surface, boxShadow: colors.shadow.card },
+        ]}
       >
         <AppText typography="bodyLarge">{action.label}</AppText>
       </Pressable>
