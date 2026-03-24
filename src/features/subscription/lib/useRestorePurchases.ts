@@ -2,9 +2,9 @@ import { useCallback, useState } from 'react';
 import Purchases from 'react-native-purchases';
 
 import { useSubscriptionStore } from '@/entities/subscription';
-import { Logger, useToast } from '@/shared';
+import { useToast } from '@/shared';
 
-import { ENTITLEMENT_ID } from '../model';
+import { addSubscriptionBreadcrumb, captureSubscriptionError, ENTITLEMENT_ID } from '../model';
 
 const RESTORE_TOAST = {
   success: '구독이 복원되었어요!',
@@ -19,19 +19,25 @@ export function useRestorePurchases() {
 
   const restore = useCallback(async () => {
     setLoading(true);
+    addSubscriptionBreadcrumb('restore tapped');
+
     try {
       const customerInfo = await Purchases.restorePurchases();
       const entitlement = customerInfo.entitlements.active[ENTITLEMENT_ID];
 
       if (entitlement) {
+        addSubscriptionBreadcrumb('restore successful', { hasEntitlement: true });
         setSubscription('active', entitlement.expirationDate);
         toast.show({ message: RESTORE_TOAST.success, higherThanCTA: true });
       } else {
+        addSubscriptionBreadcrumb('restore complete, no entitlement');
         setSubscription('none');
         toast.show({ message: RESTORE_TOAST.none, higherThanCTA: true });
       }
     } catch (error) {
-      Logger.error('[Restore] Failed', error);
+      captureSubscriptionError('restore', error, {
+        subscriptionStatus: useSubscriptionStore.getState().status,
+      });
       toast.show({ message: RESTORE_TOAST.failed, higherThanCTA: true });
     } finally {
       setLoading(false);

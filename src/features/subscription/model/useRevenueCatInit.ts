@@ -7,13 +7,12 @@ import { useSubscriptionStore } from '@/entities/subscription';
 
 import { checkSubscriptionStatus, configureRevenueCat, restoreSubscription } from '../api';
 import { ENTITLEMENT_ID } from './constants';
+import { addSubscriptionBreadcrumb, captureSubscriptionError } from './subscriptionSentry';
 
 function handleSubscriptionResult(
-  result: { isActive: boolean; expirationDate: string | null } | null,
+  result: { isActive: boolean; expirationDate: string | null },
   setSubscription: (status: 'active' | 'none', expirationDate?: string | null) => void,
 ): void {
-  if (!result) return;
-
   if (result.isActive) {
     setSubscription('active', result.expirationDate);
   } else {
@@ -40,38 +39,53 @@ export function useRevenueCatInit() {
     initRef.current = true;
 
     configureRevenueCat(user.id);
+    addSubscriptionBreadcrumb('RevenueCat configured');
 
     const { isNewSession } = useAuthStore.getState();
 
     if (isNewSession) {
-      // 재설치 시: Apple/Google 영수증 기반으로 구독 복원 (토스트 없이)
-      restoreSubscription().then((result) => {
-        if (result) {
+      addSubscriptionBreadcrumb('init: restore (new session)');
+
+      restoreSubscription()
+        .then((result) => {
           handleSubscriptionResult(result, setSubscription);
-        } else {
-          // 복원 실패 시 1회 재시도
+        })
+        .catch((error) => {
+          captureSubscriptionError('restore', error);
+          // 1회 재시도
           setTimeout(() => {
-            restoreSubscription().then((retryResult) => {
-              handleSubscriptionResult(retryResult, setSubscription);
-            });
+            restoreSubscription()
+              .then((retryResult) => {
+                handleSubscriptionResult(retryResult, setSubscription);
+              })
+              .catch((retryError) => {
+                captureSubscriptionError('restore', retryError, { isRetry: true });
+              });
           }, RETRY_DELAY_MS);
-        }
-        useAuthStore.getState().setIsNewSession(false);
-      });
+        })
+        .finally(() => {
+          useAuthStore.getState().setIsNewSession(false);
+        });
     } else {
-      // 일반 앱 시작: 기존 구독 상태 확인
-      checkSubscriptionStatus().then((result) => {
-        if (result) {
+      addSubscriptionBreadcrumb('init: check status');
+
+      checkSubscriptionStatus()
+        .then((result) => {
           handleSubscriptionResult(result, setSubscription);
-        } else {
-          // 확인 실패 시 1회 재시도
+        })
+        .catch((error) => {
+          captureSubscriptionError('check_status', error);
+          // 1회 재시도
           setTimeout(() => {
-            checkSubscriptionStatus().then((retryResult) => {
-              handleSubscriptionResult(retryResult, setSubscription);
-            });
+            checkSubscriptionStatus()
+              .then((retryResult) => {
+                handleSubscriptionResult(retryResult, setSubscription);
+              })
+              .catch((retryError) => {
+                captureSubscriptionError('check_status', retryError, { isRetry: true });
+              });
           }, RETRY_DELAY_MS);
-        }
-      });
+        });
     }
 
     // 실시간 구독 변경 감지 리스너

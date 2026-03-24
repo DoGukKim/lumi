@@ -1,5 +1,6 @@
 import 'react-native-reanimated';
 
+import * as Sentry from '@sentry/react-native';
 import { router, Stack } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
@@ -12,6 +13,46 @@ import { useChatStore } from '@/features/ai-chat';
 import { useStreakStore } from '@/features/streak-tracking';
 import { useThemeStore } from '@/features/theme-toggle';
 import { HeaderButton, Logger, useSemanticColor } from '@/shared';
+
+Sentry.init({
+  dsn: process.env.EXPO_PUBLIC_SENTRY_DSN,
+  enabled: !__DEV__,
+  environment: __DEV__ ? 'development' : 'production',
+  ignoreErrors: [
+    // --- 1. 유저가 기존에 추가한 네트워크 통신 잡음 ---
+    'Network request failed',
+    'Failed to fetch',
+    'Load failed',
+    'NetworkError',
+    'AbortError',
+    'timeout',
+    /ECONNABORTED/,
+    /ETIMEDOUT/,
+    /ENOTFOUND/,
+    /ECONNREFUSED/,
+    /ECONNRESET/,
+
+    // --- 2. 사용자 의도적 행동 (취소) ---
+    'User cancelled',
+    'The user aborted a request',
+
+    // --- 3. 이미지 피드백: Non-Error 노이즈 ---
+    'Non-Error promise rejection captured',
+    'Non-Error exception captured',
+
+    // --- 4. 이미지 피드백: iOS 특유 환경 에러 ---
+    'The Internet connection appears to be offline',
+    "The operation couldn't be completed",
+    /^(The request was )?cancelled$/i,
+
+    // --- 5. 이미지 피드백: Android 특유 네트워크 연결 강제 종료 ---
+    'Software caused connection abort',
+
+    // --- 6. 이미지 피드백: React Native 브릿지/UI 노이즈 ---
+    'Object Not Found Matching Id',
+    'Java bridge is not connected',
+  ],
+});
 
 SplashScreen.preventAutoHideAsync();
 
@@ -154,13 +195,15 @@ function DefaultLayout() {
   );
 }
 
-export default function RootLayout() {
+function RootLayout() {
   return (
     <AppProviders>
       <DefaultLayout />
     </AppProviders>
   );
 }
+
+export default Sentry.wrap(RootLayout);
 
 const styles = StyleSheet.create({
   headerActionsRow: {

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef } from 'react';
 import { AppState } from 'react-native';
 
-import { Logger, useToast } from '@/shared';
+import { useToast } from '@/shared';
 
 import { requestSummary, streamQuestion } from '../api';
 import { useChatQuotaStore } from '../model';
@@ -31,6 +31,7 @@ import {
   useChatStore,
   type VerseContext,
 } from '../model';
+import { addAIChatBreadcrumb, captureAIChatError, isExpectedChatError } from './chatSentry';
 
 function isNetworkError(error: Error): boolean {
   const msg = error.message?.toLowerCase() ?? '';
@@ -107,7 +108,8 @@ export function useStreamChat() {
     requestSummary(history, room.summary)
       .then((summaryText) => getActions().setRoomSummary(room.id, summaryText, sentCount))
       .catch((err) => {
-        Logger.warn('[Summary] Failed to generate summary:', err);
+        addAIChatBreadcrumb('summary failed');
+        captureAIChatError('summary', err, { roomId: room.id, messageCount: sentCount });
       });
   }, []);
 
@@ -125,6 +127,11 @@ export function useStreamChat() {
 
       const validation = AskQuestionRequestSchema.safeParse({ question });
       if (!validation.success) return;
+
+      addAIChatBreadcrumb('message sent', {
+        questionLength: question.length,
+        hasVerseContext: !!room.verseContext,
+      });
 
       store.addUserMessage(content);
       const assistantMsgId = store.addAssistantMessage();
@@ -156,6 +163,15 @@ export function useStreamChat() {
         } else if (error.message.includes('인증')) {
           msg = ERROR_AUTH;
         }
+        if (!isExpectedChatError(error)) {
+          const errorRoom = getActions().getActiveRoom();
+          captureAIChatError('stream', error, {
+            roomId: errorRoom?.id,
+            messageCount: errorRoom?.messages.length,
+            hasVerseContext: !!errorRoom?.verseContext,
+          });
+        }
+
         // Finalize any streamed content before error handling
         getActions().finalizeStreamingContent(assistantMsgId);
 
@@ -224,6 +240,7 @@ export function useStreamChat() {
             .getActiveRoom()
             ?.messages.find((m: Message) => m.id === assistantMsgId)?.content;
           if (!streamedContent) {
+            addAIChatBreadcrumb('empty response received');
             getActions().appendToAssistantMessage(assistantMsgId, ERROR_GENERIC);
             getActions().finalizeStreamingContent(assistantMsgId);
             getActions().setMessageStatus(assistantMsgId, 'error');
@@ -231,6 +248,9 @@ export function useStreamChat() {
             return;
           }
 
+          addAIChatBreadcrumb('stream completed', {
+            messageCount: getActions().getActiveRoom()?.messages.length,
+          });
           getActions().setMessageStatus(assistantMsgId, 'sent');
           cleanup();
           if (headers && headers.usage != null && headers.limit != null) {
@@ -248,6 +268,7 @@ export function useStreamChat() {
 
   const handleStop = useCallback(() => {
     if (abortRef.current) {
+      addAIChatBreadcrumb('stream stopped by user');
       abortRef.current.abort();
       const room = getActions().getActiveRoom();
       const streamingMsg = room?.messages.find(
@@ -264,6 +285,7 @@ export function useStreamChat() {
   const handleRetry = useCallback(
     (userContent: string, failedMsgId: string) => {
       if (!userContent.trim()) return;
+      addAIChatBreadcrumb('message retry');
       const store = getActions();
       store.removeMessage(failedMsgId);
       const room = store.getActiveRoom();
@@ -284,6 +306,7 @@ export function useStreamChat() {
   useEffect(() => {
     const subscription = AppState.addEventListener('change', (nextState) => {
       if (nextState !== 'active' && abortRef.current) {
+        addAIChatBreadcrumb('stream interrupted: background');
         handleStop();
         toast.show({ message: ERROR_BACKGROUND_INTERRUPTED });
       }

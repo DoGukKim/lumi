@@ -10,6 +10,10 @@ function defineConfig({ config }: ConfigContext): ExpoConfig {
     icon: './assets/images/icon.png',
     scheme: 'lumi',
     userInterfaceStyle: 'automatic',
+    runtimeVersion: '1.0.0',
+    updates: {
+      url: 'https://u.expo.dev/16b63a30-b2d4-48f1-a354-dc57d6d56de4',
+    },
     ios: {
       bundleIdentifier: 'com.oneforall.lumi',
       infoPlist: {
@@ -39,9 +43,9 @@ function defineConfig({ config }: ConfigContext): ExpoConfig {
           image: './assets/images/splash-icon.png',
           imageWidth: 200,
           resizeMode: 'contain',
-          backgroundColor: '#FFF8F2',
+          backgroundColor: '#FFF8EC',
           dark: {
-            backgroundColor: '#1A1A1A',
+            backgroundColor: '#141312',
           },
         },
       ],
@@ -58,6 +62,13 @@ function defineConfig({ config }: ConfigContext): ExpoConfig {
       'expo-font',
       'expo-image',
       'expo-web-browser',
+      [
+        '@sentry/react-native/expo',
+        {
+          organization: process.env.SENTRY_ORG,
+          project: process.env.SENTRY_PROJECT,
+        },
+      ],
     ],
     locales: {
       ko: './languages/ko.json',

@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { useAuthStore } from '@/entities/auth';
-import { Logger, supabase } from '@/shared';
+import { supabase } from '@/shared';
+
+import { addAuthBreadcrumb, captureAuthError, captureAuthFatal } from './authSentry';
 
 const MAX_RETRY_COUNT = 3;
 const RETRY_DELAY_MS = 2000;
@@ -52,11 +54,14 @@ export function useAnonymousAuth() {
 
     async function initAuth() {
       try {
+        addAuthBreadcrumb('init started');
+
         // 기존 세션 확인
         const { data: sessionData } = await supabase.auth.getSession();
 
         if (sessionData?.session?.user) {
           syncAuthState(sessionData.session.user.id);
+          addAuthBreadcrumb('session restored');
           setIsAuthReady(true);
           return;
         }
@@ -66,6 +71,7 @@ export function useAnonymousAuth() {
 
         if (refreshData?.session?.user) {
           syncAuthState(refreshData.session.user.id);
+          addAuthBreadcrumb('session refreshed');
           setIsAuthReady(true);
           return;
         }
@@ -73,7 +79,7 @@ export function useAnonymousAuth() {
         // refresh도 실패하면 새 익명 세션 생성 (재시도 포함)
         await signInWithRetry();
       } catch (error) {
-        Logger.error('[Auth] Auth initialization failed', error);
+        captureAuthError('init', error);
         setAuthError(true);
         setIsAuthReady(true);
       }
@@ -82,27 +88,35 @@ export function useAnonymousAuth() {
     async function signInWithRetry() {
       // 새 익명 세션 생성 전 플래그 설정 → RevenueCat에서 restorePurchases() 트리거
       useAuthStore.getState().setIsNewSession(true);
+      addAuthBreadcrumb('sign-in retry started');
 
       for (let attempt = 1; attempt <= MAX_RETRY_COUNT; attempt++) {
         const { data, error } = await supabase.auth.signInAnonymously();
 
         if (!error && data.user) {
           syncAuthState(data.user.id);
+          addAuthBreadcrumb('sign-in succeeded', { attempt });
           setIsAuthReady(true);
           return;
         }
 
-        Logger.error(
-          `[Auth] Anonymous sign-in attempt ${attempt}/${MAX_RETRY_COUNT} failed`,
-          error,
-        );
+        addAuthBreadcrumb('sign-in attempt failed', { attempt, maxRetries: MAX_RETRY_COUNT });
+
+        if (attempt === MAX_RETRY_COUNT) {
+          captureAuthError('sign_in', error ?? new Error('Sign-in returned no user'), {
+            attempt,
+            maxRetries: MAX_RETRY_COUNT,
+          });
+        }
 
         if (attempt < MAX_RETRY_COUNT) {
           await wait(RETRY_DELAY_MS * attempt);
         }
       }
 
-      Logger.error('[Auth] All sign-in attempts exhausted');
+      captureAuthFatal('All sign-in attempts exhausted', {
+        maxRetries: MAX_RETRY_COUNT,
+      });
       useAuthStore.getState().setIsNewSession(false);
       setAuthError(true);
       setIsAuthReady(true);

@@ -6,7 +6,12 @@ import { useSubscriptionStore } from '@/entities/subscription';
 import { Logger, useToast } from '@/shared';
 
 import { getMonthlyPackage, restoreSubscription } from '../api';
-import { ENTITLEMENT_ID } from '../model';
+import {
+  addSubscriptionBreadcrumb,
+  captureSubscriptionError,
+  ENTITLEMENT_ID,
+  isUserCancellation,
+} from '../model';
 
 const PURCHASE_TOAST = {
   notReady: '아직 준비 중이에요',
@@ -21,6 +26,8 @@ export function usePurchase() {
 
   const purchase = useCallback(async () => {
     setLoading(true);
+    addSubscriptionBreadcrumb('purchase tapped');
+
     try {
       const pkg = await getMonthlyPackage();
 
@@ -29,7 +36,11 @@ export function usePurchase() {
         return;
       }
 
+      addSubscriptionBreadcrumb('package fetched', { identifier: pkg.identifier });
+
       const { customerInfo } = await Purchases.purchasePackage(pkg);
+      addSubscriptionBreadcrumb('purchase completed');
+
       Logger.info(
         '[Purchase] customerInfo received',
         JSON.stringify(customerInfo.entitlements.active),
@@ -37,30 +48,32 @@ export function usePurchase() {
       const entitlement = customerInfo.entitlements.active[ENTITLEMENT_ID];
 
       if (entitlement) {
+        addSubscriptionBreadcrumb('entitlement found');
         Logger.info('[Purchase] entitlement found, navigating to success');
         setSubscription('active', entitlement.expirationDate);
       } else {
-        // 결제 성공했지만 entitlement 미반영 시 백그라운드 복원 시도
+        addSubscriptionBreadcrumb('no entitlement, attempting fallback restore');
         Logger.warn('[Purchase] no premium entitlement found, attempting restore');
-        restoreSubscription().then((result) => {
-          if (result?.isActive) {
-            setSubscription('active', result.expirationDate);
-          }
-        });
+        restoreSubscription()
+          .then((result) => {
+            if (result.isActive) {
+              setSubscription('active', result.expirationDate);
+            }
+          })
+          .catch((restoreError) => {
+            captureSubscriptionError('restore', restoreError);
+          });
       }
 
       router.dismiss();
       router.replace('/subscription-success');
     } catch (error: unknown) {
-      const isCancelled =
-        error instanceof Error &&
-        'userCancelled' in error &&
-        (error as { userCancelled: boolean }).userCancelled;
-
-      if (isCancelled) {
+      if (isUserCancellation(error)) {
         toast.show({ message: PURCHASE_TOAST.cancelled, higherThanCTA: true });
       } else {
-        Logger.error('[Purchase] Failed', error);
+        captureSubscriptionError('purchase', error, {
+          subscriptionStatus: useSubscriptionStore.getState().status,
+        });
         toast.show({ message: PURCHASE_TOAST.failed, higherThanCTA: true });
       }
     } finally {
