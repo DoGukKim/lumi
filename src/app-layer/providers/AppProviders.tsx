@@ -23,6 +23,7 @@ import {
   Button,
   ErrorBoundary,
   Loading,
+  Logger,
   supabase,
   ToastProvider,
   useColorScheme,
@@ -98,18 +99,30 @@ function AppInit({ children }: { children: React.ReactNode }) {
     if (!isRecovered) return;
 
     async function syncRecoveredSettings() {
-      const { data } = await supabase
-        .from('notification_settings')
-        .select('enabled, count, start_hour, end_hour')
-        .single();
+      try {
+        const { data, error } = await supabase
+          .from('notification_settings')
+          .select('enabled, count, start_hour, end_hour')
+          .single();
 
-      if (data) {
-        useNotificationSettingsStore.setState({
-          enabled: data.enabled,
-          count: data.count,
-          startHour: data.start_hour,
-          endHour: data.end_hour,
-        });
+        if (error) {
+          Logger.error('[AccountRecovery] Failed to fetch recovered notification settings', error);
+          return;
+        }
+
+        if (data) {
+          useNotificationSettingsStore.setState({
+            enabled: data.enabled,
+            count: data.count,
+            startHour: data.start_hour,
+            endHour: data.end_hour,
+          });
+        }
+      } catch (e) {
+        Logger.error(
+          '[AccountRecovery] Unexpected error syncing recovered notification settings',
+          e,
+        );
       }
     }
 

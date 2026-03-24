@@ -32,6 +32,7 @@ import {
   type VerseContext,
 } from '../model';
 import { addAIChatBreadcrumb, captureAIChatError, isExpectedChatError } from './chatSentry';
+import { truncateAssistantContent } from './truncateAssistantContent';
 
 function isNetworkError(error: Error): boolean {
   const msg = error.message?.toLowerCase() ?? '';
@@ -54,7 +55,8 @@ function buildConversationContext(room: ChatRoom) {
   for (let i = room.messages.length - 1; i >= 0 && recent.length < MAX_CONTEXT_MESSAGES; i--) {
     const m = room.messages[i];
     if (m.status === 'sent') {
-      recent.push({ role: m.role, content: m.content });
+      const content = m.role === 'assistant' ? truncateAssistantContent(m.content) : m.content;
+      recent.push({ role: m.role, content });
     }
   }
   recent.reverse();

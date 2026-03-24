@@ -5,7 +5,7 @@ export const MIN_SEND_INTERVAL_MS = 2_000;
 // --- Conversation context ---
 export const SUMMARY_INITIAL_THRESHOLD = 30; // 최초 요약: 15턴(30메시지)
 export const SUMMARY_UPDATE_INTERVAL = 20; // 이후 갱신: 10턴(20메시지)마다
-export const MAX_CONTEXT_MESSAGES = 10;
+export const MAX_CONTEXT_MESSAGES = 6;
 
 // --- Loading messages ---
 export const LOADING_MESSAGES: readonly string[] = [
