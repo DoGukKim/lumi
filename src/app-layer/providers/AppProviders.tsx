@@ -10,9 +10,7 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { KeyboardProvider } from 'react-native-keyboard-controller';
 
 import {
-  useAccountRecovery,
   useAnonymousAuth,
-  useDeviceFingerprint,
   useNotificationSettingsStore,
   usePushNotifications,
   useRevenueCatInit,
@@ -23,8 +21,6 @@ import {
   Button,
   ErrorBoundary,
   Loading,
-  Logger,
-  supabase,
   ToastProvider,
   useColorScheme,
   useSemanticColor,
@@ -75,8 +71,6 @@ const FREE_MAX_NOTIFICATION_COUNT = 3;
 function AppInit({ children }: { children: React.ReactNode }) {
   const { isAuthReady, authError, retryAuth } = useAnonymousAuth();
   useRevenueCatInit();
-  const { isRecovered } = useAccountRecovery();
-  useDeviceFingerprint();
   usePushNotifications();
 
   // Downgrade guard: clamp notification count for non-premium users
@@ -93,41 +87,6 @@ function AppInit({ children }: { children: React.ReactNode }) {
       setNotifCount(FREE_MAX_NOTIFICATION_COUNT);
     }
   }, [subscriptionStatus, isPremium, notifCount, setNotifCount]);
-
-  // Sync recovered notification settings to local store (bypass setter to avoid debouncedSync)
-  useEffect(() => {
-    if (!isRecovered) return;
-
-    async function syncRecoveredSettings() {
-      try {
-        const { data, error } = await supabase
-          .from('notification_settings')
-          .select('enabled, count, start_hour, end_hour')
-          .single();
-
-        if (error) {
-          Logger.error('[AccountRecovery] Failed to fetch recovered notification settings', error);
-          return;
-        }
-
-        if (data) {
-          useNotificationSettingsStore.setState({
-            enabled: data.enabled,
-            count: data.count,
-            startHour: data.start_hour,
-            endHour: data.end_hour,
-          });
-        }
-      } catch (e) {
-        Logger.error(
-          '[AccountRecovery] Unexpected error syncing recovered notification settings',
-          e,
-        );
-      }
-    }
-
-    syncRecoveredSettings();
-  }, [isRecovered]);
 
   if (!isAuthReady) {
     return <Loading fullScreen accessibilityLabel="인증 초기화 중" />;

@@ -1,4 +1,3 @@
-export { configureRevenueCat } from './api';
 export {
   openSubscriptionManagement,
   usePurchase,

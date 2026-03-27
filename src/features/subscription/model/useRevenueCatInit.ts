@@ -29,16 +29,16 @@ function handleSubscriptionResult(
 const RETRY_DELAY_MS = 3000;
 
 export function useRevenueCatInit() {
-  const user = useAuthStore((s) => s.user);
+  const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
   const setSubscription = useSubscriptionStore((s) => s.setSubscription);
   const initRef = useRef(false);
 
   useEffect(() => {
     if (initRef.current) return;
-    if (!user) return;
+    if (!isAuthenticated) return;
     initRef.current = true;
 
-    configureRevenueCat(user.id);
+    configureRevenueCat();
     addSubscriptionBreadcrumb('RevenueCat configured');
 
     const { isNewSession } = useAuthStore.getState();
@@ -105,5 +105,5 @@ export function useRevenueCatInit() {
     return () => {
       Purchases.removeCustomerInfoUpdateListener(listener);
     };
-  }, [user, setSubscription]);
+  }, [isAuthenticated, setSubscription]);
 }

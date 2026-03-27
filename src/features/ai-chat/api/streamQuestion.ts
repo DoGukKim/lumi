@@ -1,4 +1,5 @@
 import { fetch as expoFetch } from 'expo/fetch';
+import Purchases from 'react-native-purchases';
 import { z } from 'zod';
 
 import { env, getDeviceFingerprint, getDeviceLocale, Logger, supabase } from '@/shared';
@@ -96,6 +97,13 @@ export async function streamQuestion({
       // Fingerprint is optional; proceed without it
     }
 
+    let revenueCatAppUserId: string | undefined;
+    try {
+      revenueCatAppUserId = await Purchases.getAppUserID();
+    } catch {
+      // RevenueCat not configured yet — proceed without it
+    }
+
     const locale = getDeviceLocale();
     const body = JSON.stringify({
       question,
@@ -104,6 +112,7 @@ export async function streamQuestion({
       verseContext,
       deviceFingerprint,
       locale,
+      revenueCatAppUserId,
     });
 
     const response = await fetchWithAuthRetry(url, body, signal);

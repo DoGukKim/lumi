@@ -8,6 +8,8 @@ const MAX_SUMMARY_HISTORY_LENGTH = 40;
 const MAX_MESSAGE_CONTENT_LENGTH = 4000;
 const MAX_CONTEXT_LENGTH = 3000;
 const MAX_FINGERPRINT_LENGTH = 256;
+const MAX_RC_APP_USER_ID_LENGTH = 256;
+const REVENUECAT_ENTITLEMENT_ID = 'Lumi Pro';
 const ALLOWED_ROLES = ['user', 'assistant'];
 const ALLOWED_LOCALES = ['ko', 'en'] as const;
 type AppLocale = (typeof ALLOWED_LOCALES)[number];
@@ -148,6 +150,46 @@ interface ConversationMessage {
   content: string;
 }
 
+async function checkRevenueCatPremium(appUserId: string): Promise<boolean> {
+  const secretKey = Deno.env.get('REVENUECAT_SECRET_API_KEY');
+  if (!secretKey) {
+    console.error('[RevenueCat] Secret API key not configured');
+    return false;
+  }
+
+  try {
+    const response = await fetch(
+      `https://api.revenuecat.com/v1/subscribers/${encodeURIComponent(appUserId)}`,
+      {
+        headers: {
+          Authorization: `Bearer ${secretKey}`,
+          'Content-Type': 'application/json',
+        },
+      },
+    );
+
+    if (!response.ok) {
+      console.error('[RevenueCat] API error:', response.status);
+      return false;
+    }
+
+    const data = await response.json();
+    const entitlement = data?.subscriber?.entitlements?.[REVENUECAT_ENTITLEMENT_ID];
+
+    if (!entitlement) return false;
+
+    const expiresDate = entitlement.expires_date;
+    if (expiresDate && new Date(expiresDate) < new Date()) {
+      return false;
+    }
+
+    return true;
+  } catch (error) {
+    console.error('[RevenueCat] Verification failed:', error);
+    return false;
+  }
+}
+
 function jsonResponse(body: object, status: number) {
   return new Response(JSON.stringify(body), {
     status,
@@ -198,6 +240,7 @@ Deno.serve(async (req) => {
       isSummaryRequest,
       deviceFingerprint,
       locale: rawLocale,
+      revenueCatAppUserId: rawRcAppUserId,
     } = body;
 
     // --- 로케일 검증 ---
@@ -267,6 +310,14 @@ Deno.serve(async (req) => {
       }
     }
 
+    // --- RevenueCat 프리미엄 검증 ---
+    const rcAppUserId =
+      typeof rawRcAppUserId === 'string' && rawRcAppUserId.length > 0
+        ? rawRcAppUserId.slice(0, MAX_RC_APP_USER_ID_LENGTH)
+        : null;
+
+    const isPremium = rcAppUserId ? await checkRevenueCatPremium(rcAppUserId) : false;
+
     // --- 접근 권한 체크 (쿼터 + 요청 제한) ---
     let accessResult: {
       allowed?: boolean;
@@ -277,7 +328,7 @@ Deno.serve(async (req) => {
     } | null = null;
 
     const { data, error: accessError } = await supabase.rpc('check_chat_access', {
-      p_user_id: user.id,
+      p_is_premium: isPremium,
       p_ip_address: ip,
       p_fingerprint: fingerprint,
       p_free_limit: FREE_QUOTA_LIMIT,

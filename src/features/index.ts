@@ -1,4 +1,3 @@
-export { useAccountRecovery } from './account-recovery';
 export {
   aiChatKeys,
   type AskQuestionRequest,
@@ -16,7 +15,6 @@ export {
   useStreamChat,
 } from './ai-chat';
 export { useAnonymousAuth } from './auth';
-export { useDeviceFingerprint } from './device-fingerprint';
 export {
   registerForPushNotificationsAsync,
   setupNotificationHandler,
@@ -24,7 +22,6 @@ export {
   usePushNotifications,
 } from './notification-settings';
 export {
-  configureRevenueCat,
   PAYWALL_BENEFITS,
   type SubscriptionStatus,
   usePurchase,
