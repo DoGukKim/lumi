@@ -1,7 +1,7 @@
 import { Paths } from 'expo-file-system';
 import { Alert, Platform } from 'react-native';
 
-import { Logger } from '../utils';
+import { Logger } from './logger';
 
 const LOW_STORAGE_THRESHOLD = 5 * 1024 * 1024; // 5MB
 const ALERT_COOLDOWN_MS = 5000;

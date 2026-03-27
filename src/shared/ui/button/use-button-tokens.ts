@@ -1,5 +1,4 @@
-import { components } from '../../config';
-import { useComponentTokens } from '../../hooks';
+import { components, useComponentTokens } from '../../config';
 import { ButtonVariant } from './types';
 
 export function useButtonTokens(variant: ButtonVariant = 'primary') {

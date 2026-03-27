@@ -6,7 +6,7 @@ import {
   withTiming,
 } from 'react-native-reanimated';
 
-import { semantics } from '../config';
+import { semantics } from './tokens';
 import { useColorScheme } from './use-color-scheme';
 
 export function useThemeAnimatedBackground() {

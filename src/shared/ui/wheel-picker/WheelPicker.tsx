@@ -8,7 +8,7 @@ import Animated, {
   useSharedValue,
 } from 'react-native-reanimated';
 
-import { useSemanticColor } from '../../hooks';
+import { useSemanticColor } from '../../config';
 import type { WheelPickerProps } from './types';
 
 const DEFAULT_ITEM_HEIGHT = 50;

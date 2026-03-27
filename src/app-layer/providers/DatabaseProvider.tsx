@@ -22,7 +22,7 @@ export function DatabaseProvider({ children }: { children: React.ReactNode }) {
 
     useLikedVersesStore.getState().hydrate();
     useChatStore.getState().hydrate();
-    setReady(true);
+    setReady(true); // eslint-disable-line react-hooks/set-state-in-effect -- 1회성 DB 초기화 완료 시점 전환
   }, [success]);
 
   if (error) {

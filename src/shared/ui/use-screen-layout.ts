@@ -1,7 +1,7 @@
 import { useHeaderHeight } from '@react-navigation/elements';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { IS_ANDROID } from './use-platform';
+import { IS_ANDROID } from '../lib/device';
 
 export const SAFE_AREA_BOTTOM_MIN = 16;
 
@@ -21,8 +21,7 @@ export function useScreenLayout({
 
   const paddingTop = (headerHeight > 0 ? headerHeight : insets.top) + (headerOffset ?? 0);
 
-  const paddingBottom =
-    Math.max(insets.bottom, SAFE_AREA_BOTTOM_MIN) + bottomOffset;
+  const paddingBottom = Math.max(insets.bottom, SAFE_AREA_BOTTOM_MIN) + bottomOffset;
 
   return { paddingTop, paddingBottom, insets };
 }

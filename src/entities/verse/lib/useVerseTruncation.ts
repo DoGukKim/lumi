@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useState } from 'react';
 import { TextLayoutEvent } from 'react-native';
 
 const DEFAULT_MAX_LINES = 6;
@@ -9,15 +9,13 @@ export function useVerseTruncation(
 ) {
   const [isTruncated, setIsTruncated] = useState(false);
   const [measured, setMeasured] = useState(false);
-  const prevResetKey = useRef(resetKey);
+  const [prevResetKey, setPrevResetKey] = useState(resetKey);
 
-  useEffect(() => {
-    if (resetKey !== undefined && prevResetKey.current !== resetKey) {
-      prevResetKey.current = resetKey;
-      setIsTruncated(false);
-      setMeasured(false);
-    }
-  }, [resetKey]);
+  if (resetKey !== undefined && prevResetKey !== resetKey) {
+    setPrevResetKey(resetKey);
+    setIsTruncated(false);
+    setMeasured(false);
+  }
 
   const onTextLayout = useCallback(
     (e: TextLayoutEvent) => {

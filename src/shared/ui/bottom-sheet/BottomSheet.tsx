@@ -6,8 +6,7 @@ import {
 } from '@gorhom/bottom-sheet';
 import React, { useCallback } from 'react';
 
-import { components } from '../../config';
-import { useComponentTokens } from '../../hooks';
+import { components, useComponentTokens } from '../../config';
 import { BottomSheetHandle } from './BottomSheetHandle';
 import type { BottomSheetProps, BottomSheetRef } from './types';
 

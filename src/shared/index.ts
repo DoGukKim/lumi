@@ -1,14 +1,15 @@
-// Assets
-export { coffee, logo, logo2, logoHeart } from './assets';
-
 // API
-export { supabase } from './api';
+export { ExpoSecureStoreAdapter, supabase } from './api';
+
+// Assets
+export { coffee, logo, logo2, logoHeart, preloadLogoImages } from './assets';
 
 // Config
 export {
   ANIMATION,
   components,
   DISABLED_OPACITY,
+  env,
   getCategoryIcon,
   HIT_SLOP_MD,
   HIT_SLOP_SM,
@@ -18,28 +19,13 @@ export {
   type PrimitiveWeightValue,
   semantics,
   STORE_URL,
+  ThemeContext,
   type TypographyToken,
-} from './config';
-
-// Hooks
-export {
-  haptic,
-  type HapticType,
-  IS_ANDROID,
-  IS_IOS,
-  SAFE_AREA_BOTTOM_MIN,
   useColorScheme,
   useComponentTokens,
-  useFloatingAnimation,
-  useOnceEffect,
-  usePressAnimation,
-  useResponsiveTypography,
-  useScreenLayout,
-  useScrollAwareVisibility,
   useSemanticColor,
   useThemeAnimatedBackground,
-  useWidgetSync,
-} from './hooks';
+} from './config';
 
 // Lib
 export {
@@ -50,11 +36,8 @@ export {
   chatMessages,
   chatRooms,
   checkLowStorage,
-  confirmDelete,
   db,
-  env,
   expoDb,
-  ExpoSecureStoreAdapter,
   formatDate,
   formatNumber,
   getDeviceFingerprint,
@@ -62,9 +45,16 @@ export {
   getTodayDayIndex,
   getTodayString,
   getWeekDateStrings,
+  haptic,
+  type HapticType,
+  IS_ANDROID,
+  IS_IOS,
   likedVerses,
+  Logger,
   parseResponse,
   safeDbWrite,
+  useOnceEffect,
+  useWidgetSync,
 } from './lib';
 
 // UI
@@ -87,24 +77,25 @@ export {
   BottomSheetTextInput,
   BottomSheetView,
   Button,
+  confirmDelete,
   createBottomSheetHandleWithTitle,
   ErrorBoundary,
   FixedBottomCTA,
   FloatingActionButton,
   HeaderButton,
   Loading,
+  SAFE_AREA_BOTTOM_MIN,
   Switch,
   TimePickerBottomSheet,
   type TimePickerBottomSheetProps,
   type TimePickerBottomSheetRef,
   ToastProvider,
+  useFloatingAnimation,
+  usePressAnimation,
+  useResponsiveTypography,
+  useScreenLayout,
+  useScrollAwareVisibility,
   useToast,
   WheelPicker,
   type WheelPickerProps,
 } from './ui';
-
-// Utils
-export { Logger, preloadLogoImages } from './utils';
-
-// Context
-export { ThemeContext } from './context';

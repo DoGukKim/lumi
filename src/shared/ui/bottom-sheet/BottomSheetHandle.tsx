@@ -2,8 +2,7 @@ import type { BottomSheetHandleProps } from '@gorhom/bottom-sheet';
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { components } from '../../config';
-import { useComponentTokens } from '../../hooks';
+import { components, useComponentTokens } from '../../config';
 import { AppText } from '../app-text/AppText';
 
 const handleTokens = components.bottomSheet.handle;

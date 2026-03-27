@@ -1,5 +1,5 @@
 import LottieView from 'lottie-react-native';
-import React, { memo, useCallback, useRef } from 'react';
+import React, { memo, useCallback } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import heartAnimation from '@/assets/images/heart.json';
@@ -14,16 +14,13 @@ export const VerseHeartOverlay = memo(function VerseHeartOverlay({
   isVisible,
   onFinish,
 }: VerseHeartOverlayProps) {
-  const isVisibleRef = useRef(false);
-  isVisibleRef.current = isVisible;
-
   const handleAnimationFinish = useCallback(
     (isCancelled: boolean) => {
-      if (!isCancelled && isVisibleRef.current) {
+      if (!isCancelled && isVisible) {
         onFinish();
       }
     },
-    [onFinish],
+    [isVisible, onFinish],
   );
 
   if (!isVisible) return null;

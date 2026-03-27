@@ -27,7 +27,7 @@ export function BenefitPopover({ content }: BenefitPopoverProps) {
       offset(ARROW_SIZE + 4),
       flip(),
       shift({ padding: 16 }),
-      arrow({ element: arrowRef }),
+      arrow({ element: arrowRef }), // eslint-disable-line react-hooks/refs -- @floating-ui API requires ref during render
     ],
   });
 
@@ -79,6 +79,7 @@ export function BenefitPopover({ content }: BenefitPopoverProps) {
           />
 
           {/* Floating popover */}
+          {/* eslint-disable-next-line react-hooks/refs -- @floating-ui callback ref API */}
           <Pressable ref={refs.setFloating} collapsable={false} style={floatingStyles}>
             {/* Bubble */}
             <View

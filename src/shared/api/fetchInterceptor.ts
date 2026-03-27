@@ -1,5 +1,5 @@
 import { AppError } from '../lib/errors';
-import { Logger } from '../utils/logger';
+import { Logger } from '../lib/logger';
 
 export type FetchMiddleware = (next: typeof fetch) => typeof fetch;
 

@@ -18,10 +18,10 @@ import Animated, {
 } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { semantics } from '../../config';
+import { semantics, useSemanticColor } from '../../config';
 import { ANIMATION } from '../../config/tokens/interactions';
-import { SAFE_AREA_BOTTOM_MIN, useSemanticColor } from '../../hooks';
-import { useScrollAwareVisibility } from '../../hooks/use-scroll-aware-visibility';
+import { SAFE_AREA_BOTTOM_MIN } from '../use-screen-layout';
+import { useScrollAwareVisibility } from '../use-scroll-aware-visibility';
 
 const ENTRANCE_EASING = Easing.out(Easing.cubic);
 

@@ -4,7 +4,7 @@ import React from 'react';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { semantics } from '../../config';
-import { IS_ANDROID } from '../../hooks';
+import { IS_ANDROID } from '../../lib/device';
 import { FloatingActionButton } from '../floating-action-button';
 
 const FLOATING_OFFSET = 16;

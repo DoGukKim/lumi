@@ -21,12 +21,9 @@ function shuffleArray(array: readonly string[]): string[] {
 }
 
 export function LoadingIndicator() {
-  const queueRef = useRef<string[]>([]);
-  const [message, setMessage] = useState(() => {
-    const shuffled = shuffleArray(LOADING_MESSAGES);
-    queueRef.current = shuffled.slice(1);
-    return shuffled[0];
-  });
+  const [initialShuffle] = useState(() => shuffleArray(LOADING_MESSAGES));
+  const queueRef = useRef<string[]>(initialShuffle.slice(1));
+  const [message, setMessage] = useState(initialShuffle[0]);
   const opacity = useSharedValue(1);
 
   const getNextMessage = useCallback(function getNextMessage(current: string): string {

@@ -2,7 +2,8 @@ import React from 'react';
 import { Text, TextProps, TextStyle } from 'react-native';
 
 import { type TextColorToken, type TypographyToken } from '../../config';
-import { useResponsiveTypography, useSemanticColor } from '../../hooks';
+import { useSemanticColor } from '../../config';
+import { useResponsiveTypography } from '../use-responsive-typography';
 
 export interface AppTextProps extends TextProps {
   typography?: TypographyToken;

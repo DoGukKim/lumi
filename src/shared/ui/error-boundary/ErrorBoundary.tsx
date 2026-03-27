@@ -3,7 +3,7 @@ import React, { Component, ErrorInfo, ReactNode } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
 import { semantics } from '../../config';
-import { Logger } from '../../utils';
+import { Logger } from '../../lib/logger';
 
 interface FallbackRenderProps {
   resetErrorBoundary: () => void;

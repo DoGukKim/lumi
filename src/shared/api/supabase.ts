@@ -1,12 +1,13 @@
 import { createClient } from '@supabase/supabase-js';
 
-import { env, ExpoSecureStoreAdapter } from '../lib';
+import { env } from '../config';
 import {
   createFetchPipeline,
   loggingMiddleware,
   networkErrorMiddleware,
   timeoutMiddleware,
 } from './fetchInterceptor';
+import ExpoSecureStoreAdapter from './supabase-adapter';
 
 export const supabase = createClient(
   env.EXPO_PUBLIC_SUPABASE_URL,

@@ -6,7 +6,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import { FullWindowOverlay } from 'react-native-screens';
 
 import { semantics } from '../../config';
-import { IS_ANDROID } from '../../hooks';
+import { IS_ANDROID } from '../../lib/device';
 import { Toast } from './Toast';
 import { ToastContext, type ToastOptions } from './useToast';
 

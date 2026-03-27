@@ -75,11 +75,12 @@ function ActionChip({ action, verseContext, sendMessage }: ActionChipProps) {
   }, [sendMessage]);
 
   const handlePressIn = useCallback(() => {
-    scale.value = withTiming(PRESS_SCALE, { duration: 100 });
+    scale.value = withTiming(PRESS_SCALE, { duration: 100 }); // eslint-disable-line react-hooks/immutability -- Reanimated SharedValue API
   }, [scale]);
 
   const handlePressOut = useCallback(() => {
     scale.value = withTiming(1, { duration: 100 }, (finished) => {
+      // eslint-disable-line react-hooks/immutability -- Reanimated SharedValue API
       'worklet';
       if (finished) {
         scheduleOnRN(flushPendingMessage);

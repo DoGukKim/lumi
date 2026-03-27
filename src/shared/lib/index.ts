@@ -1,12 +1,19 @@
 export { type Brand } from './brand';
-export { confirmDelete } from './confirm-delete';
 export { chatMessages, chatRooms, db, expoDb, likedVerses } from './database';
 export { formatDate, getTodayDayIndex, getTodayString, getWeekDateStrings } from './date';
-export { getDeviceFingerprint } from './deviceFingerprint';
+export {
+  getDeviceFingerprint,
+  haptic,
+  type HapticType,
+  IS_ANDROID,
+  IS_IOS,
+  useWidgetSync,
+} from './device';
 export { AppError } from './errors';
 export { formatNumber } from './format';
 export { type AppLocale, getDeviceLocale } from './locale';
+export { Logger } from './logger';
+export { useOnceEffect } from './once-effect';
 export { checkLowStorage, safeDbWrite } from './storage';
-export { default as ExpoSecureStoreAdapter } from './supabase-adapter';
 export { applyWordBreak } from './text';
-export { env, parseResponse } from './validation';
+export { parseResponse } from './validation';

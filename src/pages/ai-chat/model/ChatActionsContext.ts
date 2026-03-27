@@ -1,4 +1,4 @@
-import { createContext, useContext } from 'react';
+import { createContext, use } from 'react';
 
 export interface ChatActions {
   sendMessage: (content: string, prompt?: string) => void;
@@ -9,7 +9,7 @@ export interface ChatActions {
 export const ChatActionsContext = createContext<ChatActions | null>(null);
 
 export function useChatActions(): ChatActions {
-  const ctx = useContext(ChatActionsContext);
+  const ctx = use(ChatActionsContext);
   if (!ctx) {
     throw new Error('useChatActions must be used within ChatActionsContext.Provider');
   }

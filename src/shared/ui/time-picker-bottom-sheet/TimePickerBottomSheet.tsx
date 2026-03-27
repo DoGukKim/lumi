@@ -2,8 +2,7 @@ import { useTheme } from '@react-navigation/native';
 import React, { useCallback, useMemo, useRef } from 'react';
 import { Platform, StyleSheet, View } from 'react-native';
 
-import { semantics } from '../../config';
-import { useSemanticColor } from '../../hooks';
+import { semantics, useSemanticColor } from '../../config';
 import { AppText } from '../app-text/AppText';
 import { BottomSheet } from '../bottom-sheet/BottomSheet';
 import { Button } from '../button/Button';

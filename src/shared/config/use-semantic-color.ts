@@ -1,4 +1,4 @@
-import { semantics } from '../config';
+import { semantics } from './tokens';
 import { useColorScheme } from './use-color-scheme';
 
 export function useSemanticColor() {

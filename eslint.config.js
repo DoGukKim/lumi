@@ -9,6 +9,8 @@ module.exports = defineConfig([
     ignores: ['supabase/functions/**'],
   },
   expoConfig,
+  // React Compiler 규칙 활성화 (app.config.ts의 reactCompiler: true와 일치)
+  // eslint-plugin-react-hooks v7 recommended 기본값 사용
   {
     plugins: {
       'simple-import-sort': simpleImportSort,
