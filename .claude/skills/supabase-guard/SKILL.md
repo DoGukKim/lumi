@@ -25,9 +25,22 @@ A skill that validates **migration sync** and **security** when performing Supab
 [2] List remote migrations
     → Supabase MCP: list_migrations
 
-[3] Compare local vs remote
-    → If mismatch found, notify user and confirm before proceeding
+[3] Compare local vs remote — BOTH version numbers AND names must match
+    → Count: local file count == remote record count
+    → Version: each local filename timestamp == remote version number
+    → Name: each local filename suffix == remote name
+    → If ANY mismatch found, notify user and resolve before proceeding
 ```
+
+### Drift Prevention Rules
+
+These rules prevent local/remote migration history from diverging:
+
+- **Never rename local migration files** without updating the corresponding remote `schema_migrations` record
+- **Never squash or merge migration files** (e.g. combining two files into one) — this breaks the 1:1 mapping with remote
+- **Never apply schema changes via direct SQL** (`execute_sql`) without also creating a local migration file and registering it in remote `schema_migrations`
+- **Never use `execute_sql` for DDL** (CREATE/ALTER/DROP) — always use `apply_migration` so both local file and remote record are created together
+- **Always verify sync after any migration work** by comparing `ls supabase/migrations/` with `list_migrations` output
 
 ### When Changing Schema: Create Migration
 
@@ -40,6 +53,8 @@ A skill that validates **migration sync** and **security** when performing Supab
 
 - [ ] Does the migration file exist in local `supabase/migrations/`?
 - [ ] Has the same migration been applied to remote (Supabase dashboard)?
+- [ ] Do local file version numbers exactly match remote version numbers? (1:1 mapping)
+- [ ] Is the total count of local files == total count of remote migrations?
 - [ ] Does the change require a `DOWN` migration (rollback)? If so, include rollback SQL as comments
 
 ---

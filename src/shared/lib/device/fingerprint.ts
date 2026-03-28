@@ -22,8 +22,6 @@ async function buildFingerprint(): Promise<string> {
     vendorId,
     Device.brand ?? '',
     Device.modelName ?? '',
-    Device.osName ?? '',
-    Device.osVersion ?? '',
     String(Device.deviceYearClass ?? ''),
     Platform.OS,
   ];
@@ -33,14 +31,11 @@ async function buildFingerprint(): Promise<string> {
 }
 
 export async function getDeviceFingerprint(): Promise<string> {
-  // Try to retrieve cached fingerprint from SecureStore
   const cached = await SecureStore.getItemAsync(FINGERPRINT_KEY);
   if (cached) return cached;
 
-  // Generate new fingerprint
   const fingerprint = await buildFingerprint();
 
-  // Persist in SecureStore (survives app reinstall on iOS via Keychain)
   await SecureStore.setItemAsync(FINGERPRINT_KEY, fingerprint);
 
   return fingerprint;
