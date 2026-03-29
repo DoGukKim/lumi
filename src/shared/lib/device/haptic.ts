@@ -6,39 +6,21 @@ import {
   selectionAsync,
 } from 'expo-haptics';
 
-export type HapticType =
-  | 'light'
-  | 'medium'
-  | 'heavy'
-  | 'soft'
-  | 'rigid'
-  | 'success'
-  | 'warning'
-  | 'error'
-  | 'selection';
+export type HapticType = 'tap' | 'select' | 'success' | 'error';
 
-const IMPACT_MAP: Record<string, ImpactFeedbackStyle> = {
-  light: ImpactFeedbackStyle.Light,
-  medium: ImpactFeedbackStyle.Medium,
-  heavy: ImpactFeedbackStyle.Heavy,
-  soft: ImpactFeedbackStyle.Soft,
-  rigid: ImpactFeedbackStyle.Rigid,
-};
+interface HapticOptions {
+  type: HapticType;
+}
 
-const NOTIFICATION_MAP: Record<string, NotificationFeedbackType> = {
-  success: NotificationFeedbackType.Success,
-  warning: NotificationFeedbackType.Warning,
-  error: NotificationFeedbackType.Error,
-};
-
-export function haptic(type: HapticType = 'light') {
-  if (type in IMPACT_MAP) {
-    return impactAsync(IMPACT_MAP[type]);
+export function haptic({ type }: HapticOptions = { type: 'tap' }) {
+  switch (type) {
+    case 'tap':
+      return impactAsync(ImpactFeedbackStyle.Light);
+    case 'select':
+      return selectionAsync();
+    case 'success':
+      return notificationAsync(NotificationFeedbackType.Success);
+    case 'error':
+      return notificationAsync(NotificationFeedbackType.Error);
   }
-
-  if (type in NOTIFICATION_MAP) {
-    return notificationAsync(NOTIFICATION_MAP[type]);
-  }
-
-  return selectionAsync();
 }

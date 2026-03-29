@@ -4,8 +4,9 @@ import {
   DefaultTheme,
   ThemeProvider as NavigationThemeProvider,
 } from '@react-navigation/native';
+import * as Updates from 'expo-updates';
 import React, { useEffect } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { Alert, StyleSheet, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { KeyboardProvider } from 'react-native-keyboard-controller';
 
@@ -88,11 +89,33 @@ function AppInit({ children }: { children: React.ReactNode }) {
     }
   }, [subscriptionStatus, isPremium, notifCount, setNotifCount]);
 
-  if (!isAuthReady) {
+  useEffect(() => {
+    if (authError === 'auth') {
+      Alert.alert(
+        '접속 오류',
+        '서버 문제로 접속할 수 없습니다.\n잠시 후 다시 시도해 주세요.',
+        [
+          {
+            text: '확인',
+            onPress: async () => {
+              if (__DEV__) {
+                console.warn('[Auth] 인증 실패 — 앱을 수동으로 재시작해 주세요.');
+                return;
+              }
+              await Updates.reloadAsync();
+            },
+          },
+        ],
+        { cancelable: false },
+      );
+    }
+  }, [authError]);
+
+  if (!isAuthReady || authError === 'auth') {
     return <Loading fullScreen accessibilityLabel="인증 초기화 중" />;
   }
 
-  if (authError) {
+  if (authError === 'network') {
     return <AuthErrorScreen onRetry={retryAuth} />;
   }
 

@@ -70,11 +70,11 @@ export const VerseCard = React.memo(function VerseCard({
   }
 
   const handleCopy = useCallback(async () => {
-    haptic('light');
+    haptic({ type: 'tap' });
     try {
       const text = `"${verse.content}"\n\n- ${formattedReference} -`;
       await Clipboard.setStringAsync(text);
-      haptic('success');
+      haptic({ type: 'success' });
       toast.show({ message: '말씀이 클립보드에 복사되었습니다.' });
     } catch (error) {
       Logger.error('Copy to clipboard failed:', error);

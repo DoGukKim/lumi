@@ -1,4 +1,4 @@
-import { Picker } from '@expo/ui/jetpack-compose';
+import { DropdownMenu, DropdownMenuItem, Host, Text } from '@expo/ui/jetpack-compose';
 
 import { type LegalDocumentVersion } from '@/entities/legal-document';
 
@@ -17,20 +17,25 @@ export function VersionPicker({
   selectedVersionDate,
   onVersionChange,
 }: VersionPickerProps) {
-  const selectedIndex = versions.findIndex((v) => v.versionDate === selectedVersionDate);
-  const options = versions.map((v) => formatVersionDate(v.versionDate));
-
   return (
-    <Picker
-      options={options}
-      selectedIndex={selectedIndex >= 0 ? selectedIndex : 0}
-      onOptionSelected={(event) => {
-        const version = versions[event.nativeEvent.index];
-        if (version) {
-          onVersionChange(version.versionDate);
-        }
-      }}
-      variant="segmented"
-    />
+    <Host matchContents>
+      <DropdownMenu>
+        <DropdownMenu.Trigger>
+          <Text>{formatVersionDate(selectedVersionDate)}</Text>
+        </DropdownMenu.Trigger>
+        <DropdownMenu.Items>
+          {versions.map((v) => (
+            <DropdownMenuItem
+              key={v.versionDate}
+              onClick={() => {
+                onVersionChange(v.versionDate);
+              }}
+            >
+              <DropdownMenuItem.Text>{formatVersionDate(v.versionDate)}</DropdownMenuItem.Text>
+            </DropdownMenuItem>
+          ))}
+        </DropdownMenu.Items>
+      </DropdownMenu>
+    </Host>
   );
 }

@@ -22,7 +22,7 @@ export function useVerseLikeInteraction(
   const toggleLikeStore = useLikedVersesStore((state) => state.toggleLike);
 
   const toggleLike = useCallback(() => {
-    haptic('selection');
+    haptic({ type: 'select' });
 
     if (!isLiked) {
       options?.onLikeAnimation?.();

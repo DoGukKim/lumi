@@ -10,10 +10,10 @@ Lumi is a React Native mobile app built with Expo, featuring daily verses with K
 
 ```bash
 npm start          # Start Expo dev server
-npm run ios        # Start on iOS simulator
-npm run android    # Start on Android emulator
+npm run ios        # Build & run on iOS (expo run:ios)
+npm run android    # Build & run on Android (expo run:android)
 npm run web        # Start web version
-npm run lint       # Run ESLint
+npm run lint       # Run ESLint (expo lint)
 npm run type-check # TypeScript type checking
 npm run format     # Format with Prettier
 ```
@@ -35,7 +35,7 @@ Pre-commit hooks (Husky + lint-staged) automatically run ESLint and Prettier on 
 - **Lists:** FlashList (`@shopify/flash-list`)
 - **Bottom Sheet:** `@gorhom/bottom-sheet`
 
-## Project Status (2026-03-20)
+## Project Status (2026-03-29)
 
 - **FSD Architecture**: Strict adherence enforced.
   - **Public API**: All slices/segments MUST have `index.ts`.
@@ -57,6 +57,7 @@ app/                              # Expo Router (라우팅 진입점만)
 ├── category-selection.tsx       # -> pages/category-selection
 ├── paywall.tsx                  # -> pages/paywall
 ├── storage-explorer.tsx         # Debug only
+├── subscription-success.tsx     # -> pages/subscription-success
 ├── verse-detail.tsx             # -> pages/verse-detail
 └── profile/
     ├── _layout.tsx
@@ -82,6 +83,7 @@ src/
 │   ├── paywall/                # 결제 화면
 │   ├── profile/                # 프로필
 │   ├── saved-verses/           # 저장된 말씀
+│   ├── subscription-success/   # 구독 성공
 │   ├── notification-settings/  # 알림 설정
 │   ├── theme-settings/         # 테마 설정
 │   ├── widget-settings/        # 위젯 설정
@@ -89,9 +91,7 @@ src/
 │
 ├── features/                    # [Features Layer] 비즈니스 기능
 │   ├── ai-chat/                # AI 채팅 기능 (api, lib, model)
-│   ├── account-recovery/       # 계정 복구 (api, model)
 │   ├── auth/                   # 익명 인증 (model)
-│   ├── device-fingerprint/     # 디바이스 핑거프린트 (model)
 │   ├── notification-settings/  # 알림 설정 (api, lib, model)
 │   ├── storage-explorer/       # Debug tool (model, ui)
 │   ├── store-review/           # 앱스토어 리뷰 (lib)
@@ -113,11 +113,8 @@ src/
     ├── assets/                 # 정적 에셋
     ├── config/
     │   └── tokens/             # 디자인 토큰 (primitives, semantics)
-    ├── context/                # React Context
-    ├── hooks/                  # 공통 훅
-    ├── lib/                    # supabase-adapter, drizzle 등
-    ├── ui/                     # 공통 UI 컴포넌트
-    └── utils/                  # logger 등
+    ├── lib/                    # supabase-adapter, drizzle, device 등
+    └── ui/                     # 공통 UI 컴포넌트
 ```
 
 ## Key Patterns

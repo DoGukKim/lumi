@@ -42,7 +42,7 @@ export function Button({
   function handlePressIn() {
     if (disabled || loading) return;
     if (haptic) {
-      triggerHaptic('light');
+      triggerHaptic({ type: 'tap' });
     }
     scale.value = withTiming(0.98, { duration: 100 });
     overlayOpacity.value = withTiming(0.2, { duration: 100 });

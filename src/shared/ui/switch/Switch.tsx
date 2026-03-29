@@ -1,4 +1,3 @@
-import * as Haptics from 'expo-haptics';
 import React, { useEffect } from 'react';
 import { Pressable, StyleSheet } from 'react-native';
 import Animated, {
@@ -11,6 +10,7 @@ import Animated, {
 } from 'react-native-reanimated';
 
 import { semantics } from '../../config';
+import { haptic } from '../../lib/device';
 import { SwitchVariant, useSwitchTokens } from './use-switch-tokens';
 
 interface SwitchProps {
@@ -70,7 +70,7 @@ export function Switch({
     if (disabled) return;
 
     if (hasTouchEffect) {
-      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+      haptic({ type: 'tap' });
     }
 
     onChange?.(!checked);

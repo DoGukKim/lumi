@@ -1,9 +1,7 @@
-import { Paths } from 'expo-file-system';
-import { Alert, Platform } from 'react-native';
+import { Alert } from 'react-native';
 
-import { Logger } from './logger';
+import { Logger } from '../logger';
 
-const LOW_STORAGE_THRESHOLD = 5 * 1024 * 1024; // 5MB
 const ALERT_COOLDOWN_MS = 5000;
 
 let lastAlertTime = 0;
@@ -13,18 +11,6 @@ function showThrottledAlert(title: string, message: string): void {
   if (now - lastAlertTime < ALERT_COOLDOWN_MS) return;
   lastAlertTime = now;
   Alert.alert(title, message, [{ text: '확인' }]);
-}
-
-export function checkLowStorage(): boolean {
-  if (Platform.OS === 'web') return false;
-
-  try {
-    const available = Paths.availableDiskSpace;
-    return available < LOW_STORAGE_THRESHOLD;
-  } catch {
-    Logger.warn('[storage] Failed to check disk space');
-    return false;
-  }
 }
 
 type SafeDbWriteSuccess<T> = { success: true; result: T };

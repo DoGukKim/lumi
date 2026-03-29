@@ -2,13 +2,7 @@ import { Ionicons } from '@expo/vector-icons';
 import React, { useMemo } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import {
-  AppText,
-  getTodayDayIndex,
-  getWeekDateStrings,
-  semantics,
-  useSemanticColor,
-} from '@/shared';
+import { AppText, getDayIndex, getWeekDateStrings, semantics, useSemanticColor } from '@/shared';
 
 import { useStreakStore } from '../model';
 
@@ -19,11 +13,11 @@ export function StreakBoard() {
   const colors = useSemanticColor();
   const visitedDates = useStreakStore((s) => s.visitedDates);
 
-  const todayIndex = getTodayDayIndex();
-  const weekDates = useMemo(() => getWeekDateStrings(), []);
+  const todayIndex = getDayIndex();
+  const weekDateStrings = useMemo(() => getWeekDateStrings(), []);
   const visitedSet = useMemo(() => new Set(visitedDates), [visitedDates]);
 
-  const weeklyVisits = weekDates.map((date) => visitedSet.has(date));
+  const weeklyVisits = weekDateStrings.map((date) => visitedSet.has(date));
   const streakCount = weeklyVisits.filter(Boolean).length;
 
   return (

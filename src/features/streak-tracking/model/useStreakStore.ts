@@ -2,7 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 
-import { getTodayString, getWeekDateStrings } from '@/shared';
+import { getToday, getWeekDateStrings } from '@/shared';
 
 interface StreakState {
   visitedDates: string[];
@@ -14,7 +14,7 @@ export const useStreakStore = create<StreakState>()(
     (set, get) => ({
       visitedDates: [],
       recordVisit: () => {
-        const today = getTodayString();
+        const today = getToday();
         const weekSet = new Set(getWeekDateStrings());
         const { visitedDates } = get();
 
@@ -33,7 +33,7 @@ export const useStreakStore = create<StreakState>()(
       onRehydrateStorage: () => (state) => {
         if (!state) return;
 
-        const today = getTodayString();
+        const today = getToday();
         const weekSet = new Set(getWeekDateStrings());
 
         const merged = [...new Set([...state.visitedDates])];

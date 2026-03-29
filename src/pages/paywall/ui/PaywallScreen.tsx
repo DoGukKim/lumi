@@ -119,7 +119,11 @@ export function PaywallScreen() {
                 </AppText>
               </>
             )}
-            <Pressable onPress={() => router.push('/profile/legal/terms')}>
+            <Pressable
+              onPress={() =>
+                router.push({ pathname: '/profile/legal/[type]', params: { type: 'terms' } })
+              }
+            >
               <AppText typography="captionMedium" colorToken="secondary">
                 이용약관
               </AppText>
@@ -127,7 +131,11 @@ export function PaywallScreen() {
             <AppText typography="captionMedium" colorToken="muted">
               ·
             </AppText>
-            <Pressable onPress={() => router.push('/profile/legal/privacy')}>
+            <Pressable
+              onPress={() =>
+                router.push({ pathname: '/profile/legal/[type]', params: { type: 'privacy' } })
+              }
+            >
               <AppText typography="captionMedium" colorToken="secondary">
                 개인정보 처리방침
               </AppText>

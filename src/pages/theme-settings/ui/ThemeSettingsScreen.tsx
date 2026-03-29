@@ -45,7 +45,7 @@ export function ThemeSettingsScreen() {
   const options = IS_ANDROID ? ANDROID_OPTIONS : ALL_OPTIONS;
 
   const handleSelect = (mode: ThemeMode) => {
-    haptic('light');
+    haptic({ type: 'tap' });
     setTheme(mode);
   };
 

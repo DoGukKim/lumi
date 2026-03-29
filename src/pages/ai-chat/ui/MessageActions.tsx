@@ -17,7 +17,7 @@ export function MessageActions({ message, onFeedback, onCopy }: MessageActionsPr
   const activeColor = colors.primary.main;
 
   const handlePress = (action: () => void) => {
-    haptic('light');
+    haptic({ type: 'tap' });
     action();
   };
 

@@ -140,7 +140,7 @@ export function NotificationSettingsScreen() {
 
   const handleToggle = useCallback(
     (checked: boolean) => {
-      haptic('selection');
+      haptic({ type: 'select' });
       if (checked) {
         requestPermissionAndEnable();
       } else {
@@ -155,14 +155,14 @@ export function NotificationSettingsScreen() {
 
   const handleDecrement = useCallback(() => {
     if (count > MIN_COUNT) {
-      haptic('selection');
+      haptic({ type: 'select' });
       setCount(count - 1);
     }
   }, [count, setCount]);
 
   const handleIncrement = useCallback(() => {
     if (count < maxCount) {
-      haptic('selection');
+      haptic({ type: 'select' });
       setCount(count + 1);
     }
   }, [count, maxCount, setCount]);

@@ -5,19 +5,30 @@ import { supabase } from '@/shared';
 
 import { addAuthBreadcrumb, captureAuthError, captureAuthFatal } from './authSentry';
 
+type AuthErrorType = 'network' | 'auth';
+
 const MAX_RETRY_COUNT = 3;
 const RETRY_DELAY_MS = 2000;
+
+function isNetworkError(error: unknown): boolean {
+  if (!(error instanceof Error)) return false;
+  const record = error as unknown as Record<string, unknown>;
+  if (record.code === 'NETWORK_ERROR') return true;
+  if (record.status === 0) return true;
+  return false;
+}
 
 function wait(ms: number): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
+
 export function useAnonymousAuth() {
   const isHydrated = useAuthStore((s) => s.isHydrated);
   const loginAnonymous = useAuthStore((s) => s.loginAnonymous);
   const logout = useAuthStore((s) => s.logout);
   const initRef = useRef(false);
   const [isAuthReady, setIsAuthReady] = useState(false);
-  const [authError, setAuthError] = useState(false);
+  const [authError, setAuthError] = useState<AuthErrorType | null>(null);
   const [retryCount, setRetryCount] = useState(0);
 
   const syncAuthState = useCallback(
@@ -66,21 +77,11 @@ export function useAnonymousAuth() {
           return;
         }
 
-        // 세션이 없으면 refresh 시도
-        const { data: refreshData } = await supabase.auth.refreshSession();
-
-        if (refreshData?.session?.user) {
-          syncAuthState(refreshData.session.user.id);
-          addAuthBreadcrumb('session refreshed');
-          setIsAuthReady(true);
-          return;
-        }
-
-        // refresh도 실패하면 새 익명 세션 생성 (재시도 포함)
+        // 세션이 없으면 새 익명 세션 생성 (재시도 포함)
         await signInWithRetry();
       } catch (error) {
         captureAuthError('init', error);
-        setAuthError(true);
+        setAuthError(isNetworkError(error) ? 'network' : 'auth');
         setIsAuthReady(true);
       }
     }
@@ -89,6 +90,7 @@ export function useAnonymousAuth() {
       // 새 익명 세션 생성 전 플래그 설정 → RevenueCat에서 restorePurchases() 트리거
       useAuthStore.getState().setIsNewSession(true);
       addAuthBreadcrumb('sign-in retry started');
+      let lastErrorType: AuthErrorType = 'auth';
 
       for (let attempt = 1; attempt <= MAX_RETRY_COUNT; attempt++) {
         const { data, error } = await supabase.auth.signInAnonymously();
@@ -98,6 +100,10 @@ export function useAnonymousAuth() {
           addAuthBreadcrumb('sign-in succeeded', { attempt });
           setIsAuthReady(true);
           return;
+        }
+
+        if (error) {
+          lastErrorType = isNetworkError(error) ? 'network' : 'auth';
         }
 
         addAuthBreadcrumb('sign-in attempt failed', { attempt, maxRetries: MAX_RETRY_COUNT });
@@ -118,7 +124,7 @@ export function useAnonymousAuth() {
         maxRetries: MAX_RETRY_COUNT,
       });
       useAuthStore.getState().setIsNewSession(false);
-      setAuthError(true);
+      setAuthError(lastErrorType);
       setIsAuthReady(true);
     }
 
@@ -127,7 +133,7 @@ export function useAnonymousAuth() {
 
   const retryAuth = useCallback(() => {
     initRef.current = false;
-    setAuthError(false);
+    setAuthError(null);
     setIsAuthReady(false);
     setRetryCount((c) => c + 1);
   }, []);

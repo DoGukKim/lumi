@@ -79,8 +79,8 @@ function ActionChip({ action, verseContext, sendMessage }: ActionChipProps) {
   }, [scale]);
 
   const handlePressOut = useCallback(() => {
+    // eslint-disable-next-line react-hooks/immutability -- Reanimated SharedValue .value API
     scale.value = withTiming(1, { duration: 100 }, (finished) => {
-      // eslint-disable-line react-hooks/immutability -- Reanimated SharedValue API
       'worklet';
       if (finished) {
         scheduleOnRN(flushPendingMessage);

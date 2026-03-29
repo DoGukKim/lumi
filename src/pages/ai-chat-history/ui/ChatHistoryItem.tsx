@@ -33,7 +33,7 @@ export function ChatHistoryItem({ room }: ChatHistoryItemProps) {
   }, [setActiveRoom, room.id]);
 
   const handleDelete = useCallback(() => {
-    haptic('light');
+    haptic({ type: 'tap' });
     confirmDelete({
       title: '대화를 삭제하시겠어요?',
       message: '대화 기록에서 삭제돼요.',

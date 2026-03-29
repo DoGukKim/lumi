@@ -10,14 +10,15 @@ async function getVendorId(): Promise<string> {
   if (Platform.OS === 'ios') {
     return (await Application.getIosIdForVendorAsync()) ?? '';
   }
+
   if (Platform.OS === 'android') {
     return Application.getAndroidId() ?? '';
   }
+
   return '';
 }
 
-async function buildFingerprint(): Promise<string> {
-  const vendorId = await getVendorId();
+async function buildFingerprint(vendorId: string): Promise<string> {
   const components = [
     vendorId,
     Device.brand ?? '',
@@ -34,8 +35,10 @@ export async function getDeviceFingerprint(): Promise<string> {
   const cached = await SecureStore.getItemAsync(FINGERPRINT_KEY);
   if (cached) return cached;
 
-  const fingerprint = await buildFingerprint();
+  const vendorId = await getVendorId();
+  if (!vendorId) throw new Error('Vendor ID unavailable');
 
+  const fingerprint = await buildFingerprint(vendorId);
   await SecureStore.setItemAsync(FINGERPRINT_KEY, fingerprint);
 
   return fingerprint;
