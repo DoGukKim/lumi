@@ -2,49 +2,70 @@ import { z } from 'zod';
 
 // --- Quota Error ---
 export class QuotaExhaustedError extends Error {
-  code: string;
-  usage: number;
-  limit: number;
+  readonly code = 'QUOTA_EXHAUSTED' as const;
 
-  constructor(usage: number, limit: number) {
+  constructor(
+    public usage: number,
+    public limit: number,
+  ) {
     super('무료 사용 횟수를 모두 사용했습니다.');
     this.name = 'QuotaExhaustedError';
-    this.code = 'QUOTA_EXHAUSTED';
-    this.usage = usage;
-    this.limit = limit;
   }
 }
 
 // --- Daily Limit Error ---
 export class DailyLimitError extends Error {
-  code: string;
+  readonly code = 'DAILY_LIMIT' as const;
 
   constructor(message?: string) {
     super(message ?? '오늘의 질문 횟수를 모두 사용했습니다. 내일 다시 이용해 주세요.');
     this.name = 'DailyLimitError';
-    this.code = 'DAILY_LIMIT';
   }
 }
 
 // --- Rate Limit Error ---
 export class RateLimitError extends Error {
-  code: string;
+  readonly code = 'RATE_LIMIT' as const;
 
   constructor(message?: string) {
     super(message ?? '요청 한도를 초과했습니다. 잠시 후 다시 시도해주세요.');
     this.name = 'RateLimitError';
-    this.code = 'RATE_LIMIT';
   }
 }
 
 // --- Server Error ---
 export class ServerError extends Error {
-  code: string;
+  readonly code = 'SERVER_ERROR' as const;
 
   constructor(message?: string) {
     super(message ?? '서버에 일시적인 문제가 발생했습니다.');
     this.name = 'ServerError';
-    this.code = 'SERVER_ERROR';
+  }
+}
+
+// --- Feedback Error ---
+export class FeedbackError extends Error {
+  readonly code = 'FEEDBACK_ERROR' as const;
+
+  constructor(
+    message?: string,
+    public originalError?: unknown,
+  ) {
+    super(message ?? '피드백 처리에 실패했습니다.');
+    this.name = 'FeedbackError';
+  }
+}
+
+// --- Summary Error ---
+export class SummaryError extends Error {
+  readonly code = 'SUMMARY_ERROR' as const;
+
+  constructor(
+    message?: string,
+    public originalError?: unknown,
+  ) {
+    super(message ?? '요약 요청에 실패했습니다.');
+    this.name = 'SummaryError';
   }
 }
 

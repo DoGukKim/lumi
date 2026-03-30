@@ -8,7 +8,7 @@ import { type ChatRoom, useChatStore } from '@/features/ai-chat';
 import {
   AppText,
   confirmDelete,
-  haptic,
+  generateHapticFeedback,
   HIT_SLOP_MD,
   semantics,
   usePressAnimation,
@@ -33,7 +33,7 @@ export function ChatHistoryItem({ room }: ChatHistoryItemProps) {
   }, [setActiveRoom, room.id]);
 
   const handleDelete = useCallback(() => {
-    haptic({ type: 'tap' });
+    generateHapticFeedback({ type: 'tap' });
     confirmDelete({
       title: '대화를 삭제하시겠어요?',
       message: '대화 기록에서 삭제돼요.',

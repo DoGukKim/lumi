@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
 
 import { components, semantics } from '../../config';
-import { haptic as triggerHaptic } from '../../lib/device';
+import { generateHapticFeedback as triggerHaptic } from '../../lib/device';
 import { Loading } from '../loading/Loading';
 import { ButtonProps } from './types';
 import { useButtonTokens } from './use-button-tokens';

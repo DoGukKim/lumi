@@ -8,7 +8,7 @@ import {
   AndroidHeaderButton,
   AndroidModalHeader,
   AppText,
-  haptic,
+  generateHapticFeedback,
   IS_ANDROID,
   semantics,
   useColorScheme,
@@ -45,7 +45,7 @@ export function ThemeSettingsScreen() {
   const options = IS_ANDROID ? ANDROID_OPTIONS : ALL_OPTIONS;
 
   const handleSelect = (mode: ThemeMode) => {
-    haptic({ type: 'tap' });
+    generateHapticFeedback({ type: 'tap' });
     setTheme(mode);
   };
 

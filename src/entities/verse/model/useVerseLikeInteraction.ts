@@ -1,6 +1,6 @@
 import { useCallback } from 'react';
 
-import { haptic } from '@/shared';
+import { generateHapticFeedback } from '@/shared';
 
 import { Verse } from './types';
 import { useIsVerseLiked, useLikedVersesStore } from './useLikedVersesStore';
@@ -22,7 +22,7 @@ export function useVerseLikeInteraction(
   const toggleLikeStore = useLikedVersesStore((state) => state.toggleLike);
 
   const toggleLike = useCallback(() => {
-    haptic({ type: 'select' });
+    generateHapticFeedback({ type: 'select' });
 
     if (!isLiked) {
       options?.onLikeAnimation?.();

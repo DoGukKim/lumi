@@ -22,6 +22,7 @@ import {
   Button,
   ErrorBoundary,
   Loading,
+  Logger,
   ToastProvider,
   useColorScheme,
   useSemanticColor,
@@ -99,7 +100,7 @@ function AppInit({ children }: { children: React.ReactNode }) {
             text: '확인',
             onPress: async () => {
               if (__DEV__) {
-                console.warn('[Auth] 인증 실패 — 앱을 수동으로 재시작해 주세요.');
+                Logger.warn('[Auth] 인증 실패 — 앱을 수동으로 재시작해 주세요.');
                 return;
               }
               await Updates.reloadAsync();

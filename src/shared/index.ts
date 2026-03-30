@@ -7,7 +7,9 @@ export { coffee, logo, logo2, logoHeart, preloadLogoImages } from './assets';
 // Config
 export {
   ANIMATION,
+  type AppLocale,
   components,
+  DEFAULT_LOCALE,
   DISABLED_OPACITY,
   env,
   getCategoryIcon,
@@ -19,6 +21,7 @@ export {
   type PrimitiveWeightValue,
   semantics,
   STORE_URL,
+  SUPPORTED_LOCALES,
   ThemeContext,
   type TypographyToken,
   useColorScheme,
@@ -30,8 +33,6 @@ export {
 // Lib
 export {
   AppError,
-  type AppLocale,
-  applyWordBreak,
   type Brand,
   chatMessages,
   chatRooms,
@@ -41,12 +42,12 @@ export {
   expoDb,
   formatDate,
   formatNumber,
+  generateHapticFeedback,
   getDayIndex,
   getDeviceFingerprint,
   getDeviceLocale,
   getToday,
   getWeekDateStrings,
-  haptic,
   type HapticType,
   IS_ANDROID,
   IS_IOS,

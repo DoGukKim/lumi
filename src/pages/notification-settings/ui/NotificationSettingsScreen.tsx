@@ -15,7 +15,7 @@ import {
   AppText,
   type BottomSheetRef,
   DISABLED_OPACITY,
-  haptic,
+  generateHapticFeedback,
   HIT_SLOP_SM,
   IS_ANDROID,
   semantics,
@@ -140,7 +140,7 @@ export function NotificationSettingsScreen() {
 
   const handleToggle = useCallback(
     (checked: boolean) => {
-      haptic({ type: 'select' });
+      generateHapticFeedback({ type: 'select' });
       if (checked) {
         requestPermissionAndEnable();
       } else {
@@ -155,14 +155,14 @@ export function NotificationSettingsScreen() {
 
   const handleDecrement = useCallback(() => {
     if (count > MIN_COUNT) {
-      haptic({ type: 'select' });
+      generateHapticFeedback({ type: 'select' });
       setCount(count - 1);
     }
   }, [count, setCount]);
 
   const handleIncrement = useCallback(() => {
     if (count < maxCount) {
-      haptic({ type: 'select' });
+      generateHapticFeedback({ type: 'select' });
       setCount(count + 1);
     }
   }, [count, maxCount, setCount]);

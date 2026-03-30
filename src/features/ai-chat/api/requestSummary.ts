@@ -1,6 +1,12 @@
-import { AppError, getDeviceFingerprint, getDeviceLocale, parseResponse, supabase } from '@/shared';
+import {
+  DEFAULT_LOCALE,
+  getDeviceFingerprint,
+  getDeviceLocale,
+  parseResponse,
+  supabase,
+} from '@/shared';
 
-import { AskQuestionResponseSchema } from '../model';
+import { AskQuestionResponseSchema, SummaryError } from '../model';
 
 const SUMMARY_PROMPTS = {
   ko: {
@@ -23,7 +29,7 @@ export async function requestSummary(
   conversationHistory: { role: string; content: string }[],
   previousSummary?: string | null,
 ): Promise<string> {
-  const locale = getDeviceLocale();
+  const locale = getDeviceLocale() ?? DEFAULT_LOCALE;
   const prompts = SUMMARY_PROMPTS[locale];
   const isIncremental = !!previousSummary;
   const question = isIncremental ? prompts.incremental : prompts.initial;
@@ -53,7 +59,7 @@ export async function requestSummary(
   });
 
   if (error) {
-    throw new AppError(error.message ?? '요약 요청에 실패했습니다.', 'SUMMARY_ERROR', error);
+    throw new SummaryError(error.message ?? '요약 요청에 실패했습니다.', error);
   }
 
   const parsed = parseResponse(AskQuestionResponseSchema, data, 'requestSummary');

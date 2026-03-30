@@ -15,9 +15,8 @@ import Animated from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import {
-  applyWordBreak,
   AppText,
-  haptic,
+  generateHapticFeedback,
   Logger,
   SAFE_AREA_BOTTOM_MIN,
   useSemanticColor,
@@ -70,11 +69,11 @@ export const VerseCard = React.memo(function VerseCard({
   }
 
   const handleCopy = useCallback(async () => {
-    haptic({ type: 'tap' });
+    generateHapticFeedback({ type: 'tap' });
     try {
       const text = `"${verse.content}"\n\n- ${formattedReference} -`;
       await Clipboard.setStringAsync(text);
-      haptic({ type: 'success' });
+      generateHapticFeedback({ type: 'success' });
       toast.show({ message: '말씀이 클립보드에 복사되었습니다.' });
     } catch (error) {
       Logger.error('Copy to clipboard failed:', error);
@@ -98,7 +97,7 @@ export const VerseCard = React.memo(function VerseCard({
           numberOfLines={numberOfLines}
           onTextLayout={onTextLayout}
         >
-          {applyWordBreak(verse.content)}
+          {verse.content}
         </AppText>
 
         {isTruncated && (

@@ -1,6 +1,6 @@
-import { AppError, supabase } from '@/shared';
+import { supabase } from '@/shared';
 
-import type { FeedbackPayload } from '../model';
+import { FeedbackError, type FeedbackPayload } from '../model';
 import { getAuthUserId } from './auth';
 
 const FEEDBACK_LIMITS = {
@@ -29,7 +29,7 @@ export async function submitFeedback(payload: FeedbackPayload): Promise<void> {
   });
 
   if (error) {
-    throw new AppError(error.message ?? '피드백 저장에 실패했습니다.', 'FEEDBACK_ERROR', error);
+    throw new FeedbackError(error.message ?? '피드백 저장에 실패했습니다.', error);
   }
 }
 
@@ -43,6 +43,6 @@ export async function deleteFeedback(messageId: string): Promise<void> {
     .eq('user_id', userId);
 
   if (error) {
-    throw new AppError(error.message ?? '피드백 삭제에 실패했습니다.', 'FEEDBACK_ERROR', error);
+    throw new FeedbackError(error.message ?? '피드백 삭제에 실패했습니다.', error);
   }
 }

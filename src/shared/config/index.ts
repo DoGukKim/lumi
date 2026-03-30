@@ -23,6 +23,9 @@ export { STORE_URL } from './appStore';
 // Environment
 export { env } from './env';
 
+// Locale
+export { type AppLocale, DEFAULT_LOCALE, SUPPORTED_LOCALES } from './locale';
+
 // Theme
 export { ThemeContext } from './theme-context';
 export { useColorScheme } from './use-color-scheme';

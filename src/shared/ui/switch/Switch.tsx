@@ -10,7 +10,7 @@ import Animated, {
 } from 'react-native-reanimated';
 
 import { semantics } from '../../config';
-import { haptic } from '../../lib/device';
+import { generateHapticFeedback } from '../../lib/device';
 import { SwitchVariant, useSwitchTokens } from './use-switch-tokens';
 
 interface SwitchProps {
@@ -70,7 +70,7 @@ export function Switch({
     if (disabled) return;
 
     if (hasTouchEffect) {
-      haptic({ type: 'tap' });
+      generateHapticFeedback({ type: 'tap' });
     }
 
     onChange?.(!checked);

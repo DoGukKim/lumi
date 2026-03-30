@@ -1,7 +1,7 @@
 import * as Clipboard from 'expo-clipboard';
 import { useCallback } from 'react';
 
-import { haptic, useToast } from '@/shared';
+import { generateHapticFeedback, useToast } from '@/shared';
 
 import { COPY_TOAST } from '../model';
 
@@ -10,7 +10,7 @@ export function useCopyMessage() {
 
   const copyToClipboard = useCallback(
     async (content: string) => {
-      haptic({ type: 'tap' });
+      generateHapticFeedback({ type: 'tap' });
       toast.show({ message: COPY_TOAST });
       await Clipboard.setStringAsync(content);
     },

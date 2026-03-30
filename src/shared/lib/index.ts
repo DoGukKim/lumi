@@ -3,8 +3,9 @@ export { chatMessages, chatRooms, db, expoDb, likedVerses, safeDbWrite } from '.
 export { type DateSeparator, formatDate, getDayIndex, getToday, getWeekDateStrings } from './date';
 export {
   checkLowStorage,
+  generateHapticFeedback,
   getDeviceFingerprint,
-  haptic,
+  getDeviceLocale,
   type HapticType,
   IS_ANDROID,
   IS_IOS,
@@ -12,7 +13,5 @@ export {
 } from './device';
 export { AppError } from './errors';
 export { formatNumber } from './format';
-export { type AppLocale, getDeviceLocale } from './locale';
 export { Logger } from './logger';
-export { applyWordBreak } from './text';
 export { parseResponse } from './validation';

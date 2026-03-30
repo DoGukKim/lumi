@@ -12,7 +12,7 @@ interface HapticOptions {
   type: HapticType;
 }
 
-export function haptic({ type }: HapticOptions = { type: 'tap' }) {
+export function generateHapticFeedback({ type }: HapticOptions = { type: 'tap' }) {
   switch (type) {
     case 'tap':
       return impactAsync(ImpactFeedbackStyle.Light);

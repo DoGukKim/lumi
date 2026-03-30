@@ -1,3 +1,5 @@
+import * as Sentry from '@sentry/react-native';
+
 import { AppError } from '../lib/errors';
 import { Logger } from '../lib/logger';
 
@@ -83,6 +85,12 @@ export function loggingMiddleware(): FetchMiddleware {
           throw error;
         }
         Logger.error(`[Fetch] ← ${method} ${path} failed (${Date.now() - start}ms)`, error);
+        if (!__DEV__) {
+          Sentry.captureException(error instanceof Error ? error : new Error(String(error)), {
+            tags: { 'fetch.method': method, 'fetch.path': path },
+            extra: { durationMs: Date.now() - start },
+          });
+        }
         throw error;
       }
     };

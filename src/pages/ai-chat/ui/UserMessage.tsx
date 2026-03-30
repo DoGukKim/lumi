@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { StyleSheet, TextLayoutEvent, View } from 'react-native';
 
 import { type Message } from '@/features/ai-chat';
-import { applyWordBreak, AppText, semantics, useSemanticColor } from '@/shared';
+import { AppText, semantics, useSemanticColor } from '@/shared';
 
 interface UserMessageProps {
   message: Message;
@@ -34,7 +34,7 @@ export function UserMessage({ message }: UserMessageProps) {
         lineBreakStrategyIOS="hangul-word"
         onTextLayout={handleTextLayout}
       >
-        {applyWordBreak(message.content)}
+        {message.content}
       </AppText>
     </View>
   );

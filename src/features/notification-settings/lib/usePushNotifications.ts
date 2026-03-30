@@ -1,3 +1,4 @@
+import * as Sentry from '@sentry/react-native';
 import * as Notifications from 'expo-notifications';
 import { router } from 'expo-router';
 import { useEffect, useRef } from 'react';
@@ -45,6 +46,14 @@ export function usePushNotifications(): void {
           })
           .catch((err) => {
             Logger.warn('[Push Notifications] Token registration failed:', err);
+            if (!__DEV__) {
+              Sentry.addBreadcrumb({
+                category: 'push_notifications',
+                message: 'Token registration failed',
+                level: 'warning',
+                data: { error: String(err) },
+              });
+            }
           });
       }
     });

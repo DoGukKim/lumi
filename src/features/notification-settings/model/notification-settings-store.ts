@@ -1,4 +1,5 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
+import * as Sentry from '@sentry/react-native';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 
@@ -35,6 +36,14 @@ function syncSettings(state: NotificationSettingsState, delay?: number) {
       pushToken: state.pushToken,
     }).catch((err: unknown) => {
       Logger.warn('[NotificationSettings] Sync failed:', err);
+      if (!__DEV__) {
+        Sentry.addBreadcrumb({
+          category: 'notification_settings',
+          message: 'Sync failed',
+          level: 'warning',
+          data: { error: String(err) },
+        });
+      }
     });
   };
 

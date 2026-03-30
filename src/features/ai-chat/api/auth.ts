@@ -1,5 +1,7 @@
 import { AppError, Logger, supabase } from '@/shared';
 
+import { captureAIChatError } from '../lib/chatSentry';
+
 const TOKEN_EXPIRY_BUFFER_SECONDS = 60;
 
 export async function getAccessToken(): Promise<string | null> {
@@ -27,6 +29,7 @@ export async function getAccessToken(): Promise<string | null> {
   if (refreshData?.session?.access_token) return refreshData.session.access_token;
 
   Logger.error('[Auth] All token acquisition methods failed');
+  captureAIChatError('stream', new Error('All token acquisition methods failed'));
   return null;
 }
 

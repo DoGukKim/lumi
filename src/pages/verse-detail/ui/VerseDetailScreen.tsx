@@ -6,7 +6,6 @@ import { ScrollView, StyleSheet, View } from 'react-native';
 import {
   AndroidHeaderButton,
   AndroidModalHeader,
-  applyWordBreak,
   AppText,
   IS_IOS,
   semantics,
@@ -52,10 +51,17 @@ export function VerseDetailScreen() {
         ]}
         showsVerticalScrollIndicator={false}
       >
-        <AppText typography="headlineSmall" style={styles.verseText} lineBreakStrategyIOS="hangul-word">
-          {applyWordBreak(content)}
+        <AppText
+          typography="headlineSmall"
+          style={styles.verseText}
+          lineBreakStrategyIOS="hangul-word"
+        >
+          {content}
         </AppText>
-        <AppText typography="titleMedium" style={[styles.referenceText, { color: colors.text.secondary }]}>
+        <AppText
+          typography="titleMedium"
+          style={[styles.referenceText, { color: colors.text.secondary }]}
+        >
           - {reference} -
         </AppText>
       </ScrollView>

@@ -3,6 +3,7 @@ import Purchases, { type PurchasesPackage } from 'react-native-purchases';
 
 import { Logger } from '@/shared';
 
+import { captureSubscriptionError } from '../model';
 import { ENTITLEMENT_ID } from './constants';
 
 const API_KEY = process.env.EXPO_PUBLIC_REVENUECAT_API_KEY;
@@ -10,6 +11,7 @@ const API_KEY = process.env.EXPO_PUBLIC_REVENUECAT_API_KEY;
 export function configureRevenueCat(appUserID?: string): void {
   if (!API_KEY) {
     Logger.error('[RevenueCat] API key not set — skipping configuration');
+    captureSubscriptionError('configure', new Error('RevenueCat API key not set'));
     return;
   }
 

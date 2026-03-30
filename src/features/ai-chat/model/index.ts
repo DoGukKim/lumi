@@ -45,8 +45,10 @@ export {
   type AskQuestionResponse,
   AskQuestionResponseSchema,
   DailyLimitError,
+  FeedbackError,
   QuotaExhaustedError,
   RateLimitError,
   ServerError,
+  SummaryError,
 } from './types';
 export { type ChatQuotaState, useChatQuotaStore } from './useChatQuotaStore';

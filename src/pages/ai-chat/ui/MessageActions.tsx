@@ -3,7 +3,7 @@ import React from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { type Message } from '@/features/ai-chat';
-import { haptic, HIT_SLOP_MD, semantics, useSemanticColor } from '@/shared';
+import { generateHapticFeedback, HIT_SLOP_MD, semantics, useSemanticColor } from '@/shared';
 
 interface MessageActionsProps {
   message: Message;
@@ -17,7 +17,7 @@ export function MessageActions({ message, onFeedback, onCopy }: MessageActionsPr
   const activeColor = colors.primary.main;
 
   const handlePress = (action: () => void) => {
-    haptic({ type: 'tap' });
+    generateHapticFeedback({ type: 'tap' });
     action();
   };
 

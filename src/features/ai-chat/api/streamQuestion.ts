@@ -2,8 +2,17 @@ import { fetch as expoFetch } from 'expo/fetch';
 import Purchases from 'react-native-purchases';
 import { z } from 'zod';
 
-import { env, getDeviceFingerprint, getDeviceLocale, Logger, supabase } from '@/shared';
+import {
+  AppError,
+  DEFAULT_LOCALE,
+  env,
+  getDeviceFingerprint,
+  getDeviceLocale,
+  Logger,
+  supabase,
+} from '@/shared';
 
+import { addAIChatBreadcrumb, captureAIChatError } from '../lib/chatSentry';
 import { DailyLimitError, QuotaExhaustedError, RateLimitError, ServerError } from '../model/types';
 import { getAccessToken } from './auth';
 
@@ -32,7 +41,7 @@ async function fetchWithAuthRetry(
   signal?: AbortSignal,
 ): Promise<Response> {
   let accessToken = await getAccessToken();
-  if (!accessToken) throw new Error('인증이 필요합니다.');
+  if (!accessToken) throw new AppError('인증이 필요합니다.', 'AUTH_ERROR');
 
   const buildOptions = (token: string) => ({
     method: 'POST',
@@ -53,13 +62,15 @@ async function fetchWithAuthRetry(
       .text()
       .catch(() => '');
     Logger.warn('[Auth] 401 received, retrying with fresh token. Response:', firstErrorBody);
+    addAIChatBreadcrumb('401 received, retrying with fresh token', { firstErrorBody });
     const { data: refreshData } = await supabase.auth.refreshSession();
 
     if (refreshData?.session) {
       accessToken = refreshData.session.access_token;
     } else {
       Logger.error('[Auth] Refresh failed, unable to recover session');
-      throw new Error('인증이 필요합니다.');
+      captureAIChatError('stream', new Error('Session refresh failed during stream'));
+      throw new AppError('인증이 필요합니다.', 'AUTH_ERROR');
     }
 
     response = await expoFetch(url, buildOptions(accessToken));
@@ -70,6 +81,7 @@ async function fetchWithAuthRetry(
         .text()
         .catch(() => '');
       Logger.error('[Auth] Persistent 401 after retry. Response:', errorBody);
+      captureAIChatError('stream', new Error('Persistent 401 after token refresh'), { errorBody });
     }
   }
 
@@ -104,7 +116,7 @@ export async function streamQuestion({
       // RevenueCat not configured yet — proceed without it
     }
 
-    const locale = getDeviceLocale();
+    const locale = getDeviceLocale() ?? DEFAULT_LOCALE;
     const body = JSON.stringify({
       question,
       conversationHistory,
