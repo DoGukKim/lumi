@@ -2,8 +2,7 @@ import LottieView from 'lottie-react-native';
 import React, { memo, useCallback } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import heartAnimation from '@/assets/images/heart.json';
-import { semantics } from '@/shared';
+import { heartAnimation, semantics } from '@/shared';
 
 interface VerseHeartOverlayProps {
   isVisible: boolean;

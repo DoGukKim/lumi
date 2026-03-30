@@ -9,7 +9,7 @@ import { PaywallBanner } from '@/features/subscription';
 import {
   AndroidHeaderButton,
   AndroidModalHeader,
-  logo2,
+  logoProfile,
   semantics,
   useScreenLayout,
   useSemanticColor,
@@ -39,7 +39,7 @@ export function ProfileScreen() {
         showsVerticalScrollIndicator={false}
       >
         <View style={styles.logoContainer}>
-          <Image source={logo2} style={styles.logo} contentFit="contain" />
+          <Image source={logoProfile} style={styles.logo} contentFit="contain" />
         </View>
 
         <PaywallBanner />

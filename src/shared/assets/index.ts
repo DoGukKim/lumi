@@ -1,2 +1,3 @@
-export { coffee, logo, logo2, logoHeart } from './images';
+export { heartAnimation } from './animations';
+export { coffee, logo, logoHeart, logoProfile } from './images';
 export { preloadLogoImages } from './preloadLogoImages';

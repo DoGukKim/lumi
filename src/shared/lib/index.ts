@@ -14,4 +14,5 @@ export {
 export { AppError } from './errors';
 export { formatNumber } from './format';
 export { Logger } from './logger';
+export { throttle } from './throttle';
 export { parseResponse } from './validation';

@@ -1,7 +1,9 @@
 import { Image } from 'expo-image';
 
-import { logo, logo2 } from './images';
+import { logo, logoProfile } from './images';
+
+const PRELOAD_SOURCES = [logo, logoProfile];
 
 export async function preloadLogoImages(): Promise<void> {
-  await Promise.all([Image.loadAsync(logo), Image.loadAsync(logo2)]);
+  await Promise.all(PRELOAD_SOURCES.map((source) => Image.loadAsync(source)));
 }

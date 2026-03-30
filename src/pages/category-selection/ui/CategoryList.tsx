@@ -62,7 +62,7 @@ export function CategoryList() {
               name={category.name}
               description={
                 category.selection === 'liked'
-                  ? `${formatNumber(likedCount)}개 말씀 저장됨`
+                  ? `${formatNumber({ value: likedCount })}개 말씀 저장됨`
                   : undefined
               }
               isSelected={categorySelection === category.selection}

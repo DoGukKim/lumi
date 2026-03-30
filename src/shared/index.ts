@@ -2,7 +2,7 @@
 export { ExpoSecureStoreAdapter, supabase } from './api';
 
 // Assets
-export { coffee, logo, logo2, logoHeart, preloadLogoImages } from './assets';
+export { coffee, heartAnimation, logo, logoHeart, logoProfile, preloadLogoImages } from './assets';
 
 // Config
 export {
@@ -55,6 +55,7 @@ export {
   Logger,
   parseResponse,
   safeDbWrite,
+  throttle,
   useWidgetSync,
 } from './lib';
 

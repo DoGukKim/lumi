@@ -1,38 +1,36 @@
-import * as Sentry from '@sentry/react-native';
 import { Alert } from 'react-native';
 
 import { Logger } from '../logger';
+import { throttle } from '../throttle';
 
-const ALERT_COOLDOWN_MS = 5000;
+const showAlert = throttle(
+  (title: string, message: string) => {
+    Alert.alert(title, message, [{ text: '확인' }]);
+  },
+  5000,
+  { edges: ['leading'] },
+);
 
-let lastAlertTime = 0;
+type SafeDbWriteResult = { success: boolean };
 
-function showThrottledAlert(title: string, message: string): void {
-  const now = Date.now();
-  if (now - lastAlertTime < ALERT_COOLDOWN_MS) return;
-  lastAlertTime = now;
-  Alert.alert(title, message, [{ text: '확인' }]);
-}
-
-type SafeDbWriteSuccess<T> = { success: true; result: T };
-type SafeDbWriteFailure = { success: false };
-type SafeDbWriteResult<T> = SafeDbWriteSuccess<T> | SafeDbWriteFailure;
-
-export function safeDbWrite<T>(fn: () => T): SafeDbWriteResult<T> {
+export function safeDbWrite(fn: () => void): SafeDbWriteResult {
   try {
-    const result = fn();
-    return { success: true, result };
-  } catch (error: unknown) {
-    Logger.error('[storage] DB write failed', error);
-    if (!__DEV__) {
-      Sentry.captureException(error instanceof Error ? error : new Error(String(error)), {
-        tags: { 'storage.operation': 'db_write' },
-      });
+    fn();
+    return { success: true };
+  } catch (error) {
+    Logger.error('[database] DB write failed', error);
+
+    const isDiskFull =
+      error instanceof Error &&
+      /SQLITE_FULL|disk I\/O|database or disk is full/i.test(error.message);
+
+    if (isDiskFull) {
+      showAlert(
+        '저장 공간 부족',
+        '기기의 저장 공간이 부족하여 데이터를 저장할 수 없어요. 저장 공간을 확보한 후 다시 시도해 주세요.',
+      );
     }
-    showThrottledAlert(
-      '저장 공간 부족',
-      '기기의 저장 공간이 부족하여 데이터를 저장할 수 없습니다. 저장 공간을 확보한 후 다시 시도해 주세요.',
-    );
+
     return { success: false };
   }
 }
