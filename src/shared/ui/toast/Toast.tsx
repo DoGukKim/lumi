@@ -9,7 +9,7 @@ import Animated, {
 } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 
-import { semantics } from '../../config';
+import { components, semantics } from '../../config';
 import { ANIMATION } from '../../config/tokens/interactions';
 import { AppText } from '../app-text';
 
@@ -71,7 +71,7 @@ export function Toast({ id, message, duration, onDismiss }: ToastProps) {
 const styles = StyleSheet.create({
   container: {
     backgroundColor: semantics.color.light.bg.scrim,
-    paddingHorizontal: 20,
+    paddingHorizontal: components.screen.paddingHorizontal,
     paddingVertical: 12,
     borderRadius: semantics.radius.round,
     alignSelf: 'center',

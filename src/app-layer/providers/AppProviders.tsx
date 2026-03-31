@@ -6,7 +6,7 @@ import {
 } from '@react-navigation/native';
 import * as Updates from 'expo-updates';
 import React, { useEffect } from 'react';
-import { Alert, StyleSheet, View } from 'react-native';
+import { Alert, StyleSheet, useColorScheme, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { KeyboardProvider } from 'react-native-keyboard-controller';
 
@@ -24,7 +24,6 @@ import {
   Loading,
   Logger,
   ToastProvider,
-  useColorScheme,
   useSemanticColor,
 } from '@/shared';
 

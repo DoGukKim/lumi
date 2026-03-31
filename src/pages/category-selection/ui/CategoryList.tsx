@@ -14,14 +14,15 @@ import { useLikedVerses } from '@/entities/verse';
 import { PaywallBanner, useSubscription } from '@/features/subscription';
 import {
   AppText,
+  components,
   formatNumber,
-  getCategoryIcon,
   logo,
   semantics,
   useFloatingAnimation,
   useScreenLayout,
 } from '@/shared';
 
+import { getCategoryIcon } from '../lib';
 import { CategoryCard } from './CategoryCard';
 
 const LOCAL_CATEGORIES: { selection: CategorySelection; name: string }[] = [
@@ -109,7 +110,7 @@ export function CategoryList() {
 
 const styles = StyleSheet.create({
   container: {
-    paddingHorizontal: 20,
+    paddingHorizontal: components.screen.paddingHorizontal,
   },
   bannerContainer: {
     marginBottom: semantics.spacing.sm,

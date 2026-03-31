@@ -7,6 +7,7 @@ import {
   AndroidHeaderButton,
   AndroidModalHeader,
   AppText,
+  components,
   IS_IOS,
   semantics,
   useScreenLayout,
@@ -77,7 +78,7 @@ const styles = StyleSheet.create({
     flexGrow: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    paddingHorizontal: 20,
+    paddingHorizontal: components.screen.paddingHorizontal,
   },
   verseText: {
     textAlign: 'center',

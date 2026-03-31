@@ -2,7 +2,7 @@ import { useTheme } from '@react-navigation/native';
 import React, { useCallback, useMemo, useRef } from 'react';
 import { Platform, StyleSheet, View } from 'react-native';
 
-import { semantics, useSemanticColor } from '../../config';
+import { components, semantics, useSemanticColor } from '../../config';
 import { AppText } from '../app-text/AppText';
 import { BottomSheet } from '../bottom-sheet/BottomSheet';
 import { Button } from '../button/Button';
@@ -106,7 +106,7 @@ export function TimePickerBottomSheet({
 
 const styles = StyleSheet.create({
   content: {
-    paddingHorizontal: 20,
+    paddingHorizontal: components.screen.paddingHorizontal,
     paddingTop: semantics.spacing['xs'],
     paddingBottom: semantics.spacing['2xl'],
     gap: semantics.spacing.lg,

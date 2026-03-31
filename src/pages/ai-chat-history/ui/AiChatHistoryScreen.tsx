@@ -8,6 +8,7 @@ import {
   AndroidHeaderButton,
   AndroidModalHeader,
   AppText,
+  components,
   IS_ANDROID,
   IS_IOS,
   semantics,
@@ -94,7 +95,10 @@ export function AiChatHistoryScreen() {
         renderItem={renderItem}
         ListHeaderComponent={
           <View style={[styles.header, { paddingTop: IS_ANDROID ? 0 : paddingTop }]}>
-            <AppText typography={IS_IOS ? 'headlineLarge' : 'headlineMedium'} style={styles.headerText}>
+            <AppText
+              typography={IS_IOS ? 'headlineLarge' : 'headlineMedium'}
+              style={styles.headerText}
+            >
               대화 기록
             </AppText>
             <AppText typography="labelLarge" colorToken="muted" style={styles.subtitle}>
@@ -116,7 +120,7 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   contentContainer: {
-    paddingHorizontal: 20,
+    paddingHorizontal: components.screen.paddingHorizontal,
   },
   header: {
     marginBottom: semantics.spacing.xl,

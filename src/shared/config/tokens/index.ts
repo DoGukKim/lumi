@@ -1,4 +1,4 @@
-export { type ButtonVariant, components } from './components';
+export { components } from './components';
 export { ANIMATION, DISABLED_OPACITY, HIT_SLOP_MD, HIT_SLOP_SM, PRESS_SCALE } from './interactions';
 export {
   type PrimitiveLetterSpacingToken,

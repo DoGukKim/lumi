@@ -9,7 +9,7 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 
-import { semantics } from '../../config';
+import { DISABLED_OPACITY, semantics } from '../../config';
 import { generateHapticFeedback } from '../../lib/device';
 import { SwitchVariant, useSwitchTokens } from './use-switch-tokens';
 
@@ -174,6 +174,6 @@ const styles = StyleSheet.create({
     // I will omit shadow to match flat design unless needed.
   },
   disabled: {
-    opacity: 0.3,
+    opacity: DISABLED_OPACITY,
   },
 });

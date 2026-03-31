@@ -3,7 +3,7 @@ import { Star } from 'lucide-react-native';
 import React from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import { AppText, semantics, useSemanticColor } from '@/shared';
+import { AppText, DISABLED_OPACITY, semantics, useSemanticColor } from '@/shared';
 
 import type { ProfileMenuIconName } from './profileMenuConfig';
 
@@ -92,7 +92,7 @@ const styles = StyleSheet.create({
   },
   separator: {
     height: StyleSheet.hairlineWidth,
-    opacity: 0.3,
+    opacity: DISABLED_OPACITY,
     marginLeft: 0,
   },
 });

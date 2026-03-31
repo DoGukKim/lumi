@@ -9,6 +9,7 @@ import {
   AndroidHeaderButton,
   AndroidModalHeader,
   AppText,
+  components,
   IS_ANDROID,
   Loading,
   semantics,
@@ -82,7 +83,7 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   header: {
-    paddingHorizontal: 20,
+    paddingHorizontal: components.screen.paddingHorizontal,
     gap: semantics.spacing.sm,
     marginBottom: semantics.spacing.md,
   },
@@ -90,7 +91,7 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   scrollContent: {
-    paddingHorizontal: 20,
+    paddingHorizontal: components.screen.paddingHorizontal,
     paddingBottom: 40,
   },
 });

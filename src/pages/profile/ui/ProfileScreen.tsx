@@ -9,6 +9,7 @@ import { PaywallBanner } from '@/features/subscription';
 import {
   AndroidHeaderButton,
   AndroidModalHeader,
+  components,
   logoProfile,
   semantics,
   useScreenLayout,
@@ -59,7 +60,7 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   contentContainer: {
-    paddingHorizontal: 20,
+    paddingHorizontal: components.screen.paddingHorizontal,
     gap: semantics.spacing.sm,
   },
   logoContainer: {

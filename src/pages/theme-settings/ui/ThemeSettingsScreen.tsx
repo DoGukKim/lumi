@@ -1,17 +1,17 @@
 import { router } from 'expo-router';
 import { ArrowLeft } from 'lucide-react-native';
 import React from 'react';
-import { StyleSheet, View } from 'react-native';
+import { StyleSheet, useColorScheme, View } from 'react-native';
 
 import { type ThemeMode, useThemeStore } from '@/features/theme-toggle';
 import {
   AndroidHeaderButton,
   AndroidModalHeader,
   AppText,
+  components,
   generateHapticFeedback,
   IS_ANDROID,
   semantics,
-  useColorScheme,
   useScreenLayout,
   useSemanticColor,
 } from '@/shared';
@@ -100,6 +100,6 @@ const styles = StyleSheet.create({
   },
   optionList: {
     gap: semantics.spacing.sm,
-    paddingHorizontal: 20,
+    paddingHorizontal: components.screen.paddingHorizontal,
   },
 });

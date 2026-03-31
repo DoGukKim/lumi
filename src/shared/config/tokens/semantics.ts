@@ -10,7 +10,7 @@ export const semantics = {
         elevated: primitives.color.white,
         inverse: primitives.color.cream[900],
         muted: primitives.color.gray[100],
-        scrim: 'rgba(0, 0, 0, 0.8)',
+        scrim: primitives.color.scrim,
       },
 
       text: {
@@ -66,7 +66,7 @@ export const semantics = {
         elevated: primitives.color.gray[800],
         inverse: primitives.color.cream[50],
         muted: primitives.color.gray[700],
-        scrim: 'rgba(0, 0, 0, 0.8)',
+        scrim: primitives.color.scrim,
       },
 
       text: {

@@ -8,6 +8,7 @@ import {
   AndroidHeaderButton,
   AndroidModalHeader,
   AppText,
+  components,
   IS_ANDROID,
   semantics,
   useScreenLayout,
@@ -78,7 +79,7 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   content: {
-    paddingHorizontal: 20,
+    paddingHorizontal: components.screen.paddingHorizontal,
   },
   header: {
     marginBottom: semantics.spacing.xl,

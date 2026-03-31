@@ -9,7 +9,7 @@ import {
   VerseHeartOverlay,
 } from '@/entities/verse';
 import { useVerseGestures } from '@/features/verse-swipe';
-import { Loading, semantics } from '@/shared';
+import { DISABLED_OPACITY, Loading, semantics } from '@/shared';
 
 import type { UseVerseDataReturn } from '../model';
 
@@ -57,7 +57,7 @@ export function VerseContent({
     <>
       <GestureDetector gesture={gesture}>
         <View style={styles.contentContainer}>
-          <View style={[styles.centered, isApiFetching && { opacity: 0.3 }]}>
+          <View style={[styles.centered, isApiFetching && { opacity: DISABLED_OPACITY }]}>
             <VerseCard
               verse={currentVerse}
               swipeAnimatedStyle={swipeAnimatedStyle}
@@ -88,7 +88,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   loadingOverlay: {
-    ...StyleSheet.absoluteFillObject,
+    ...StyleSheet.absoluteFill,
     backgroundColor: 'transparent',
     justifyContent: 'center',
     alignItems: 'center',

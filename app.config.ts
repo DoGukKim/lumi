@@ -7,7 +7,7 @@ function defineConfig({ config }: ConfigContext): ExpoConfig {
     slug: 'lumi',
     version: '0.1.0',
     orientation: 'portrait',
-    icon: './assets/images/icon.png',
+    icon: './assets/images/logo.png',
     scheme: 'lumi',
     userInterfaceStyle: 'automatic',
     runtimeVersion: '1.0.0',
@@ -25,10 +25,8 @@ function defineConfig({ config }: ConfigContext): ExpoConfig {
       package: 'com.oneforall.lumi',
       googleServicesFile: process.env.GOOGLE_SERVICES_JSON ?? './google-services.json',
       adaptiveIcon: {
-        backgroundColor: '#E6F4FE',
-        foregroundImage: './assets/images/android-icon-foreground.png',
-        backgroundImage: './assets/images/android-icon-background.png',
-        monochromeImage: './assets/images/android-icon-monochrome.png',
+        backgroundColor: '#FFF8EC',
+        foregroundImage: './assets/images/logo.png',
       },
       predictiveBackGestureEnabled: false,
       softwareKeyboardLayoutMode: 'resize',
@@ -40,7 +38,7 @@ function defineConfig({ config }: ConfigContext): ExpoConfig {
       [
         'expo-splash-screen',
         {
-          image: './assets/images/splash-icon.png',
+          image: './assets/images/logo.png',
           imageWidth: 200,
           resizeMode: 'contain',
           backgroundColor: '#FFF8EC',
@@ -52,8 +50,8 @@ function defineConfig({ config }: ConfigContext): ExpoConfig {
       [
         'expo-notifications',
         {
-          icon: './assets/images/icon.png',
-          color: '#ffffff',
+          icon: './assets/images/logo.png',
+          color: '#FFF8EC',
         },
       ],
       'expo-secure-store',

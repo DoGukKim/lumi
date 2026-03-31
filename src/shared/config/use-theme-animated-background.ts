@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { useColorScheme } from 'react-native';
 import {
   interpolateColor,
   useAnimatedStyle,
@@ -7,7 +8,6 @@ import {
 } from 'react-native-reanimated';
 
 import { semantics } from './tokens';
-import { useColorScheme } from './use-color-scheme';
 
 export function useThemeAnimatedBackground() {
   const theme = useColorScheme();

@@ -1,7 +1,7 @@
 import React from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import { AppText, semantics, useSemanticColor } from '@/shared';
+import { AppText, components, semantics, useSemanticColor } from '@/shared';
 
 const RADIO_OUTER = 24;
 const RADIO_INNER = 14;
@@ -50,7 +50,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingHorizontal: 20,
+    paddingHorizontal: components.screen.paddingHorizontal,
     paddingVertical: 18,
     borderRadius: semantics.radius['round'],
     borderWidth: 2,

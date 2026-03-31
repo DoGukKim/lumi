@@ -14,6 +14,7 @@ import {
   AndroidModalHeader,
   AppText,
   type BottomSheetRef,
+  components,
   DISABLED_OPACITY,
   generateHapticFeedback,
   HIT_SLOP_SM,
@@ -291,12 +292,12 @@ const styles = StyleSheet.create({
     gap: semantics.spacing.sm,
   },
   content: {
-    paddingHorizontal: 20,
+    paddingHorizontal: components.screen.paddingHorizontal,
     gap: semantics.spacing.sm,
   },
   card: {
     borderRadius: semantics.radius.xl,
-    paddingHorizontal: 20,
+    paddingHorizontal: components.screen.paddingHorizontal,
     paddingVertical: 18,
   },
   cardContent: {
@@ -310,7 +311,7 @@ const styles = StyleSheet.create({
   },
   settingsGroup: {
     borderRadius: semantics.radius.xl,
-    paddingHorizontal: 20,
+    paddingHorizontal: components.screen.paddingHorizontal,
     paddingVertical: 20,
   },
   settingsGroupDisabled: {
@@ -344,7 +345,7 @@ const styles = StyleSheet.create({
   divider: {
     height: StyleSheet.hairlineWidth,
     marginVertical: semantics.spacing.xs,
-    opacity: 0.3,
+    opacity: DISABLED_OPACITY,
   },
   timeRow: {
     flexDirection: 'row',

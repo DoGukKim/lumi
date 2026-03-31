@@ -1,5 +1,3 @@
-import * as Sentry from '@sentry/react-native';
-
 import { AppError } from '../lib/errors';
 import { Logger } from '../lib/logger';
 
@@ -39,18 +37,16 @@ export function timeoutMiddleware(
 
       const externalSignal = init.signal instanceof AbortSignal ? init.signal : undefined;
 
+      const onExternalAbort = () => {
+        clearTimeout(timeoutId);
+        controller.abort(externalSignal!.reason);
+      };
+
       if (externalSignal?.aborted) {
         clearTimeout(timeoutId);
         controller.abort(externalSignal.reason);
       } else {
-        externalSignal?.addEventListener(
-          'abort',
-          () => {
-            clearTimeout(timeoutId);
-            controller.abort(externalSignal.reason);
-          },
-          { once: true },
-        );
+        externalSignal?.addEventListener('abort', onExternalAbort, { once: true });
       }
 
       try {
@@ -62,6 +58,7 @@ export function timeoutMiddleware(
         throw error;
       } finally {
         clearTimeout(timeoutId);
+        externalSignal?.removeEventListener('abort', onExternalAbort);
       }
     };
 }
@@ -82,14 +79,8 @@ export function loggingMiddleware(): FetchMiddleware {
       } catch (error) {
         if (isUserCancellation(error)) {
           Logger.info(`[Fetch] ← ${method} ${path} cancelled`);
-          throw error;
-        }
-        Logger.error(`[Fetch] ← ${method} ${path} failed (${Date.now() - start}ms)`, error);
-        if (!__DEV__) {
-          Sentry.captureException(error instanceof Error ? error : new Error(String(error)), {
-            tags: { 'fetch.method': method, 'fetch.path': path },
-            extra: { durationMs: Date.now() - start },
-          });
+        } else {
+          Logger.error(`[Fetch] ← ${method} ${path} failed (${Date.now() - start}ms)`, error);
         }
         throw error;
       }

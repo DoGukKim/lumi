@@ -16,6 +16,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import {
   AppText,
+  components,
   generateHapticFeedback,
   Logger,
   SAFE_AREA_BOTTOM_MIN,
@@ -149,7 +150,7 @@ const styles = StyleSheet.create({
   },
   verseContainer: {
     alignItems: 'center',
-    paddingHorizontal: 20,
+    paddingHorizontal: components.screen.paddingHorizontal,
   },
   actionButtons: {
     position: 'absolute',

@@ -76,6 +76,7 @@ export const primitives = {
       800: '#EE9611',
       900: '#DD8402',
     },
+    scrim: 'rgba(0, 0, 0, 0.8)',
     blue: {
       50: '#E8F7FF',
       100: '#CAEBFE',
