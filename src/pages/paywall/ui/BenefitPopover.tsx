@@ -88,7 +88,7 @@ export function BenefitPopover({ content }: BenefitPopoverProps) {
                 { backgroundColor: colors.bg.surface, boxShadow: colors.shadow.elevated },
               ]}
             >
-              <AppText typography="bodyMedium">{content}</AppText>
+              <AppText typography="body2">{content}</AppText>
             </View>
             {/* Arrow */}
             <View

@@ -59,7 +59,7 @@ export function SavedVerseCard({ verse }: SavedVerseCardProps) {
       >
         <View style={styles.topRow}>
           <View style={styles.contentContainer}>
-            <AppText typography="bodyLarge" numberOfLines={2} lineBreakStrategyIOS="hangul-word">
+            <AppText typography="body1" numberOfLines={2} lineBreakStrategyIOS="hangul-word">
               {verse.content}
             </AppText>
           </View>
@@ -69,7 +69,7 @@ export function SavedVerseCard({ verse }: SavedVerseCardProps) {
           </Pressable>
         </View>
 
-        <AppText typography="labelLarge" colorToken="secondary">
+        <AppText typography="label" colorToken="secondary">
           {reference}
         </AppText>
       </Pressable>

@@ -52,15 +52,11 @@ export function VerseDetailScreen() {
         ]}
         showsVerticalScrollIndicator={false}
       >
-        <AppText
-          typography="headlineSmall"
-          style={styles.verseText}
-          lineBreakStrategyIOS="hangul-word"
-        >
+        <AppText typography="title3" style={styles.verseText} lineBreakStrategyIOS="hangul-word">
           {content}
         </AppText>
         <AppText
-          typography="titleMedium"
+          typography="subtitle1"
           style={[styles.referenceText, { color: colors.text.secondary }]}
         >
           - {reference} -

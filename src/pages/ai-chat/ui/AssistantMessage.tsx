@@ -54,13 +54,13 @@ export const AssistantMessage = React.memo(function AssistantMessage({
         {hasPartialAiContent ? (
           <MarkdownRenderer content={displayContent} />
         ) : (
-          <AppText typography="bodyMedium" style={{ color: colors.feedback.error }}>
+          <AppText typography="body2" style={{ color: colors.feedback.error }}>
             {displayContent || ERROR_GENERIC}
           </AppText>
         )}
 
         {hasPartialAiContent && (
-          <AppText typography="labelLarge" colorToken="muted">
+          <AppText typography="label" colorToken="muted">
             {ERROR_PARTIAL_INTERRUPTED}
           </AppText>
         )}
@@ -68,7 +68,7 @@ export const AssistantMessage = React.memo(function AssistantMessage({
         {showRetry && isLastAssistant && (
           <Pressable onPress={onRetry} hitSlop={HIT_SLOP_SM} style={styles.retryButton}>
             <RotateCcw size={14} color={colors.primary.main} />
-            <AppText typography="labelLarge" style={{ color: colors.primary.main }}>
+            <AppText typography="label" style={{ color: colors.primary.main }}>
               재시도
             </AppText>
           </Pressable>

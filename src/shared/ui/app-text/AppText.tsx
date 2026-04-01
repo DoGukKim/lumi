@@ -3,7 +3,7 @@ import { Text, TextProps, TextStyle } from 'react-native';
 
 import { type TextColorToken, type TypographyToken } from '../../config';
 import { useSemanticColor } from '../../config';
-import { useResponsiveTypography } from '../use-responsive-typography';
+import { useResponsiveTypography } from '../../lib/use-responsive-typography';
 
 export interface AppTextProps extends TextProps {
   typography?: TypographyToken;
@@ -12,7 +12,7 @@ export interface AppTextProps extends TextProps {
 
 export function AppText({
   style,
-  typography = 'bodyLarge',
+  typography = 'body1',
   colorToken = 'primary',
   children,
   ...props

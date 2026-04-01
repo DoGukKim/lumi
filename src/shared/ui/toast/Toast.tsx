@@ -2,7 +2,6 @@ import React, { useEffect } from 'react';
 import { StyleSheet } from 'react-native';
 import Animated, {
   Easing,
-  // runOnJS,
   useAnimatedStyle,
   useSharedValue,
   withTiming,
@@ -61,7 +60,7 @@ export function Toast({ id, message, duration, onDismiss }: ToastProps) {
 
   return (
     <Animated.View style={[styles.container, animatedStyle]}>
-      <AppText typography="bodyMedium" style={styles.text}>
+      <AppText typography="body2" style={styles.text}>
         {message}
       </AppText>
     </Animated.View>

@@ -92,7 +92,7 @@ export const VerseCard = React.memo(function VerseCard({
     >
       <View style={styles.verseContainer}>
         <AppText
-          typography="headlineMedium"
+          typography="title2"
           style={[styles.verseText, { letterSpacing: Platform.OS === 'ios' ? 0.5 : 0 }]}
           lineBreakStrategyIOS="hangul-word"
           numberOfLines={numberOfLines}
@@ -103,14 +103,14 @@ export const VerseCard = React.memo(function VerseCard({
 
         {isTruncated && (
           <Pressable onPress={handleShowMore}>
-            <AppText typography="titleSmall" style={styles.readMoreButtonText}>
+            <AppText typography="subtitle2" style={styles.readMoreButtonText}>
               더보기
             </AppText>
           </Pressable>
         )}
 
         <AppText
-          typography="titleMedium"
+          typography="subtitle1"
           style={[styles.referenceText, { color: colors.text.secondary }]}
         >
           - {formattedReference} -

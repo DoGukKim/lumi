@@ -8,17 +8,17 @@ export function PromotionBanner() {
   return (
     <View style={[styles.container]}>
       <View style={styles.header}>
-        <AppText typography="headlineMedium">커피 한 잔 값이면 충분해요</AppText>
+        <AppText typography="title2">커피 한 잔 값이면 충분해요</AppText>
       </View>
 
       <View style={styles.imageContainer}>
         <Image source={coffee} style={styles.image} contentFit="contain" />
       </View>
 
-      <AppText typography="titleMedium" style={styles.description}>
+      <AppText typography="subtitle1" style={styles.description}>
         {`첫 구독 시 6개월 동안 \n매월 4,900원으로 이용할 수 있어요`}
       </AppText>
-      <AppText typography="bodyMedium" colorToken="secondary" style={styles.subDescription}>
+      <AppText typography="body2" colorToken="secondary" style={styles.subDescription}>
         {`혜택 종료 후 정상가 월 7,000원으로\n 자동 갱신되며 언제든 해지 가능해요.`}
       </AppText>
     </View>

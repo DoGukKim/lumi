@@ -2,9 +2,10 @@ import React from 'react';
 import { Pressable, type StyleProp, StyleSheet, View, type ViewStyle } from 'react-native';
 import Animated from 'react-native-reanimated';
 
+import { usePressAnimation } from '@/shared/lib/use-press-animation';
+
 import { semantics, useSemanticColor } from '../../config';
 import { HIT_SLOP_MD } from '../../config/tokens/interactions';
-import { usePressAnimation } from '../use-press-animation';
 
 interface FloatingActionButtonProps {
   icon: (color: string) => React.ReactNode;

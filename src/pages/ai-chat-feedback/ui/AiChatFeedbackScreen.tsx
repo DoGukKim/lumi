@@ -115,7 +115,7 @@ export function AiChatFeedbackScreen() {
         keyboardShouldPersistTaps="handled"
       >
         {/* Title */}
-        <AppText typography="headlineSmall" style={styles.title}>
+        <AppText typography="title3" style={styles.title}>
           이렇게 평가하신 이유는 무엇인가요?
         </AppText>
 
@@ -130,7 +130,7 @@ export function AiChatFeedbackScreen() {
             onPress={() => setIsAccordionOpen((prev) => !prev)}
             style={styles.accordionHeader}
           >
-            <AppText typography="bodyLarge" style={styles.accordionTitle}>
+            <AppText typography="body1" style={styles.accordionTitle}>
               발생한 모든 문제를 선택하세요.
             </AppText>
             {isAccordionOpen ? (
@@ -144,7 +144,7 @@ export function AiChatFeedbackScreen() {
             <View style={styles.accordionContent}>
               {REASON_TAGS.map((tag) => (
                 <View key={tag.key} style={styles.reasonRow}>
-                  <AppText typography="bodyLarge" style={styles.reasonLabel}>
+                  <AppText typography="body1" style={styles.reasonLabel}>
                     {tag.label}
                   </AppText>
                   <Switch
@@ -185,7 +185,7 @@ export function AiChatFeedbackScreen() {
           disabled={!hasSelection}
           onPress={handleSubmit}
         >
-          <AppText typography="titleMedium" colorToken="inverse">
+          <AppText typography="subtitle1" colorToken="inverse">
             보내기
           </AppText>
         </Button>

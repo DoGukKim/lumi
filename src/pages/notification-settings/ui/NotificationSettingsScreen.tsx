@@ -54,9 +54,9 @@ function TimePickerRow({
 }: TimePickerRowProps) {
   return (
     <View style={styles.timeRow}>
-      <AppText typography="titleSmall">{label}</AppText>
+      <AppText typography="subtitle2">{label}</AppText>
       <Pressable onPress={onPress} style={[styles.timeBadge, { backgroundColor: timeBadgeBg }]}>
-        <AppText typography="labelLarge" style={{ color: timeBadgeTextColor }}>
+        <AppText typography="label" style={{ color: timeBadgeTextColor }}>
           {formatTime(hour)}
         </AppText>
       </Pressable>
@@ -189,8 +189,8 @@ export function NotificationSettingsScreen() {
         <View style={[styles.card, { backgroundColor: colors.bg.surface }]}>
           <View style={styles.cardContent}>
             <View style={styles.cardTextGroup}>
-              <AppText typography="titleSmall">매일 알림</AppText>
-              <AppText typography="captionMedium" colorToken="secondary">
+              <AppText typography="subtitle2">매일 알림</AppText>
+              <AppText typography="caption1" colorToken="secondary">
                 일상 속 말씀을 보내드려요
               </AppText>
             </View>
@@ -207,7 +207,7 @@ export function NotificationSettingsScreen() {
           pointerEvents={enabled ? 'auto' : 'none'}
         >
           <View style={styles.countRow}>
-            <AppText typography="titleSmall">알림 횟수</AppText>
+            <AppText typography="subtitle2">알림 횟수</AppText>
             <View style={styles.counter}>
               <Pressable
                 onPress={handleDecrement}
@@ -221,7 +221,7 @@ export function NotificationSettingsScreen() {
               >
                 <Minus size={18} color={colors.primary.onPrimary} strokeWidth={3} />
               </Pressable>
-              <AppText typography="headlineMedium" style={styles.countText}>
+              <AppText typography="title2" style={styles.countText}>
                 {count}회
               </AppText>
               <Pressable
@@ -259,17 +259,17 @@ export function NotificationSettingsScreen() {
             timeBadgeTextColor={timeBadgeTextColor}
           />
 
-          <AppText typography="captionMedium" colorToken="secondary" style={styles.descriptionText}>
+          <AppText typography="caption1" colorToken="secondary" style={styles.descriptionText}>
             {'매일 '}
-            <AppText typography="captionMedium" style={styles.boldText}>
+            <AppText typography="caption1" style={styles.boldText}>
               {formatTime(startHour)}
             </AppText>
             {'부터 '}
-            <AppText typography="captionMedium" style={styles.boldText}>
+            <AppText typography="caption1" style={styles.boldText}>
               {endHour < startHour ? `익일 ${formatTime(endHour)}` : formatTime(endHour)}
             </AppText>
             {'까지\n'}
-            <AppText typography="captionMedium" style={styles.boldText}>
+            <AppText typography="caption1" style={styles.boldText}>
               {count}번
             </AppText>
             {'의 말씀 알림을 받아요'}

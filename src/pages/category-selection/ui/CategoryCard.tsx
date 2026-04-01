@@ -54,7 +54,7 @@ export function CategoryCard({
       >
         <View style={styles.header}>
           <AppText
-            typography="titleSmall"
+            typography="subtitle2"
             style={[{ color: colors.text.primary, opacity: isLocked ? DISABLED_OPACITY : 1 }]}
             numberOfLines={1}
           >
@@ -77,7 +77,7 @@ export function CategoryCard({
         {description && (
           <View style={styles.footer}>
             <AppText
-              typography="captionMedium"
+              typography="caption1"
               style={[{ color: colors.text.secondary }]}
               numberOfLines={1}
             >

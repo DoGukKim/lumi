@@ -90,12 +90,12 @@ export function TimePickerBottomSheet({
             width={80}
           />
 
-          <AppText typography="titleMedium" style={styles.hourSuffix}>
+          <AppText typography="subtitle1" style={styles.hourSuffix}>
             시
           </AppText>
         </View>
         <Button display="block" size="xlarge" haptic={false} onPress={handleConfirm}>
-          <AppText typography="titleMedium" colorToken="inverse">
+          <AppText typography="subtitle1" colorToken="inverse">
             설정하기
           </AppText>
         </Button>

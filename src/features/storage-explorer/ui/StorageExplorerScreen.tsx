@@ -40,11 +40,11 @@ export function StorageExplorerScreen() {
   const renderItem = ({ item }: { item: { key: string; value: string | null } }) => (
     <View style={[styles.itemContainer, { borderBottomColor: colors.text.disabled }]}>
       <View style={styles.itemContent}>
-        <AppText typography="titleSmall" style={{ color: colors.text.primary }}>
+        <AppText typography="subtitle2" style={{ color: colors.text.primary }}>
           {item.key}
         </AppText>
         <AppText
-          typography="captionMedium"
+          typography="caption1"
           numberOfLines={3}
           style={{ color: colors.text.secondary, marginTop: 4 }}
         >
@@ -69,7 +69,7 @@ export function StorageExplorerScreen() {
           title: '저장소 탐색기',
           headerRight: () => (
             <Pressable onPress={handleClearAll} disabled={isLoading} hitSlop={10}>
-              <AppText typography="labelLarge" style={{ color: colors.feedback.error }}>
+              <AppText typography="label" style={{ color: colors.feedback.error }}>
                 전체 삭제
               </AppText>
             </Pressable>
@@ -86,7 +86,7 @@ export function StorageExplorerScreen() {
           onRefresh={refresh}
           ListEmptyComponent={
             <View style={styles.emptyContainer}>
-              <AppText typography="bodyLarge" style={{ color: colors.text.secondary }}>
+              <AppText typography="body1" style={{ color: colors.text.secondary }}>
                 저장된 데이터가 없습니다.
               </AppText>
             </View>

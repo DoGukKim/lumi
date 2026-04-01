@@ -27,7 +27,7 @@ export function ThemeOptionCard({ label, isSelected, onPress }: ThemeOptionCardP
         },
       ]}
     >
-      <AppText typography="bodyLarge">{label}</AppText>
+      <AppText typography="body1">{label}</AppText>
 
       <View
         style={[

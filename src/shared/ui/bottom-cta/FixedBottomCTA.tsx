@@ -1,6 +1,7 @@
-import React, { forwardRef } from 'react';
+import { forwardRef } from 'react';
 
-import { BottomCTA, type BottomCTAProps, type BottomCTARef } from './BottomCTA';
+import { BottomCTA } from './BottomCTA';
+import { type BottomCTAProps, type BottomCTARef } from './types';
 
 export const FixedBottomCTA = forwardRef<BottomCTARef, Omit<BottomCTAProps, 'fixed'>>(
   function FixedBottomCTA(props, ref) {

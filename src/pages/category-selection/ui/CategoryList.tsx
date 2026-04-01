@@ -78,7 +78,7 @@ export function CategoryList() {
       </View>
 
       <View style={styles.titleContainer}>
-        <AppText typography="titleMedium">어떤 말씀을 들려드릴까요?</AppText>
+        <AppText typography="subtitle1">어떤 말씀을 들려드릴까요?</AppText>
       </View>
 
       <View style={styles.selectionContainer}>

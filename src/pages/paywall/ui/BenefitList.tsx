@@ -17,7 +17,7 @@ export function BenefitList() {
   return (
     <>
       <View style={styles.header}>
-        <AppText typography="headlineSmall">구독하면 이런 점이 달라져요</AppText>
+        <AppText typography="title3">구독하면 이런 점이 달라져요</AppText>
       </View>
       <View style={styles.container}>
         {PAYWALL_BENEFITS.map(function (benefit) {

@@ -19,16 +19,16 @@ export function SubscriptionSuccessScreen() {
         <View style={styles.imageContainer}>
           <Image source={logoHeart} style={styles.image} contentFit="contain" />
         </View>
-        <AppText typography="headlineMedium" style={styles.title}>
+        <AppText typography="title2" style={styles.title}>
           프리미엄 구독이 시작되었어요
         </AppText>
-        <AppText typography="bodyLarge" colorToken="secondary" style={styles.description}>
+        <AppText typography="body1" colorToken="secondary" style={styles.description}>
           루미가 가진 모든 기능을 자유롭게 쓸 수 있어요.{'\n'}지금 바로 풍성한 묵상을 시작해 볼까요?
         </AppText>
       </View>
       <BottomCTA>
         <Button variant="primary" size="xlarge" display="block" onPress={handleStart}>
-          <AppText typography="titleMedium" colorToken="inverse">
+          <AppText typography="subtitle1" colorToken="inverse">
             시작하기
           </AppText>
         </Button>

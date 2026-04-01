@@ -68,8 +68,8 @@ export function PaywallScreen() {
         ]}
       >
         <View style={styles.header}>
-          <AppText typography="headlineMedium">하나님께 한 걸음 더 가까워지세요</AppText>
-          <AppText typography="titleMedium" colorToken="secondary">
+          <AppText typography="title2">하나님께 한 걸음 더 가까워지세요</AppText>
+          <AppText typography="subtitle1" colorToken="secondary">
             묵상 메이트 루미가 함께할게요
           </AppText>
         </View>
@@ -100,7 +100,7 @@ export function PaywallScreen() {
         onLayout={handleCTALayout}
         topAccessory={
           isPremium ? undefined : (
-            <AppText typography="captionMedium" colorToken="secondary" style={styles.renewalNotice}>
+            <AppText typography="caption1" colorToken="secondary" style={styles.renewalNotice}>
               6개월 후 월 7,000원 자동 갱신 · 언제든 해지 가능해요
             </AppText>
           )
@@ -110,11 +110,11 @@ export function PaywallScreen() {
             {!isPremium && (
               <>
                 <Pressable onPress={restore} disabled={restoreLoading}>
-                  <AppText typography="captionMedium" colorToken="secondary">
+                  <AppText typography="caption1" colorToken="secondary">
                     구독 복원
                   </AppText>
                 </Pressable>
-                <AppText typography="captionMedium" colorToken="muted">
+                <AppText typography="caption1" colorToken="muted">
                   ·
                 </AppText>
               </>
@@ -124,11 +124,11 @@ export function PaywallScreen() {
                 router.push({ pathname: '/profile/legal/[type]', params: { type: 'terms' } })
               }
             >
-              <AppText typography="captionMedium" colorToken="secondary">
+              <AppText typography="caption1" colorToken="secondary">
                 이용약관
               </AppText>
             </Pressable>
-            <AppText typography="captionMedium" colorToken="muted">
+            <AppText typography="caption1" colorToken="muted">
               ·
             </AppText>
             <Pressable
@@ -136,7 +136,7 @@ export function PaywallScreen() {
                 router.push({ pathname: '/profile/legal/[type]', params: { type: 'privacy' } })
               }
             >
-              <AppText typography="captionMedium" colorToken="secondary">
+              <AppText typography="caption1" colorToken="secondary">
                 개인정보 처리방침
               </AppText>
             </Pressable>
@@ -149,7 +149,7 @@ export function PaywallScreen() {
           onPress={isPremium ? openSubscriptionManagement : purchase}
           loading={!isPremium && purchaseLoading}
         >
-          <AppText typography="titleMedium" colorToken="inverse">
+          <AppText typography="subtitle1" colorToken="inverse">
             {isPremium ? '내 구독 관리하기' : '월 4,900원으로 구독하기'}
           </AppText>
         </Button>

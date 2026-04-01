@@ -20,7 +20,7 @@ export function VerseErrorView({ onRetry }: VerseErrorViewProps) {
       subtitle="네트워크 연결을 확인하고 다시 시도해주세요"
       footer={
         <Button variant="dark" size="xlarge" shape="pill" display="block" onPress={onRetry}>
-          <AppText typography="titleSmall" style={{ color: colors.text.inverse }}>
+          <AppText typography="subtitle2" style={{ color: colors.text.inverse }}>
             다시 시도
           </AppText>
         </Button>

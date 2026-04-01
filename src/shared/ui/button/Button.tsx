@@ -1,11 +1,11 @@
 import React from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
-import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated';
+import Animated, { useAnimatedStyle, withTiming } from 'react-native-reanimated';
 
 import { components, semantics } from '../../config';
-import { generateHapticFeedback as triggerHaptic } from '../../lib/device';
 import { Loading } from '../loading/Loading';
 import { ButtonProps } from './types';
+import { useButton } from './use-button';
 import { useButtonTokens } from './use-button-tokens';
 
 export {
@@ -21,38 +21,30 @@ const AnimatedPressable = Animated.createAnimatedComponent(Pressable);
 export function Button({
   children,
   variant = 'primary',
-  size = 'large',
+  size = 'xlarge',
   shape,
   display = 'inline',
   loading = false,
   disabled = false,
-  haptic = true,
+  haptic = 'tap',
   onPress,
   ...props
 }: ButtonProps) {
-  const scale = useSharedValue(1);
-  const overlayOpacity = useSharedValue(0);
+  const {
+    isDisabled,
+    isLoading,
+    scale,
+    overlayOpacity,
+    handlePressIn,
+    handlePressOut,
+    handlePress,
+    accessibilityState,
+  } = useButton({ disabled, loading, haptic, onPress });
 
   const tokens = useButtonTokens(variant);
 
   const sizeTokens = components.button.size[size];
   const borderRadius = shape ? components.button.shape[shape] : sizeTokens.borderRadius;
-  const isDisabled = disabled || loading;
-
-  function handlePressIn() {
-    if (disabled || loading) return;
-    if (haptic) {
-      triggerHaptic({ type: 'tap' });
-    }
-    scale.value = withTiming(0.98, { duration: 100 });
-    overlayOpacity.value = withTiming(0.2, { duration: 100 });
-  }
-
-  function handlePressOut() {
-    if (disabled || loading) return;
-    scale.value = withTiming(1, { duration: 100 });
-    overlayOpacity.value = withTiming(0, { duration: 100 });
-  }
 
   const animatedStyle = useAnimatedStyle(() => ({
     transform: [{ scale: scale.value }],
@@ -82,17 +74,17 @@ export function Button({
 
   return (
     <AnimatedPressable
-      onPress={isDisabled ? undefined : onPress}
+      onPress={handlePress}
       onPressIn={handlePressIn}
       onPressOut={handlePressOut}
       style={containerStyle}
       accessibilityRole="button"
-      accessibilityState={{ disabled: isDisabled, busy: loading }}
+      accessibilityState={accessibilityState}
       {...rest}
     >
       {({ pressed: _pressed }) => (
         <>
-          {loading ? (
+          {isLoading ? (
             <Loading
               size="small"
               color={isDisabled ? tokens.textDisabled : tokens.text}
@@ -102,7 +94,6 @@ export function Button({
             <View style={styles.contentContainer}>{children}</View>
           )}
 
-          {/* Press Action Overlay */}
           {!isDisabled && (
             <Animated.View
               pointerEvents="none"

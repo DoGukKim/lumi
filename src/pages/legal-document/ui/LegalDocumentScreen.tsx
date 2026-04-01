@@ -53,7 +53,7 @@ export function LegalDocumentScreen({ type }: LegalDocumentScreenProps) {
       />
 
       <View style={styles.header}>
-        <AppText typography="headlineMedium">{TITLE_MAP[type]}</AppText>
+        <AppText typography="title2">{TITLE_MAP[type]}</AppText>
         {versions.length > 0 && (
           <VersionPicker
             versions={versions}

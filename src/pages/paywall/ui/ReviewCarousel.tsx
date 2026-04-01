@@ -47,7 +47,7 @@ export function ReviewCarousel() {
   return (
     <View style={styles.container}>
       <View style={styles.header}>
-        <AppText typography="headlineSmall">많은 분들이 이런 변화를 경험하고 있어요</AppText>
+        <AppText typography="title3">많은 분들이 이런 변화를 경험하고 있어요</AppText>
       </View>
 
       <FlatList

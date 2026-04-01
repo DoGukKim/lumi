@@ -21,7 +21,7 @@ export function CharLimitWarning({ remaining, isOver }: CharLimitWarningProps) {
       exiting={FadeOut.duration(200)}
       style={styles.container}
     >
-      <AppText typography="captionMedium" style={{ color }}>
+      <AppText typography="caption1" style={{ color }}>
         {label}
       </AppText>
     </Animated.View>

@@ -33,10 +33,10 @@ export function EarlyChatroom({ verseContext }: EarlyChatroomProps) {
           <Image source={logo} style={styles.logo} contentFit="contain" />
         </View>
 
-        <AppText typography="headlineSmall">{EARLY_CHAT_TITLE}</AppText>
+        <AppText typography="title3">{EARLY_CHAT_TITLE}</AppText>
 
         {verseContext && (
-          <AppText typography="labelLarge" colorToken="secondary">
+          <AppText typography="label" colorToken="secondary">
             {`현재 ${verseContext.bookName} ${verseContext.chapter}장 ${verseContext.verse}절을 보고 계시네요!`}
           </AppText>
         )}
@@ -113,7 +113,7 @@ function ActionChip({ action, verseContext, sendMessage }: ActionChipProps) {
           { backgroundColor: colors.bg.surface, boxShadow: colors.shadow.card },
         ]}
       >
-        <AppText typography="bodyLarge">{action.label}</AppText>
+        <AppText typography="body1">{action.label}</AppText>
       </Pressable>
     </Animated.View>
   );

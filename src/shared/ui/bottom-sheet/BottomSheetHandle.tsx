@@ -24,7 +24,7 @@ export function createBottomSheetHandleWithTitle(title: string) {
     return (
       <View style={styles.titledHandleContainer}>
         <View style={[styles.handleIndicator, { backgroundColor }]} />
-        <AppText typography="titleMedium" style={styles.title}>
+        <AppText typography="subtitle1" style={styles.title}>
           {title}
         </AppText>
       </View>

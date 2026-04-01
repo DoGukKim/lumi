@@ -50,14 +50,14 @@ export function ChatHistoryItem({ room }: ChatHistoryItemProps) {
         style={[styles.card, { backgroundColor: colors.bg.surface, boxShadow: colors.shadow.card }]}
       >
         <View style={styles.topRow}>
-          <AppText typography="bodyMedium" numberOfLines={2} style={styles.title}>
+          <AppText typography="body2" numberOfLines={2} style={styles.title}>
             {room.title || '새 대화'}
           </AppText>
           <Pressable onPress={handleDelete} hitSlop={HIT_SLOP_MD}>
             <Trash2 size={20} color={colors.primary.main} />
           </Pressable>
         </View>
-        <AppText typography="captionMedium" colorToken="muted">
+        <AppText typography="caption1" colorToken="muted">
           {formatRelativeDate(room.updatedAt)}
         </AppText>
       </Pressable>

@@ -25,10 +25,10 @@ export function StreakBoard() {
       style={[styles.card, { backgroundColor: colors.bg.surface, boxShadow: colors.shadow.card }]}
     >
       <View style={styles.countSection}>
-        <AppText typography="displayLarge" style={{ color: colors.primary.main }}>
+        <AppText typography="hero" style={{ color: colors.primary.main }}>
           {streakCount}
         </AppText>
-        <AppText typography="captionMedium" colorToken="muted">
+        <AppText typography="caption1" colorToken="muted">
           일
         </AppText>
       </View>
@@ -41,7 +41,7 @@ export function StreakBoard() {
           return (
             <View key={label} style={styles.dayColumn}>
               <AppText
-                typography={isToday ? 'labelLarge' : 'captionMedium'}
+                typography={isToday ? 'label' : 'caption1'}
                 colorToken={isToday ? 'primary' : 'muted'}
               >
                 {label}

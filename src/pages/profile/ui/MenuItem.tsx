@@ -57,7 +57,7 @@ export function MenuItem({ label, icon, onPress, showSeparator = true }: MenuIte
               style={styles.icon}
             />
           )}
-          <AppText typography="bodyLarge" colorToken="primary">
+          <AppText typography="body1" colorToken="primary">
             {label}
           </AppText>
         </View>

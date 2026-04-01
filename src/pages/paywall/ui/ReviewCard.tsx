@@ -16,7 +16,7 @@ export function ReviewCard({ title, rating, body, width }: ReviewCardProps) {
 
   return (
     <View style={[styles.card, { width, backgroundColor: colors.bg.surface }]}>
-      <AppText typography="titleSmall" style={styles.title}>
+      <AppText typography="subtitle2" style={styles.title}>
         {title}
       </AppText>
       <View style={styles.stars}>
@@ -32,7 +32,7 @@ export function ReviewCard({ title, rating, body, width }: ReviewCardProps) {
         })}
       </View>
 
-      <AppText typography="bodyMedium" colorToken="primary">
+      <AppText typography="body2" colorToken="primary">
         {body}
       </AppText>
     </View>

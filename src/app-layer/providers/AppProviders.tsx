@@ -36,11 +36,11 @@ function AuthErrorScreen({ onRetry }: { onRetry: () => void }) {
 
   return (
     <View style={[authErrorStyles.container, { backgroundColor: colors.bg.base }]}>
-      <AppText typography="bodyLarge" style={authErrorStyles.message}>
+      <AppText typography="body1" style={authErrorStyles.message}>
         {'연결에 실패했습니다.\n네트워크를 확인하고 다시 시도해 주세요.'}
       </AppText>
       <Button onPress={onRetry} size="medium">
-        <AppText typography="labelLarge" style={{ color: colors.primary.onPrimary }}>
+        <AppText typography="label" style={{ color: colors.primary.onPrimary }}>
           다시 시도
         </AppText>
       </Button>

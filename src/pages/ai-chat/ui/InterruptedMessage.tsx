@@ -18,13 +18,13 @@ export function InterruptedMessage({ onRetry, isLatest }: InterruptedMessageProp
 
   return (
     <Animated.View exiting={FadeOut.duration(200)} style={styles.container}>
-      <AppText typography="labelLarge" colorToken="muted">
+      <AppText typography="label" colorToken="muted">
         {INTERRUPTED_MESSAGE}
       </AppText>
 
       <Pressable onPress={onRetry} hitSlop={HIT_SLOP_SM} style={styles.retryButton}>
         <RotateCcw size={14} color={colors.primary.main} />
-        <AppText typography="labelLarge" style={{ color: colors.primary.main }}>
+        <AppText typography="label" style={{ color: colors.primary.main }}>
           재시도
         </AppText>
       </Pressable>

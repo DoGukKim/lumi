@@ -65,7 +65,7 @@ export function ChatInputBar({ autoFocus = false }: ChatInputBarProps) {
   if (isQuotaExhausted) {
     return (
       <View style={styles.wrapper}>
-        <AppText typography="captionMedium" colorToken="muted" style={styles.quotaDescription}>
+        <AppText typography="caption1" colorToken="muted" style={styles.quotaDescription}>
           무료 질문을 모두 사용했어요
         </AppText>
         <Pressable
@@ -75,7 +75,7 @@ export function ChatInputBar({ autoFocus = false }: ChatInputBarProps) {
             { backgroundColor: colors.primary.main, opacity: pressed ? 0.8 : 1 },
           ]}
         >
-          <AppText typography="bodyLarge" colorToken="inverse" style={styles.paywallText}>
+          <AppText typography="body1" colorToken="inverse" style={styles.paywallText}>
             루미 프리미엄 구독하기
           </AppText>
         </Pressable>

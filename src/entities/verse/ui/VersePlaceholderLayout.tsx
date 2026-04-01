@@ -22,10 +22,10 @@ export function VersePlaceholderLayout({
     <View style={variant === 'withFooter' ? styles.containerWithFooter : styles.containerDefault}>
       {icon}
       <View style={styles.textContainer}>
-        <AppText typography="titleSmall" colorToken="secondary">
+        <AppText typography="subtitle2" colorToken="secondary">
           {title}
         </AppText>
-        <AppText typography="captionSmall" colorToken="secondary" style={styles.centeredText}>
+        <AppText typography="caption2" colorToken="secondary" style={styles.centeredText}>
           {subtitle}
         </AppText>
       </View>

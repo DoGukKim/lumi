@@ -30,7 +30,7 @@ export function PaywallBanner() {
         <View style={styles.textContainer}>
           <View style={styles.titleRow}>
             <AppText
-              typography="titleMedium"
+              typography="subtitle1"
               style={{ color: colors.primary.onPrimary, fontWeight: 'bold' }}
             >
               루미 프리미엄 시작하기
@@ -43,7 +43,7 @@ export function PaywallBanner() {
             />
           </View>
 
-          <AppText typography="bodyMedium" style={{ color: colors.primary.onPrimary }}>
+          <AppText typography="body2" style={{ color: colors.primary.onPrimary }}>
             내 삶을 바꾸는 묵상 습관을 만들어요
           </AppText>
         </View>

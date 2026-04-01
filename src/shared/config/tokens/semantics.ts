@@ -116,28 +116,17 @@ export const semantics = {
   },
 
   typography: {
-    // Display
-    displayLarge: createTypoConfig('4xl', '700', 'tight'), // 36px
-
-    // Headlines
-    headlineLarge: createTypoConfig('3xl', '700', 'tight'), // 30px
-    headlineMedium: createTypoConfig('2xl', '700', 'snug'), // 24px
-    headlineSmall: createTypoConfig('xl', '600', 'normal'), // 20px
-
-    // Titles
-    titleMedium: createTypoConfig('lg', '600', 'normal'), // 18px
-    titleSmall: createTypoConfig('md', '600', 'normal'), // 16px
-
-    // Body
-    bodyLarge: createTypoConfig('md', '400', 'normal'), // 16px
-    bodyMedium: createTypoConfig('sm', '400', 'normal'), // 14px
-
-    // Label
-    labelLarge: createTypoConfig('sm', '500', 'normal'), // 14px
-
-    // Caption
-    captionMedium: createTypoConfig('xs', '400', 'wide'), // 12px
-    captionSmall: createTypoConfig('2xs', '400', 'wide'), // 11px
+    hero: createTypoConfig('4xl', '700', 'tight'), // 36px
+    title1: createTypoConfig('3xl', '700', 'tight'), // 30px
+    title2: createTypoConfig('2xl', '700', 'snug'), // 24px
+    title3: createTypoConfig('xl', '600', 'normal'), // 20px
+    subtitle1: createTypoConfig('lg', '600', 'normal'), // 18px
+    subtitle2: createTypoConfig('md', '600', 'normal'), // 16px
+    body1: createTypoConfig('md', '400', 'normal'), // 16px
+    body2: createTypoConfig('sm', '400', 'normal'), // 14px
+    label: createTypoConfig('sm', '500', 'normal'), // 14px
+    caption1: createTypoConfig('xs', '400', 'wide'), // 12px
+    caption2: createTypoConfig('2xs', '400', 'wide'), // 11px
   },
 
   radius: {

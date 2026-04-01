@@ -49,7 +49,7 @@ export function AiChatHistoryScreen() {
   const renderEmpty = () => (
     <View style={styles.emptyContainer}>
       <MessageSquare size={60} color={colors.text.muted} />
-      <AppText typography="bodyMedium" colorToken="muted" style={styles.emptyText}>
+      <AppText typography="body2" colorToken="muted" style={styles.emptyText}>
         아직 대화 기록이 없어요
       </AppText>
     </View>
@@ -95,13 +95,10 @@ export function AiChatHistoryScreen() {
         renderItem={renderItem}
         ListHeaderComponent={
           <View style={[styles.header, { paddingTop: IS_ANDROID ? 0 : paddingTop }]}>
-            <AppText
-              typography={IS_IOS ? 'headlineLarge' : 'headlineMedium'}
-              style={styles.headerText}
-            >
+            <AppText typography={IS_IOS ? 'title1' : 'title2'} style={styles.headerText}>
               대화 기록
             </AppText>
-            <AppText typography="labelLarge" colorToken="muted" style={styles.subtitle}>
+            <AppText typography="label" colorToken="muted" style={styles.subtitle}>
               이전 대화 내역이 여기 모여요
             </AppText>
           </View>
