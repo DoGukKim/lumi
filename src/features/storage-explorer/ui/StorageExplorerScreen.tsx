@@ -4,7 +4,7 @@ import { Alert, FlatList, Pressable, StyleSheet, View } from 'react-native';
 
 import { AppText, useScreenLayout, useSemanticColor } from '@/shared';
 
-import { useStorageExplorer } from '../model/use-storage-explorer';
+import { useStorageExplorer } from '../model/useStorageExplorer';
 
 export function StorageExplorerScreen() {
   const { items, isLoading, refresh, deleteItem, clearAll } = useStorageExplorer();

@@ -6,4 +6,4 @@ export type {
   UseBottomCTAOptions,
   UseBottomCTAReturn,
 } from './types';
-export { useBottomCTA } from './use-bottom-cta';
+export { useBottomCTA } from './useBottomCta';

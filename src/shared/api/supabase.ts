@@ -7,7 +7,7 @@ import {
   networkErrorMiddleware,
   timeoutMiddleware,
 } from './fetchInterceptor';
-import ExpoSecureStoreAdapter from './supabase-adapter';
+import ExpoSecureStoreAdapter from './supabaseAdapter';
 
 export const supabase = createClient(
   env.EXPO_PUBLIC_SUPABASE_URL,

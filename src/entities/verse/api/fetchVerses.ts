@@ -6,12 +6,12 @@ import { Verse } from '../model';
 
 export const PAGE_SIZE = 50;
 
-export interface PageParam {
+export interface PaginationParam {
   pageIndex: number;
   seed: string;
 }
 
-const VerseResponseSchema = z.object({
+const VerseDtoSchema = z.object({
   id: z.number(),
   content: z.string(),
   book_name: z.string(),
@@ -20,7 +20,7 @@ const VerseResponseSchema = z.object({
   book_id: z.number(),
 });
 
-function toVerse(dto: z.infer<typeof VerseResponseSchema>): Verse {
+function toVerse(dto: z.infer<typeof VerseDtoSchema>): Verse {
   return {
     id: dto.id,
     content: dto.content,
@@ -31,27 +31,25 @@ function toVerse(dto: z.infer<typeof VerseResponseSchema>): Verse {
   };
 }
 
-export async function fetchCategoryVerseContents(
+export async function fetchCategoryVerses(
   categoryId: number | null,
-  pageParam: PageParam,
-  signal?: AbortSignal,
+  paginationParam: PaginationParam,
+  signal: AbortSignal,
 ): Promise<Verse[]> {
-  const offset = pageParam.pageIndex * PAGE_SIZE;
+  const offset = paginationParam.pageIndex * PAGE_SIZE;
 
-  const rpc = supabase.rpc('get_category_verses_random_paginated', {
-    p_category_id: categoryId ?? null,
-    p_limit: PAGE_SIZE,
-    p_offset: offset,
-    p_seed: pageParam.seed,
-  });
-
-  const { data, error } = await (signal ? rpc.abortSignal(signal) : rpc);
+  const { data, error } = await supabase
+    .rpc('get_category_verses_random_paginated', {
+      p_category_id: categoryId,
+      p_limit: PAGE_SIZE,
+      p_offset: offset,
+      p_seed: paginationParam.seed,
+    })
+    .abortSignal(signal);
 
   if (error) {
     throw new AppError(error.message, error.code, error);
   }
 
-  return parseResponse(z.array(VerseResponseSchema), data ?? [], 'fetchCategoryVerseContents').map(
-    toVerse,
-  );
+  return parseResponse(z.array(VerseDtoSchema), data ?? [], 'fetchCategoryVerses').map(toVerse);
 }

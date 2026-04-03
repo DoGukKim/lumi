@@ -3,11 +3,11 @@ import * as Notifications from 'expo-notifications';
 import { router } from 'expo-router';
 import { useEffect, useRef } from 'react';
 
-import { useVerseDisplayStore, VerseSchema } from '@/entities/verse';
+import { VerseSchema } from '@/entities/verse';
 import { Logger } from '@/shared';
 
 import { useNotificationSettingsStore } from '../model';
-import { registerForPushNotificationsAsync, setupNotificationHandler } from './push-notifications';
+import { registerForPushNotificationsAsync, setupNotificationHandler } from './pushNotifications';
 
 function handleNotificationResponse(response: Notifications.NotificationResponse): void {
   const data = response.notification.request.content.data;
@@ -16,9 +16,10 @@ function handleNotificationResponse(response: Notifications.NotificationResponse
   const parsed = VerseSchema.safeParse(data.verse);
   if (!parsed.success) return;
 
-  useVerseDisplayStore.getState().setNotificationVerse(parsed.data);
-  useVerseDisplayStore.getState().setDisplayedIndex(0);
-  router.navigate('/');
+  router.navigate({
+    pathname: '/',
+    params: { notificationVerse: JSON.stringify(parsed.data) },
+  });
 }
 
 /**
@@ -66,7 +67,6 @@ export function usePushNotifications(): void {
       handleNotificationResponse,
     );
 
-    // Cold start: handle notification that launched the app
     Notifications.getLastNotificationResponseAsync().then((response) => {
       if (response) {
         handleNotificationResponse(response);

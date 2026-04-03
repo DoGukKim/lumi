@@ -6,16 +6,16 @@ import {
 } from '@tanstack/react-query';
 
 import { Verse } from '../model/types';
-import { fetchCategoryVerseContents, PAGE_SIZE, PageParam } from './fetchVerses';
+import { fetchCategoryVerses, PAGE_SIZE, PaginationParam } from './fetchVerses';
 import { verseKeys, type VerseQueryCategory } from './queryKeys';
 
 type UseVersesOptions = Omit<
   UseSuspenseInfiniteQueryOptions<
     Verse[],
     Error,
-    InfiniteData<Verse[], PageParam>,
+    InfiniteData<Verse[], PaginationParam>,
     ReturnType<typeof verseKeys.list>,
-    PageParam
+    PaginationParam
   >,
   'queryKey' | 'queryFn' | 'initialPageParam' | 'getNextPageParam' | 'staleTime' | 'gcTime'
 >;
@@ -24,7 +24,7 @@ const verseQueryOptions = (categoryId: VerseQueryCategory) =>
   infiniteQueryOptions({
     queryKey: verseKeys.list(categoryId),
     queryFn: ({ pageParam, signal }) =>
-      fetchCategoryVerseContents(
+      fetchCategoryVerses(
         categoryId === 'liked' || categoryId === 'all' ? null : categoryId,
         pageParam,
         signal,

@@ -11,8 +11,8 @@ import {
 } from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { SAFE_AREA_BOTTOM_MIN } from '@/shared/lib/use-screen-layout';
-import { useScrollAwareVisibility } from '@/shared/lib/use-scroll-aware-visibility';
+import { SAFE_AREA_BOTTOM_MIN } from '@/shared/lib/useScreenLayout';
+import { useScrollAwareVisibility } from '@/shared/lib/useScrollAwareVisibility';
 
 import { semantics, useSemanticColor } from '../../config';
 import { ANIMATION } from '../../config/tokens/interactions';

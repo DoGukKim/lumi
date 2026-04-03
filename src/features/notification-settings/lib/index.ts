@@ -1,2 +1,2 @@
-export { registerForPushNotificationsAsync, setupNotificationHandler } from './push-notifications';
+export { registerForPushNotificationsAsync, setupNotificationHandler } from './pushNotifications';
 export { usePushNotifications } from './usePushNotifications';

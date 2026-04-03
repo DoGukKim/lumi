@@ -53,6 +53,7 @@ export {
   parseResponse,
   safeDbWrite,
   throttle,
+  useTextTruncation,
   useWidgetSync,
 } from './lib';
 

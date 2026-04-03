@@ -8,7 +8,7 @@ import { Clock, SquarePen, Trash2, X } from 'lucide-react-native';
 import { useEffect } from 'react';
 import { Alert, Platform, StyleSheet, View } from 'react-native';
 
-import { AppProviders } from '@/app-layer';
+import { AppProviders } from '@/app';
 import { useChatStore } from '@/features/ai-chat';
 import { useStreakStore } from '@/features/streak-tracking';
 import { useThemeStore } from '@/features/theme-toggle';

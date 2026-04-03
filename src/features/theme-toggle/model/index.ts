@@ -1,2 +1,2 @@
-export type { ThemeMode } from './use-theme-store';
-export { useThemeStore } from './use-theme-store';
+export type { ThemeMode } from './useThemeStore';
+export { useThemeStore } from './useThemeStore';

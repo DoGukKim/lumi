@@ -8,4 +8,5 @@ export const VerseSchema = z.object({
   verse: z.number(),
   bookId: z.number(),
 });
+
 export type Verse = z.infer<typeof VerseSchema>;

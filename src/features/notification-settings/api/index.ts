@@ -1,1 +1,1 @@
-export { syncNotificationSettings } from './sync-notification-settings';
+export { syncNotificationSettings } from './syncNotificationSettings';

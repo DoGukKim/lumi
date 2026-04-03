@@ -3,18 +3,7 @@
     "ENABLE_TOOL_SEARCH": "true"
   },
   "permissions": {
-    "allow": [
-      "Bash",
-      "Read",
-      "Edit",
-      "WebFetch",
-      "WebSearch",
-      "Grep",
-      "Glob",
-      "mcp__context7",
-      "mcp__supabase",
-      "mcp__claude_ai_Supabase"
-    ]
+    "allow": ["Bash", "Read", "Edit", "WebFetch", "WebSearch", "Grep", "Glob", "mcp__context7"]
   },
   "enableAllProjectMcpServers": true,
   "enabledMcpjsonServers": ["supabase", "context7"],

@@ -1,2 +1,2 @@
-export type { StorageItem } from './use-storage-explorer';
-export { useStorageExplorer } from './use-storage-explorer';
+export type { StorageItem } from './useStorageExplorer';
+export { useStorageExplorer } from './useStorageExplorer';

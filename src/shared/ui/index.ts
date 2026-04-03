@@ -1,11 +1,8 @@
-export { useFloatingAnimation } from '../lib/use-floating-animation';
-export { usePressAnimation } from '../lib/use-press-animation';
-export {
-  type ResponsiveTypography,
-  useResponsiveTypography,
-} from '../lib/use-responsive-typography';
-export { SAFE_AREA_BOTTOM_MIN, useScreenLayout } from '../lib/use-screen-layout';
-export { useScrollAwareVisibility } from '../lib/use-scroll-aware-visibility';
+export { useFloatingAnimation } from '../lib/useFloatingAnimation';
+export { usePressAnimation } from '../lib/usePressAnimation';
+export { type ResponsiveTypography, useResponsiveTypography } from '../lib/useResponsiveTypography';
+export { SAFE_AREA_BOTTOM_MIN, useScreenLayout } from '../lib/useScreenLayout';
+export { useScrollAwareVisibility } from '../lib/useScrollAwareVisibility';
 export { AndroidBackButton } from './android-back-button';
 export {
   ANDROID_HEADER_HEIGHT,

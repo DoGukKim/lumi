@@ -10,8 +10,8 @@ import {
 
 import { AppText, semantics, useSemanticColor } from '@/shared';
 
-import { PAYWALL_REVIEWS, type ReviewItem } from './review-constants';
 import { ReviewCard } from './ReviewCard';
+import { PAYWALL_REVIEWS, type ReviewItem } from './reviewConstants';
 
 const HORIZONTAL_PADDING = semantics.spacing.lg;
 const PEEK_WIDTH = 40;

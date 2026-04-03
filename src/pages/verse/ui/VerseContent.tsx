@@ -2,12 +2,8 @@ import React, { useCallback, useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { GestureDetector } from 'react-native-gesture-handler';
 
-import {
-  EmptyLikedVerseList,
-  EmptyVerseList,
-  VerseCard,
-  VerseHeartOverlay,
-} from '@/entities/verse';
+import { EmptyLikedVerseList, EmptyVerseList, VerseCard } from '@/entities/verse';
+import { useVerseLikeInteraction, VerseHeartOverlay } from '@/features/verse-like';
 import { useVerseGestures } from '@/features/verse-swipe';
 import { DISABLED_OPACITY, Loading, semantics } from '@/shared';
 
@@ -31,6 +27,10 @@ export function VerseContent({
   const handleLikeAnimationFinish = useCallback(() => {
     setShowLikeAnimation(false);
   }, []);
+
+  const { isLiked, toggleLike } = useVerseLikeInteraction(currentVerse, {
+    onLikeAnimation: handleLikeAnimation,
+  });
 
   useEffect(() => {
     resetIndex(0);
@@ -59,9 +59,11 @@ export function VerseContent({
         <View style={styles.contentContainer}>
           <View style={[styles.centered, isApiFetching && { opacity: DISABLED_OPACITY }]}>
             <VerseCard
+              key={currentVerse.id}
               verse={currentVerse}
               swipeAnimatedStyle={swipeAnimatedStyle}
-              onLikeAnimation={handleLikeAnimation}
+              isLiked={isLiked}
+              toggleLike={toggleLike}
             />
           </View>
 

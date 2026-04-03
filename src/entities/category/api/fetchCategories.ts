@@ -2,7 +2,7 @@ import { z } from 'zod';
 
 import { AppError, parseResponse, supabase } from '@/shared';
 
-import { type Category, type CategoryId } from '../model';
+import { type Category } from '../model';
 
 export const CategoryResponseSchema = z.object({
   id: z.number(),
@@ -12,7 +12,7 @@ export const CategoryResponseSchema = z.object({
 
 function toCategory(dto: z.infer<typeof CategoryResponseSchema>): Category {
   return {
-    id: dto.id as CategoryId,
+    id: dto.id,
     name: dto.name,
     slug: dto.slug,
   };

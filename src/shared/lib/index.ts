@@ -12,7 +12,8 @@ export {
   useWidgetSync,
 } from './device';
 export { AppError } from './errors';
-export { formatNumber } from './format';
 export { Logger } from './logger';
+export { formatNumber } from './numberFormat';
 export { throttle } from './throttle';
+export { useTextTruncation } from './useTextTruncation';
 export { parseResponse } from './validation';

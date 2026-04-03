@@ -3,7 +3,7 @@ import { StyleSheet, View } from 'react-native';
 import Animated from 'react-native-reanimated';
 
 import { type BottomCTAProps, type BottomCTARef } from './types';
-import { useBottomCTA } from './use-bottom-cta';
+import { useBottomCTA } from './useBottomCta';
 
 export const BottomCTA = forwardRef<BottomCTARef, BottomCTAProps>(function BottomCTA(
   { children, topAccessory, bottomAccessory, ...options },

@@ -7,7 +7,7 @@ import {
   deleteLikedVerse,
   getAllLikedVerses,
   insertLikedVerse,
-} from '../lib/likedVersesRepository';
+} from '../api/likedVersesRepository';
 import type { Verse } from './types';
 
 interface LikedVersesState {
@@ -27,15 +27,18 @@ export const useLikedVersesStore = create<LikedVersesState>()((set, get) => ({
 
   toggleLike: (verse: Verse) => {
     const isLiked = get().likedVerses.some((v) => v.id === verse.id);
+
     if (isLiked) {
       const write = safeDbWrite(() => deleteLikedVerse(verse.id));
       if (!write.success) return;
+
       set((state) => ({
         likedVerses: state.likedVerses.filter((v) => v.id !== verse.id),
       }));
     } else {
       const write = safeDbWrite(() => insertLikedVerse(verse));
       if (!write.success) return;
+
       set((state) => ({
         likedVerses: [...state.likedVerses, verse],
       }));
@@ -45,6 +48,7 @@ export const useLikedVersesStore = create<LikedVersesState>()((set, get) => ({
   clearLikedVerses: () => {
     const write = safeDbWrite(() => deleteAllLikedVerses());
     if (!write.success) return;
+
     set({ likedVerses: [] });
   },
 }));

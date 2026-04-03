@@ -1,1 +1,1 @@
-export { useNotificationSettingsStore } from './notification-settings-store';
+export { useNotificationSettingsStore } from './notificationSettingsStore';

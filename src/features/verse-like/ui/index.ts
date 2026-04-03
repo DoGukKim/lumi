@@ -1,0 +1,1 @@
+export { VerseHeartOverlay } from './VerseHeartOverlay';

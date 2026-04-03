@@ -1,3 +1,9 @@
-export { fetchCategoryVerseContents, PAGE_SIZE } from './fetchVerses';
-export { useVerses, verseQueries } from './queries';
+export { fetchCategoryVerses, PAGE_SIZE } from './fetchVerses';
+export {
+  deleteAllLikedVerses,
+  deleteLikedVerse,
+  getAllLikedVerses,
+  insertLikedVerse,
+} from './likedVersesRepository';
+export { verseQueries } from './queries';
 export { verseKeys } from './queryKeys';

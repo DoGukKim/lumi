@@ -2,7 +2,7 @@ import React from 'react';
 import { Pressable, type StyleProp, StyleSheet, View, type ViewStyle } from 'react-native';
 import Animated from 'react-native-reanimated';
 
-import { usePressAnimation } from '@/shared/lib/use-press-animation';
+import { usePressAnimation } from '@/shared/lib/usePressAnimation';
 
 import { semantics, useSemanticColor } from '../../config';
 import { HIT_SLOP_MD } from '../../config/tokens/interactions';

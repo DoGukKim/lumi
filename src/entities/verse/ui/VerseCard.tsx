@@ -21,12 +21,11 @@ import {
   Logger,
   SAFE_AREA_BOTTOM_MIN,
   useSemanticColor,
+  useTextTruncation,
   useToast,
 } from '@/shared';
 
-import { useVerseTruncation } from '../lib/useVerseTruncation';
 import { Verse } from '../model/types';
-import { useVerseLikeInteraction } from '../model/useVerseLikeInteraction';
 
 const LARGE_FONT_THRESHOLD = 1.2;
 const MAX_LINES_LARGE_FONT = 5;
@@ -35,26 +34,24 @@ const MAX_LINES_DEFAULT = 7;
 interface VerseCardProps {
   verse: Verse;
   swipeAnimatedStyle: StyleProp<ViewStyle>;
-  onLikeAnimation?: () => void;
+  isLiked: boolean;
+  toggleLike: () => void;
 }
 
 export const VerseCard = React.memo(function VerseCard({
   verse,
   swipeAnimatedStyle,
-  onLikeAnimation,
+  isLiked,
+  toggleLike,
 }: VerseCardProps) {
   const formattedReference = `${verse.bookName} ${verse.chapter}:${verse.verse}`;
   const colors = useSemanticColor();
   const insets = useSafeAreaInsets();
   const toast = useToast();
 
-  const { isLiked, toggleLike } = useVerseLikeInteraction(verse, {
-    onLikeAnimation,
-  });
-
   const { fontScale } = useWindowDimensions();
   const maxLines = fontScale >= LARGE_FONT_THRESHOLD ? MAX_LINES_LARGE_FONT : MAX_LINES_DEFAULT;
-  const { isTruncated, onTextLayout, numberOfLines } = useVerseTruncation(maxLines, verse.id);
+  const { isTruncated, onTextLayout, numberOfLines } = useTextTruncation(maxLines);
 
   const likeColor = isLiked ? colors.primary.main : colors.text.primary;
   const bottomPadding = Math.max(insets.bottom, SAFE_AREA_BOTTOM_MIN);

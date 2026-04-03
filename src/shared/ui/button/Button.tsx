@@ -5,8 +5,8 @@ import Animated, { useAnimatedStyle, withTiming } from 'react-native-reanimated'
 import { components, semantics } from '../../config';
 import { Loading } from '../loading/Loading';
 import { ButtonProps } from './types';
-import { useButton } from './use-button';
-import { useButtonTokens } from './use-button-tokens';
+import { useButton } from './useButton';
+import { useButtonTokens } from './useButtonTokens';
 
 export {
   type ButtonDisplay,

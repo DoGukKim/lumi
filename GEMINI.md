@@ -55,7 +55,7 @@ app/                              # Expo Router (라우팅 진입점만)
         └── theme.tsx            # -> pages/theme-settings
 
 src/
-├── app-layer/                   # [App Layer] 앱 초기화
+├── app/                         # [App] FSD app 레이어 — 앱 초기화
 │   └── providers/              # QueryProvider 등
 │
 ├── pages/                       # [Pages Layer] 페이지 컴포지션
@@ -172,7 +172,7 @@ src/
 
   ```
   @/*           -> ./src/*
-  @/app-layer/* -> ./src/app-layer/*
+  @/app/*       -> ./src/app/*
   @/pages/*     -> ./src/pages/*
   @/widgets/*   -> ./src/widgets/*
   @/features/*  -> ./src/features/*
@@ -199,7 +199,7 @@ src/
   ```
 
 - **Internal Access**: Use relative paths (`./`, `../`) within the same slice to avoid circular dependencies.
-- **Absolute Paths**: Use `@/` aliases for FSD layers (e.g., `@/app-layer`, `@/entities`).
+- **Absolute Paths**: Use `@/` aliases for FSD layers (e.g., `@/app`, `@/entities`).
 
 ### shared 레이어 임포트 규칙
 

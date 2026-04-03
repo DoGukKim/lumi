@@ -24,6 +24,6 @@ export { env } from './env';
 export { type AppLocale, DEFAULT_LOCALE, SUPPORTED_LOCALES } from './locale';
 
 // Theme
-export { useComponentTokens } from './use-component-tokens';
-export { useSemanticColor } from './use-semantic-color';
-export { useThemeAnimatedBackground } from './use-theme-animated-background';
+export { useComponentTokens } from './useComponentTokens';
+export { useSemanticColor } from './useSemanticColor';
+export { useThemeAnimatedBackground } from './useThemeAnimatedBackground';

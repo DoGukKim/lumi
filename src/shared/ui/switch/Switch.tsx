@@ -11,7 +11,7 @@ import Animated, {
 
 import { DISABLED_OPACITY, semantics } from '../../config';
 import { generateHapticFeedback } from '../../lib/device';
-import { SwitchVariant, useSwitchTokens } from './use-switch-tokens';
+import { SwitchVariant, useSwitchTokens } from './useSwitchTokens';
 
 interface SwitchProps {
   /**
