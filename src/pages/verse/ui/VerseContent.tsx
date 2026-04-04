@@ -10,12 +10,12 @@ import {
   formatVerseReference,
   VerseCard,
 } from '@/entities/verse';
-import { useCopyVerse } from '@/features/verse-copy';
-import { useVerseLikeInteraction, VerseHeartOverlay } from '@/features/verse-like';
+import { VerseHeartOverlay } from '@/features/verse-like';
 import { useVerseGestures } from '@/features/verse-swipe';
 import { DISABLED_OPACITY, Loading, semantics } from '@/shared';
 
 import type { UseVerseDataReturn } from '../model';
+import { VerseActionButtons } from './VerseActionButtons';
 
 export function VerseContent({
   verses,
@@ -36,17 +36,6 @@ export function VerseContent({
   const handleLikeAnimationFinish = useCallback(() => {
     setShowLikeAnimation(false);
   }, []);
-
-  const { isLiked, toggleLike } = useVerseLikeInteraction(currentVerse, {
-    onLikeAnimation: handleLikeAnimation,
-  });
-
-  const { copyVerse } = useCopyVerse();
-
-  const handleCopy = useCallback(() => {
-    if (!currentVerse) return;
-    copyVerse(currentVerse.content, formatVerseReference(currentVerse));
-  }, [currentVerse, copyVerse]);
 
   const handleShowMore = useCallback(() => {
     if (!currentVerse) return;
@@ -84,16 +73,21 @@ export function VerseContent({
     <>
       <GestureDetector gesture={gesture}>
         <View style={styles.contentContainer}>
-          <View style={[styles.centered, isApiFetching && { opacity: DISABLED_OPACITY }]}>
+          <View
+            style={[
+              styles.centered,
+              isApiFetching && { opacity: DISABLED_OPACITY },
+              { paddingTop: insets.top, paddingBottom: insets.bottom },
+            ]}
+          >
             <VerseCard
               key={currentVerse.id}
               verse={currentVerse}
               swipeAnimatedStyle={swipeAnimatedStyle}
-              insets={{ top: insets.top, bottom: insets.bottom }}
-              isLiked={isLiked}
-              onToggleLike={toggleLike}
-              onCopy={handleCopy}
               onShowMore={handleShowMore}
+              actionSlot={
+                <VerseActionButtons verse={currentVerse} onLikeAnimation={handleLikeAnimation} />
+              }
             />
           </View>
 
