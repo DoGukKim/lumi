@@ -10,6 +10,7 @@ import Animated, {
 } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 
+import { formatVerseReference } from '@/entities/verse';
 import { EARLY_CHAT_ACTIONS, EARLY_CHAT_TITLE, type VerseContext } from '@/features/ai-chat';
 import { AppText, logo, PRESS_SCALE, primitives, semantics, useSemanticColor } from '@/shared';
 
@@ -37,7 +38,7 @@ export function EarlyChatroom({ verseContext }: EarlyChatroomProps) {
 
         {verseContext && (
           <AppText typography="label" colorToken="secondary">
-            {`현재 ${verseContext.bookName} ${verseContext.chapter}장 ${verseContext.verse}절을 보고 계시네요!`}
+            {`현재 ${formatVerseReference(verseContext, 'full')}을 보고 계시네요!`}
           </AppText>
         )}
 

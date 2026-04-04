@@ -4,7 +4,7 @@ import React, { useCallback } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import Animated from 'react-native-reanimated';
 
-import { useLikedVersesStore, type Verse } from '@/entities/verse';
+import { formatVerseReference, useLikedVersesStore, type Verse } from '@/entities/verse';
 import {
   AppText,
   confirmDelete,
@@ -23,7 +23,7 @@ export function SavedVerseCard({ verse }: SavedVerseCardProps) {
   const toggleLike = useLikedVersesStore((s) => s.toggleLike);
   const { animatedStyle, handlePressIn, handlePressOut } = usePressAnimation();
 
-  const reference = `${verse.bookName} ${verse.chapter}:${verse.verse}`;
+  const reference = formatVerseReference(verse);
 
   const handlePress = useCallback(() => {
     router.push({

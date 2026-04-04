@@ -1,0 +1,1 @@
+export { formatVerseReference } from './formatVerseReference';

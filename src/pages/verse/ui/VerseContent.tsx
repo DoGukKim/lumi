@@ -1,8 +1,16 @@
+import { router } from 'expo-router';
 import React, { useCallback, useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { GestureDetector } from 'react-native-gesture-handler';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { EmptyLikedVerseList, EmptyVerseList, VerseCard } from '@/entities/verse';
+import {
+  EmptyLikedVerseList,
+  EmptyVerseList,
+  formatVerseReference,
+  VerseCard,
+} from '@/entities/verse';
+import { useCopyVerse } from '@/features/verse-copy';
 import { useVerseLikeInteraction, VerseHeartOverlay } from '@/features/verse-like';
 import { useVerseGestures } from '@/features/verse-swipe';
 import { DISABLED_OPACITY, Loading, semantics } from '@/shared';
@@ -16,6 +24,7 @@ export function VerseContent({
   isApiFetching,
   fetchMore,
 }: UseVerseDataReturn) {
+  const insets = useSafeAreaInsets();
   const { gesture, swipeAnimatedStyle, displayedIndex, resetIndex } = useVerseGestures(verses);
 
   const [showLikeAnimation, setShowLikeAnimation] = useState(false);
@@ -31,6 +40,24 @@ export function VerseContent({
   const { isLiked, toggleLike } = useVerseLikeInteraction(currentVerse, {
     onLikeAnimation: handleLikeAnimation,
   });
+
+  const { copyVerse } = useCopyVerse();
+
+  const handleCopy = useCallback(() => {
+    if (!currentVerse) return;
+    copyVerse(currentVerse.content, formatVerseReference(currentVerse));
+  }, [currentVerse, copyVerse]);
+
+  const handleShowMore = useCallback(() => {
+    if (!currentVerse) return;
+    router.push({
+      pathname: '/verse-detail',
+      params: {
+        content: currentVerse.content,
+        reference: formatVerseReference(currentVerse),
+      },
+    });
+  }, [currentVerse]);
 
   useEffect(() => {
     resetIndex(0);
@@ -62,8 +89,11 @@ export function VerseContent({
               key={currentVerse.id}
               verse={currentVerse}
               swipeAnimatedStyle={swipeAnimatedStyle}
+              insets={{ top: insets.top, bottom: insets.bottom }}
               isLiked={isLiked}
-              toggleLike={toggleLike}
+              onToggleLike={toggleLike}
+              onCopy={handleCopy}
+              onShowMore={handleShowMore}
             />
           </View>
 

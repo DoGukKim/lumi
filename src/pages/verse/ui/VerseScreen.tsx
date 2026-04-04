@@ -4,9 +4,9 @@ import { StyleSheet } from 'react-native';
 import Animated from 'react-native-reanimated';
 
 import { categoryQueries } from '@/entities/category';
-import { VerseErrorView } from '@/entities/verse';
 import { ErrorBoundary, Loading, preloadLogoImages, useThemeAnimatedBackground } from '@/shared';
 
+import { VerseErrorView } from './VerseErrorView';
 import { VersePageContent } from './VersePageContent';
 
 export function VerseScreen() {

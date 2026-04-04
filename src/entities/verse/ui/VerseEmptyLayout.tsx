@@ -3,23 +3,15 @@ import { StyleSheet, View } from 'react-native';
 
 import { AppText, semantics } from '@/shared';
 
-interface VersePlaceholderLayoutProps {
+interface VerseEmptyLayoutProps {
   icon: ReactNode;
   title: string;
   subtitle: string;
-  footer?: ReactNode;
-  variant?: 'default' | 'withFooter';
 }
 
-export function VersePlaceholderLayout({
-  icon,
-  title,
-  subtitle,
-  footer,
-  variant = 'default',
-}: VersePlaceholderLayoutProps) {
+export function VerseEmptyLayout({ icon, title, subtitle }: VerseEmptyLayoutProps) {
   return (
-    <View style={variant === 'withFooter' ? styles.containerWithFooter : styles.containerDefault}>
+    <View style={styles.container}>
       {icon}
       <View style={styles.textContainer}>
         <AppText typography="subtitle2" colorToken="secondary">
@@ -29,24 +21,16 @@ export function VersePlaceholderLayout({
           {subtitle}
         </AppText>
       </View>
-      {footer}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  containerDefault: {
+  container: {
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
     gap: semantics.spacing['2xs'],
-  },
-  containerWithFooter: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    gap: semantics.spacing.sm,
-    paddingHorizontal: semantics.spacing.lg,
   },
   textContainer: {
     alignItems: 'center',

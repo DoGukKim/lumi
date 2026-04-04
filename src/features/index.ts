@@ -30,4 +30,5 @@ export {
   useSubscription,
   useSubscriptionStore,
 } from './subscription';
+export { useCopyVerse } from './verse-copy';
 export { useVerseGestures } from './verse-swipe';

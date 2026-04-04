@@ -1,3 +1,5 @@
+import { formatVerseReference } from '@/entities/verse';
+
 // --- Streaming ---
 export const STREAM_INACTIVITY_TIMEOUT_MS = 30_000; // 마지막 데이터 수신 후 비활성 기준
 export const MIN_SEND_INTERVAL_MS = 2_000;
@@ -45,18 +47,18 @@ export const EARLY_CHAT_ACTIONS = [
     id: 'theological-meaning',
     label: '말씀의 깊은 의미가 궁금해요 🤔',
     buildPrompt: (bookName: string, chapter: number, verse: number) =>
-      `${bookName} ${chapter}장 ${verse}절의 표면적인 뜻을 넘어, 기독교 핵심 교리와 연결된 깊은 신학적, 영적 의미를 설명해주세요.`,
+      `${formatVerseReference({ bookName, chapter, verse }, 'full')}의 표면적인 뜻을 넘어, 기독교 핵심 교리와 연결된 깊은 신학적, 영적 의미를 설명해주세요.`,
   },
   {
     id: 'historical-context',
     label: '말씀의 배경이 궁금해요 📖',
     buildPrompt: (bookName: string, chapter: number, verse: number) =>
-      `${bookName} ${chapter}장 ${verse}절에서 구체적으로 어떤 상황이 벌어지고 있는지 상황적 배경을 설명해주세요. 누가 누구에게, 어떤 심정이나 이유로 이런 말이나 행동을 하고 있는지 성경 속 이야기의 맥락을 짚어주세요.`,
+      `${formatVerseReference({ bookName, chapter, verse }, 'full')}에서 구체적으로 어떤 상황이 벌어지고 있는지 상황적 배경을 설명해주세요. 누가 누구에게, 어떤 심정이나 이유로 이런 말이나 행동을 하고 있는지 성경 속 이야기의 맥락을 짚어주세요.`,
   },
   {
     id: 'life-application',
     label: '말씀을 삶에 어떻게 적용할 수 있을까요? 🕊️',
     buildPrompt: (bookName: string, chapter: number, verse: number) =>
-      `${bookName} ${chapter}장 ${verse}절의 가르침을 일상에서 어떻게 구체적으로 실천하고 적용할 수 있을지 제안해 주세요.`,
+      `${formatVerseReference({ bookName, chapter, verse }, 'full')}의 가르침을 일상에서 어떻게 구체적으로 실천하고 적용할 수 있을지 제안해 주세요.`,
   },
 ] as const;

@@ -1,7 +1,4 @@
 import { Ionicons } from '@expo/vector-icons';
-import * as Clipboard from 'expo-clipboard';
-import { router } from 'expo-router';
-import React, { useCallback } from 'react';
 import {
   Platform,
   Pressable,
@@ -12,19 +9,16 @@ import {
   ViewStyle,
 } from 'react-native';
 import Animated from 'react-native-reanimated';
-import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import {
   AppText,
   components,
-  generateHapticFeedback,
-  Logger,
   SAFE_AREA_BOTTOM_MIN,
   useSemanticColor,
   useTextTruncation,
-  useToast,
 } from '@/shared';
 
+import { formatVerseReference } from '../lib';
 import { Verse } from '../model/types';
 
 const LARGE_FONT_THRESHOLD = 1.2;
@@ -34,20 +28,24 @@ const MAX_LINES_DEFAULT = 7;
 interface VerseCardProps {
   verse: Verse;
   swipeAnimatedStyle: StyleProp<ViewStyle>;
+  insets: { top: number; bottom: number };
   isLiked: boolean;
-  toggleLike: () => void;
+  onToggleLike: () => void;
+  onCopy: () => void;
+  onShowMore: () => void;
 }
 
-export const VerseCard = React.memo(function VerseCard({
+export function VerseCard({
   verse,
   swipeAnimatedStyle,
+  insets,
   isLiked,
-  toggleLike,
+  onToggleLike,
+  onCopy,
+  onShowMore,
 }: VerseCardProps) {
-  const formattedReference = `${verse.bookName} ${verse.chapter}:${verse.verse}`;
+  const formattedReference = formatVerseReference(verse);
   const colors = useSemanticColor();
-  const insets = useSafeAreaInsets();
-  const toast = useToast();
 
   const { fontScale } = useWindowDimensions();
   const maxLines = fontScale >= LARGE_FONT_THRESHOLD ? MAX_LINES_LARGE_FONT : MAX_LINES_DEFAULT;
@@ -55,29 +53,6 @@ export const VerseCard = React.memo(function VerseCard({
 
   const likeColor = isLiked ? colors.primary.main : colors.text.primary;
   const bottomPadding = Math.max(insets.bottom, SAFE_AREA_BOTTOM_MIN);
-
-  function handleShowMore() {
-    router.push({
-      pathname: '/verse-detail',
-      params: {
-        content: verse.content,
-        reference: formattedReference,
-      },
-    });
-  }
-
-  const handleCopy = useCallback(async () => {
-    generateHapticFeedback({ type: 'tap' });
-    try {
-      const text = `"${verse.content}"\n\n- ${formattedReference} -`;
-      await Clipboard.setStringAsync(text);
-      generateHapticFeedback({ type: 'success' });
-      toast.show({ message: '말씀이 클립보드에 복사되었습니다.' });
-    } catch (error) {
-      Logger.error('Copy to clipboard failed:', error);
-      toast.show({ message: '텍스트 복사에 실패했습니다.' });
-    }
-  }, [verse.content, formattedReference, toast]);
 
   return (
     <Animated.View
@@ -99,7 +74,7 @@ export const VerseCard = React.memo(function VerseCard({
         </AppText>
 
         {isTruncated && (
-          <Pressable onPress={handleShowMore}>
+          <Pressable onPress={onShowMore}>
             <AppText typography="subtitle2" style={styles.readMoreButtonText}>
               더보기
             </AppText>
@@ -116,7 +91,7 @@ export const VerseCard = React.memo(function VerseCard({
 
       <View style={[styles.actionButtons, { paddingBottom: bottomPadding }]}>
         <Pressable
-          onPress={handleCopy}
+          onPress={onCopy}
           accessibilityLabel="클립보드에 복사"
           accessibilityHint="현재 말씀을 클립보드에 복사합니다."
           accessibilityRole="button"
@@ -124,7 +99,7 @@ export const VerseCard = React.memo(function VerseCard({
           <Ionicons name="copy-outline" size={32} color={colors.text.primary} />
         </Pressable>
         <Pressable
-          onPress={toggleLike}
+          onPress={onToggleLike}
           accessibilityLabel={isLiked ? '좋아요 취소' : '좋아요'}
           accessibilityHint={
             isLiked ? '보관함에서 말씀을 제거합니다.' : '보관함에 말씀을 저장합니다.'
@@ -136,7 +111,7 @@ export const VerseCard = React.memo(function VerseCard({
       </View>
     </Animated.View>
   );
-});
+}
 
 const styles = StyleSheet.create({
   card: {

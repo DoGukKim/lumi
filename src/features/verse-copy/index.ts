@@ -1,0 +1,1 @@
+export { useCopyVerse } from './lib';

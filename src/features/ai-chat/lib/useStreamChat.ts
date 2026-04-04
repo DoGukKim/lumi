@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef } from 'react';
 import { AppState } from 'react-native';
 
+import { formatVerseReference } from '@/entities/verse';
 import { useToast } from '@/shared';
 
 import { requestSummary, streamQuestion } from '../api';
@@ -47,7 +48,7 @@ function isNetworkError(error: Error): boolean {
 }
 
 function formatVerseContext(vc: VerseContext): string {
-  return `${vc.bookName} ${vc.chapter}장 ${vc.verse}절\n"${vc.content}"`;
+  return `${formatVerseReference(vc, 'full')}\n"${vc.content}"`;
 }
 
 function buildConversationContext(room: ChatRoom) {

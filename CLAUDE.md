@@ -70,7 +70,7 @@ app/                              # Expo Router (라우팅 진입점만)
         └── theme.tsx            # -> pages/theme-settings
 
 src/
-├── app/                         # [App] FSD app 레이어 — 앱 초기화
+├── app-layer/                   # [App] FSD app 레이어 — 앱 초기화
 │   └── providers/              # QueryProvider 등
 │
 ├── pages/                       # [Pages Layer] 페이지 컴포지션
@@ -143,7 +143,7 @@ FSD 레이어별 path alias (tsconfig.json):
 
 ```
 @/*           -> ./src/*
-@/app/*       -> ./src/app/*
+@/app-layer/* -> ./src/app-layer/*
 @/pages/*     -> ./src/pages/*
 @/widgets/*   -> ./src/widgets/*
 @/features/*  -> ./src/features/*

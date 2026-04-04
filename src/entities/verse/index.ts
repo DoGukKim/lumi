@@ -1,4 +1,5 @@
 export { fetchCategoryVerses, PAGE_SIZE, verseKeys, verseQueries } from './api';
+export { formatVerseReference } from './lib';
 export {
   useIsVerseLiked,
   useLikedVerses,
@@ -6,4 +7,4 @@ export {
   type Verse,
   VerseSchema,
 } from './model';
-export { EmptyLikedVerseList, EmptyVerseList, VerseCard, VerseErrorView } from './ui';
+export { EmptyLikedVerseList, EmptyVerseList, VerseCard } from './ui';
