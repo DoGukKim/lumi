@@ -79,7 +79,7 @@ function iosModalHeader(closeColor: string) {
 }
 
 function DefaultLayout() {
-  const { _hasHydrated } = useThemeStore();
+  const { isHydrated } = useThemeStore();
   const prepareNewRoom = useChatStore((s) => s.prepareNewRoom);
   const deleteAllRooms = useChatStore((s) => s.deleteAllRooms);
   useStreakStore();
@@ -87,7 +87,7 @@ function DefaultLayout() {
   const colors = useSemanticColor();
 
   useEffect(() => {
-    if (_hasHydrated) {
+    if (isHydrated) {
       SplashScreen.hide();
       return;
     }
@@ -98,7 +98,7 @@ function DefaultLayout() {
     }, 4000);
 
     return () => clearTimeout(timeout);
-  }, [_hasHydrated]);
+  }, [isHydrated]);
 
   return (
     <>

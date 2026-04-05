@@ -51,4 +51,4 @@ export {
   ServerError,
   SummaryError,
 } from './types';
-export { type ChatQuotaState, useChatQuotaStore } from './useChatQuotaStore';
+export { useChatQuotaStore } from './useChatQuotaStore';

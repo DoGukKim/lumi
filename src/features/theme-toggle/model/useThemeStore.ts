@@ -10,7 +10,7 @@ export type ThemeMode = 'light' | 'dark' | 'system';
 interface ThemeState {
   userTheme: ThemeMode;
   setTheme: (theme: ThemeMode) => void;
-  _hasHydrated: boolean;
+  isHydrated: boolean;
 }
 
 export const useThemeStore = create<ThemeState>()(
@@ -21,7 +21,7 @@ export const useThemeStore = create<ThemeState>()(
         Appearance.setColorScheme(theme === 'system' ? 'unspecified' : theme);
         set({ userTheme: theme });
       },
-      _hasHydrated: false,
+      isHydrated: false,
     }),
     {
       name: 'lumi.storage.theme-mode',
@@ -32,7 +32,7 @@ export const useThemeStore = create<ThemeState>()(
         if (state) {
           Appearance.setColorScheme(state.userTheme === 'system' ? 'unspecified' : state.userTheme);
         }
-        useThemeStore.setState({ _hasHydrated: true });
+        useThemeStore.setState({ isHydrated: true });
       },
     },
   ),

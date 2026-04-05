@@ -84,6 +84,7 @@ export function CategoryList() {
       <View style={styles.selectionContainer}>
         {categories.map((category) => {
           const locked = !isPremium && isLockedCategory(category.slug);
+
           return (
             <View key={category.id} style={styles.cardWrapper}>
               <CategoryCard

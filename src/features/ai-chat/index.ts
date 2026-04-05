@@ -12,7 +12,6 @@ export {
   AskQuestionRequestSchema,
   type AskQuestionResponse,
   AskQuestionResponseSchema,
-  type ChatQuotaState,
   type ChatRoom,
   COPY_TOAST,
   DailyLimitError,

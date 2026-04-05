@@ -3,9 +3,9 @@ import React from 'react';
 import { useThemeStore } from '@/features/theme-toggle';
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
-  const hasHydrated = useThemeStore((s) => s._hasHydrated);
+  const isHydrated = useThemeStore((s) => s.isHydrated);
 
-  if (!hasHydrated) {
+  if (!isHydrated) {
     return null;
   }
 

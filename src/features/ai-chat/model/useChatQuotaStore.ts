@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 
-export interface ChatQuotaState {
+interface ChatQuotaState {
   remaining: number;
   isLoading: boolean;
   hasError: boolean;
@@ -9,7 +9,7 @@ export interface ChatQuotaState {
   setError: () => void;
 }
 
-export const useChatQuotaStore = create<ChatQuotaState>((set) => ({
+export const useChatQuotaStore = create<ChatQuotaState>()((set) => ({
   remaining: 0,
   isLoading: true,
   hasError: false,
