@@ -1,0 +1,1 @@
+export { isLockedCategory } from './isLockedCategory';

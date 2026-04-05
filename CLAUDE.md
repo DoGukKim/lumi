@@ -35,7 +35,7 @@ Pre-commit hooks (Husky + lint-staged) automatically run ESLint and Prettier on 
 - **Lists:** FlashList (`@shopify/flash-list`)
 - **Bottom Sheet:** `@gorhom/bottom-sheet`
 
-## Project Status (2026-03-29)
+## Project Status (2026-04-05)
 
 - **FSD Architecture**: Strict adherence enforced.
   - **Public API**: All slices/segments MUST have `index.ts`.
@@ -98,11 +98,13 @@ src/
 │   ├── streak-tracking/        # 연속 출석 (model, ui)
 │   ├── subscription/           # 구독/결제 RevenueCat (api, lib, model, ui)
 │   ├── theme-toggle/           # 테마 전환 (model)
-│   └── verse-swipe/            # 말씀 스와이프 제스처 (lib)
+│   ├── verse-copy/             # 말씀 복사 (lib)
+│   ├── verse-like/             # 말씀 좋아요 (lib, ui)
+│   └── verse-swipe/            # 말씀 스와이프 제스처 (lib, model)
 │
 ├── entities/                    # [Entities Layer] 비즈니스 엔티티
 │   ├── auth/                   # 인증 (model)
-│   ├── category/               # 카테고리 (api, model)
+│   ├── category/               # 카테고리 (api, lib, model)
 │   ├── chat/                   # 채팅 (lib, model)
 │   ├── legal-document/         # 법적 문서 (api, model)
 │   ├── subscription/           # 구독 상태 (model)

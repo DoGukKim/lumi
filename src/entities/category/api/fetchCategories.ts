@@ -4,13 +4,13 @@ import { AppError, parseResponse, supabase } from '@/shared';
 
 import { type Category } from '../model';
 
-export const CategoryResponseSchema = z.object({
+const CategoryDtoSchema = z.object({
   id: z.number(),
   name: z.string(),
   slug: z.string(),
 });
 
-function toCategory(dto: z.infer<typeof CategoryResponseSchema>): Category {
+function toCategory(dto: z.infer<typeof CategoryDtoSchema>): Category {
   return {
     id: dto.id,
     name: dto.name,
@@ -28,6 +28,5 @@ export async function fetchCategories(): Promise<Category[]> {
     throw new AppError(error.message, error.code, error);
   }
 
-  const dtos = parseResponse(z.array(CategoryResponseSchema), data ?? [], 'fetchCategories');
-  return dtos.map(toCategory);
+  return parseResponse(z.array(CategoryDtoSchema), data ?? [], 'fetchCategories').map(toCategory);
 }

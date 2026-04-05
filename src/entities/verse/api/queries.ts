@@ -23,11 +23,10 @@ type UseVersesOptions = Omit<
 const verseQueryOptions = (categoryId: VerseQueryCategory) =>
   infiniteQueryOptions({
     queryKey: verseKeys.list(categoryId),
-    queryFn: ({ pageParam, signal }) =>
+    queryFn: ({ pageParam }) =>
       fetchCategoryVerses(
         categoryId === 'liked' || categoryId === 'all' ? null : categoryId,
         pageParam,
-        signal,
       ),
     initialPageParam: { pageIndex: 0, seed: Math.random().toString() },
     getNextPageParam: (lastPage, _allPages, lastPageParam) => {
