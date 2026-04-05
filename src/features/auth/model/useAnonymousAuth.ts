@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
-import { useAuthStore } from '@/entities/auth';
+import { useViewerStore } from '@/entities/viewer';
 import { supabase } from '@/shared';
 
 import { addAuthBreadcrumb, captureAuthError, captureAuthFatal } from './authSentry';
@@ -23,9 +23,9 @@ function wait(ms: number): Promise<void> {
 }
 
 export function useAnonymousAuth() {
-  const isHydrated = useAuthStore((s) => s.isHydrated);
-  const loginAnonymous = useAuthStore((s) => s.loginAnonymous);
-  const logout = useAuthStore((s) => s.logout);
+  const isHydrated = useViewerStore((s) => s.isHydrated);
+  const loginAnonymous = useViewerStore((s) => s.loginAnonymous);
+  const logout = useViewerStore((s) => s.logout);
   const initRef = useRef(false);
   const [isAuthReady, setIsAuthReady] = useState(false);
   const [authError, setAuthError] = useState<AuthErrorType | null>(null);
@@ -88,7 +88,7 @@ export function useAnonymousAuth() {
 
     async function signInWithRetry() {
       // 새 익명 세션 생성 전 플래그 설정 → RevenueCat에서 restorePurchases() 트리거
-      useAuthStore.getState().setIsNewSession(true);
+      useViewerStore.getState().setIsNewSession(true);
       addAuthBreadcrumb('sign-in retry started');
       let lastErrorType: AuthErrorType = 'auth';
 
@@ -123,7 +123,7 @@ export function useAnonymousAuth() {
       captureAuthFatal('All sign-in attempts exhausted', {
         maxRetries: MAX_RETRY_COUNT,
       });
-      useAuthStore.getState().setIsNewSession(false);
+      useViewerStore.getState().setIsNewSession(false);
       setAuthError(lastErrorType);
       setIsAuthReady(true);
     }

@@ -1,9 +1,9 @@
 import { useEffect, useRef } from 'react';
 import Purchases, { type CustomerInfo } from 'react-native-purchases';
 
-import { useAuthStore } from '@/entities/auth';
 import { useCategorySettingStore } from '@/entities/category';
 import { useSubscriptionStore } from '@/entities/subscription';
+import { useViewerStore } from '@/entities/viewer';
 
 import { checkSubscriptionStatus, configureRevenueCat, restoreSubscription } from '../api';
 import { ENTITLEMENT_ID } from './constants';
@@ -29,7 +29,7 @@ function handleSubscriptionResult(
 const RETRY_DELAY_MS = 3000;
 
 export function useRevenueCatInit() {
-  const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
+  const isAuthenticated = useViewerStore((s) => s.isAuthenticated);
   const setSubscription = useSubscriptionStore((s) => s.setSubscription);
   const initRef = useRef(false);
 
@@ -41,7 +41,7 @@ export function useRevenueCatInit() {
     configureRevenueCat();
     addSubscriptionBreadcrumb('RevenueCat configured');
 
-    const { isNewSession } = useAuthStore.getState();
+    const { isNewSession } = useViewerStore.getState();
 
     if (isNewSession) {
       addSubscriptionBreadcrumb('init: restore (new session)');
@@ -64,7 +64,7 @@ export function useRevenueCatInit() {
           }, RETRY_DELAY_MS);
         })
         .finally(() => {
-          useAuthStore.getState().setIsNewSession(false);
+          useViewerStore.getState().setIsNewSession(false);
         });
     } else {
       addSubscriptionBreadcrumb('init: check status');

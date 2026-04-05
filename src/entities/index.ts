@@ -1,4 +1,3 @@
-export { type AuthState, type AuthUser, useAuthStore } from './auth';
 export { type Category } from './category';
 export {
   APPROACHING_LIMIT_CHARS,
@@ -22,3 +21,4 @@ export {
   type Verse,
   VerseCard,
 } from './verse';
+export { useViewerStore, type Viewer } from './viewer';

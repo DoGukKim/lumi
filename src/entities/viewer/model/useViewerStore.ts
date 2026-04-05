@@ -2,7 +2,18 @@ import * as SecureStore from 'expo-secure-store';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 
-import { AuthState } from './types';
+import { type Viewer } from './types';
+
+interface ViewerState {
+  viewer: Viewer | null;
+  isAuthenticated: boolean;
+  isHydrated: boolean;
+  isNewSession: boolean;
+  loginAnonymous: (viewer: Viewer) => void;
+  logout: () => void;
+  setHydrated: () => void;
+  setIsNewSession: (value: boolean) => void;
+}
 
 const secureStorage = {
   getItem: async (name: string): Promise<string | null> => {
@@ -16,18 +27,15 @@ const secureStorage = {
   },
 };
 
-export const useAuthStore = create<AuthState>()(
+export const useViewerStore = create<ViewerState>()(
   persist(
     (set) => ({
-      user: null,
+      viewer: null,
       isAuthenticated: false,
-      isAnonymous: false,
       isHydrated: false,
       isNewSession: false,
-      login: (user) => set({ user, isAuthenticated: true, isAnonymous: false }),
-      loginAnonymous: (user) => set({ user, isAuthenticated: true, isAnonymous: true }),
-      logout: () =>
-        set({ user: null, isAuthenticated: false, isAnonymous: false, isNewSession: false }),
+      loginAnonymous: (viewer) => set({ viewer, isAuthenticated: true }),
+      logout: () => set({ viewer: null, isAuthenticated: false, isNewSession: false }),
       setHydrated: () => set({ isHydrated: true }),
       setIsNewSession: (isNewSession) => set({ isNewSession }),
     }),
@@ -38,9 +46,8 @@ export const useAuthStore = create<AuthState>()(
         state?.setHydrated();
       },
       partialize: (state) => ({
-        user: state.user,
+        viewer: state.viewer,
         isAuthenticated: state.isAuthenticated,
-        isAnonymous: state.isAnonymous,
       }),
     },
   ),
