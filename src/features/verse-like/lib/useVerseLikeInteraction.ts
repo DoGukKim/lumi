@@ -4,7 +4,7 @@ import { useIsVerseLiked, useLikedVersesStore, type Verse } from '@/entities/ver
 import { generateHapticFeedback } from '@/shared';
 
 interface UseVerseLikeInteractionOptions {
-  onLikeAnimation?: () => void;
+  onLike?: () => void;
 }
 
 interface UseVerseLikeInteractionReturn {
@@ -25,7 +25,7 @@ export function useVerseLikeInteraction(
     generateHapticFeedback({ type: 'select' });
 
     if (!isLiked) {
-      options?.onLikeAnimation?.();
+      options?.onLike?.();
     }
 
     toggleLikeStore(verse);

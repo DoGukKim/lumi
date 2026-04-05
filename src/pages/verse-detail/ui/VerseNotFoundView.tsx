@@ -1,6 +1,6 @@
 import { StyleSheet, View } from 'react-native';
 
-import { AppText, Button, useSemanticColor } from '@/shared';
+import { AppText, Button, semantics, useSemanticColor } from '@/shared';
 
 interface VerseNotFoundViewProps {
   onBack: () => void;
@@ -26,7 +26,7 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    gap: 10,
+    gap: semantics.spacing.sm,
   },
   centeredButton: {
     alignSelf: 'center',

@@ -7,8 +7,9 @@ export function useCopyVerse() {
   const toast = useToast();
 
   const copyVerse = useCallback(
-    async (content: string, reference: string) => {
+    async ({ content, reference }: { content: string; reference: string }) => {
       generateHapticFeedback({ type: 'tap' });
+
       try {
         const text = `"${content}"\n\n- ${reference} -`;
         await Clipboard.setStringAsync(text);

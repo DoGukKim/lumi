@@ -56,17 +56,17 @@ export function VerseFloatingButtons({ currentVerse }: VerseFloatingButtonsProps
 const styles = StyleSheet.create({
   categoryButton: {
     position: 'absolute',
-    left: 20,
+    left: semantics.spacing['lg'],
     zIndex: semantics.zIndex.floating,
   },
   profileButton: {
     position: 'absolute',
-    right: 20,
+    right: semantics.spacing['lg'],
     zIndex: semantics.zIndex.floating,
   },
   flameButton: {
     position: 'absolute',
-    right: 20,
+    right: semantics.spacing['lg'],
     zIndex: semantics.zIndex.floating,
   },
 });

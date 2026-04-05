@@ -85,9 +85,7 @@ export function VerseContent({
               verse={currentVerse}
               swipeAnimatedStyle={swipeAnimatedStyle}
               onShowMore={handleShowMore}
-              actionSlot={
-                <VerseActionButtons verse={currentVerse} onLikeAnimation={handleLikeAnimation} />
-              }
+              actionSlot={<VerseActionButtons verse={currentVerse} onLike={handleLikeAnimation} />}
             />
           </View>
 
