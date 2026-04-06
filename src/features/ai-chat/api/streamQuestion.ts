@@ -41,7 +41,6 @@ async function fetchWithAuthRetry(
   signal?: AbortSignal,
 ): Promise<Response> {
   let accessToken = await getAccessToken();
-  if (!accessToken) throw new AppError('인증이 필요합니다.', 'AUTH_ERROR');
 
   const buildOptions = (token: string) => ({
     method: 'POST',

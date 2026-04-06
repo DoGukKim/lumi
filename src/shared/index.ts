@@ -55,6 +55,7 @@ export {
   throttle,
   useTextTruncation,
   useWidgetSync,
+  withTimeout,
 } from './lib';
 
 // UI

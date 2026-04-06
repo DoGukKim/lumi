@@ -17,3 +17,4 @@ export { formatNumber } from './numberFormat';
 export { throttle } from './throttle';
 export { useTextTruncation } from './useTextTruncation';
 export { parseResponse } from './validation';
+export { withTimeout } from './withTimeout';

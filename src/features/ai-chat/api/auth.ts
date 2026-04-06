@@ -1,10 +1,8 @@
 import { AppError, Logger, supabase } from '@/shared';
 
-import { captureAIChatError } from '../lib/chatSentry';
-
 const TOKEN_EXPIRY_BUFFER_SECONDS = 60;
 
-export async function getAccessToken(): Promise<string | null> {
+export async function getAccessToken(): Promise<string> {
   const { data } = await supabase.auth.getSession();
 
   Logger.log('[Auth] Session state:', {
@@ -29,8 +27,7 @@ export async function getAccessToken(): Promise<string | null> {
   if (refreshData?.session?.access_token) return refreshData.session.access_token;
 
   Logger.error('[Auth] All token acquisition methods failed');
-  captureAIChatError('stream', new Error('All token acquisition methods failed'));
-  return null;
+  throw new AppError('인증이 필요합니다.', 'AUTH_ERROR');
 }
 
 export async function getAuthUserId(): Promise<string> {
