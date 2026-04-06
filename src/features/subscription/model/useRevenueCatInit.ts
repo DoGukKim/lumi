@@ -41,52 +41,35 @@ export function useRevenueCatInit() {
     configureRevenueCat();
     addSubscriptionBreadcrumb('RevenueCat configured');
 
-    const { isNewSession } = useViewerStore.getState();
+    addSubscriptionBreadcrumb('init: check status');
 
-    if (isNewSession) {
-      addSubscriptionBreadcrumb('init: restore (new session)');
+    checkSubscriptionStatus()
+      .then((result) => {
+        handleSubscriptionResult(result, setSubscription);
 
-      restoreSubscription()
-        .then((result) => {
-          handleSubscriptionResult(result, setSubscription);
-        })
-        .catch((error) => {
-          captureSubscriptionError('restore', error);
-          // 1회 재시도
-          setTimeout(() => {
-            restoreSubscription()
-              .then((retryResult) => {
-                handleSubscriptionResult(retryResult, setSubscription);
-              })
-              .catch((retryError) => {
-                captureSubscriptionError('restore', retryError, { isRetry: true });
-              });
-          }, RETRY_DELAY_MS);
-        })
-        .finally(() => {
-          useViewerStore.getState().setIsNewSession(false);
-        });
-    } else {
-      addSubscriptionBreadcrumb('init: check status');
-
-      checkSubscriptionStatus()
-        .then((result) => {
-          handleSubscriptionResult(result, setSubscription);
-        })
-        .catch((error) => {
-          captureSubscriptionError('check_status', error);
-          // 1회 재시도
-          setTimeout(() => {
-            checkSubscriptionStatus()
-              .then((retryResult) => {
-                handleSubscriptionResult(retryResult, setSubscription);
-              })
-              .catch((retryError) => {
-                captureSubscriptionError('check_status', retryError, { isRetry: true });
-              });
-          }, RETRY_DELAY_MS);
-        });
-    }
+        if (!result.isActive) {
+          addSubscriptionBreadcrumb('init: restore (no active subscription)');
+          return restoreSubscription();
+        }
+      })
+      .then((restoreResult) => {
+        if (restoreResult) {
+          handleSubscriptionResult(restoreResult, setSubscription);
+        }
+      })
+      .catch((error) => {
+        captureSubscriptionError('check_status', error);
+        // 1회 재시도
+        setTimeout(() => {
+          checkSubscriptionStatus()
+            .then((retryResult) => {
+              handleSubscriptionResult(retryResult, setSubscription);
+            })
+            .catch((retryError) => {
+              captureSubscriptionError('check_status', retryError, { isRetry: true });
+            });
+        }, RETRY_DELAY_MS);
+      });
 
     // 실시간 구독 변경 감지 리스너
     const listener = (customerInfo: CustomerInfo) => {

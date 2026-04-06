@@ -4,62 +4,23 @@ import {
   DefaultTheme,
   ThemeProvider as NavigationThemeProvider,
 } from '@react-navigation/native';
-import * as Updates from 'expo-updates';
 import React, { useEffect } from 'react';
-import { Alert, StyleSheet, useColorScheme, View } from 'react-native';
+import { StyleSheet, useColorScheme } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { KeyboardProvider } from 'react-native-keyboard-controller';
 
 import {
-  useAnonymousAuth,
   useNotificationSettingsStore,
   usePushNotifications,
   useRevenueCatInit,
   useSubscription,
 } from '@/features';
-import {
-  AppText,
-  Button,
-  ErrorBoundary,
-  Loading,
-  Logger,
-  ToastProvider,
-  useSemanticColor,
-} from '@/shared';
+import { ErrorBoundary, Loading, ToastProvider } from '@/shared';
 
+import { useAnonymousAuth } from '../init';
 import { DatabaseProvider } from './DatabaseProvider';
 import { QueryProvider } from './QueryProvider';
 import { ThemeProvider as AppThemeProvider } from './ThemeProvider';
-
-function AuthErrorScreen({ onRetry }: { onRetry: () => void }) {
-  const colors = useSemanticColor();
-
-  return (
-    <View style={[authErrorStyles.container, { backgroundColor: colors.bg.base }]}>
-      <AppText typography="body1" style={authErrorStyles.message}>
-        {'연결에 실패했습니다.\n네트워크를 확인하고 다시 시도해 주세요.'}
-      </AppText>
-      <Button onPress={onRetry} size="medium">
-        <AppText typography="label" style={{ color: colors.primary.onPrimary }}>
-          다시 시도
-        </AppText>
-      </Button>
-    </View>
-  );
-}
-
-const authErrorStyles = StyleSheet.create({
-  container: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    paddingHorizontal: 32,
-  },
-  message: {
-    textAlign: 'center',
-    marginBottom: 24,
-  },
-});
 
 const navigationWrapperStyles = StyleSheet.create({
   root: {
@@ -70,7 +31,7 @@ const navigationWrapperStyles = StyleSheet.create({
 const FREE_MAX_NOTIFICATION_COUNT = 3;
 
 function AppInit({ children }: { children: React.ReactNode }) {
-  const { isAuthReady, authError, retryAuth } = useAnonymousAuth();
+  const { isAuthReady } = useAnonymousAuth();
   useRevenueCatInit();
   usePushNotifications();
 
@@ -89,34 +50,8 @@ function AppInit({ children }: { children: React.ReactNode }) {
     }
   }, [subscriptionStatus, isPremium, notifCount, setNotifCount]);
 
-  useEffect(() => {
-    if (authError === 'auth') {
-      Alert.alert(
-        '접속 오류',
-        '서버 문제로 접속할 수 없습니다.\n잠시 후 다시 시도해 주세요.',
-        [
-          {
-            text: '확인',
-            onPress: async () => {
-              if (__DEV__) {
-                Logger.warn('[Auth] 인증 실패 — 앱을 수동으로 재시작해 주세요.');
-                return;
-              }
-              await Updates.reloadAsync();
-            },
-          },
-        ],
-        { cancelable: false },
-      );
-    }
-  }, [authError]);
-
-  if (!isAuthReady || authError === 'auth') {
+  if (!isAuthReady) {
     return <Loading fullScreen accessibilityLabel="인증 초기화 중" />;
-  }
-
-  if (authError === 'network') {
-    return <AuthErrorScreen onRetry={retryAuth} />;
   }
 
   return <>{children}</>;

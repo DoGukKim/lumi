@@ -1,11 +1,10 @@
 import * as Sentry from '@sentry/react-native';
 import { Platform } from 'react-native';
 
-type AuthOperation = 'init' | 'sign_in' | 'refresh';
+type AuthOperation = 'init' | 'refresh';
 
 interface AuthErrorContext {
   attempt?: number;
-  maxRetries?: number;
   [key: string]: unknown;
 }
 
@@ -41,19 +40,6 @@ function captureAuthError(
   });
 }
 
-function captureAuthFatal(message: string, extra?: AuthErrorContext): void {
-  if (__DEV__) {
-    console.error(`[Auth:fatal] ${message}`, extra);
-    return;
-  }
-
-  Sentry.captureMessage(`[Auth] ${message}`, {
-    level: 'fatal',
-    tags: { 'auth.operation': 'sign_in', platform: Platform.OS },
-    extra,
-  });
-}
-
 function addAuthBreadcrumb(message: string, data?: Record<string, unknown>): void {
   if (__DEV__) {
     console.log(`[Auth] ${message}`, data ?? '');
@@ -68,4 +54,4 @@ function addAuthBreadcrumb(message: string, data?: Record<string, unknown>): voi
   });
 }
 
-export { addAuthBreadcrumb, captureAuthError, captureAuthFatal };
+export { addAuthBreadcrumb, captureAuthError };

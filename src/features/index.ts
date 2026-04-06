@@ -14,7 +14,6 @@ export {
   useFeedback,
   useStreamChat,
 } from './ai-chat';
-export { useAnonymousAuth } from './auth';
 export {
   registerForPushNotificationsAsync,
   setupNotificationHandler,

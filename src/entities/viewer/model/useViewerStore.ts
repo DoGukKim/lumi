@@ -8,11 +8,9 @@ interface ViewerState {
   viewer: Viewer | null;
   isAuthenticated: boolean;
   isHydrated: boolean;
-  isNewSession: boolean;
   loginAnonymous: (viewer: Viewer) => void;
   logout: () => void;
   setHydrated: () => void;
-  setIsNewSession: (value: boolean) => void;
 }
 
 const secureStorage = {
@@ -33,11 +31,9 @@ export const useViewerStore = create<ViewerState>()(
       viewer: null,
       isAuthenticated: false,
       isHydrated: false,
-      isNewSession: false,
       loginAnonymous: (viewer) => set({ viewer, isAuthenticated: true }),
-      logout: () => set({ viewer: null, isAuthenticated: false, isNewSession: false }),
+      logout: () => set({ viewer: null, isAuthenticated: false }),
       setHydrated: () => set({ isHydrated: true }),
-      setIsNewSession: (isNewSession) => set({ isNewSession }),
     }),
     {
       name: 'lumi.storage.auth',

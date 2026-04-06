@@ -1,1 +1,0 @@
-export { useAnonymousAuth } from './model';
