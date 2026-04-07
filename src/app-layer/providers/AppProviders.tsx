@@ -4,20 +4,16 @@ import {
   DefaultTheme,
   ThemeProvider as NavigationThemeProvider,
 } from '@react-navigation/native';
-import React, { useEffect } from 'react';
+import React, { useEffect, useRef } from 'react';
 import { StyleSheet, useColorScheme } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { KeyboardProvider } from 'react-native-keyboard-controller';
 
-import {
-  useNotificationSettingsStore,
-  usePushNotifications,
-  useRevenueCatInit,
-  useSubscription,
-} from '@/features';
+import { useSubscriptionStore } from '@/entities/subscription';
+import { useNotificationSettingsStore, usePushNotifications, useRevenueCatInit } from '@/features';
 import { ErrorBoundary, Loading, ToastProvider } from '@/shared';
 
-import { useAnonymousAuth } from '../init';
+import { configureRevenueCat, useAnonymousAuth } from '../init';
 import { DatabaseProvider } from './DatabaseProvider';
 import { QueryProvider } from './QueryProvider';
 import { ThemeProvider as AppThemeProvider } from './ThemeProvider';
@@ -31,21 +27,25 @@ const navigationWrapperStyles = StyleSheet.create({
 const FREE_MAX_NOTIFICATION_COUNT = 3;
 
 function AppInit({ children }: { children: React.ReactNode }) {
+  const configuredRef = useRef(false);
+  useEffect(() => {
+    if (configuredRef.current) return;
+    configuredRef.current = true;
+    configureRevenueCat();
+  }, []);
+
   const { isAuthReady } = useAnonymousAuth();
   useRevenueCatInit();
   usePushNotifications();
 
   // Downgrade guard: clamp notification count for non-premium users
-  const { status: subscriptionStatus, isPremium } = useSubscription();
+  const subscriptionStatus = useSubscriptionStore((s) => s.status);
+  const isPremium = subscriptionStatus === 'active';
   const notifCount = useNotificationSettingsStore((s) => s.count);
   const setNotifCount = useNotificationSettingsStore((s) => s.setCount);
 
   useEffect(() => {
-    if (
-      subscriptionStatus !== 'unknown' &&
-      !isPremium &&
-      notifCount > FREE_MAX_NOTIFICATION_COUNT
-    ) {
+    if (subscriptionStatus !== null && !isPremium && notifCount > FREE_MAX_NOTIFICATION_COUNT) {
       setNotifCount(FREE_MAX_NOTIFICATION_COUNT);
     }
   }, [subscriptionStatus, isPremium, notifCount, setNotifCount]);

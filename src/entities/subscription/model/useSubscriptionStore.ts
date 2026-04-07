@@ -5,26 +5,21 @@ import { createJSONStorage, persist } from 'zustand/middleware';
 import { SubscriptionStatus } from './types';
 
 interface SubscriptionState {
-  status: SubscriptionStatus;
-  expirationDate: string | null;
-  setSubscription: (status: SubscriptionStatus, expirationDate?: string | null) => void;
-  reset: () => void;
+  status: SubscriptionStatus | null;
+  setSubscription: (status: SubscriptionStatus) => void;
 }
 
 export const useSubscriptionStore = create<SubscriptionState>()(
   persist(
     (set) => ({
-      status: 'unknown',
-      expirationDate: null,
-      setSubscription: (status, expirationDate = null) => set({ status, expirationDate }),
-      reset: () => set({ status: 'unknown', expirationDate: null }),
+      status: null,
+      setSubscription: (status) => set({ status }),
     }),
     {
       name: 'lumi.storage.subscription',
       storage: createJSONStorage(() => AsyncStorage),
       partialize: (state) => ({
         status: state.status,
-        expirationDate: state.expirationDate,
       }),
     },
   ),

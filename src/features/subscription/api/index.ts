@@ -1,6 +1,1 @@
-export {
-  checkSubscriptionStatus,
-  configureRevenueCat,
-  getMonthlyPackage,
-  restoreSubscription,
-} from './revenueCatClient';
+export { getMonthlyPackage } from './revenueCatClient';

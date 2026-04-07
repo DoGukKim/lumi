@@ -10,8 +10,9 @@ import {
   isLockedCategory,
   useCategorySettingStore,
 } from '@/entities/category';
+import { useSubscriptionStore } from '@/entities/subscription';
 import { useLikedVerses } from '@/entities/verse';
-import { PaywallBanner, useSubscription } from '@/features/subscription';
+import { PaywallBanner } from '@/features/subscription';
 import {
   AppText,
   components,
@@ -34,7 +35,7 @@ export function CategoryList() {
   const { data: categories } = categoryQueries.useCategories();
   const { categorySelection, setCategorySelection } = useCategorySettingStore();
 
-  const { isPremium } = useSubscription();
+  const isPremium = useSubscriptionStore((s) => s.status === 'active');
   const likedVerses = useLikedVerses();
   const likedCount = likedVerses.length;
 

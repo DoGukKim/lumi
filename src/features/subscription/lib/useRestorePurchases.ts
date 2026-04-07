@@ -27,7 +27,7 @@ export function useRestorePurchases() {
 
       if (entitlement) {
         addSubscriptionBreadcrumb('restore successful', { hasEntitlement: true });
-        setSubscription('active', entitlement.expirationDate);
+        setSubscription('active');
         toast.show({ message: RESTORE_TOAST.success, higherThanCTA: true });
       } else {
         addSubscriptionBreadcrumb('restore complete, no entitlement');
@@ -36,7 +36,7 @@ export function useRestorePurchases() {
       }
     } catch (error) {
       captureSubscriptionError('restore', error, {
-        subscriptionStatus: useSubscriptionStore.getState().status,
+        subscriptionStatus: useSubscriptionStore.getState().status ?? 'unknown',
       });
       toast.show({ message: RESTORE_TOAST.failed, higherThanCTA: true });
     } finally {

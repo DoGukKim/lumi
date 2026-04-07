@@ -1,11 +1,11 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import * as Sentry from '@sentry/react-native';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 
 import { Logger } from '@/shared';
 
 import { syncNotificationSettings } from '../api';
+import { addNotificationBreadcrumb } from '../lib/notificationSentry';
 
 const SYNC_DEBOUNCE_MS = 1500;
 let syncTimer: ReturnType<typeof setTimeout> | null = null;
@@ -35,15 +35,8 @@ function syncSettings(state: NotificationSettingsState, delay?: number) {
       endHour: state.endHour,
       pushToken: state.pushToken,
     }).catch((err: unknown) => {
-      Logger.warn('[NotificationSettings] Sync failed:', err);
-      if (!__DEV__) {
-        Sentry.addBreadcrumb({
-          category: 'notification_settings',
-          message: 'Sync failed',
-          level: 'warning',
-          data: { error: String(err) },
-        });
-      }
+      Logger.warn('[Notification] Sync failed:', err);
+      addNotificationBreadcrumb('Sync failed', { error: String(err) });
     });
   };
 

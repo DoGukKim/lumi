@@ -2,19 +2,22 @@ import { useEffect, useRef } from 'react';
 import Purchases, { type CustomerInfo } from 'react-native-purchases';
 
 import { useCategorySettingStore } from '@/entities/category';
-import { useSubscriptionStore } from '@/entities/subscription';
+import {
+  checkSubscriptionStatus,
+  restoreSubscription,
+  useSubscriptionStore,
+} from '@/entities/subscription';
 import { useViewerStore } from '@/entities/viewer';
 
-import { checkSubscriptionStatus, configureRevenueCat, restoreSubscription } from '../api';
-import { ENTITLEMENT_ID } from './constants';
+import { ENTITLEMENT_ID } from '../api/constants';
 import { addSubscriptionBreadcrumb, captureSubscriptionError } from './subscriptionSentry';
 
 function handleSubscriptionResult(
-  result: { isActive: boolean; expirationDate: string | null },
-  setSubscription: (status: 'active' | 'none', expirationDate?: string | null) => void,
+  result: { isActive: boolean },
+  setSubscription: (status: 'active' | 'none') => void,
 ): void {
   if (result.isActive) {
-    setSubscription('active', result.expirationDate);
+    setSubscription('active');
   } else {
     setSubscription('none');
 
@@ -38,18 +41,15 @@ export function useRevenueCatInit() {
     if (!isAuthenticated) return;
     initRef.current = true;
 
-    configureRevenueCat();
-    addSubscriptionBreadcrumb('RevenueCat configured');
-
     addSubscriptionBreadcrumb('init: check status');
 
-    checkSubscriptionStatus()
+    checkSubscriptionStatus(ENTITLEMENT_ID)
       .then((result) => {
         handleSubscriptionResult(result, setSubscription);
 
         if (!result.isActive) {
           addSubscriptionBreadcrumb('init: restore (no active subscription)');
-          return restoreSubscription();
+          return restoreSubscription(ENTITLEMENT_ID);
         }
       })
       .then((restoreResult) => {
@@ -61,7 +61,7 @@ export function useRevenueCatInit() {
         captureSubscriptionError('check_status', error);
         // 1회 재시도
         setTimeout(() => {
-          checkSubscriptionStatus()
+          checkSubscriptionStatus(ENTITLEMENT_ID)
             .then((retryResult) => {
               handleSubscriptionResult(retryResult, setSubscription);
             })
@@ -74,13 +74,7 @@ export function useRevenueCatInit() {
     // 실시간 구독 변경 감지 리스너
     const listener = (customerInfo: CustomerInfo) => {
       const entitlement = customerInfo.entitlements.active[ENTITLEMENT_ID];
-      handleSubscriptionResult(
-        {
-          isActive: !!entitlement,
-          expirationDate: entitlement?.expirationDate ?? null,
-        },
-        setSubscription,
-      );
+      handleSubscriptionResult({ isActive: !!entitlement }, setSubscription);
     };
 
     Purchases.addCustomerInfoUpdateListener(listener);

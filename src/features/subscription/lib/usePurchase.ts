@@ -2,10 +2,10 @@ import { router } from 'expo-router';
 import { useCallback, useState } from 'react';
 import Purchases from 'react-native-purchases';
 
-import { useSubscriptionStore } from '@/entities/subscription';
+import { restoreSubscription, useSubscriptionStore } from '@/entities/subscription';
 import { Logger, useToast } from '@/shared';
 
-import { getMonthlyPackage, restoreSubscription } from '../api';
+import { getMonthlyPackage } from '../api';
 import {
   addSubscriptionBreadcrumb,
   captureSubscriptionError,
@@ -50,14 +50,14 @@ export function usePurchase() {
       if (entitlement) {
         addSubscriptionBreadcrumb('entitlement found');
         Logger.info('[Purchase] entitlement found, navigating to success');
-        setSubscription('active', entitlement.expirationDate);
+        setSubscription('active');
       } else {
         addSubscriptionBreadcrumb('no entitlement, attempting fallback restore');
         Logger.warn('[Purchase] no premium entitlement found, attempting restore');
-        restoreSubscription()
+        restoreSubscription(ENTITLEMENT_ID)
           .then((result) => {
             if (result.isActive) {
-              setSubscription('active', result.expirationDate);
+              setSubscription('active');
             }
           })
           .catch((restoreError) => {
@@ -72,7 +72,7 @@ export function usePurchase() {
         toast.show({ message: PURCHASE_TOAST.cancelled, higherThanCTA: true });
       } else {
         captureSubscriptionError('purchase', error, {
-          subscriptionStatus: useSubscriptionStore.getState().status,
+          subscriptionStatus: useSubscriptionStore.getState().status ?? 'unknown',
         });
         toast.show({ message: PURCHASE_TOAST.failed, higherThanCTA: true });
       }

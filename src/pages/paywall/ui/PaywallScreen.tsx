@@ -5,11 +5,11 @@ import React, { useRef, useState } from 'react';
 import { type LayoutChangeEvent, Pressable, ScrollView, StyleSheet, View } from 'react-native';
 import Animated from 'react-native-reanimated';
 
+import { useSubscriptionStore } from '@/entities/subscription';
 import {
   openSubscriptionManagement,
   usePurchase,
   useRestorePurchases,
-  useSubscription,
 } from '@/features/subscription';
 import {
   AndroidHeaderButton,
@@ -37,7 +37,7 @@ export function PaywallScreen() {
   const [ctaHeight, setCtaHeight] = useState(0);
   const { restore, loading: restoreLoading } = useRestorePurchases();
   const { purchase, loading: purchaseLoading } = usePurchase();
-  const { isPremium } = useSubscription();
+  const isPremium = useSubscriptionStore((s) => s.status === 'active');
   const { floatingStyle } = useFloatingAnimation();
 
   function handleCTALayout(event: LayoutChangeEvent) {

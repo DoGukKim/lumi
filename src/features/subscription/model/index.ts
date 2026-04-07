@@ -1,4 +1,4 @@
-export { ENTITLEMENT_ID, PAYWALL_BENEFITS, PRODUCT_ID } from './constants';
+export { ENTITLEMENT_ID } from '../api/constants';
 export {
   addSubscriptionBreadcrumb,
   captureSubscriptionError,

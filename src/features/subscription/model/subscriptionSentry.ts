@@ -7,7 +7,6 @@ type SubscriptionOperation =
   | 'restore'
   | 'check_status'
   | 'get_offerings'
-  | 'configure'
   | 'open_management';
 
 interface SubscriptionErrorContext {

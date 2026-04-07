@@ -2,9 +2,9 @@ import { BellPlus, LockOpen, type LucideIcon, MessageCirclePlus } from 'lucide-r
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { PAYWALL_BENEFITS } from '@/features/subscription';
 import { AppText, semantics } from '@/shared';
 
+import { PAYWALL_BENEFITS } from './benefitConstants';
 import { BenefitItem } from './BenefitItem';
 
 const BENEFIT_ICON_MAP: Record<string, LucideIcon> = {

@@ -1,7 +1,3 @@
-export { ENTITLEMENT_ID } from '../api/constants';
-
-export const PRODUCT_ID = 'lumi_premium_monthly';
-
 export const PAYWALL_BENEFITS = [
   {
     icon: 'message-circle-plus',

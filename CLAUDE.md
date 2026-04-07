@@ -29,7 +29,7 @@ Pre-commit hooks (Husky + lint-staged)가 staged 파일에 ESLint + Prettier를 
 - `app/` — Expo Router 라우팅 진입점만 (pages 레이어 위임)
 - `src/` — FSD 레이어별 코드. 같은 슬라이스 내에서는 상대 경로(`./`, `../`) 사용
 
-FSD 구조 상세, 슬라이스 생성 규칙은 `fsd-architecture` 스킬 참조.
+FSD 구조 상세, 슬라이스 생성 규칙은 기존 코드 구조에서 파생.
 
 ## Development Commands
 
@@ -71,8 +71,6 @@ EXPO_PUBLIC_SENTRY_DSN=...
 ## Skills
 
 - `maintain-harness` — 작업 완료 후 CLAUDE.md/스킬 파일 업데이트 필요 여부 점검. 새 규칙·gotcha 발견 시 자동 트리거
-- `fsd-architecture` — FSD 디렉토리 구조, 레이어별 책임, 슬라이스 생성 규칙
-- `theming` — 디자인 토큰 계층, 시맨틱 컬러, 타이포그래피 시스템
 - `migration-sync` — 마이그레이션 로컬/리모트 동기화 검증, DDL 변경 시 apply_migration 강제
 - `check-docs` — 외부 라이브러리 API 코드 작성 전 공식 문서 확인 강제
 
