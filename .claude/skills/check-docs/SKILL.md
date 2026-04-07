@@ -1,0 +1,42 @@
+---
+name: check-docs
+description: 외부 라이브러리 API 코드 작성/수정 전 공식 문서 확인 강제. breaking change 함정 방지.
+---
+
+# Check Docs: 외부 라이브러리 문서 확인
+
+외부 라이브러리 API를 사용하는 코드를 작성·수정하기 **전에** 반드시 문서를 확인한다.
+훈련 데이터의 API 지식은 낡았을 수 있다.
+
+## 언제 트리거하는가
+
+- 외부 라이브러리의 훅/컴포넌트/함수를 작성 또는 수정할 때
+- API 동작이 예상과 다르다는 버그 리포트를 받았을 때
+- 버전 업그레이드/마이그레이션 작업 시
+- 확신이 90% 미만일 때
+
+## 조회 우선순위
+
+1. **context7 MCP** (최우선) — `resolve-library-id` → `query-docs`
+2. **Web Search** — 검색어에 버전과 연도 포함 (e.g., "zustand v5 persist 2025")
+3. **타입 정의** — `node_modules/[lib]/dist/index.d.ts` 직접 확인
+
+## 이 프로젝트의 주요 함정
+
+아래 라이브러리는 breaking change가 크므로, 사용 시 반드시 문서 확인:
+
+| 라이브러리                | 주의 사항                                                           |
+| ------------------------- | ------------------------------------------------------------------- |
+| `zustand`                 | `create` 반환 타입 변경, `immer` 별도 import                        |
+| `@tanstack/react-query`   | `isLoading`→`isPending`, `onSuccess` 제거, `cacheTime`→`gcTime`     |
+| `react-native-reanimated` | `useSharedValue` 타입 추론 변경, `Easing` import 경로 변경          |
+| `expo-router`             | `useRouter().push` 시그니처 변경, Typed Routes 필수화               |
+| `@supabase/supabase-js`   | `auth.session()`→`auth.getSession()`, `from().select()` 체이닝 변경 |
+
+버전은 `package.json`에서 확인할 것. 여기에 버전을 하드코딩하지 않음.
+
+## 원칙
+
+1. **문서 먼저, 코드 나중** — 확인 없이 라이브러리 코드 작성 금지
+2. **버전이 진실** — `package.json` 기준, 훈련 지식은 참고만
+3. **모르면 솔직하게** — 불확실하면 사용자에게 알림
