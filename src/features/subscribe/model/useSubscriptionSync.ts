@@ -9,7 +9,7 @@ import {
 } from '@/entities/subscription';
 import { useViewerStore } from '@/entities/viewer';
 
-import { ENTITLEMENT_ID } from '../api/constants';
+import { REVENUECAT_ENTITLEMENT_ID } from './constants';
 import { addSubscriptionBreadcrumb, captureSubscriptionError } from './subscriptionSentry';
 
 function handleSubscriptionResult(
@@ -31,7 +31,7 @@ function handleSubscriptionResult(
 
 const RETRY_DELAY_MS = 3000;
 
-export function useRevenueCatInit() {
+export function useSubscriptionSync() {
   const isAuthenticated = useViewerStore((s) => s.isAuthenticated);
   const setSubscription = useSubscriptionStore((s) => s.setSubscription);
   const initRef = useRef(false);
@@ -43,13 +43,13 @@ export function useRevenueCatInit() {
 
     addSubscriptionBreadcrumb('init: check status');
 
-    checkSubscriptionStatus(ENTITLEMENT_ID)
+    checkSubscriptionStatus(REVENUECAT_ENTITLEMENT_ID)
       .then((result) => {
         handleSubscriptionResult(result, setSubscription);
 
         if (!result.isActive) {
           addSubscriptionBreadcrumb('init: restore (no active subscription)');
-          return restoreSubscription(ENTITLEMENT_ID);
+          return restoreSubscription(REVENUECAT_ENTITLEMENT_ID);
         }
       })
       .then((restoreResult) => {
@@ -61,7 +61,7 @@ export function useRevenueCatInit() {
         captureSubscriptionError('check_status', error);
         // 1회 재시도
         setTimeout(() => {
-          checkSubscriptionStatus(ENTITLEMENT_ID)
+          checkSubscriptionStatus(REVENUECAT_ENTITLEMENT_ID)
             .then((retryResult) => {
               handleSubscriptionResult(retryResult, setSubscription);
             })
@@ -73,7 +73,7 @@ export function useRevenueCatInit() {
 
     // 실시간 구독 변경 감지 리스너
     const listener = (customerInfo: CustomerInfo) => {
-      const entitlement = customerInfo.entitlements.active[ENTITLEMENT_ID];
+      const entitlement = customerInfo.entitlements.active[REVENUECAT_ENTITLEMENT_ID];
       handleSubscriptionResult({ isActive: !!entitlement }, setSubscription);
     };
 

@@ -6,14 +6,5 @@ export {
   MESSAGES_PAGE_SIZE,
   SCROLL_THRESHOLD,
 } from './constants';
-export {
-  type ChatRoom,
-  ChatRoomSchema,
-  type FeedbackPayload,
-  FeedbackPayloadSchema,
-  type Message,
-  MessageSchema,
-  type VerseContext,
-  VerseContextSchema,
-} from './types';
+export { type ChatRoom, type FeedbackPayload, type Message, type VerseContext } from './types';
 export { useChatStore } from './useChatStore';

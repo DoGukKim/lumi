@@ -19,6 +19,5 @@ export {
   useLikedVerses,
   useLikedVersesStore,
   type Verse,
-  VerseCard,
 } from './verse';
-export { useViewerStore, type Viewer } from './viewer';
+export { useAnonymousAuth, useViewerStore, type Viewer } from './viewer';

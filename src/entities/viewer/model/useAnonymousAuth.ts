@@ -2,10 +2,10 @@ import * as Updates from 'expo-updates';
 import { useEffect, useState } from 'react';
 import { Alert } from 'react-native';
 
-import { useViewerStore } from '@/entities/viewer';
 import { AppError, Logger, supabase, withTimeout } from '@/shared';
 
 import { addAuthBreadcrumb, captureAuthError } from './authSentry';
+import { useViewerStore } from './useViewerStore';
 
 const AUTH_TIMEOUT_MS = 30_000;
 

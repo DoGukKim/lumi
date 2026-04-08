@@ -1,3 +1,4 @@
 export { EmptyLikedVerseList } from './EmptyLikedVerseList';
 export { EmptyVerseList } from './EmptyVerseList';
-export { VerseCard } from './VerseCard';
+export { VerseReference } from './VerseReference';
+export { VerseText } from './VerseText';

@@ -1,7 +1,7 @@
-export { ENTITLEMENT_ID } from '../api/constants';
+export { REVENUECAT_ENTITLEMENT_ID } from './constants';
 export {
   addSubscriptionBreadcrumb,
   captureSubscriptionError,
   isUserCancellation,
 } from './subscriptionSentry';
-export { useRevenueCatInit } from './useRevenueCatInit';
+export { useSubscriptionSync } from './useSubscriptionSync';

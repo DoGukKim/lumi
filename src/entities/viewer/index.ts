@@ -1,1 +1,1 @@
-export { useViewerStore, type Viewer } from './model';
+export { useAnonymousAuth, useViewerStore, type Viewer } from './model';

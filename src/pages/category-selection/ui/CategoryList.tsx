@@ -12,7 +12,7 @@ import {
 } from '@/entities/category';
 import { useSubscriptionStore } from '@/entities/subscription';
 import { useLikedVerses } from '@/entities/verse';
-import { PaywallBanner } from '@/features/subscription';
+import { PaywallBanner } from '@/features/subscribe';
 import {
   AppText,
   components,

@@ -2,17 +2,19 @@ import { router } from 'expo-router';
 import React, { useCallback, useEffect, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { GestureDetector } from 'react-native-gesture-handler';
+import Animated from 'react-native-reanimated';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import {
   EmptyLikedVerseList,
   EmptyVerseList,
   formatVerseReference,
-  VerseCard,
+  VerseReference,
+  VerseText,
 } from '@/entities/verse';
 import { VerseHeartOverlay } from '@/features/verse-like';
 import { useVerseGestures } from '@/features/verse-swipe';
-import { DISABLED_OPACITY, Loading, semantics } from '@/shared';
+import { components, DISABLED_OPACITY, Loading, semantics } from '@/shared';
 
 import type { UseVerseDataReturn } from '../model';
 import { VerseActionButtons } from './VerseActionButtons';
@@ -80,13 +82,14 @@ export function VerseContent({
               { paddingTop: insets.top, paddingBottom: insets.bottom },
             ]}
           >
-            <VerseCard
-              key={currentVerse.id}
-              verse={currentVerse}
-              swipeAnimatedStyle={swipeAnimatedStyle}
-              onShowMore={handleShowMore}
-              actionSlot={<VerseActionButtons verse={currentVerse} onLike={handleLikeAnimation} />}
-            />
+            <Animated.View key={currentVerse.id} style={[styles.card, swipeAnimatedStyle]}>
+              <View style={styles.verseContainer}>
+                <VerseText verse={currentVerse} onShowMore={handleShowMore} />
+                <VerseReference verse={currentVerse} />
+              </View>
+
+              <VerseActionButtons verse={currentVerse} onLike={handleLikeAnimation} />
+            </Animated.View>
           </View>
 
           {!!isApiFetching && (
@@ -110,6 +113,15 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
+  },
+  card: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  verseContainer: {
+    alignItems: 'center',
+    paddingHorizontal: components.screen.paddingHorizontal,
   },
   loadingOverlay: {
     ...StyleSheet.absoluteFill,

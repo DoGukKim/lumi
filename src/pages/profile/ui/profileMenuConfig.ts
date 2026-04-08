@@ -1,5 +1,5 @@
 import { openStoreReview } from '@/features/store-review';
-import { openSubscriptionManagement } from '@/features/subscription';
+import { openSubscriptionManagement } from '@/features/subscribe';
 
 export type ProfileMenuIconName =
   | 'theme'

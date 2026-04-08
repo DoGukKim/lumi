@@ -5,7 +5,7 @@ import React from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 
 import { StreakBoard } from '@/features/streak-tracking';
-import { PaywallBanner } from '@/features/subscription';
+import { PaywallBanner } from '@/features/subscribe';
 import {
   AndroidHeaderButton,
   AndroidModalHeader,

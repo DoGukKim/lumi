@@ -10,10 +10,15 @@ import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { KeyboardProvider } from 'react-native-keyboard-controller';
 
 import { useSubscriptionStore } from '@/entities/subscription';
-import { useNotificationSettingsStore, usePushNotifications, useRevenueCatInit } from '@/features';
+import { useAnonymousAuth } from '@/entities/viewer';
+import {
+  useNotificationSettingsStore,
+  usePushNotifications,
+  useSubscriptionSync,
+} from '@/features';
 import { ErrorBoundary, Loading, ToastProvider } from '@/shared';
 
-import { configureRevenueCat, useAnonymousAuth } from '../init';
+import { configureRevenueCat } from '../init';
 import { DatabaseProvider } from './DatabaseProvider';
 import { QueryProvider } from './QueryProvider';
 import { ThemeProvider as AppThemeProvider } from './ThemeProvider';
@@ -35,7 +40,7 @@ function AppInit({ children }: { children: React.ReactNode }) {
   }, []);
 
   const { isAuthReady } = useAnonymousAuth();
-  useRevenueCatInit();
+  useSubscriptionSync();
   usePushNotifications();
 
   // Downgrade guard: clamp notification count for non-premium users

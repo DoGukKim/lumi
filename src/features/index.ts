@@ -20,6 +20,12 @@ export {
   useNotificationSettingsStore,
   usePushNotifications,
 } from './notification-settings';
-export { usePurchase, useRestorePurchases, useRevenueCatInit } from './subscription';
+export { usePurchase, useRestorePurchases, useSubscriptionSync } from './subscribe';
 export { useCopyVerse } from './verse-copy';
+export {
+  clearLikedVerses,
+  toggleLike,
+  useVerseLikeInteraction,
+  VerseHeartOverlay,
+} from './verse-like';
 export { useVerseGestures } from './verse-swipe';

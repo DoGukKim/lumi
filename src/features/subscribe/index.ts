@@ -1,3 +1,3 @@
 export { openSubscriptionManagement, usePurchase, useRestorePurchases } from './lib';
-export { useRevenueCatInit } from './model';
+export { useSubscriptionSync } from './model';
 export { PaywallBanner } from './ui';

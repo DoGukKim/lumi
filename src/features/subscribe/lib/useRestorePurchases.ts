@@ -4,7 +4,11 @@ import Purchases from 'react-native-purchases';
 import { useSubscriptionStore } from '@/entities/subscription';
 import { useToast } from '@/shared';
 
-import { addSubscriptionBreadcrumb, captureSubscriptionError, ENTITLEMENT_ID } from '../model';
+import {
+  addSubscriptionBreadcrumb,
+  captureSubscriptionError,
+  REVENUECAT_ENTITLEMENT_ID,
+} from '../model';
 
 const RESTORE_TOAST = {
   success: '구독이 복원되었어요!',
@@ -23,7 +27,7 @@ export function useRestorePurchases() {
 
     try {
       const customerInfo = await Purchases.restorePurchases();
-      const entitlement = customerInfo.entitlements.active[ENTITLEMENT_ID];
+      const entitlement = customerInfo.entitlements.active[REVENUECAT_ENTITLEMENT_ID];
 
       if (entitlement) {
         addSubscriptionBreadcrumb('restore successful', { hasEntitlement: true });

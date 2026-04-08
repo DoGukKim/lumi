@@ -6,11 +6,7 @@ import { type LayoutChangeEvent, Pressable, ScrollView, StyleSheet, View } from 
 import Animated from 'react-native-reanimated';
 
 import { useSubscriptionStore } from '@/entities/subscription';
-import {
-  openSubscriptionManagement,
-  usePurchase,
-  useRestorePurchases,
-} from '@/features/subscription';
+import { openSubscriptionManagement, usePurchase, useRestorePurchases } from '@/features/subscribe';
 import {
   AndroidHeaderButton,
   AndroidModalHeader,

@@ -1,7 +1,9 @@
 import { useCallback } from 'react';
 
-import { useIsVerseLiked, useLikedVersesStore, type Verse } from '@/entities/verse';
+import { useIsVerseLiked, type Verse } from '@/entities/verse';
 import { generateHapticFeedback } from '@/shared';
+
+import { toggleLike as toggleLikeAction } from '../model';
 
 interface UseVerseLikeInteractionOptions {
   onLike?: () => void;
@@ -17,7 +19,6 @@ export function useVerseLikeInteraction(
   options?: UseVerseLikeInteractionOptions,
 ): UseVerseLikeInteractionReturn {
   const isLiked = useIsVerseLiked(verse?.id ?? -1);
-  const toggleLikeStore = useLikedVersesStore((state) => state.toggleLike);
 
   const toggleLike = useCallback(() => {
     if (!verse) return;
@@ -28,8 +29,8 @@ export function useVerseLikeInteraction(
       options?.onLike?.();
     }
 
-    toggleLikeStore(verse);
-  }, [isLiked, toggleLikeStore, verse, options]);
+    toggleLikeAction(verse);
+  }, [isLiked, verse, options]);
 
   return {
     isLiked,

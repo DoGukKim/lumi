@@ -4,7 +4,8 @@ import React, { useCallback } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import Animated from 'react-native-reanimated';
 
-import { formatVerseReference, useLikedVersesStore, type Verse } from '@/entities/verse';
+import { formatVerseReference, type Verse } from '@/entities/verse';
+import { toggleLike } from '@/features/verse-like';
 import {
   AppText,
   confirmDelete,
@@ -20,7 +21,6 @@ interface SavedVerseCardProps {
 
 export function SavedVerseCard({ verse }: SavedVerseCardProps) {
   const colors = useSemanticColor();
-  const toggleLike = useLikedVersesStore((s) => s.toggleLike);
   const { animatedStyle, handlePressIn, handlePressOut } = usePressAnimation();
 
   const reference = formatVerseReference(verse);
@@ -41,7 +41,7 @@ export function SavedVerseCard({ verse }: SavedVerseCardProps) {
       message: '보관함에서 말씀이 삭제돼요.',
       onConfirm: () => toggleLike(verse),
     });
-  }, [toggleLike, verse]);
+  }, [verse]);
 
   return (
     <Animated.View style={[styles.container, animatedStyle]}>
