@@ -83,3 +83,12 @@ export const AskQuestionResponseSchema = z.object({
   answer: z.string(),
 });
 export type AskQuestionResponse = z.infer<typeof AskQuestionResponseSchema>;
+
+export interface FeedbackPayload {
+  messageId: string;
+  userQuery: string;
+  aiResponse: string;
+  voteType: 'LIKE' | 'DISLIKE';
+  reasonTag?: string | null;
+  feedbackDetail?: string | null;
+}

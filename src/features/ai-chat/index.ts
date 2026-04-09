@@ -40,5 +40,6 @@ export {
   SUMMARY_UPDATE_INTERVAL,
   useChatQuotaStore,
   useChatStore,
+  useStreamingStore,
   type VerseContext,
 } from './model';

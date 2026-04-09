@@ -1,11 +1,5 @@
 export { type Category } from './category';
-export {
-  type ChatRoom,
-  type FeedbackPayload,
-  type Message,
-  useChatStore,
-  type VerseContext,
-} from './chat';
+export { type ChatRoom, type Message, useChatStore, type VerseContext } from './chat';
 export { type SubscriptionStatus, useIsPremium, useSubscriptionStore } from './subscription';
 export {
   EmptyVerseList,

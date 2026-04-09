@@ -24,8 +24,7 @@ export function useFeedback() {
   /** like 토글 및 dislike 토글 off 처리. 신규 dislike는 페이지에서 네비게이션으로 처리 */
   const handleFeedback = useCallback(
     async (message: Message, vote: 'like' | 'dislike') => {
-      const store = useChatStore.getState();
-      const room = store.getActiveRoom();
+      const room = useChatStore.getState().getActiveRoom();
       if (!room) return;
 
       const previousFeedback = message.feedback;
@@ -33,12 +32,12 @@ export function useFeedback() {
 
       // 같은 투표 토글 off
       if (isSameVote) {
-        store.setMessageFeedback(message.id, null);
+        useChatStore.getState().setMessageFeedback(message.id, null);
         try {
           await deleteFeedback(message.id);
         } catch (error) {
           Logger.error('[Feedback] Failed to delete', error);
-          store.setMessageFeedback(message.id, previousFeedback ?? null);
+          useChatStore.getState().setMessageFeedback(message.id, previousFeedback ?? null);
           toast.show({ message: FEEDBACK_ERROR_TOAST });
         }
         return;
@@ -46,7 +45,7 @@ export function useFeedback() {
 
       // 신규 like
       if (vote === 'like') {
-        store.setMessageFeedback(message.id, 'like');
+        useChatStore.getState().setMessageFeedback(message.id, 'like');
         toast.show({ message: FEEDBACK_TOAST });
 
         try {
@@ -73,16 +72,15 @@ export function useFeedback() {
 
   const submitDislikeFeedback = useCallback(
     async (message: Message, params: DislikeFeedbackParams) => {
-      const store = useChatStore.getState();
-      const room = store.getActiveRoom();
+      const room = useChatStore.getState().getActiveRoom();
       if (!room) return;
 
       const previousFeedback = message.feedback;
 
       // Optimistic UI
-      store.setMessageFeedback(message.id, 'dislike');
+      useChatStore.getState().setMessageFeedback(message.id, 'dislike');
       if (params.isInappropriate) {
-        store.setMessageReported(message.id, true);
+        useChatStore.getState().setMessageReported(message.id, true);
       }
       toast.show({ message: FEEDBACK_TOAST });
 

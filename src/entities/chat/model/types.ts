@@ -27,12 +27,3 @@ export interface ChatRoom {
   createdAt: number;
   updatedAt: number;
 }
-
-export interface FeedbackPayload {
-  messageId: string;
-  userQuery: string;
-  aiResponse: string;
-  voteType: 'LIKE' | 'DISLIKE';
-  reasonTag?: string | null;
-  feedbackDetail?: string | null;
-}

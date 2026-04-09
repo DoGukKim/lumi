@@ -5,7 +5,6 @@ import { formatVerseReference } from '@/entities/verse';
 import { useToast } from '@/shared';
 
 import { requestSummary, streamQuestion } from '../api';
-import { useChatQuotaStore } from '../model';
 import {
   AskQuestionRequestSchema,
   type ChatRoom,
@@ -29,7 +28,9 @@ import {
   STREAM_INACTIVITY_TIMEOUT_MS,
   SUMMARY_INITIAL_THRESHOLD,
   SUMMARY_UPDATE_INTERVAL,
+  useChatQuotaStore,
   useChatStore,
+  useStreamingStore,
   type VerseContext,
 } from '../model';
 import { addAIChatBreadcrumb, captureAIChatError, isExpectedChatError } from './chatSentry';
@@ -64,9 +65,20 @@ function buildConversationContext(room: ChatRoom) {
   return { conversationHistory: recent, summary: room.summary };
 }
 
-// Access actions via getState() to avoid subscribing to the entire store
-function getActions() {
+function getRoomActions() {
   return useChatStore.getState();
+}
+
+function getStreamingActions() {
+  return useStreamingStore.getState();
+}
+
+/** Move buffered streaming content into the message store, then clean up the buffer. */
+function finalizeStreaming(msgId: string): void {
+  const content = getStreamingActions().streamingContent[msgId];
+  if (content === undefined) return;
+  getRoomActions().updateMessageContent(msgId, content);
+  getStreamingActions().clearContent(msgId);
 }
 
 export function useStreamChat() {
@@ -77,7 +89,7 @@ export function useStreamChat() {
   const rafIdRef = useRef<number | null>(null);
   const toast = useToast();
 
-  const isStreaming = useChatStore((s) => s.isStreaming);
+  const isStreaming = useStreamingStore((s) => s.isStreaming);
 
   const cleanup = useCallback(() => {
     if (timeoutRef.current) {
@@ -93,7 +105,7 @@ export function useStreamChat() {
       chunkBufferRef.current = '';
     }
     abortRef.current = null;
-    getActions().setStreaming(false);
+    getStreamingActions().setStreaming(false);
   }, []);
 
   const triggerSummaryIfNeeded = useCallback((room: ChatRoom) => {
@@ -109,7 +121,7 @@ export function useStreamChat() {
     const history = newMessages.map((m: Message) => ({ role: m.role, content: m.content }));
 
     requestSummary(history, room.summary)
-      .then((summaryText) => getActions().setRoomSummary(room.id, summaryText, sentCount))
+      .then((summaryText) => getRoomActions().setRoomSummary(room.id, summaryText, sentCount))
       .catch((err) => {
         addAIChatBreadcrumb('summary failed');
         captureAIChatError('summary', err, { roomId: room.id, messageCount: sentCount });
@@ -119,10 +131,10 @@ export function useStreamChat() {
   const sendMessage = useCallback(
     (content: string, prompt?: string) => {
       const question = prompt ?? content;
-      const store = getActions();
-      store.ensureActiveRoom();
-      const room = store.getActiveRoom();
-      if (!room || store.isStreaming) return;
+      const roomActions = getRoomActions();
+      roomActions.ensureActiveRoom();
+      const room = roomActions.getActiveRoom();
+      if (!room || getStreamingActions().isStreaming) return;
 
       const now = Date.now();
       if (now - lastSendRef.current < MIN_SEND_INTERVAL_MS) return;
@@ -136,9 +148,9 @@ export function useStreamChat() {
         hasVerseContext: !!room.verseContext,
       });
 
-      store.addUserMessage(content);
-      const assistantMsgId = store.addAssistantMessage();
-      store.setStreaming(true);
+      getRoomActions().addUserMessage(content);
+      const assistantMsgId = getRoomActions().addAssistantMessage();
+      getStreamingActions().setStreaming(true);
 
       const abortController = new AbortController();
       abortRef.current = abortController;
@@ -167,7 +179,7 @@ export function useStreamChat() {
           msg = ERROR_AUTH;
         }
         if (!isExpectedChatError(error)) {
-          const errorRoom = getActions().getActiveRoom();
+          const errorRoom = getRoomActions().getActiveRoom();
           captureAIChatError('stream', error, {
             roomId: errorRoom?.id,
             messageCount: errorRoom?.messages.length,
@@ -176,18 +188,17 @@ export function useStreamChat() {
         }
 
         // Finalize any streamed content before error handling
-        getActions().finalizeStreamingContent(assistantMsgId);
+        finalizeStreaming(assistantMsgId);
 
-        const currentRoom = getActions().getActiveRoom();
+        const currentRoom = getRoomActions().getActiveRoom();
         const currentMsg = currentRoom?.messages.find((m: Message) => m.id === assistantMsgId);
         if (currentMsg && !currentMsg.content) {
-          getActions().appendToAssistantMessage(assistantMsgId, msg);
-          getActions().finalizeStreamingContent(assistantMsgId);
+          getRoomActions().updateMessageContent(assistantMsgId, msg);
         }
         if (errorCode) {
-          getActions().setMessageErrorCode(assistantMsgId, errorCode);
+          getRoomActions().setMessageErrorCode(assistantMsgId, errorCode);
         }
-        getActions().setMessageStatus(assistantMsgId, 'error');
+        getRoomActions().setMessageStatus(assistantMsgId, 'error');
         cleanup();
       };
 
@@ -220,7 +231,7 @@ export function useStreamChat() {
               if (chunkBufferRef.current) {
                 const buffered = chunkBufferRef.current;
                 chunkBufferRef.current = '';
-                getActions().appendToAssistantMessage(assistantMsgId, buffered);
+                getStreamingActions().appendChunk(assistantMsgId, buffered);
               }
             });
           }
@@ -234,33 +245,32 @@ export function useStreamChat() {
           if (chunkBufferRef.current) {
             const remaining = chunkBufferRef.current;
             chunkBufferRef.current = '';
-            getActions().appendToAssistantMessage(assistantMsgId, remaining);
+            getStreamingActions().appendChunk(assistantMsgId, remaining);
           }
-          getActions().finalizeStreamingContent(assistantMsgId);
+          finalizeStreaming(assistantMsgId);
 
           // Empty response guard
-          const streamedContent = getActions()
+          const streamedContent = getRoomActions()
             .getActiveRoom()
             ?.messages.find((m: Message) => m.id === assistantMsgId)?.content;
           if (!streamedContent) {
             addAIChatBreadcrumb('empty response received');
-            getActions().appendToAssistantMessage(assistantMsgId, ERROR_GENERIC);
-            getActions().finalizeStreamingContent(assistantMsgId);
-            getActions().setMessageStatus(assistantMsgId, 'error');
+            getRoomActions().updateMessageContent(assistantMsgId, ERROR_GENERIC);
+            getRoomActions().setMessageStatus(assistantMsgId, 'error');
             cleanup();
             return;
           }
 
           addAIChatBreadcrumb('stream completed', {
-            messageCount: getActions().getActiveRoom()?.messages.length,
+            messageCount: getRoomActions().getActiveRoom()?.messages.length,
           });
-          getActions().setMessageStatus(assistantMsgId, 'sent');
+          getRoomActions().setMessageStatus(assistantMsgId, 'sent');
           cleanup();
           if (headers && headers.usage != null && headers.limit != null) {
             useChatQuotaStore.getState().setQuota(Math.max(0, headers.limit - headers.usage));
           }
           // Check summary after response
-          const updatedRoom = getActions().getActiveRoom();
+          const updatedRoom = getRoomActions().getActiveRoom();
           if (updatedRoom) triggerSummaryIfNeeded(updatedRoom);
         },
         onError: handleError,
@@ -273,13 +283,13 @@ export function useStreamChat() {
     if (abortRef.current) {
       addAIChatBreadcrumb('stream stopped by user');
       abortRef.current.abort();
-      const room = getActions().getActiveRoom();
+      const room = getRoomActions().getActiveRoom();
       const streamingMsg = room?.messages.find(
         (m: Message) => m.status === 'streaming' || m.status === 'pending',
       );
       if (streamingMsg) {
-        getActions().finalizeStreamingContent(streamingMsg.id);
-        getActions().setMessageStatus(streamingMsg.id, 'interrupted');
+        finalizeStreaming(streamingMsg.id);
+        getRoomActions().setMessageStatus(streamingMsg.id, 'interrupted');
       }
       cleanup();
     }
@@ -289,14 +299,13 @@ export function useStreamChat() {
     (userContent: string, failedMsgId: string) => {
       if (!userContent.trim()) return;
       addAIChatBreadcrumb('message retry');
-      const store = getActions();
-      store.removeMessage(failedMsgId);
-      const room = store.getActiveRoom();
+      getRoomActions().removeMessage(failedMsgId);
+      const room = getRoomActions().getActiveRoom();
       if (room) {
         const userMessages = room.messages.filter((m: Message) => m.role === 'user');
         const lastUserMsg = userMessages[userMessages.length - 1];
         if (lastUserMsg && lastUserMsg.content === userContent) {
-          store.removeMessage(lastUserMsg.id);
+          getRoomActions().removeMessage(lastUserMsg.id);
         }
       }
       lastSendRef.current = 0;

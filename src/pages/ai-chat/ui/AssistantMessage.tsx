@@ -6,7 +6,7 @@ import {
   ERROR_GENERIC,
   ERROR_PARTIAL_INTERRUPTED,
   type Message,
-  useChatStore,
+  useStreamingStore,
 } from '@/features/ai-chat';
 import { AppText, HIT_SLOP_SM, useSemanticColor } from '@/shared';
 
@@ -32,7 +32,7 @@ export const AssistantMessage = React.memo(function AssistantMessage({
   onRetry,
 }: AssistantMessageProps) {
   const colors = useSemanticColor();
-  const streamingContent = useChatStore((s) => s.streamingContent[message.id]);
+  const streamingContent = useStreamingStore((s) => s.streamingContent[message.id]);
   const displayContent = streamingContent ?? message.content;
 
   if (message.status === 'pending' && !streamingContent) {

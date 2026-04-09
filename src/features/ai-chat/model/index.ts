@@ -1,11 +1,4 @@
-// Re-export from entity for backward compatibility
-export {
-  type ChatRoom,
-  type FeedbackPayload,
-  type Message,
-  useChatStore,
-  type VerseContext,
-} from '@/entities/chat';
+export { type ChatRoom, type Message, useChatStore, type VerseContext } from '@/entities/chat';
 
 // Feature-level exports
 export {
@@ -40,9 +33,11 @@ export {
   AskQuestionResponseSchema,
   DailyLimitError,
   FeedbackError,
+  type FeedbackPayload,
   QuotaExhaustedError,
   RateLimitError,
   ServerError,
   SummaryError,
 } from './types';
 export { useChatQuotaStore } from './useChatQuotaStore';
+export { useStreamingStore } from './useStreamingStore';
