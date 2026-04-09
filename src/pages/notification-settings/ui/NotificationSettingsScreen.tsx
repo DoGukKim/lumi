@@ -4,7 +4,7 @@ import { ArrowLeft, Minus, Plus } from 'lucide-react-native';
 import React, { useCallback, useRef, useState } from 'react';
 import { Alert, Linking, Pressable, StyleSheet, View } from 'react-native';
 
-import { useSubscriptionStore } from '@/entities/subscription';
+import { useIsPremium } from '@/entities/subscription';
 import {
   registerForPushNotificationsAsync,
   useNotificationSettingsStore,
@@ -65,7 +65,7 @@ function TimePickerRow({
 }
 
 export function NotificationSettingsScreen() {
-  const isPremium = useSubscriptionStore((s) => s.status === 'active');
+  const isPremium = useIsPremium();
   const maxCount = isPremium ? PREMIUM_MAX_COUNT : FREE_MAX_COUNT;
   const colors = useSemanticColor();
   const toast = useToast();

@@ -9,30 +9,30 @@ export interface Message {
   id: string;
   role: 'user' | 'assistant';
   content: string;
-  createdAt: number;
   status: 'pending' | 'streaming' | 'sent' | 'error' | 'interrupted';
+  errorCode?: 'QUOTA_EXHAUSTED' | 'DAILY_LIMIT' | 'RATE_LIMIT' | 'SERVER_ERROR';
   feedback?: 'like' | 'dislike' | null;
   reported?: boolean;
-  errorCode?: 'QUOTA_EXHAUSTED' | 'DAILY_LIMIT' | 'RATE_LIMIT' | 'SERVER_ERROR';
+  createdAt: number;
 }
 
 export interface ChatRoom {
   id: string;
   title: string;
-  createdAt: number;
-  updatedAt: number;
+  verseContext: VerseContext | null;
+  messages: Message[];
+  messageCount?: number;
   summary: string | null;
   lastSummarizedIndex: number;
-  messages: Message[];
-  verseContext: VerseContext | null;
-  messageCount?: number;
+  createdAt: number;
+  updatedAt: number;
 }
 
 export interface FeedbackPayload {
+  messageId: string;
   userQuery: string;
   aiResponse: string;
   voteType: 'LIKE' | 'DISLIKE';
   reasonTag?: string | null;
   feedbackDetail?: string | null;
-  messageId: string;
 }

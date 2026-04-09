@@ -19,10 +19,7 @@ function toCategory(dto: z.infer<typeof CategoryDtoSchema>): Category {
 }
 
 export async function fetchCategories(): Promise<Category[]> {
-  const { data, error } = await supabase
-    .from('categories')
-    .select('id, name, slug')
-    .order('sort_order', { ascending: true });
+  const { data, error } = await supabase.rpc('get_categories');
 
   if (error) {
     throw new AppError(error.message, error.code, error);

@@ -6,10 +6,8 @@ import { type Viewer } from './types';
 
 interface ViewerState {
   viewer: Viewer | null;
-  isAuthenticated: boolean;
   isHydrated: boolean;
   loginAnonymous: (viewer: Viewer) => void;
-  logout: () => void;
   setHydrated: () => void;
 }
 
@@ -29,10 +27,8 @@ export const useViewerStore = create<ViewerState>()(
   persist(
     (set) => ({
       viewer: null,
-      isAuthenticated: false,
       isHydrated: false,
-      loginAnonymous: (viewer) => set({ viewer, isAuthenticated: true }),
-      logout: () => set({ viewer: null, isAuthenticated: false }),
+      loginAnonymous: (viewer) => set({ viewer }),
       setHydrated: () => set({ isHydrated: true }),
     }),
     {
@@ -43,8 +39,11 @@ export const useViewerStore = create<ViewerState>()(
       },
       partialize: (state) => ({
         viewer: state.viewer,
-        isAuthenticated: state.isAuthenticated,
       }),
     },
   ),
 );
+
+export function useIsAuthenticated(): boolean {
+  return useViewerStore((s) => s.viewer !== null);
+}

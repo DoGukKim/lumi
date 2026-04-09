@@ -2,7 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 
-import { SubscriptionStatus } from './types';
+import type { SubscriptionStatus } from './types';
 
 interface SubscriptionState {
   status: SubscriptionStatus | null;
@@ -24,3 +24,7 @@ export const useSubscriptionStore = create<SubscriptionState>()(
     },
   ),
 );
+
+export function useIsPremium(): boolean {
+  return useSubscriptionStore((s) => s.status === 'active');
+}

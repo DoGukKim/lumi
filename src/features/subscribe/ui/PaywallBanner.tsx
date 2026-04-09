@@ -3,12 +3,12 @@ import { router } from 'expo-router';
 import { Pressable, StyleSheet, View } from 'react-native';
 import Animated from 'react-native-reanimated';
 
-import { useSubscriptionStore } from '@/entities/subscription';
+import { useIsPremium } from '@/entities/subscription';
 import { AppText, semantics, usePressAnimation, useSemanticColor } from '@/shared';
 
 export function PaywallBanner() {
   const colors = useSemanticColor();
-  const isPremium = useSubscriptionStore((s) => s.status === 'active');
+  const isPremium = useIsPremium();
   const { animatedStyle, handlePressIn, handlePressOut } = usePressAnimation();
 
   if (isPremium) return null;

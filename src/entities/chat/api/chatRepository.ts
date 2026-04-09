@@ -1,8 +1,9 @@
 import { and, desc, eq, lt, sql } from 'drizzle-orm';
 
-import { chatMessages, chatRooms, db } from '@/shared';
+import { db } from '@/shared';
 
 import type { ChatRoom, Message, VerseContext } from '../model/types';
+import { chatMessages, chatRooms } from './schema';
 
 // ---------------------------------------------------------------------------
 // Helpers
@@ -23,23 +24,23 @@ function fromVerseContextJson(json: string | null): VerseContext | null {
 
 function toMessage(m: {
   id: string;
-  role: string;
+  role: 'user' | 'assistant';
   content: string;
   createdAt: number;
-  status: string;
-  feedback: string | null;
+  status: 'pending' | 'streaming' | 'sent' | 'error' | 'interrupted';
+  feedback: 'like' | 'dislike' | null;
   reported: number;
-  errorCode: string | null;
+  errorCode: 'QUOTA_EXHAUSTED' | 'DAILY_LIMIT' | 'RATE_LIMIT' | 'SERVER_ERROR' | null;
 }): Message {
   return {
     id: m.id,
-    role: m.role as Message['role'],
+    role: m.role,
     content: m.content,
     createdAt: m.createdAt,
-    status: m.status as Message['status'],
-    feedback: (m.feedback as Message['feedback']) ?? null,
+    status: m.status,
+    feedback: m.feedback ?? null,
     reported: m.reported === 1,
-    errorCode: m.errorCode as Message['errorCode'],
+    errorCode: m.errorCode ?? undefined,
   };
 }
 
@@ -194,15 +195,15 @@ export function insertMessage(roomId: string, msg: Message, sortOrder: number): 
     .run();
 }
 
-export function finalizeMessage(id: string, content: string, status: string): void {
+export function finalizeMessage(id: string, content: string, status: Message['status']): void {
   db.update(chatMessages).set({ content, status }).where(eq(chatMessages.id, id)).run();
 }
 
-export function updateMessageStatus(id: string, status: string): void {
+export function updateMessageStatus(id: string, status: Message['status']): void {
   db.update(chatMessages).set({ status }).where(eq(chatMessages.id, id)).run();
 }
 
-export function updateMessageFeedback(id: string, feedback: string | null): void {
+export function updateMessageFeedback(id: string, feedback: Message['feedback']): void {
   db.update(chatMessages).set({ feedback }).where(eq(chatMessages.id, id)).run();
 }
 
@@ -213,7 +214,10 @@ export function updateMessageReported(id: string, reported: boolean): void {
     .run();
 }
 
-export function updateMessageErrorCode(id: string, errorCode: string | null): void {
+export function updateMessageErrorCode(
+  id: string,
+  errorCode: NonNullable<Message['errorCode']> | null,
+): void {
   db.update(chatMessages).set({ errorCode }).where(eq(chatMessages.id, id)).run();
 }
 

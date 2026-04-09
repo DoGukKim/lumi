@@ -1,8 +1,9 @@
 import { eq } from 'drizzle-orm';
 
-import { db, likedVerses } from '@/shared';
+import { db } from '@/shared';
 
 import type { Verse } from '../model/types';
+import { likedVerses } from './schema';
 
 export function getAllLikedVerses(): Verse[] {
   const rows = db.select().from(likedVerses).orderBy(likedVerses.createdAt).all();

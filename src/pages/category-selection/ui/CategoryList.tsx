@@ -8,9 +8,9 @@ import {
   categoryQueries,
   type CategorySelection,
   isLockedCategory,
-  useCategorySettingStore,
+  useCategorySelectionStore,
 } from '@/entities/category';
-import { useSubscriptionStore } from '@/entities/subscription';
+import { useIsPremium } from '@/entities/subscription';
 import { useLikedVerses } from '@/entities/verse';
 import { PaywallBanner } from '@/features/subscribe';
 import {
@@ -33,9 +33,9 @@ const LOCAL_CATEGORIES: { selection: CategorySelection; name: string }[] = [
 
 export function CategoryList() {
   const { data: categories } = categoryQueries.useCategories();
-  const { categorySelection, setCategorySelection } = useCategorySettingStore();
+  const { categorySelection, setCategorySelection } = useCategorySelectionStore();
 
-  const isPremium = useSubscriptionStore((s) => s.status === 'active');
+  const isPremium = useIsPremium();
   const likedVerses = useLikedVerses();
   const likedCount = likedVerses.length;
 

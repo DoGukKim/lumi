@@ -1,6 +1,6 @@
-import * as Sentry from '@sentry/react-native';
-import { Platform } from 'react-native';
 import { PURCHASES_ERROR_CODE, type PurchasesError } from 'react-native-purchases';
+
+import { addSentryBreadcrumb, captureSentryError } from '@/shared';
 
 type SubscriptionOperation =
   | 'purchase'
@@ -41,51 +41,28 @@ function captureSubscriptionError(
     return;
   }
 
-  if (__DEV__) {
-    console.error(`[Subscription:${operation}]`, error, extra);
-    return;
-  }
-
-  Sentry.withScope((scope) => {
-    scope.setTag('subscription.operation', operation);
-    scope.setTag('platform', Platform.OS);
-
-    if (isPurchasesError(error)) {
-      scope.setTag('subscription.error_code', error.code);
-      scope.setContext('subscription', {
-        operation,
-        errorCode: error.code,
-        readableErrorCode: error.userInfo?.readableErrorCode ?? 'unknown',
-        underlyingErrorMessage: error.underlyingErrorMessage,
-        ...extra,
-      });
-
-      const wrappedError = new Error(`[Subscription:${operation}] ${error.message}`);
-      Sentry.captureException(wrappedError);
-    } else if (error instanceof Error) {
-      scope.setContext('subscription', { operation, ...extra });
-      Sentry.captureException(error);
-    } else {
-      Sentry.captureMessage(`[Subscription:${operation}] Unknown error`, {
-        level: 'error',
-        extra: { rawError: error, ...extra },
-      });
-    }
+  captureSentryError(error, {
+    domain: 'subscription',
+    operation,
+    extra,
+    beforeCapture(scope) {
+      if (isPurchasesError(error)) {
+        scope.setTag('subscription.error_code', error.code);
+        scope.setContext('subscription', {
+          operation,
+          errorCode: error.code,
+          readableErrorCode: error.userInfo?.readableErrorCode ?? 'unknown',
+          underlyingErrorMessage: error.underlyingErrorMessage,
+          ...extra,
+        });
+        return { error: new Error(`[Subscription:${operation}] ${error.message}`) };
+      }
+    },
   });
 }
 
 function addSubscriptionBreadcrumb(message: string, data?: Record<string, unknown>): void {
-  if (__DEV__) {
-    console.log(`[Subscription] ${message}`, data ?? '');
-    return;
-  }
-
-  Sentry.addBreadcrumb({
-    category: 'subscription',
-    message,
-    level: 'info',
-    data,
-  });
+  addSentryBreadcrumb('subscription', message, data);
 }
 
 export { addSubscriptionBreadcrumb, captureSubscriptionError, isUserCancellation };

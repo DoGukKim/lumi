@@ -29,10 +29,10 @@ export {
 
 // Lib
 export {
+  addSentryBreadcrumb,
   AppError,
   type Brand,
-  chatMessages,
-  chatRooms,
+  captureSentryError,
   checkLowStorage,
   type DateSeparator,
   db,
@@ -48,7 +48,6 @@ export {
   type HapticType,
   IS_ANDROID,
   IS_IOS,
-  likedVerses,
   Logger,
   parseResponse,
   safeDbWrite,

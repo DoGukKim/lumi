@@ -1,3 +1,7 @@
 export { categoryQueries } from './api';
-export { isLockedCategory } from './lib';
-export { type Category, type CategorySelection, useCategorySettingStore } from './model';
+export {
+  type Category,
+  type CategorySelection,
+  isLockedCategory,
+  useCategorySelectionStore,
+} from './model';

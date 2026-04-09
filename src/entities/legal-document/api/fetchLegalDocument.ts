@@ -2,31 +2,36 @@ import { z } from 'zod';
 
 import { AppError, parseResponse, supabase } from '@/shared';
 
-import { type LegalDocument, type LegalDocumentType, type LegalDocumentVersion } from '../model';
+import {
+  type LegalDocument,
+  type LegalDocumentType,
+  LegalDocumentTypeSchema,
+  type LegalDocumentVersion,
+} from '../model';
 
-const VersionResponseSchema = z.object({
+const LegalDocumentVersionDtoSchema = z.object({
   id: z.number(),
   version_date: z.string(),
 });
 
-const DocumentResponseSchema = z.object({
+const LegalDocumentDtoSchema = z.object({
   id: z.number(),
-  type: z.string(),
+  type: LegalDocumentTypeSchema,
   version_date: z.string(),
   content: z.string(),
 });
 
-function toVersion(dto: z.infer<typeof VersionResponseSchema>): LegalDocumentVersion {
+function toVersion(dto: z.infer<typeof LegalDocumentVersionDtoSchema>): LegalDocumentVersion {
   return {
     id: dto.id,
     versionDate: dto.version_date,
   };
 }
 
-function toDocument(dto: z.infer<typeof DocumentResponseSchema>): LegalDocument {
+function toDocument(dto: z.infer<typeof LegalDocumentDtoSchema>): LegalDocument {
   return {
     id: dto.id,
-    type: dto.type as LegalDocumentType,
+    type: dto.type,
     versionDate: dto.version_date,
     content: dto.content,
   };
@@ -35,41 +40,39 @@ function toDocument(dto: z.infer<typeof DocumentResponseSchema>): LegalDocument 
 export async function fetchLegalDocumentVersions(
   type: LegalDocumentType,
 ): Promise<LegalDocumentVersion[]> {
-  const { data, error } = await supabase
-    .from('legal_documents')
-    .select('id, version_date')
-    .eq('type', type)
-    .eq('is_active', true)
-    .order('version_date', { ascending: false });
+  const { data, error } = await supabase.rpc('get_legal_document_versions', {
+    p_type: type,
+  });
 
   if (error) {
     throw new AppError(error.message, error.code, error);
   }
 
-  const dtos = parseResponse(
-    z.array(VersionResponseSchema),
+  return parseResponse(
+    z.array(LegalDocumentVersionDtoSchema),
     data ?? [],
     'fetchLegalDocumentVersions',
-  );
-  return dtos.map(toVersion);
+  ).map(toVersion);
 }
 
 export async function fetchLegalDocument(
   type: LegalDocumentType,
   versionDate: string,
 ): Promise<LegalDocument> {
-  const { data, error } = await supabase
-    .from('legal_documents')
-    .select('id, type, version_date, content')
-    .eq('type', type)
-    .eq('version_date', versionDate)
-    .eq('is_active', true)
-    .single();
+  const { data, error } = await supabase.rpc('get_legal_document', {
+    p_type: type,
+    p_version_date: versionDate,
+  });
 
   if (error) {
     throw new AppError(error.message, error.code, error);
   }
 
-  const dto = parseResponse(DocumentResponseSchema, data, 'fetchLegalDocument');
-  return toDocument(dto);
+  const dtos = parseResponse(z.array(LegalDocumentDtoSchema), data ?? [], 'fetchLegalDocument');
+
+  if (dtos.length === 0) {
+    throw new AppError('문서를 찾을 수 없습니다', 'NOT_FOUND');
+  }
+
+  return toDocument(dtos[0]);
 }

@@ -2,7 +2,7 @@ import { useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useMemo, useRef } from 'react';
 import { create } from 'zustand';
 
-import { CategorySelection, useCategorySettingStore } from '@/entities/category';
+import { CategorySelection, useCategorySelectionStore } from '@/entities/category';
 import { useLikedVerses, Verse, verseQueries, VerseSchema } from '@/entities/verse';
 import { useVerseDisplayStore } from '@/features/verse-swipe';
 
@@ -25,7 +25,7 @@ export interface UseVerseDataReturn {
 const PREFETCH_THRESHOLD = 5;
 
 export function useVerseData(): UseVerseDataReturn {
-  const { categorySelection } = useCategorySettingStore();
+  const { categorySelection } = useCategorySelectionStore();
   const displayedIndex = useVerseDisplayStore((s) => s.displayedIndex);
   const setDisplayedIndex = useVerseDisplayStore((s) => s.setDisplayedIndex);
 

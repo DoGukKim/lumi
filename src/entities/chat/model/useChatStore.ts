@@ -2,9 +2,10 @@ import { create } from 'zustand';
 
 import { safeDbWrite } from '@/shared';
 
-import * as repo from '../lib/chatRepository';
-import { MESSAGES_PAGE_SIZE } from './constants';
+import * as repo from '../api/chatRepository';
 import type { ChatRoom, Message, VerseContext } from './types';
+
+const MESSAGES_PAGE_SIZE = 20;
 
 interface ChatState {
   rooms: ChatRoom[];

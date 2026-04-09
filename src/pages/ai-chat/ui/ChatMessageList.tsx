@@ -5,16 +5,14 @@ import { ActivityIndicator, StyleSheet, View } from 'react-native';
 
 import {
   findPreviousUserMessage,
-  LOAD_MORE_THRESHOLD,
   type Message,
-  SCROLL_THRESHOLD,
   useChatStore,
   useCopyMessage,
   useFeedback,
 } from '@/features/ai-chat';
 import { AppText, IS_ANDROID, semantics, useScreenLayout } from '@/shared';
 
-import { useChatActions } from '../model';
+import { LOAD_MORE_THRESHOLD, SCROLL_THRESHOLD, useChatActions } from '../model';
 import { AssistantMessage } from './AssistantMessage';
 import { ScrollToBottomButton } from './ScrollToBottomButton';
 import { UserMessage } from './UserMessage';

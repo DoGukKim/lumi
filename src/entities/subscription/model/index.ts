@@ -1,2 +1,2 @@
 export type { SubscriptionStatus } from './types';
-export { useSubscriptionStore } from './useSubscriptionStore';
+export { useIsPremium, useSubscriptionStore } from './useSubscriptionStore';

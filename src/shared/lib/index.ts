@@ -1,5 +1,5 @@
 export { type Brand } from './brand';
-export { chatMessages, chatRooms, db, expoDb, likedVerses, safeDbWrite } from './database';
+export { db, expoDb, safeDbWrite } from './database';
 export { type DateSeparator, formatDate, getDayIndex, getToday, getWeekDateStrings } from './date';
 export {
   checkLowStorage,
@@ -14,6 +14,7 @@ export {
 export { AppError } from './errors';
 export { Logger } from './logger';
 export { formatNumber } from './numberFormat';
+export { addSentryBreadcrumb, captureSentryError } from './sentry';
 export { throttle } from './throttle';
 export { useTextTruncation } from './useTextTruncation';
 export { parseResponse } from './validation';

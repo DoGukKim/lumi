@@ -1,12 +1,12 @@
 import { useCallback, useEffect, useState } from 'react';
 
-import { useSubscriptionStore } from '@/entities/subscription';
+import { useIsPremium } from '@/entities/subscription';
 import { getDeviceFingerprint, Logger, supabase } from '@/shared';
 
 import { useChatQuotaStore } from '../model';
 
 export function useChatQuota(): void {
-  const isPremium = useSubscriptionStore((s) => s.status === 'active');
+  const isPremium = useIsPremium();
   const setQuota = useChatQuotaStore((s) => s.setQuota);
   const setLoading = useChatQuotaStore((s) => s.setLoading);
   const setError = useChatQuotaStore((s) => s.setError);

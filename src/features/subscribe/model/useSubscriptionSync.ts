@@ -1,13 +1,13 @@
 import { useEffect, useRef } from 'react';
 import Purchases, { type CustomerInfo } from 'react-native-purchases';
 
-import { useCategorySettingStore } from '@/entities/category';
+import { useCategorySelectionStore } from '@/entities/category';
 import {
   checkSubscriptionStatus,
   restoreSubscription,
   useSubscriptionStore,
 } from '@/entities/subscription';
-import { useViewerStore } from '@/entities/viewer';
+import { useIsAuthenticated } from '@/entities/viewer';
 
 import { REVENUECAT_ENTITLEMENT_ID } from './constants';
 import { addSubscriptionBreadcrumb, captureSubscriptionError } from './subscriptionSentry';
@@ -22,7 +22,7 @@ function handleSubscriptionResult(
     setSubscription('none');
 
     // 구독 비활성 시 프리미엄 카테고리 선택 리셋
-    const { categorySelection, setCategorySelection } = useCategorySettingStore.getState();
+    const { categorySelection, setCategorySelection } = useCategorySelectionStore.getState();
     if (typeof categorySelection === 'number') {
       setCategorySelection('all');
     }
@@ -32,7 +32,7 @@ function handleSubscriptionResult(
 const RETRY_DELAY_MS = 3000;
 
 export function useSubscriptionSync() {
-  const isAuthenticated = useViewerStore((s) => s.isAuthenticated);
+  const isAuthenticated = useIsAuthenticated();
   const setSubscription = useSubscriptionStore((s) => s.setSubscription);
   const initRef = useRef(false);
 
