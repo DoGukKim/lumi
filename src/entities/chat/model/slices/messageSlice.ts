@@ -3,10 +3,12 @@ import type { StateCreator } from 'zustand';
 import { safeDbWrite } from '@/shared';
 
 import * as repo from '../../api/chatRepository';
+import { RoomPatch } from '../../api/chatRepository';
 import { generateId, generateTitle } from '../../lib';
 import {
   type ChatState,
   type MessageSlice,
+  patchLastMessage,
   patchMessage,
   resolveActiveRoom,
   updateActiveRoomMessages,
@@ -18,7 +20,7 @@ export const createMessageSlice: StateCreator<ChatState, [], [], MessageSlice> =
   addUserMessage: (content) => {
     const msgId = generateId();
     const now = Date.now();
-    const msg: Message = {
+    const message: Message = {
       id: msgId,
       role: 'user',
       content,
@@ -28,38 +30,38 @@ export const createMessageSlice: StateCreator<ChatState, [], [], MessageSlice> =
     };
 
     set((state) => {
-      const active = resolveActiveRoom(state);
-      if (!active) return state;
-      const { roomId, room } = active;
+      const activeRoom = resolveActiveRoom(state);
+      if (!activeRoom) return state;
+      const { roomId, room } = activeRoom;
 
-      const isFirstMessage = room.messages.length === 0;
-      const newTitle = isFirstMessage ? generateTitle(content) : room.title;
-      const sortOrder = room.messageCount ?? room.messages.length;
+      const isFirstMessage = room.totalMessageCount === 0;
+      const sortOrder = room.totalMessageCount;
+      const roomPatch: RoomPatch = {
+        updatedAt: now,
+        title: isFirstMessage ? generateTitle(content) : room.title,
+      };
 
-      const write = safeDbWrite(() => {
-        repo.insertMessage(roomId, msg, sortOrder);
-        repo.incrementRoomMessageCount(roomId);
-        repo.updateRoomUpdatedAt(roomId, now);
+      const dbWrite = safeDbWrite(() =>
+        repo.insertMsgWithRoomPatch({
+          roomId,
+          message,
+          sortOrder,
+          roomPatch,
+        }),
+      );
 
-        if (isFirstMessage) {
-          repo.updateRoomTitle(roomId, newTitle, now);
-        }
-      });
-
-      if (!write.success) return state;
+      if (!dbWrite.success) return state;
 
       const updatedRoom = {
         ...room,
-        title: newTitle,
+        title: isFirstMessage ? generateTitle(content) : room.title,
         updatedAt: now,
-        messages: [...room.messages, msg],
-        messageCount: (room.messageCount ?? room.messages.length) + 1,
+        messages: [...room.messages, message],
+        totalMessageCount: room.totalMessageCount + 1,
       };
 
       return updateRoom(state, roomId, updatedRoom);
     });
-
-    return msgId;
   },
 
   addAssistantMessage: () => {
@@ -75,23 +77,27 @@ export const createMessageSlice: StateCreator<ChatState, [], [], MessageSlice> =
     };
 
     set((state) => {
-      const active = resolveActiveRoom(state);
-      if (!active) return state;
-      const { roomId, room } = active;
+      const activeRoom = resolveActiveRoom(state);
+      if (!activeRoom) return state;
+      const { roomId, room } = activeRoom;
 
-      const sortOrder = room.messageCount ?? room.messages.length;
+      const sortOrder = room.totalMessageCount;
 
-      const write = safeDbWrite(() => {
-        repo.insertMessage(roomId, msg, sortOrder);
-        repo.incrementRoomMessageCount(roomId);
-      });
-      if (!write.success) return state;
+      const dbWrite = safeDbWrite(() =>
+        repo.insertMsgWithRoomPatch({
+          roomId,
+          message: msg,
+          sortOrder,
+        }),
+      );
+
+      if (!dbWrite.success) return state;
 
       const updatedRoom = {
         ...room,
         updatedAt: now,
         messages: [...room.messages, msg],
-        messageCount: (room.messageCount ?? room.messages.length) + 1,
+        totalMessageCount: room.totalMessageCount + 1,
       };
 
       return updateRoom(state, roomId, updatedRoom);
@@ -101,79 +107,77 @@ export const createMessageSlice: StateCreator<ChatState, [], [], MessageSlice> =
   },
 
   updateMessageContent: (msgId, content) => {
-    set((state) => updateActiveRoomMessages(state, patchMessage(msgId, { content })));
+    set((state) => updateActiveRoomMessages(state, patchLastMessage(msgId, { content })));
   },
 
-  setMessageStatus: (id, status) => {
+  setMessageStatus: (msgId, nextStatus) => {
     set((state) => {
-      const active = resolveActiveRoom(state);
-      if (!active) return state;
-      const { room } = active;
+      const activeRoom = resolveActiveRoom(state);
+      if (!activeRoom) return state;
+      const { room } = activeRoom;
 
-      const msg = room.messages.find((m) => m.id === id);
+      const targetMsg = room.messages.find((m) => m.id === msgId);
 
-      const write = safeDbWrite(() => {
-        if (msg && (msg.status === 'streaming' || msg.status === 'pending')) {
-          if (status === 'sent' || status === 'error' || status === 'interrupted') {
-            repo.finalizeMessage(id, msg.content, status);
-          } else {
-            repo.updateMessageStatus(id, status);
-          }
-        } else {
-          repo.updateMessageStatus(id, status);
+      const dbWrite = safeDbWrite(() => {
+        if (
+          targetMsg &&
+          (targetMsg.status === 'streaming' || targetMsg.status === 'pending') &&
+          (nextStatus === 'sent' || nextStatus === 'error' || nextStatus === 'interrupted')
+        ) {
+          repo.finalizeMessage(msgId, targetMsg.content, nextStatus);
+          return;
         }
+
+        repo.updateMessageStatus(msgId, nextStatus);
       });
 
-      if (!write.success) return state;
+      if (!dbWrite.success) return state;
 
-      return updateActiveRoomMessages(state, patchMessage(id, { status }));
+      return updateActiveRoomMessages(state, patchMessage(msgId, { status: nextStatus }));
     });
   },
 
-  setMessageFeedback: (id, feedback) => {
-    const write = safeDbWrite(() => repo.updateMessageFeedback(id, feedback ?? null));
-    if (!write.success) return;
+  setMessageFeedback: (msgId, feedback) => {
+    const dbWrite = safeDbWrite(() => repo.updateMessageFeedback(msgId, feedback ?? null));
+    if (!dbWrite.success) return;
 
-    set((state) => updateActiveRoomMessages(state, patchMessage(id, { feedback })));
+    set((state) => updateActiveRoomMessages(state, patchMessage(msgId, { feedback })));
   },
 
-  setMessageReported: (id, reported) => {
-    const write = safeDbWrite(() => repo.updateMessageReported(id, reported));
-    if (!write.success) return;
+  setMessageReported: (msgId, reported) => {
+    const dbWrite = safeDbWrite(() => repo.updateMessageReported(msgId, reported));
+    if (!dbWrite.success) return;
 
-    set((state) => updateActiveRoomMessages(state, patchMessage(id, { reported })));
+    set((state) => updateActiveRoomMessages(state, patchMessage(msgId, { reported })));
   },
 
-  setMessageErrorCode: (id, errorCode) => {
-    const write = safeDbWrite(() => repo.updateMessageErrorCode(id, errorCode ?? null));
-    if (!write.success) return;
+  setMessageErrorCode: (msgId, errorCode) => {
+    const dbWrite = safeDbWrite(() => repo.updateMessageErrorCode(msgId, errorCode ?? null));
+    if (!dbWrite.success) return;
 
-    set((state) => updateActiveRoomMessages(state, patchMessage(id, { errorCode })));
+    set((state) => updateActiveRoomMessages(state, patchMessage(msgId, { errorCode })));
   },
 
-  removeMessage: (id) => {
+  removeMessage: (msgId) => {
     set((state) => {
-      const active = resolveActiveRoom(state);
-      if (!active) return state;
-      const { roomId, room } = active;
+      const activeRoom = resolveActiveRoom(state);
+      if (!activeRoom) return state;
+      const { roomId, room } = activeRoom;
 
-      const write = safeDbWrite(() => {
-        repo.deleteMessage(id);
-        repo.decrementRoomMessageCount(roomId);
-      });
-      if (!write.success) return state;
+      const dbWrite = safeDbWrite(() => repo.deleteMsgWithRoomPatch(msgId, roomId));
+      if (!dbWrite.success) return state;
 
       const updatedRoom = {
         ...room,
-        messages: room.messages.filter((m) => m.id !== id),
-        messageCount: Math.max((room.messageCount ?? room.messages.length) - 1, 0),
+        messages: room.messages.filter((m) => m.id !== msgId),
+        totalMessageCount: Math.max(room.totalMessageCount - 1, 0),
       };
 
       return updateRoom(state, roomId, updatedRoom);
     });
   },
 
-  getActiveMessages: () => {
+  getActiveRoomMessages: () => {
     const room = get().getActiveRoom();
     return room?.messages ?? [];
   },

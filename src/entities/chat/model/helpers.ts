@@ -31,15 +31,15 @@ export interface PaginationSlice {
 }
 
 export interface MessageSlice {
-  addUserMessage: (content: string) => string;
+  addUserMessage: (content: string) => void;
   addAssistantMessage: () => string;
   updateMessageContent: (msgId: string, content: string) => void;
-  setMessageStatus: (id: string, status: Message['status']) => void;
-  setMessageFeedback: (id: string, feedback: Message['feedback']) => void;
-  setMessageReported: (id: string, reported: boolean) => void;
-  setMessageErrorCode: (id: string, errorCode: Message['errorCode']) => void;
-  removeMessage: (id: string) => void;
-  getActiveMessages: () => Message[];
+  setMessageStatus: (msgId: string, nextStatus: Message['status']) => void;
+  setMessageFeedback: (msgId: string, feedback: Message['feedback']) => void;
+  setMessageReported: (msgId: string, reported: boolean) => void;
+  setMessageErrorCode: (msgId: string, errorCode: Message['errorCode']) => void;
+  removeMessage: (msgId: string) => void;
+  getActiveRoomMessages: () => Message[];
 }
 
 export type ChatState = RoomSlice & PaginationSlice & MessageSlice;
@@ -62,7 +62,6 @@ export function buildRoomsMap(rooms: ChatRoom[]): Record<string, ChatRoom> {
   return map;
 }
 
-/** Replace a single room in both `rooms` array and `roomsMap`. */
 export function updateRoom(
   state: ChatState,
   roomId: string,
@@ -94,13 +93,31 @@ export function updateActiveRoomMessages(
   state: ChatState,
   updater: (messages: Message[]) => Message[],
 ): ChatState | Pick<ChatState, 'rooms' | 'roomsMap'> {
-  const active = resolveActiveRoom(state);
-  if (!active) return state;
-  const updatedRoom = { ...active.room, messages: updater(active.room.messages) };
-  return updateRoom(state, active.roomId, updatedRoom);
+  const activeRoom = resolveActiveRoom(state);
+  if (!activeRoom) return state;
+  const { roomId, room } = activeRoom;
+
+  const updatedRoom = { ...room, messages: updater(room.messages) };
+  return updateRoom(state, roomId, updatedRoom);
 }
 
 /** Create a message-list updater that patches a single message by ID. */
 export function patchMessage(id: string, patch: Partial<Message>): (msgs: Message[]) => Message[] {
   return (msgs) => msgs.map((m) => (m.id === id ? { ...m, ...patch } : m));
+}
+
+/** Fast-path variant: checks the last message first (streaming target), falls back to full scan. */
+export function patchLastMessage(
+  id: string,
+  patch: Partial<Message>,
+): (msgs: Message[]) => Message[] {
+  return (msgs) => {
+    const last = msgs[msgs.length - 1];
+    if (last?.id === id) {
+      const updated = [...msgs];
+      updated[msgs.length - 1] = { ...last, ...patch };
+      return updated;
+    }
+    return msgs.map((m) => (m.id === id ? { ...m, ...patch } : m));
+  };
 }

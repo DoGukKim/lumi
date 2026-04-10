@@ -35,9 +35,7 @@ export function AiChatHistoryScreen() {
 
   const sortedRooms = useMemo(
     () =>
-      [...rooms]
-        .filter((r) => (r.messageCount ?? r.messages.length) > 0)
-        .sort((a, b) => b.updatedAt - a.updatedAt),
+      [...rooms].filter((r) => r.totalMessageCount > 0).sort((a, b) => b.updatedAt - a.updatedAt),
     [rooms],
   );
 

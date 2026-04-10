@@ -21,7 +21,7 @@ export interface ChatRoom {
   title: string;
   verseContext: VerseContext | null;
   messages: Message[];
-  messageCount?: number;
+  totalMessageCount: number;
   summary: string | null;
   lastSummarizedIndex: number;
   createdAt: number;

@@ -20,15 +20,20 @@ export function safeDbWrite(fn: () => void): SafeDbWriteResult {
   } catch (error) {
     Logger.error('[database] DB write failed', error);
 
-    const isDiskFull =
-      error instanceof Error &&
-      /SQLITE_FULL|disk I\/O|database or disk is full/i.test(error.message);
+    if (error instanceof Error) {
+      const msg = error.message;
 
-    if (isDiskFull) {
-      showAlert(
-        '저장 공간 부족',
-        '기기의 저장 공간이 부족하여 데이터를 저장할 수 없어요. 저장 공간을 확보한 후 다시 시도해 주세요.',
-      );
+      if (/SQLITE_FULL|disk I\/O|database or disk is full/i.test(msg)) {
+        showAlert(
+          '저장 공간 부족',
+          '기기의 저장 공간이 부족하여 데이터를 저장할 수 없어요. 저장 공간을 확보한 후 다시 시도해 주세요.',
+        );
+      } else if (/SQLITE_CORRUPT|database disk image is malformed/i.test(msg)) {
+        showAlert(
+          '데이터 오류',
+          '채팅 데이터에 문제가 발생했어요. 문제가 계속되면 고객센터로 문의해 주세요.',
+        );
+      }
     }
 
     return { success: false };

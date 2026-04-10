@@ -8,7 +8,7 @@ export const chatRooms = sqliteTable('chat_rooms', {
   summary: text('summary'),
   lastSummarizedIndex: integer('last_summarized_index').notNull().default(0),
   verseContextJson: text('verse_context_json'),
-  messageCount: integer('message_count').notNull().default(0),
+  totalMessageCount: integer('message_count').notNull().default(0),
 });
 
 export const chatMessages = sqliteTable('chat_messages', {

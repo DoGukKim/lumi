@@ -48,7 +48,7 @@ const AssistantMessageItem = React.memo(function AssistantMessageItem({
   }, [message.content, copyToClipboard]);
 
   const onRetry = useCallback(() => {
-    const currentMessages = useChatStore.getState().getActiveMessages();
+    const currentMessages = useChatStore.getState().getActiveRoomMessages();
     const userMsg = findPreviousUserMessage(currentMessages, message.id);
     handleRetry(userMsg?.content ?? '', message.id);
   }, [message.id, handleRetry]);

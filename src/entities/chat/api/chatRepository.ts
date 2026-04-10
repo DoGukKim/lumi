@@ -5,6 +5,13 @@ import { db } from '@/shared';
 import type { ChatRoom, Message, VerseContext } from '../model/types';
 import { chatMessages, chatRooms } from './schema';
 
+export interface RoomPatch {
+  title?: string;
+  updatedAt?: number;
+  summary?: string;
+  lastSummarizedIndex?: number;
+}
+
 // ---------------------------------------------------------------------------
 // Helpers
 // ---------------------------------------------------------------------------
@@ -60,7 +67,7 @@ export function getAllRooms(): ChatRoom[] {
     lastSummarizedIndex: r.lastSummarizedIndex,
     verseContext: fromVerseContextJson(r.verseContextJson),
     messages: [],
-    messageCount: r.messageCount,
+    totalMessageCount: r.totalMessageCount,
   }));
 }
 
@@ -83,7 +90,7 @@ export function getRoomWithMessages(roomId: string): ChatRoom | undefined {
     summary: row.summary,
     lastSummarizedIndex: row.lastSummarizedIndex,
     verseContext: fromVerseContextJson(row.verseContextJson),
-    messageCount: row.messageCount,
+    totalMessageCount: row.totalMessageCount,
     messages: msgs.map(toMessage),
   };
 }
@@ -139,7 +146,7 @@ export function insertRoom(room: ChatRoom): void {
       summary: room.summary,
       lastSummarizedIndex: room.lastSummarizedIndex,
       verseContextJson: toVerseContextJson(room.verseContext),
-      messageCount: room.messages.length,
+      totalMessageCount: room.messages.length,
     })
     .run();
 }
@@ -148,28 +155,34 @@ export function deleteRoomById(id: string): void {
   db.delete(chatRooms).where(eq(chatRooms.id, id)).run();
 }
 
-export function updateRoomTitle(id: string, title: string, updatedAt: number): void {
-  db.update(chatRooms).set({ title, updatedAt }).where(eq(chatRooms.id, id)).run();
+interface BuildRoomPatchSetOptions {
+  incrementMessageCount?: boolean;
 }
 
-export function updateRoomSummary(id: string, summary: string, lastSummarizedIndex: number): void {
-  db.update(chatRooms).set({ summary, lastSummarizedIndex }).where(eq(chatRooms.id, id)).run();
+function buildRoomPatchSet(
+  patch: RoomPatch,
+  options: BuildRoomPatchSetOptions = {},
+): Record<string, unknown> {
+  const set: Record<string, unknown> = {};
+
+  if (patch.title !== undefined) set.title = patch.title;
+  if (patch.updatedAt !== undefined) set.updatedAt = patch.updatedAt;
+  if (patch.summary !== undefined) set.summary = patch.summary;
+  if (patch.lastSummarizedIndex !== undefined) set.lastSummarizedIndex = patch.lastSummarizedIndex;
+
+  if (options.incrementMessageCount) {
+    set.totalMessageCount = sql`${chatRooms.totalMessageCount} + 1`;
+  }
+
+  return set;
 }
 
-export function updateRoomUpdatedAt(id: string, updatedAt: number): void {
-  db.update(chatRooms).set({ updatedAt }).where(eq(chatRooms.id, id)).run();
-}
+export function patchRoom(roomId: string, patch: RoomPatch): void {
+  const set = buildRoomPatchSet(patch);
+  if (Object.keys(set).length === 0) return;
 
-export function incrementRoomMessageCount(roomId: string): void {
   db.update(chatRooms)
-    .set({ messageCount: sql`${chatRooms.messageCount} + 1` })
-    .where(eq(chatRooms.id, roomId))
-    .run();
-}
-
-export function decrementRoomMessageCount(roomId: string): void {
-  db.update(chatRooms)
-    .set({ messageCount: sql`MAX(${chatRooms.messageCount} - 1, 0)` })
+    .set(set as typeof chatRooms.$inferInsert)
     .where(eq(chatRooms.id, roomId))
     .run();
 }
@@ -195,8 +208,8 @@ export function insertMessage(roomId: string, msg: Message, sortOrder: number): 
     .run();
 }
 
-export function finalizeMessage(id: string, content: string, status: Message['status']): void {
-  db.update(chatMessages).set({ content, status }).where(eq(chatMessages.id, id)).run();
+export function finalizeMessage(msgId: string, content: string, status: Message['status']): void {
+  db.update(chatMessages).set({ content, status }).where(eq(chatMessages.id, msgId)).run();
 }
 
 export function updateMessageStatus(id: string, status: Message['status']): void {
@@ -228,4 +241,50 @@ export function deleteMessage(id: string): void {
 export function deleteAllRooms(): void {
   db.delete(chatMessages).run();
   db.delete(chatRooms).run();
+}
+
+type InsertMsgWithRoomPatchParams = {
+  roomId: string;
+  message: Message;
+  sortOrder: number;
+  roomPatch?: RoomPatch;
+};
+
+export function insertMsgWithRoomPatch({
+  roomId,
+  message,
+  sortOrder,
+  roomPatch,
+}: InsertMsgWithRoomPatchParams): void {
+  const roomPatchSet = buildRoomPatchSet(roomPatch ?? {}, { incrementMessageCount: true });
+
+  db.transaction((tx) => {
+    tx.insert(chatMessages)
+      .values({
+        id: message.id,
+        roomId,
+        role: message.role,
+        content: message.content,
+        createdAt: message.createdAt,
+        status: message.status,
+        feedback: message.feedback ?? null,
+        reported: message.reported ? 1 : 0,
+        errorCode: message.errorCode ?? null,
+        sortOrder,
+      })
+      .run();
+
+    tx.update(chatRooms).set(roomPatchSet).where(eq(chatRooms.id, roomId)).run();
+  });
+}
+
+export function deleteMsgWithRoomPatch(messageId: string, roomId: string): void {
+  db.transaction((tx) => {
+    tx.delete(chatMessages).where(eq(chatMessages.id, messageId)).run();
+
+    tx.update(chatRooms)
+      .set({ totalMessageCount: sql`MAX(${chatRooms.totalMessageCount} - 1, 0)` })
+      .where(eq(chatRooms.id, roomId))
+      .run();
+  });
 }

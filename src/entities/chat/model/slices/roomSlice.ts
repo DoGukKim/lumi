@@ -58,11 +58,11 @@ export const createRoomSlice: StateCreator<ChatState, [], [], RoomSlice> = (set,
       lastSummarizedIndex: 0,
       messages: [],
       verseContext: (verseContext ?? null) as VerseContext | null,
-      messageCount: 0,
+      totalMessageCount: 0,
     };
 
-    const write = safeDbWrite(() => repo.insertRoom(room));
-    if (!write.success) return '';
+    const dbWrite = safeDbWrite(() => repo.insertRoom(room));
+    if (!dbWrite.success) return '';
 
     set((state) => {
       const rooms = [room, ...state.rooms];
@@ -78,7 +78,7 @@ export const createRoomSlice: StateCreator<ChatState, [], [], RoomSlice> = (set,
   setActiveRoom: (id) => {
     const roomInState = get().roomsMap[id];
     const { messages, oldestSortOrder } = repo.getRecentMessages(id, MESSAGES_PAGE_SIZE);
-    const hasMore = (roomInState?.messageCount ?? 0) > messages.length;
+    const hasMore = (roomInState?.totalMessageCount ?? 0) > messages.length;
 
     set((state) => {
       const rooms = state.rooms.map((r) => (r.id === id ? { ...r, messages } : r));
@@ -96,8 +96,8 @@ export const createRoomSlice: StateCreator<ChatState, [], [], RoomSlice> = (set,
   },
 
   deleteAllRooms: () => {
-    const write = safeDbWrite(() => repo.deleteAllRooms());
-    if (!write.success) return;
+    const dbWrite = safeDbWrite(() => repo.deleteAllRooms());
+    if (!dbWrite.success) return;
 
     set({
       rooms: [],
@@ -109,8 +109,8 @@ export const createRoomSlice: StateCreator<ChatState, [], [], RoomSlice> = (set,
   },
 
   deleteRoom: (id) => {
-    const write = safeDbWrite(() => repo.deleteRoomById(id));
-    if (!write.success) return;
+    const dbWrite = safeDbWrite(() => repo.deleteRoomById(id));
+    if (!dbWrite.success) return;
 
     set((state) => {
       const rooms = state.rooms.filter((r) => r.id !== id);
@@ -124,8 +124,8 @@ export const createRoomSlice: StateCreator<ChatState, [], [], RoomSlice> = (set,
   },
 
   setRoomSummary: (roomId, summary, lastSummarizedIndex) => {
-    const write = safeDbWrite(() => repo.updateRoomSummary(roomId, summary, lastSummarizedIndex));
-    if (!write.success) return;
+    const dbWrite = safeDbWrite(() => repo.patchRoom(roomId, { summary, lastSummarizedIndex }));
+    if (!dbWrite.success) return;
 
     set((state) => {
       const room = state.roomsMap[roomId];
