@@ -1,7 +1,16 @@
 import type { StateCreator } from 'zustand';
 
 import * as repo from '../../api/chatRepository';
-import { type ChatState, MESSAGES_PAGE_SIZE, type PaginationSlice, updateRoom } from '../helpers';
+import { MESSAGES_PAGE_SIZE, updateRoom } from '../stateHelpers';
+import type { ChatState } from '../useChatStore';
+
+export interface PaginationSlice {
+  hasMoreMessages: Record<string, boolean>;
+  isLoadingMore: boolean;
+  _oldestLoadedSortOrders: Record<string, number>;
+
+  loadMoreMessages: (roomId: string) => void;
+}
 
 export const createPaginationSlice: StateCreator<ChatState, [], [], PaginationSlice> = (
   set,

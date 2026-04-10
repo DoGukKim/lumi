@@ -4,14 +4,27 @@ import { safeDbWrite } from '@/shared';
 
 import * as repo from '../../api/chatRepository';
 import { generateId } from '../../lib';
-import {
-  buildRoomsMap,
-  type ChatState,
-  MESSAGES_PAGE_SIZE,
-  type RoomSlice,
-  updateRoom,
-} from '../helpers';
+import { buildRoomsMap, MESSAGES_PAGE_SIZE, updateRoom } from '../stateHelpers';
 import type { ChatRoom, VerseContext } from '../types';
+import type { ChatState } from '../useChatStore';
+
+export interface RoomSlice {
+  rooms: ChatRoom[];
+  roomsMap: Record<string, ChatRoom>;
+  activeRoomId: string | null;
+  pendingVerseContext: VerseContext | null;
+  _isHydrated: boolean;
+
+  hydrate: () => void;
+  prepareNewRoom: (verseContext?: VerseContext | null) => void;
+  ensureActiveRoom: () => void;
+  createRoom: (verseContext?: VerseContext | null) => string;
+  setActiveRoom: (id: string) => void;
+  deleteRoom: (id: string) => void;
+  deleteAllRooms: () => void;
+  setRoomSummary: (roomId: string, summary: string, lastSummarizedIndex: number) => void;
+  getActiveRoom: () => ChatRoom | undefined;
+}
 
 export const createRoomSlice: StateCreator<ChatState, [], [], RoomSlice> = (set, get) => ({
   rooms: [],
@@ -57,7 +70,7 @@ export const createRoomSlice: StateCreator<ChatState, [], [], RoomSlice> = (set,
       summary: null,
       lastSummarizedIndex: 0,
       messages: [],
-      verseContext: (verseContext ?? null) as VerseContext | null,
+      verseContext: verseContext ?? null,
       totalMessageCount: 0,
     };
 
@@ -81,7 +94,11 @@ export const createRoomSlice: StateCreator<ChatState, [], [], RoomSlice> = (set,
     const hasMore = (roomInState?.totalMessageCount ?? 0) > messages.length;
 
     set((state) => {
-      const rooms = state.rooms.map((r) => (r.id === id ? { ...r, messages } : r));
+      const currentRoom = state.roomsMap[id];
+      const roomUpdate = currentRoom
+        ? updateRoom(state, id, { ...currentRoom, messages })
+        : undefined;
+
       return {
         activeRoomId: id,
         hasMoreMessages: { ...state.hasMoreMessages, [id]: hasMore },
@@ -89,8 +106,7 @@ export const createRoomSlice: StateCreator<ChatState, [], [], RoomSlice> = (set,
           oldestSortOrder !== null
             ? { ...state._oldestLoadedSortOrders, [id]: oldestSortOrder }
             : state._oldestLoadedSortOrders,
-        rooms,
-        roomsMap: buildRoomsMap(rooms),
+        ...(roomUpdate ?? {}),
       };
     });
   },

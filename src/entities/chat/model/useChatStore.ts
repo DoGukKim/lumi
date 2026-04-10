@@ -1,9 +1,10 @@
 import { create } from 'zustand';
 
-import type { ChatState } from './helpers';
-import { createMessageSlice } from './slices/messageSlice';
-import { createPaginationSlice } from './slices/paginationSlice';
-import { createRoomSlice } from './slices/roomSlice';
+import { createMessageSlice, type MessageSlice } from './slices/messageSlice';
+import { createPaginationSlice, type PaginationSlice } from './slices/paginationSlice';
+import { createRoomSlice, type RoomSlice } from './slices/roomSlice';
+
+export type ChatState = RoomSlice & PaginationSlice & MessageSlice;
 
 export const useChatStore = create<ChatState>()((...args) => ({
   ...createRoomSlice(...args),

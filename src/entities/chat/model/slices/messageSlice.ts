@@ -2,19 +2,30 @@ import type { StateCreator } from 'zustand';
 
 import { safeDbWrite } from '@/shared';
 
+import type { RoomPatch } from '../../api/chatRepository';
 import * as repo from '../../api/chatRepository';
-import { RoomPatch } from '../../api/chatRepository';
 import { generateId, generateTitle } from '../../lib';
 import {
-  type ChatState,
-  type MessageSlice,
   patchLastMessage,
   patchMessage,
   resolveActiveRoom,
   updateActiveRoomMessages,
   updateRoom,
-} from '../helpers';
+} from '../stateHelpers';
 import type { Message } from '../types';
+import type { ChatState } from '../useChatStore';
+
+export interface MessageSlice {
+  addUserMessage: (content: string) => void;
+  addAssistantMessage: () => string;
+  updateMessageContent: (msgId: string, content: string) => void;
+  setMessageStatus: (msgId: string, nextStatus: Message['status']) => void;
+  setMessageFeedback: (msgId: string, feedback: Message['feedback']) => void;
+  setMessageReported: (msgId: string, reported: boolean) => void;
+  setMessageErrorCode: (msgId: string, errorCode: Message['errorCode']) => void;
+  removeMessage: (msgId: string) => void;
+  getActiveRoomMessages: () => Message[];
+}
 
 export const createMessageSlice: StateCreator<ChatState, [], [], MessageSlice> = (set, get) => ({
   addUserMessage: (content) => {
@@ -36,9 +47,10 @@ export const createMessageSlice: StateCreator<ChatState, [], [], MessageSlice> =
 
       const isFirstMessage = room.totalMessageCount === 0;
       const sortOrder = room.totalMessageCount;
+      const nextTitle = isFirstMessage ? generateTitle(content) : room.title;
       const roomPatch: RoomPatch = {
         updatedAt: now,
-        title: isFirstMessage ? generateTitle(content) : room.title,
+        title: nextTitle,
       };
 
       const dbWrite = safeDbWrite(() =>
@@ -54,7 +66,7 @@ export const createMessageSlice: StateCreator<ChatState, [], [], MessageSlice> =
 
       const updatedRoom = {
         ...room,
-        title: isFirstMessage ? generateTitle(content) : room.title,
+        title: nextTitle,
         updatedAt: now,
         messages: [...room.messages, message],
         totalMessageCount: room.totalMessageCount + 1,
@@ -67,7 +79,7 @@ export const createMessageSlice: StateCreator<ChatState, [], [], MessageSlice> =
   addAssistantMessage: () => {
     const msgId = generateId();
     const now = Date.now();
-    const msg: Message = {
+    const message: Message = {
       id: msgId,
       role: 'assistant',
       content: '',
@@ -86,7 +98,7 @@ export const createMessageSlice: StateCreator<ChatState, [], [], MessageSlice> =
       const dbWrite = safeDbWrite(() =>
         repo.insertMsgWithRoomPatch({
           roomId,
-          message: msg,
+          message,
           sortOrder,
         }),
       );
@@ -96,7 +108,7 @@ export const createMessageSlice: StateCreator<ChatState, [], [], MessageSlice> =
       const updatedRoom = {
         ...room,
         updatedAt: now,
-        messages: [...room.messages, msg],
+        messages: [...room.messages, message],
         totalMessageCount: room.totalMessageCount + 1,
       };
 
