@@ -1,7 +1,3 @@
 export { syncNotificationSettings } from './api';
-export {
-  registerForPushNotificationsAsync,
-  setupNotificationHandler,
-  usePushNotifications,
-} from './lib';
-export { useNotificationSettingsStore } from './model';
+export { registerForPushNotificationsAsync, setupNotificationHandler } from './lib';
+export { useNotificationSettingsStore, usePushNotifications } from './model';

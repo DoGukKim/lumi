@@ -5,9 +5,12 @@ import { useEffect, useRef } from 'react';
 import { VerseSchema } from '@/entities/verse';
 import { Logger } from '@/shared';
 
-import { useNotificationSettingsStore } from '../model';
+import {
+  registerForPushNotificationsAsync,
+  setupNotificationHandler,
+} from '../lib/pushNotifications';
 import { addNotificationBreadcrumb } from './notificationSentry';
-import { registerForPushNotificationsAsync, setupNotificationHandler } from './pushNotifications';
+import { useNotificationSettingsStore } from './useNotificationSettingsStore';
 
 function handleNotificationResponse(response: Notifications.NotificationResponse): void {
   const data = response.notification.request.content.data;

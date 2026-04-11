@@ -5,7 +5,7 @@ import { createJSONStorage, persist } from 'zustand/middleware';
 import { Logger } from '@/shared';
 
 import { syncNotificationSettings } from '../api';
-import { addNotificationBreadcrumb } from '../lib/notificationSentry';
+import { addNotificationBreadcrumb } from './notificationSentry';
 
 const SYNC_DEBOUNCE_MS = 1500;
 let syncTimer: ReturnType<typeof setTimeout> | null = null;
