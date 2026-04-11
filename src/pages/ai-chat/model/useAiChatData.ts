@@ -14,7 +14,7 @@ export function useAiChatData() {
     if (s.activeRoomId) {
       return s.roomsMap[s.activeRoomId]?.verseContext ?? null;
     }
-    return s.pendingVerseContext;
+    return s.stagedVerseContext;
   });
 
   const hasMessages = useChatStore((s) => {

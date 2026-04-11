@@ -5,9 +5,11 @@ export const MESSAGES_PAGE_SIZE = 20;
 
 export function buildRoomsMap(rooms: ChatRoom[]): Record<string, ChatRoom> {
   const map: Record<string, ChatRoom> = {};
+
   for (const room of rooms) {
     map[room.id] = room;
   }
+
   return map;
 }
 

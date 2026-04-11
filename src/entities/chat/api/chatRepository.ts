@@ -98,7 +98,7 @@ export function getRoomWithMessages(roomId: string): ChatRoom | undefined {
 export function getRecentMessages(
   roomId: string,
   limit: number,
-): { messages: Message[]; oldestSortOrder: number | null } {
+): { messages: Message[]; earliestSortOrder: number | null } {
   const rows = db
     .select()
     .from(chatMessages)
@@ -107,9 +107,10 @@ export function getRecentMessages(
     .limit(limit)
     .all()
     .reverse();
+
   return {
     messages: rows.map(toMessage),
-    oldestSortOrder: rows.length > 0 ? rows[0].sortOrder : null,
+    earliestSortOrder: rows.length > 0 ? rows[0].sortOrder : null,
   };
 }
 
@@ -117,7 +118,7 @@ export function getMessagesBeforeSortOrder(
   roomId: string,
   beforeSortOrder: number,
   limit: number,
-): { messages: Message[]; oldestSortOrder: number | null } {
+): { messages: Message[]; earliestSortOrder: number | null } {
   const rows = db
     .select()
     .from(chatMessages)
@@ -128,7 +129,7 @@ export function getMessagesBeforeSortOrder(
     .reverse();
   return {
     messages: rows.map(toMessage),
-    oldestSortOrder: rows.length > 0 ? rows[0].sortOrder : null,
+    earliestSortOrder: rows.length > 0 ? rows[0].sortOrder : null,
   };
 }
 

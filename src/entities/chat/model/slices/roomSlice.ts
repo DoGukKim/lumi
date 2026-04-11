@@ -12,14 +12,14 @@ export interface RoomSlice {
   rooms: ChatRoom[];
   roomsMap: Record<string, ChatRoom>;
   activeRoomId: string | null;
-  pendingVerseContext: VerseContext | null;
+  stagedVerseContext: VerseContext | null;
   _isHydrated: boolean;
 
   hydrate: () => void;
   prepareNewRoom: (verseContext?: VerseContext | null) => void;
   ensureActiveRoom: () => void;
   createRoom: (verseContext?: VerseContext | null) => string;
-  setActiveRoom: (id: string) => void;
+  setActiveRoom: (roomId: string) => void;
   deleteRoom: (id: string) => void;
   deleteAllRooms: () => void;
   setRoomSummary: (roomId: string, summary: string, lastSummarizedIndex: number) => void;
@@ -30,12 +30,14 @@ export const createRoomSlice: StateCreator<ChatState, [], [], RoomSlice> = (set,
   rooms: [],
   roomsMap: {},
   activeRoomId: null,
-  pendingVerseContext: null,
+  stagedVerseContext: null,
   _isHydrated: false,
 
   hydrate: () => {
     if (get()._isHydrated) return;
+
     const rooms = repo.getAllRooms();
+
     set({
       rooms,
       roomsMap: buildRoomsMap(rooms),
@@ -46,24 +48,26 @@ export const createRoomSlice: StateCreator<ChatState, [], [], RoomSlice> = (set,
   prepareNewRoom: (verseContext) => {
     set({
       activeRoomId: null,
-      pendingVerseContext: verseContext ?? null,
+      stagedVerseContext: verseContext ?? null,
     });
   },
 
   ensureActiveRoom: () => {
     if (get().activeRoomId) return;
-    const vc = get().pendingVerseContext;
+
+    const vc = get().stagedVerseContext;
     const roomId = get().createRoom(vc);
+
     if (roomId) {
-      set({ pendingVerseContext: null });
+      set({ stagedVerseContext: null });
     }
   },
 
   createRoom: (verseContext) => {
-    const id = generateId();
+    const roomId = generateId();
     const now = Date.now();
     const room: ChatRoom = {
-      id,
+      id: roomId,
       title: '',
       createdAt: now,
       updatedAt: now,
@@ -79,33 +83,43 @@ export const createRoomSlice: StateCreator<ChatState, [], [], RoomSlice> = (set,
 
     set((state) => {
       const rooms = [room, ...state.rooms];
+
       return {
         rooms,
-        roomsMap: { ...state.roomsMap, [id]: room },
-        activeRoomId: id,
+        roomsMap: { ...state.roomsMap, [roomId]: room },
+        activeRoomId: roomId,
       };
     });
-    return id;
+
+    return roomId;
   },
 
-  setActiveRoom: (id) => {
-    const roomInState = get().roomsMap[id];
-    const { messages, oldestSortOrder } = repo.getRecentMessages(id, MESSAGES_PAGE_SIZE);
-    const hasMore = (roomInState?.totalMessageCount ?? 0) > messages.length;
+  setActiveRoom: (roomId) => {
+    const targetRoom = get().roomsMap[roomId];
+    const { messages, earliestSortOrder } = repo.getRecentMessages(roomId, MESSAGES_PAGE_SIZE);
+    const hasMoreOlderMessages =
+      targetRoom !== undefined && targetRoom.totalMessageCount > messages.length;
 
     set((state) => {
-      const currentRoom = state.roomsMap[id];
+      const currentRoom = state.roomsMap[roomId];
       const roomUpdate = currentRoom
-        ? updateRoom(state, id, { ...currentRoom, messages })
+        ? updateRoom(state, roomId, { ...currentRoom, messages })
         : undefined;
 
+      const nextHasMoreMessages = {
+        ...state.hasMoreMessages,
+        [roomId]: hasMoreOlderMessages,
+      };
+
+      const nextEarliestSortOrders =
+        earliestSortOrder !== null
+          ? { ...state._earliestSortOrders, [roomId]: earliestSortOrder }
+          : state._earliestSortOrders;
+
       return {
-        activeRoomId: id,
-        hasMoreMessages: { ...state.hasMoreMessages, [id]: hasMore },
-        _oldestLoadedSortOrders:
-          oldestSortOrder !== null
-            ? { ...state._oldestLoadedSortOrders, [id]: oldestSortOrder }
-            : state._oldestLoadedSortOrders,
+        activeRoomId: roomId,
+        hasMoreMessages: nextHasMoreMessages,
+        _earliestSortOrders: nextEarliestSortOrders,
         ...(roomUpdate ?? {}),
       };
     });
@@ -120,21 +134,21 @@ export const createRoomSlice: StateCreator<ChatState, [], [], RoomSlice> = (set,
       roomsMap: {},
       activeRoomId: null,
       hasMoreMessages: {},
-      _oldestLoadedSortOrders: {},
+      _earliestSortOrders: {},
     });
   },
 
-  deleteRoom: (id) => {
-    const dbWrite = safeDbWrite(() => repo.deleteRoomById(id));
+  deleteRoom: (roomId) => {
+    const dbWrite = safeDbWrite(() => repo.deleteRoomById(roomId));
     if (!dbWrite.success) return;
 
     set((state) => {
-      const rooms = state.rooms.filter((r) => r.id !== id);
-      const { [id]: _, ...remainingMap } = state.roomsMap;
+      const rooms = state.rooms.filter((r) => r.id !== roomId);
+      const { [roomId]: _, ...remainingMap } = state.roomsMap;
       return {
         rooms,
         roomsMap: remainingMap,
-        activeRoomId: state.activeRoomId === id ? null : state.activeRoomId,
+        activeRoomId: state.activeRoomId === roomId ? null : state.activeRoomId,
       };
     });
   },
@@ -146,6 +160,7 @@ export const createRoomSlice: StateCreator<ChatState, [], [], RoomSlice> = (set,
     set((state) => {
       const room = state.roomsMap[roomId];
       if (!room) return state;
+
       return updateRoom(state, roomId, { ...room, summary, lastSummarizedIndex });
     });
   },

@@ -5,9 +5,10 @@ import { MESSAGES_PAGE_SIZE, updateRoom } from '../stateHelpers';
 import type { ChatState } from '../useChatStore';
 
 export interface PaginationSlice {
+  /** 위로 스크롤 시 더 불러올 과거 메시지가 있는지(방별). */
   hasMoreMessages: Record<string, boolean>;
   isLoadingMore: boolean;
-  _oldestLoadedSortOrders: Record<string, number>;
+  _earliestSortOrders: Record<string, number>;
 
   loadMoreMessages: (roomId: string) => void;
 }
@@ -18,21 +19,18 @@ export const createPaginationSlice: StateCreator<ChatState, [], [], PaginationSl
 ) => ({
   hasMoreMessages: {},
   isLoadingMore: false,
-  _oldestLoadedSortOrders: {},
+  _earliestSortOrders: {},
 
   loadMoreMessages: (roomId) => {
     const state = get();
     if (state.isLoadingMore || !state.hasMoreMessages[roomId]) return;
-    const oldestSortOrder = state._oldestLoadedSortOrders[roomId];
-    if (oldestSortOrder === undefined) return;
+    const earliestSortOrder = state._earliestSortOrders[roomId];
+    if (earliestSortOrder === undefined) return;
 
     set({ isLoadingMore: true });
 
-    const { messages: olderMsgs, oldestSortOrder: newOldest } = repo.getMessagesBeforeSortOrder(
-      roomId,
-      oldestSortOrder,
-      MESSAGES_PAGE_SIZE,
-    );
+    const { messages: olderMsgs, earliestSortOrder: nextEarliestSortOrder } =
+      repo.getMessagesBeforeSortOrder(roomId, earliestSortOrder, MESSAGES_PAGE_SIZE);
 
     set((s) => {
       const room = s.roomsMap[roomId];
@@ -43,10 +41,10 @@ export const createPaginationSlice: StateCreator<ChatState, [], [], PaginationSl
       return {
         isLoadingMore: false,
         hasMoreMessages: { ...s.hasMoreMessages, [roomId]: olderMsgs.length >= MESSAGES_PAGE_SIZE },
-        _oldestLoadedSortOrders:
-          newOldest !== null
-            ? { ...s._oldestLoadedSortOrders, [roomId]: newOldest }
-            : s._oldestLoadedSortOrders,
+        _earliestSortOrders:
+          nextEarliestSortOrder !== null
+            ? { ...s._earliestSortOrders, [roomId]: nextEarliestSortOrder }
+            : s._earliestSortOrders,
         ...(updatedRoom ? updateRoom(s, roomId, updatedRoom) : {}),
       };
     });
