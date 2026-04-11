@@ -9,12 +9,12 @@ import {
 } from '@/entities/subscription';
 import { Logger, useToast } from '@/shared';
 
+import { REVENUECAT_ENTITLEMENT_ID } from './constants';
 import {
   addSubscriptionBreadcrumb,
   captureSubscriptionError,
   isUserCancellation,
-  REVENUECAT_ENTITLEMENT_ID,
-} from '../model';
+} from './subscriptionSentry';
 
 const PURCHASE_TOAST = {
   notReady: '아직 준비 중이에요',

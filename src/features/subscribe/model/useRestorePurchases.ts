@@ -4,11 +4,8 @@ import Purchases from 'react-native-purchases';
 import { useSubscriptionStore } from '@/entities/subscription';
 import { useToast } from '@/shared';
 
-import {
-  addSubscriptionBreadcrumb,
-  captureSubscriptionError,
-  REVENUECAT_ENTITLEMENT_ID,
-} from '../model';
+import { REVENUECAT_ENTITLEMENT_ID } from './constants';
+import { addSubscriptionBreadcrumb, captureSubscriptionError } from './subscriptionSentry';
 
 const RESTORE_TOAST = {
   success: '구독이 복원되었어요!',

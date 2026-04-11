@@ -2,7 +2,7 @@ import { router } from 'expo-router';
 import { Linking } from 'react-native';
 import Purchases from 'react-native-purchases';
 
-import { addSubscriptionBreadcrumb, captureSubscriptionError } from '../model';
+import { addSubscriptionBreadcrumb, captureSubscriptionError } from './subscriptionSentry';
 
 export async function openSubscriptionManagement(): Promise<void> {
   addSubscriptionBreadcrumb('management open tapped');
