@@ -1,1 +1,1 @@
-export { useCopyVerse } from './lib';
+export { useCopyVerse } from './model';
