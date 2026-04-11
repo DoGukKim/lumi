@@ -3,7 +3,7 @@ import { useCallback } from 'react';
 import { useIsVerseLiked, type Verse } from '@/entities/verse';
 import { generateHapticFeedback } from '@/shared';
 
-import { toggleLike as toggleLikeAction } from '../model';
+import { toggleLike as toggleLikeAction } from './likedVersesActions';
 
 interface UseVerseLikeInteractionOptions {
   onLike?: () => void;

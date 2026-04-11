@@ -1,1 +1,0 @@
-export { useVerseLikeInteraction } from './useVerseLikeInteraction';

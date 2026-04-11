@@ -1,3 +1,2 @@
-export { useVerseLikeInteraction } from './lib';
-export { clearLikedVerses, toggleLike } from './model';
+export { clearLikedVerses, toggleLike, useVerseLikeInteraction } from './model';
 export { VerseHeartOverlay } from './ui';
