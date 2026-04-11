@@ -12,7 +12,7 @@ import {
   supabase,
 } from '@/shared';
 
-import { addAIChatBreadcrumb, captureAIChatError } from '../lib/chatSentry';
+import { addAIChatBreadcrumb, captureAIChatError } from '../model/chatSentry';
 import { DailyLimitError, QuotaExhaustedError, RateLimitError, ServerError } from '../model/types';
 import { getAccessToken } from './auth';
 

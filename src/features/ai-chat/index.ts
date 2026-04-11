@@ -1,11 +1,5 @@
 export { aiChatKeys, deleteFeedback, requestSummary, streamQuestion, submitFeedback } from './api';
-export {
-  findPreviousUserMessage,
-  useChatQuota,
-  useCopyMessage,
-  useFeedback,
-  useStreamChat,
-} from './lib';
+export { findPreviousUserMessage } from './lib';
 export {
   type AskQuestionRequest,
   AskQuestionRequestSchema,
@@ -38,8 +32,12 @@ export {
   STREAM_INACTIVITY_TIMEOUT_MS,
   SUMMARY_INITIAL_THRESHOLD,
   SUMMARY_UPDATE_INTERVAL,
+  useChatQuota,
   useChatQuotaStore,
   useChatStore,
+  useCopyMessage,
+  useFeedback,
+  useStreamChat,
   useStreamingStore,
   type VerseContext,
 } from './model';

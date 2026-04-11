@@ -3,7 +3,7 @@ import { useCallback, useEffect, useState } from 'react';
 import { useIsPremium } from '@/entities/subscription';
 import { getDeviceFingerprint, Logger, supabase } from '@/shared';
 
-import { useChatQuotaStore } from '../model';
+import { useChatQuotaStore } from './useChatQuotaStore';
 
 export function useChatQuota(): void {
   const isPremium = useIsPremium();

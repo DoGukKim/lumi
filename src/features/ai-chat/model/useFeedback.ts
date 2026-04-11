@@ -1,16 +1,12 @@
 import { useCallback } from 'react';
 
+import { type Message, useChatStore } from '@/entities/chat';
 import { Logger, useToast } from '@/shared';
 
 import { deleteFeedback, submitFeedback } from '../api';
-import {
-  FEEDBACK_ERROR_TOAST,
-  FEEDBACK_TOAST,
-  type FeedbackPayload,
-  type Message,
-  useChatStore,
-} from '../model';
-import { findPreviousUserMessage } from './findPreviousUserMessage';
+import { findPreviousUserMessage } from '../lib/findPreviousUserMessage';
+import { FEEDBACK_ERROR_TOAST, FEEDBACK_TOAST } from './constants';
+import { type FeedbackPayload } from './types';
 
 interface DislikeFeedbackParams {
   reasonTag: string;

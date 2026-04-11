@@ -1,14 +1,14 @@
 import { useCallback, useEffect, useRef } from 'react';
 import { AppState } from 'react-native';
 
+import { type ChatRoom, type Message, useChatStore, type VerseContext } from '@/entities/chat';
 import { formatVerseReference } from '@/entities/verse';
 import { useToast } from '@/shared';
 
 import { requestSummary, streamQuestion } from '../api';
+import { truncateAssistantContent } from '../lib/truncateAssistantContent';
+import { addAIChatBreadcrumb, captureAIChatError, isExpectedChatError } from './chatSentry';
 import {
-  AskQuestionRequestSchema,
-  type ChatRoom,
-  DailyLimitError,
   ERROR_AUTH,
   ERROR_BACKGROUND_INTERRUPTED,
   ERROR_DAILY_LIMIT,
@@ -20,21 +20,20 @@ import {
   ERROR_SERVER,
   ERROR_TIMEOUT,
   MAX_CONTEXT_MESSAGES,
-  type Message,
   MIN_SEND_INTERVAL_MS,
-  QuotaExhaustedError,
-  RateLimitError,
-  ServerError,
   STREAM_INACTIVITY_TIMEOUT_MS,
   SUMMARY_INITIAL_THRESHOLD,
   SUMMARY_UPDATE_INTERVAL,
-  useChatQuotaStore,
-  useChatStore,
-  useStreamingStore,
-  type VerseContext,
-} from '../model';
-import { addAIChatBreadcrumb, captureAIChatError, isExpectedChatError } from './chatSentry';
-import { truncateAssistantContent } from './truncateAssistantContent';
+} from './constants';
+import {
+  AskQuestionRequestSchema,
+  DailyLimitError,
+  QuotaExhaustedError,
+  RateLimitError,
+  ServerError,
+} from './types';
+import { useChatQuotaStore } from './useChatQuotaStore';
+import { useStreamingStore } from './useStreamingStore';
 
 function isNetworkError(error: Error): boolean {
   const msg = error.message?.toLowerCase() ?? '';

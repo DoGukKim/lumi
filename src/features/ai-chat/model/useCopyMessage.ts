@@ -3,7 +3,7 @@ import { useCallback } from 'react';
 
 import { generateHapticFeedback, useToast } from '@/shared';
 
-import { COPY_TOAST } from '../model';
+import { COPY_TOAST } from './constants';
 
 export function useCopyMessage() {
   const toast = useToast();

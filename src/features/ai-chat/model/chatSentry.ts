@@ -1,6 +1,6 @@
 import { addSentryBreadcrumb, captureSentryError } from '@/shared';
 
-import { DailyLimitError, QuotaExhaustedError, RateLimitError } from '../model';
+import { DailyLimitError, QuotaExhaustedError, RateLimitError } from './types';
 
 type AIChatOperation = 'stream' | 'summary';
 

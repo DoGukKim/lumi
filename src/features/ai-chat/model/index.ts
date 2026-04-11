@@ -1,5 +1,5 @@
+export { addAIChatBreadcrumb, captureAIChatError, isExpectedChatError } from './chatSentry';
 export { type ChatRoom, type Message, useChatStore, type VerseContext } from '@/entities/chat';
-
 // Feature-level exports
 export {
   COPY_TOAST,
@@ -39,5 +39,9 @@ export {
   ServerError,
   SummaryError,
 } from './types';
+export { useChatQuota } from './useChatQuota';
 export { useChatQuotaStore } from './useChatQuotaStore';
+export { useCopyMessage } from './useCopyMessage';
+export { useFeedback } from './useFeedback';
+export { useStreamChat } from './useStreamChat';
 export { useStreamingStore } from './useStreamingStore';
