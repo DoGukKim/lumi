@@ -1,2 +1,1 @@
-export { useVerseGestures } from './lib';
-export { useVerseDisplayStore } from './model';
+export { useVerseDisplayStore, useVerseGestures } from './model';

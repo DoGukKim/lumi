@@ -9,7 +9,7 @@ import {
 } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 
-import { useVerseDisplayStore } from '../model';
+import { useVerseDisplayStore } from './useVerseDisplayStore';
 
 const GESTURE_CONFIG = {
   SWIPE_THRESHOLD: 100,

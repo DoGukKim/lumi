@@ -1,1 +1,0 @@
-export { useVerseGestures } from './useVerseGestures';
