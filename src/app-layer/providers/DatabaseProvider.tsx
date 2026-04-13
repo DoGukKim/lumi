@@ -3,7 +3,7 @@ import { useDrizzleStudio } from 'expo-drizzle-studio-plugin';
 import React, { useEffect, useState } from 'react';
 
 import { useLikedVersesStore } from '@/entities/verse';
-import { useChatStore } from '@/features/ai-chat';
+import { useChatStore } from '@/features/chat-ai';
 import { db, expoDb, Loading } from '@/shared';
 
 import migrations from '../../../drizzle/migrations';

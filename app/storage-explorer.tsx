@@ -1,6 +1,6 @@
 import { Redirect } from 'expo-router';
 
-import { StorageExplorerScreen } from '@/features/storage-explorer';
+import { StorageExplorerScreen } from '@/features/explore-storage';
 
 export default function StorageExplorerRoute() {
   if (!__DEV__) {

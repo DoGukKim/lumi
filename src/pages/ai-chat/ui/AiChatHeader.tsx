@@ -3,7 +3,7 @@ import { Clock, X } from 'lucide-react-native';
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { useChatStore } from '@/features/ai-chat';
+import { useChatStore } from '@/features/chat-ai';
 import { AndroidHeaderButton, AndroidModalHeader, useSemanticColor } from '@/shared';
 
 export function AiChatHeader() {

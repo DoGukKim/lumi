@@ -10,4 +10,4 @@ export const LOCKED_SLUGS = [
   'gratitude',
 ] as const;
 
-export type LockedCategorySlug = (typeof LOCKED_SLUGS)[number];
+export type LockedVerseCategorySlug = (typeof LOCKED_SLUGS)[number];

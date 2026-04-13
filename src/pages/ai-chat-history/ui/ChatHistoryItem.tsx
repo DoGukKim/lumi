@@ -4,7 +4,7 @@ import React, { useCallback } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import Animated from 'react-native-reanimated';
 
-import { type ChatRoom, useChatStore } from '@/features/ai-chat';
+import { type ChatRoom, useChatStore } from '@/features/chat-ai';
 import {
   AppText,
   confirmDelete,

@@ -5,9 +5,9 @@ import { View } from 'react-native';
 
 import { AndroidHeaderButton, AndroidModalHeader, Loading, useSemanticColor } from '@/shared';
 
-import { CategoryList } from './CategoryList';
+import { VerseCategoryList } from './VerseCategoryList';
 
-export function CategorySelectionScreen() {
+export function VerseCategoryScreen() {
   const colors = useSemanticColor();
 
   return (
@@ -28,7 +28,7 @@ export function CategorySelectionScreen() {
       />
 
       <Suspense fallback={<Loading fullScreen size="large" />}>
-        <CategoryList />
+        <VerseCategoryList />
       </Suspense>
     </View>
   );

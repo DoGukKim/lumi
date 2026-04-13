@@ -7,7 +7,7 @@ import {
   ERROR_PARTIAL_INTERRUPTED,
   type Message,
   useStreamingStore,
-} from '@/features/ai-chat';
+} from '@/features/chat-ai';
 import { AppText, HIT_SLOP_SM, useSemanticColor } from '@/shared';
 
 import { InterruptedMessage } from './InterruptedMessage';

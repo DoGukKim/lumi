@@ -1,0 +1,1 @@
+export { verseCategoryQueries } from './queries';

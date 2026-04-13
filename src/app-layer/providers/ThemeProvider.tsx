@@ -1,6 +1,6 @@
 import React from 'react';
 
-import { useThemeStore } from '@/features/theme-toggle';
+import { useThemeStore } from '@/features/toggle-theme';
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
   const isHydrated = useThemeStore((s) => s.isHydrated);

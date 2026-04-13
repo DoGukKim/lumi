@@ -1,22 +1,14 @@
-import { useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useMemo, useRef } from 'react';
-import { create } from 'zustand';
 
-import { CategorySelection, useCategorySelectionStore } from '@/entities/category';
-import { useLikedVerses, Verse, verseQueries, VerseSchema } from '@/entities/verse';
-import { useVerseDisplayStore } from '@/features/verse-swipe';
+import { useLikedVerses, Verse, verseQueries } from '@/entities/verse';
+import { useVerseCategoryStore, VerseCategoryFilter } from '@/entities/verse-category';
+import { useVerseDisplayStore } from '@/features/swipe-verse';
 
-const useNotificationVerseStore = create<{
-  verse: Verse | null;
-  setVerse: (verse: Verse | null) => void;
-}>()((set) => ({
-  verse: null,
-  setVerse: (verse) => set({ verse }),
-}));
+import { useNotificationVerse } from './useNotificationVerse';
 
 export interface UseVerseDataReturn {
   verses: Verse[];
-  categorySelection: CategorySelection;
+  verseCategoryFilter: VerseCategoryFilter;
   currentVerse: Verse | null;
   isApiFetching: boolean;
   fetchMore: (index: number) => void;
@@ -25,44 +17,13 @@ export interface UseVerseDataReturn {
 const PREFETCH_THRESHOLD = 5;
 
 export function useVerseData(): UseVerseDataReturn {
-  const { categorySelection } = useCategorySelectionStore();
+  const { filter: verseCategoryFilter } = useVerseCategoryStore();
   const displayedIndex = useVerseDisplayStore((s) => s.displayedIndex);
-  const setDisplayedIndex = useVerseDisplayStore((s) => s.setDisplayedIndex);
 
-  const { notificationVerse: notificationVerseParam } = useLocalSearchParams<{
-    notificationVerse?: string;
-  }>();
-
-  const notificationVerse = useNotificationVerseStore((s) => s.verse);
-  const setNotificationVerse = useNotificationVerseStore((s) => s.setVerse);
-
-  const lastProcessedParam = useRef<string | null>(null);
-  const prevCategoryRef = useRef(categorySelection);
-
-  useEffect(() => {
-    if (notificationVerseParam && notificationVerseParam !== lastProcessedParam.current) {
-      lastProcessedParam.current = notificationVerseParam;
-      try {
-        const parsed = VerseSchema.safeParse(JSON.parse(notificationVerseParam));
-        if (parsed.success) {
-          setNotificationVerse(parsed.data);
-          setDisplayedIndex(0);
-        }
-      } catch {
-        // Invalid JSON — ignore
-      }
-    }
-  }, [notificationVerseParam, setNotificationVerse, setDisplayedIndex]);
-
-  useEffect(() => {
-    if (prevCategoryRef.current !== categorySelection) {
-      prevCategoryRef.current = categorySelection;
-      setNotificationVerse(null);
-    }
-  }, [categorySelection, setNotificationVerse]);
+  const notificationVerse = useNotificationVerse(verseCategoryFilter);
 
   const likedVerses = useLikedVerses();
-  const query = verseQueries.useVerses(categorySelection);
+  const query = verseQueries.useVerses(verseCategoryFilter);
 
   const { hasNextPage, isFetchingNextPage, fetchNextPage } = query;
 
@@ -71,12 +32,14 @@ export function useVerseData(): UseVerseDataReturn {
   }, [query.data]);
 
   const verses = useMemo(() => {
-    const base = categorySelection === 'liked' ? likedVerses : allVerses;
+    const base = verseCategoryFilter === 'liked' ? likedVerses : allVerses;
+
     if (notificationVerse) {
       return [notificationVerse, ...base.filter((v) => v.id !== notificationVerse.id)];
     }
+
     return base;
-  }, [categorySelection, likedVerses, allVerses, notificationVerse]);
+  }, [verseCategoryFilter, likedVerses, allVerses, notificationVerse]);
 
   const currentVerse =
     verses.length > 0 ? (verses[Math.min(displayedIndex, verses.length - 1)] ?? verses[0]) : null;
@@ -109,7 +72,7 @@ export function useVerseData(): UseVerseDataReturn {
   return {
     verses,
     currentVerse,
-    categorySelection,
+    verseCategoryFilter,
     isApiFetching: query.isFetchingNextPage,
     fetchMore,
   };

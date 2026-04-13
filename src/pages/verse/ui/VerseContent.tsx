@@ -12,8 +12,8 @@ import {
   VerseReference,
   VerseText,
 } from '@/entities/verse';
-import { VerseHeartOverlay } from '@/features/verse-like';
-import { useVerseGestures } from '@/features/verse-swipe';
+import { VerseHeartOverlay } from '@/features/like-verse';
+import { useVerseGestures } from '@/features/swipe-verse';
 import { components, DISABLED_OPACITY, Loading, semantics } from '@/shared';
 
 import type { UseVerseDataReturn } from '../model';
@@ -22,7 +22,7 @@ import { VerseActionButtons } from './VerseActionButtons';
 export function VerseContent({
   verses,
   currentVerse,
-  categorySelection,
+  verseCategoryFilter,
   isApiFetching,
   fetchMore,
 }: UseVerseDataReturn) {
@@ -52,7 +52,7 @@ export function VerseContent({
 
   useEffect(() => {
     resetIndex(0);
-  }, [categorySelection, resetIndex]);
+  }, [verseCategoryFilter, resetIndex]);
 
   useEffect(() => {
     if (verses.length > 0) {
@@ -61,7 +61,7 @@ export function VerseContent({
   }, [displayedIndex, verses.length, fetchMore]);
 
   if (verses.length === 0) {
-    if (categorySelection === 'liked') {
+    if (verseCategoryFilter === 'liked') {
       return <EmptyLikedVerseList />;
     }
     return <EmptyVerseList />;

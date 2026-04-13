@@ -4,8 +4,8 @@ import { X } from 'lucide-react-native';
 import React from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 
-import { StreakBoard } from '@/features/streak-tracking';
 import { PaywallBanner } from '@/features/subscribe';
+import { StreakBoard } from '@/features/track-streak';
 import {
   AndroidHeaderButton,
   AndroidModalHeader,

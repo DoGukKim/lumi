@@ -8,7 +8,7 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 
-import { LOADING_INTERVAL_MS, LOADING_MESSAGES } from '@/features/ai-chat';
+import { LOADING_INTERVAL_MS, LOADING_MESSAGES } from '@/features/chat-ai';
 import { AppText } from '@/shared';
 
 function shuffleArray(array: readonly string[]): string[] {

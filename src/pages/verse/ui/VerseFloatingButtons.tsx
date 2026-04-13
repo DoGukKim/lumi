@@ -5,7 +5,7 @@ import { StyleSheet } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import type { Verse } from '@/entities/verse';
-import { useChatStore } from '@/features/ai-chat';
+import { useChatStore } from '@/features/chat-ai';
 import { FloatingActionButton, SAFE_AREA_BOTTOM_MIN, semantics } from '@/shared';
 
 interface VerseFloatingButtonsProps {
@@ -31,7 +31,7 @@ export function VerseFloatingButtons({ currentVerse }: VerseFloatingButtonsProps
     <>
       <FloatingActionButton
         icon={(color) => <Ionicons name="grid" size={26} color={color} />}
-        onPress={() => router.push('/category-selection')}
+        onPress={() => router.push('/verse-category')}
         positionStyle={[styles.categoryButton, { bottom: adjustedBottom }]}
       />
 

@@ -11,7 +11,7 @@ import Animated, {
 import { scheduleOnRN } from 'react-native-worklets';
 
 import { formatVerseReference } from '@/entities/verse';
-import { EARLY_CHAT_ACTIONS, EARLY_CHAT_TITLE, type VerseContext } from '@/features/ai-chat';
+import { EARLY_CHAT_ACTIONS, EARLY_CHAT_TITLE, type VerseContext } from '@/features/chat-ai';
 import { AppText, logo, PRESS_SCALE, primitives, semantics, useSemanticColor } from '@/shared';
 
 import { useChatActions } from '../model';

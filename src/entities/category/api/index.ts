@@ -1,1 +1,0 @@
-export { categoryQueries } from './queries';

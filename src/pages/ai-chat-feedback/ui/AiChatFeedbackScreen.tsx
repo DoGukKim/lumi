@@ -3,7 +3,7 @@ import { ArrowLeft, ChevronDown, ChevronUp } from 'lucide-react-native';
 import React, { useEffect, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 
-import { useChatStore, useFeedback } from '@/features/ai-chat';
+import { useChatStore, useFeedback } from '@/features/chat-ai';
 import {
   AndroidHeaderButton,
   AndroidModalHeader,

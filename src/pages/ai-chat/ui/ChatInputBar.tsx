@@ -4,7 +4,7 @@ import React, { useCallback, useRef, useState } from 'react';
 import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 
 import { useIsPremium } from '@/entities/subscription';
-import { useChatQuotaStore, useStreamingStore } from '@/features/ai-chat';
+import { useChatQuotaStore, useStreamingStore } from '@/features/chat-ai';
 import { AppText, semantics, useSemanticColor } from '@/shared';
 
 import { APPROACHING_LIMIT_CHARS, MAX_INPUT_CHARS, useChatActions } from '../model';

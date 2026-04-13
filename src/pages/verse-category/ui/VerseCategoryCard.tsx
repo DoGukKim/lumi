@@ -13,7 +13,7 @@ import {
   useSemanticColor,
 } from '@/shared';
 
-interface CategoryCardProps {
+interface VerseCategoryCardProps {
   name: string;
   description?: string;
   isSelected: boolean;
@@ -22,14 +22,14 @@ interface CategoryCardProps {
   icon?: LucideIcon;
 }
 
-export function CategoryCard({
+export function VerseCategoryCard({
   name,
   description,
   isSelected,
   isLocked,
   onPress,
   icon: Icon,
-}: CategoryCardProps) {
+}: VerseCategoryCardProps) {
   const colors = useSemanticColor();
   const { animatedStyle, handlePressIn, handlePressOut } = usePressAnimation();
 

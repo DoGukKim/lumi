@@ -2,15 +2,15 @@ import { z } from 'zod';
 
 import { AppError, parseResponse, supabase } from '@/shared';
 
-import { type Category } from '../model';
+import { type VerseCategory } from '../model';
 
-const CategoryDtoSchema = z.object({
+const VerseCategoryDtoSchema = z.object({
   id: z.number(),
   name: z.string(),
   slug: z.string(),
 });
 
-function toCategory(dto: z.infer<typeof CategoryDtoSchema>): Category {
+function toVerseCategory(dto: z.infer<typeof VerseCategoryDtoSchema>): VerseCategory {
   return {
     id: dto.id,
     name: dto.name,
@@ -18,12 +18,14 @@ function toCategory(dto: z.infer<typeof CategoryDtoSchema>): Category {
   };
 }
 
-export async function fetchCategories(): Promise<Category[]> {
+export async function fetchVerseCategories(): Promise<VerseCategory[]> {
   const { data, error } = await supabase.rpc('get_categories');
 
   if (error) {
     throw new AppError(error.message, error.code, error);
   }
 
-  return parseResponse(z.array(CategoryDtoSchema), data ?? [], 'fetchCategories').map(toCategory);
+  return parseResponse(z.array(VerseCategoryDtoSchema), data ?? [], 'fetchVerseCategories').map(
+    toVerseCategory,
+  );
 }

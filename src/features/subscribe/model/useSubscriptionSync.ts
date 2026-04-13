@@ -1,12 +1,12 @@
 import { useEffect, useRef } from 'react';
 import Purchases, { type CustomerInfo } from 'react-native-purchases';
 
-import { useCategorySelectionStore } from '@/entities/category';
 import {
   checkSubscriptionStatus,
   restoreSubscription,
   useSubscriptionStore,
 } from '@/entities/subscription';
+import { useVerseCategoryStore } from '@/entities/verse-category';
 import { useIsAuthenticated } from '@/entities/viewer';
 
 import { REVENUECAT_ENTITLEMENT_ID } from './constants';
@@ -22,9 +22,9 @@ function handleSubscriptionResult(
     setSubscription('none');
 
     // 구독 비활성 시 프리미엄 카테고리 선택 리셋
-    const { categorySelection, setCategorySelection } = useCategorySelectionStore.getState();
-    if (typeof categorySelection === 'number') {
-      setCategorySelection('all');
+    const { filter, setFilter } = useVerseCategoryStore.getState();
+    if (typeof filter === 'number') {
+      setFilter('all');
     }
   }
 }

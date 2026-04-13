@@ -9,7 +9,7 @@ import {
   useChatStore,
   useCopyMessage,
   useFeedback,
-} from '@/features/ai-chat';
+} from '@/features/chat-ai';
 import { AppText, IS_ANDROID, semantics, useScreenLayout } from '@/shared';
 
 import { LOAD_MORE_THRESHOLD, SCROLL_THRESHOLD, useChatActions } from '../model';

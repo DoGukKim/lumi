@@ -13,19 +13,19 @@ export {
   useCopyMessage,
   useFeedback,
   useStreamChat,
-} from './ai-chat';
+} from './chat-ai';
 export {
   registerForPushNotificationsAsync,
   setupNotificationHandler,
   useNotificationSettingsStore,
   usePushNotifications,
-} from './notification-settings';
-export { usePurchase, useRestorePurchases, useSubscriptionSync } from './subscribe';
-export { useCopyVerse } from './verse-copy';
+} from './configure-notifications';
+export { useCopyVerse } from './copy-verse';
 export {
   clearLikedVerses,
   toggleLike,
   useVerseLikeInteraction,
   VerseHeartOverlay,
-} from './verse-like';
-export { useVerseGestures } from './verse-swipe';
+} from './like-verse';
+export { usePurchase, useRestorePurchases, useSubscriptionSync } from './subscribe';
+export { useVerseGestures } from './swipe-verse';

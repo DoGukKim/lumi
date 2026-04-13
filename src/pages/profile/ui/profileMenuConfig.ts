@@ -1,4 +1,4 @@
-import { openStoreReview } from '@/features/store-review';
+import { openStoreReview } from '@/features/review-store';
 import { openSubscriptionManagement } from '@/features/subscribe';
 
 export type ProfileMenuIconName =

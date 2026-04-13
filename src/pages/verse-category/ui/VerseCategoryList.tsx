@@ -4,14 +4,14 @@ import React from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 import Animated from 'react-native-reanimated';
 
-import {
-  categoryQueries,
-  type CategorySelection,
-  isLockedCategory,
-  useCategorySelectionStore,
-} from '@/entities/category';
 import { useIsPremium } from '@/entities/subscription';
 import { useLikedVerses } from '@/entities/verse';
+import {
+  isLockedVerseCategory,
+  useVerseCategoryStore,
+  type VerseCategoryFilter,
+  verseCategoryQueries,
+} from '@/entities/verse-category';
 import { PaywallBanner } from '@/features/subscribe';
 import {
   AppText,
@@ -23,17 +23,17 @@ import {
   useScreenLayout,
 } from '@/shared';
 
-import { getCategoryIcon } from '../lib';
-import { CategoryCard } from './CategoryCard';
+import { getVerseCategoryIcon } from '../lib';
+import { VerseCategoryCard } from './VerseCategoryCard';
 
-const LOCAL_CATEGORIES: { selection: CategorySelection; name: string }[] = [
-  { selection: 'all', name: '전체 주제' },
-  { selection: 'liked', name: '마음에 새긴 말씀' },
+const LOCAL_CATEGORIES: { filter: VerseCategoryFilter; name: string }[] = [
+  { filter: 'all', name: '전체 주제' },
+  { filter: 'liked', name: '마음에 새긴 말씀' },
 ];
 
-export function CategoryList() {
-  const { data: categories } = categoryQueries.useCategories();
-  const { categorySelection, setCategorySelection } = useCategorySelectionStore();
+export function VerseCategoryList() {
+  const { data: categories } = verseCategoryQueries.useVerseCategories();
+  const { filter, setFilter } = useVerseCategoryStore();
 
   const isPremium = useIsPremium();
   const likedVerses = useLikedVerses();
@@ -59,18 +59,18 @@ export function CategoryList() {
 
       <View style={styles.selectionContainer}>
         {LOCAL_CATEGORIES.map((category) => (
-          <View key={category.selection} style={styles.cardWrapper}>
-            <CategoryCard
+          <View key={category.filter} style={styles.cardWrapper}>
+            <VerseCategoryCard
               name={category.name}
               description={
-                category.selection === 'liked'
+                category.filter === 'liked'
                   ? `${formatNumber({ value: likedCount })}개 말씀 저장됨`
                   : undefined
               }
-              isSelected={categorySelection === category.selection}
-              icon={getCategoryIcon(category.selection)}
+              isSelected={filter === category.filter}
+              icon={getVerseCategoryIcon(category.filter)}
               onPress={() => {
-                setCategorySelection(category.selection);
+                setFilter(category.filter);
                 router.back();
               }}
             />
@@ -84,20 +84,20 @@ export function CategoryList() {
 
       <View style={styles.selectionContainer}>
         {categories.map((category) => {
-          const locked = !isPremium && isLockedCategory(category.slug);
+          const locked = !isPremium && isLockedVerseCategory(category.slug);
 
           return (
             <View key={category.id} style={styles.cardWrapper}>
-              <CategoryCard
+              <VerseCategoryCard
                 name={category.name}
-                isSelected={categorySelection === category.id}
+                isSelected={filter === category.id}
                 isLocked={locked}
-                icon={getCategoryIcon(category.slug)}
+                icon={getVerseCategoryIcon(category.slug)}
                 onPress={() => {
                   if (locked) {
                     router.push('/paywall');
                   } else {
-                    setCategorySelection(category.id);
+                    setFilter(category.id);
                     router.back();
                   }
                 }}

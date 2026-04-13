@@ -8,7 +8,7 @@ import { useIsPremium } from '@/entities/subscription';
 import {
   registerForPushNotificationsAsync,
   useNotificationSettingsStore,
-} from '@/features/notification-settings';
+} from '@/features/configure-notifications';
 import {
   AndroidHeaderButton,
   AndroidModalHeader,

@@ -3,7 +3,7 @@ import React, { Suspense, useEffect } from 'react';
 import { StyleSheet } from 'react-native';
 import Animated from 'react-native-reanimated';
 
-import { categoryQueries } from '@/entities/category';
+import { verseCategoryQueries } from '@/entities/verse-category';
 import { ErrorBoundary, Loading, preloadLogoImages, useThemeAnimatedBackground } from '@/shared';
 
 import { VerseErrorView } from './VerseErrorView';
@@ -13,7 +13,7 @@ export function VerseScreen() {
   const queryClient = useQueryClient();
 
   useEffect(() => {
-    categoryQueries.prefetchCategories(queryClient);
+    verseCategoryQueries.prefetchVerseCategories(queryClient);
   }, [queryClient]);
 
   useEffect(() => {

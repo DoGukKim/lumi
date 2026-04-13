@@ -9,9 +9,9 @@ import { useEffect } from 'react';
 import { Alert, Platform, StyleSheet, View } from 'react-native';
 
 import { AppProviders } from '@/app-layer';
-import { useChatStore } from '@/features/ai-chat';
-import { useStreakStore } from '@/features/streak-tracking';
-import { useThemeStore } from '@/features/theme-toggle';
+import { useChatStore } from '@/features/chat-ai';
+import { useThemeStore } from '@/features/toggle-theme';
+import { useStreakStore } from '@/features/track-streak';
 import { HeaderButton, Logger, useSemanticColor } from '@/shared';
 
 Sentry.init({
@@ -114,7 +114,7 @@ function DefaultLayout() {
           options={{ ...MODAL_BASE, ...iosModalHeader(colors.text.primary) }}
         />
         <Stack.Screen
-          name="category-selection"
+          name="verse-category"
           options={{
             ...MODAL_BASE,
             ...iosModalHeader(colors.text.primary),

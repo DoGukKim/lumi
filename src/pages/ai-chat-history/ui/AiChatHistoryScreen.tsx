@@ -3,7 +3,7 @@ import { ArrowLeft, MessageSquare, SquarePen, Trash2 } from 'lucide-react-native
 import React, { useCallback, useMemo } from 'react';
 import { Alert, FlatList, StyleSheet, View } from 'react-native';
 
-import { type ChatRoom, useChatStore } from '@/features/ai-chat';
+import { type ChatRoom, useChatStore } from '@/features/chat-ai';
 import {
   AndroidHeaderButton,
   AndroidModalHeader,

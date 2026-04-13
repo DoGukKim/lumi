@@ -2,8 +2,8 @@ import { Ionicons } from '@expo/vector-icons';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { formatVerseReference, type Verse } from '@/entities/verse';
-import { useCopyVerse } from '@/features/verse-copy';
-import { useVerseLikeInteraction } from '@/features/verse-like';
+import { useCopyVerse } from '@/features/copy-verse';
+import { useVerseLikeInteraction } from '@/features/like-verse';
 import { semantics, useSemanticColor } from '@/shared';
 
 interface VerseActionButtonsProps {

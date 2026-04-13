@@ -5,7 +5,7 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import Animated from 'react-native-reanimated';
 
 import { formatVerseReference, type Verse } from '@/entities/verse';
-import { toggleLike } from '@/features/verse-like';
+import { toggleLike } from '@/features/like-verse';
 import {
   AppText,
   confirmDelete,

@@ -25,7 +25,7 @@ import {
 /**
  * 카테고리 slug → Lucide 아이콘 컴포넌트 매핑
  */
-export const CATEGORY_ICONS: Record<string, LucideIcon> = {
+export const VERSE_CATEGORY_ICONS: Record<string, LucideIcon> = {
   // DB 카테고리 (18개)
   anxiety: CloudRain,
   healing: Cross,
@@ -56,6 +56,6 @@ export const CATEGORY_ICONS: Record<string, LucideIcon> = {
  * @param slug 카테고리 slug (string 또는 number)
  * @returns Lucide 아이콘 컴포넌트 (없으면 undefined)
  */
-export function getCategoryIcon(slug: string | number): LucideIcon | undefined {
-  return CATEGORY_ICONS[String(slug)];
+export function getVerseCategoryIcon(slug: string | number): LucideIcon | undefined {
+  return VERSE_CATEGORY_ICONS[String(slug)];
 }
