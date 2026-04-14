@@ -3,6 +3,7 @@ const { defineConfig } = require('eslint/config');
 const expoConfig = require('eslint-config-expo/flat');
 const simpleImportSort = require('eslint-plugin-simple-import-sort');
 const prettierConfig = require('eslint-config-prettier');
+const globals = require('globals');
 
 module.exports = defineConfig([
   {
@@ -45,16 +46,7 @@ module.exports = defineConfig([
   {
     files: ['jest-setup.js', '**/__tests__/**/*', '**/*.test.{js,jsx,ts,tsx}'],
     languageOptions: {
-      globals: {
-        jest: 'readonly',
-        describe: 'readonly',
-        it: 'readonly',
-        expect: 'readonly',
-        beforeEach: 'readonly',
-        afterEach: 'readonly',
-        beforeAll: 'readonly',
-        afterAll: 'readonly',
-      },
+      globals: globals.jest,
     },
   },
   prettierConfig,
