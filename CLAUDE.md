@@ -70,6 +70,7 @@ EXPO_PUBLIC_SENTRY_DSN=...
 - `maintain-harness` — 작업 완료 후 CLAUDE.md/스킬 파일 업데이트 필요 여부 점검. 새 규칙·gotcha 발견 시 자동 트리거
 - `migration-sync` — 마이그레이션 로컬/리모트 동기화 검증, DDL 변경 시 apply_migration 강제
 - `check-docs` — 외부 라이브러리 API 코드 작성 전 공식 문서 확인 강제
+- `diagnose-error` — 작업 중 오류 발생 시 자동 트리거. 외부 라이브러리·타입·예상치 못한 오류에 대해 check-docs 리서치 후 근본 원인 해결. 임시방편 금지
 
 ## Compaction Guidance
 
