@@ -4,7 +4,9 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import Animated from 'react-native-reanimated';
 
 import { useIsPremium } from '@/entities/subscription';
-import { AppText, semantics, usePressAnimation, useSemanticColor } from '@/shared';
+import { semantics, useSemanticColor } from '@/shared/config';
+import { usePressAnimation } from '@/shared/lib';
+import { AppText } from '@/shared/ui';
 
 export function PaywallBanner() {
   const colors = useSemanticColor();

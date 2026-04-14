@@ -10,7 +10,9 @@ import {
   useCopyMessage,
   useFeedback,
 } from '@/features/chat-ai';
-import { AppText, IS_ANDROID, semantics, useScreenLayout } from '@/shared';
+import { semantics } from '@/shared/config';
+import { IS_ANDROID, useScreenLayout } from '@/shared/lib';
+import { AppText } from '@/shared/ui';
 
 import { LOAD_MORE_THRESHOLD, SCROLL_THRESHOLD, useChatActions } from '../model';
 import { AssistantMessage } from './AssistantMessage';

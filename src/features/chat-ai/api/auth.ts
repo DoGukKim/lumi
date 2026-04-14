@@ -1,4 +1,5 @@
-import { AppError, Logger, supabase } from '@/shared';
+import { supabase } from '@/shared/api';
+import { AppError, Logger } from '@/shared/lib';
 
 const TOKEN_EXPIRY_BUFFER_SECONDS = 60;
 

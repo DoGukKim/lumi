@@ -3,7 +3,8 @@ import React from 'react';
 import { Pressable, StyleSheet } from 'react-native';
 import Animated, { FadeOut } from 'react-native-reanimated';
 
-import { AppText, HIT_SLOP_SM, useSemanticColor } from '@/shared';
+import { HIT_SLOP_SM, useSemanticColor } from '@/shared/config';
+import { AppText } from '@/shared/ui';
 
 import { INTERRUPTED_MESSAGE } from '../model';
 

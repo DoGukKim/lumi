@@ -4,17 +4,9 @@ import React, { useEffect, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 
 import { useChatStore, useFeedback } from '@/features/chat-ai';
-import {
-  AndroidHeaderButton,
-  AndroidModalHeader,
-  AppText,
-  Button,
-  IS_ANDROID,
-  semantics,
-  Switch,
-  useScreenLayout,
-  useSemanticColor,
-} from '@/shared';
+import { semantics, useSemanticColor } from '@/shared/config';
+import { IS_ANDROID, useScreenLayout } from '@/shared/lib';
+import { AndroidHeaderButton, AndroidModalHeader, AppText, Button, Switch } from '@/shared/ui';
 
 const HEADER_EXPANDED_OFFSET = 72;
 

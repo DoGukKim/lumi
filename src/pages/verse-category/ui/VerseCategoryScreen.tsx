@@ -3,7 +3,8 @@ import { X } from 'lucide-react-native';
 import React, { Suspense } from 'react';
 import { View } from 'react-native';
 
-import { AndroidHeaderButton, AndroidModalHeader, Loading, useSemanticColor } from '@/shared';
+import { useSemanticColor } from '@/shared/config';
+import { AndroidHeaderButton, AndroidModalHeader, Loading } from '@/shared/ui';
 
 import { VerseCategoryList } from './VerseCategoryList';
 

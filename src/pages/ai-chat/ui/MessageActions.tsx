@@ -3,7 +3,8 @@ import React from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { type Message } from '@/features/chat-ai';
-import { generateHapticFeedback, HIT_SLOP_MD, semantics, useSemanticColor } from '@/shared';
+import { HIT_SLOP_MD, semantics, useSemanticColor } from '@/shared/config';
+import { generateHapticFeedback } from '@/shared/lib';
 
 interface MessageActionsProps {
   message: Message;

@@ -2,7 +2,8 @@ import React, { useState } from 'react';
 import { StyleSheet, TextLayoutEvent, View } from 'react-native';
 
 import { type Message } from '@/features/chat-ai';
-import { AppText, semantics, useSemanticColor } from '@/shared';
+import { semantics, useSemanticColor } from '@/shared/config';
+import { AppText } from '@/shared/ui';
 
 interface UserMessageProps {
   message: Message;

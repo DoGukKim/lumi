@@ -1,4 +1,4 @@
-import { addSentryBreadcrumb, captureSentryError } from '@/shared';
+import { addSentryBreadcrumb, captureSentryError } from '@/shared/lib';
 
 import { DailyLimitError, QuotaExhaustedError, RateLimitError } from './types';
 

@@ -5,7 +5,7 @@ import {
   useLikedVersesStore,
   type Verse,
 } from '@/entities/verse';
-import { safeDbWrite } from '@/shared';
+import { safeDbWrite } from '@/shared/lib';
 
 export function toggleLike(verse: Verse) {
   const { likedVerses } = useLikedVersesStore.getState();

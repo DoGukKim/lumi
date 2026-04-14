@@ -7,7 +7,8 @@ import {
   restoreSubscription,
   useSubscriptionStore,
 } from '@/entities/subscription';
-import { Logger, useToast } from '@/shared';
+import { Logger } from '@/shared/lib';
+import { useToast } from '@/shared/ui';
 
 import { REVENUECAT_ENTITLEMENT_ID } from './constants';
 import {

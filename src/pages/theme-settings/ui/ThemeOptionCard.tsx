@@ -1,7 +1,8 @@
 import React from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import { AppText, components, semantics, useSemanticColor } from '@/shared';
+import { components, semantics, useSemanticColor } from '@/shared/config';
+import { AppText } from '@/shared/ui';
 
 const RADIO_OUTER = 24;
 const RADIO_INNER = 14;

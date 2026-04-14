@@ -1,7 +1,7 @@
 import { useCallback } from 'react';
 
 import { useIsVerseLiked, type Verse } from '@/entities/verse';
-import { generateHapticFeedback } from '@/shared';
+import { generateHapticFeedback } from '@/shared/lib';
 
 import { toggleLike as toggleLikeAction } from './likedVersesActions';
 

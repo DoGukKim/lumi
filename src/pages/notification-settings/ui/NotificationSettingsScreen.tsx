@@ -10,22 +10,22 @@ import {
   useNotificationSettingsStore,
 } from '@/features/configure-notifications';
 import {
+  components,
+  DISABLED_OPACITY,
+  HIT_SLOP_SM,
+  semantics,
+  useSemanticColor,
+} from '@/shared/config';
+import { generateHapticFeedback, IS_ANDROID, useScreenLayout } from '@/shared/lib';
+import {
   AndroidHeaderButton,
   AndroidModalHeader,
   AppText,
   type BottomSheetRef,
-  components,
-  DISABLED_OPACITY,
-  generateHapticFeedback,
-  HIT_SLOP_SM,
-  IS_ANDROID,
-  semantics,
   Switch,
   TimePickerBottomSheet,
-  useScreenLayout,
-  useSemanticColor,
   useToast,
-} from '@/shared';
+} from '@/shared/ui';
 
 const MIN_COUNT = 1;
 const FREE_MAX_COUNT = 3;

@@ -2,15 +2,9 @@ import { fetch as expoFetch } from 'expo/fetch';
 import Purchases from 'react-native-purchases';
 import { z } from 'zod';
 
-import {
-  AppError,
-  DEFAULT_LOCALE,
-  env,
-  getDeviceFingerprint,
-  getDeviceLocale,
-  Logger,
-  supabase,
-} from '@/shared';
+import { supabase } from '@/shared/api';
+import { DEFAULT_LOCALE, env } from '@/shared/config';
+import { AppError, getDeviceFingerprint, getDeviceLocale, Logger } from '@/shared/lib';
 
 import { addAIChatBreadcrumb, captureAIChatError } from '../model/chatSentry';
 import { DailyLimitError, QuotaExhaustedError, RateLimitError, ServerError } from '../model/types';

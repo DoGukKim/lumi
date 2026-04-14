@@ -1,4 +1,4 @@
-import { supabase } from '@/shared';
+import { supabase } from '@/shared/api';
 
 import { FeedbackError, type FeedbackPayload } from '../model';
 import { getAuthUserId } from './auth';

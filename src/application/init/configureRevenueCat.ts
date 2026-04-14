@@ -1,7 +1,7 @@
 import { Platform } from 'react-native';
 import Purchases from 'react-native-purchases';
 
-import { Logger } from '@/shared';
+import { Logger } from '@/shared/lib';
 
 const API_KEY = process.env.EXPO_PUBLIC_REVENUECAT_API_KEY;
 

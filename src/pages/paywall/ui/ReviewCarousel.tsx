@@ -8,7 +8,8 @@ import {
   View,
 } from 'react-native';
 
-import { AppText, semantics, useSemanticColor } from '@/shared';
+import { semantics, useSemanticColor } from '@/shared/config';
+import { AppText } from '@/shared/ui';
 
 import { ReviewCard } from './ReviewCard';
 import { PAYWALL_REVIEWS, type ReviewItem } from './reviewConstants';

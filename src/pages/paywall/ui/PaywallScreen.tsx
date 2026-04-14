@@ -7,6 +7,9 @@ import Animated from 'react-native-reanimated';
 
 import { useIsPremium } from '@/entities/subscription';
 import { openSubscriptionManagement, usePurchase, useRestorePurchases } from '@/features/subscribe';
+import { logo } from '@/shared/assets';
+import { semantics, useSemanticColor } from '@/shared/config';
+import { IS_IOS, useFloatingAnimation, useScreenLayout } from '@/shared/lib';
 import {
   AndroidHeaderButton,
   AndroidModalHeader,
@@ -14,13 +17,7 @@ import {
   type BottomCTARef,
   Button,
   FixedBottomCTA,
-  IS_IOS,
-  logo,
-  semantics,
-  useFloatingAnimation,
-  useScreenLayout,
-  useSemanticColor,
-} from '@/shared';
+} from '@/shared/ui';
 
 import { BenefitList } from './BenefitList';
 import { PromotionBanner } from './PromotionBanner';

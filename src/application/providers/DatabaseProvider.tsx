@@ -4,7 +4,8 @@ import React, { useEffect, useState } from 'react';
 
 import { useLikedVersesStore } from '@/entities/verse';
 import { useChatStore } from '@/features/chat-ai';
-import { db, expoDb, Loading } from '@/shared';
+import { db, expoDb } from '@/shared/lib';
+import { Loading } from '@/shared/ui';
 
 import migrations from '../../../drizzle/migrations';
 

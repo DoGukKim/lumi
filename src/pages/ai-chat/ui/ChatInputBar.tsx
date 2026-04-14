@@ -5,7 +5,8 @@ import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 
 import { useIsPremium } from '@/entities/subscription';
 import { useChatQuotaStore, useStreamingStore } from '@/features/chat-ai';
-import { AppText, semantics, useSemanticColor } from '@/shared';
+import { semantics, useSemanticColor } from '@/shared/config';
+import { AppText } from '@/shared/ui';
 
 import { APPROACHING_LIMIT_CHARS, MAX_INPUT_CHARS, useChatActions } from '../model';
 import { CharLimitWarning } from './CharLimitWarning';

@@ -6,7 +6,7 @@
     "types": ["jest"],
     "paths": {
       "@/*": ["./src/*"],
-      "@/app-layer/*": ["./src/app-layer/*"],
+      "@/application/*": ["./src/application/*"],
       "@/pages/*": ["./src/pages/*"],
       "@/widgets/*": ["./src/widgets/*"],
       "@/features/*": ["./src/features/*"],

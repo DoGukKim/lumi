@@ -6,14 +6,9 @@ import Animated from 'react-native-reanimated';
 
 import { formatVerseReference, type Verse } from '@/entities/verse';
 import { toggleLike } from '@/features/like-verse';
-import {
-  AppText,
-  confirmDelete,
-  HIT_SLOP_MD,
-  semantics,
-  usePressAnimation,
-  useSemanticColor,
-} from '@/shared';
+import { HIT_SLOP_MD, semantics, useSemanticColor } from '@/shared/config';
+import { usePressAnimation } from '@/shared/lib';
+import { AppText, confirmDelete } from '@/shared/ui';
 
 interface SavedVerseCardProps {
   verse: Verse;

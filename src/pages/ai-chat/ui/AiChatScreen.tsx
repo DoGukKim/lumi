@@ -3,7 +3,8 @@ import { StyleSheet, View } from 'react-native';
 import { useReanimatedKeyboardAnimation } from 'react-native-keyboard-controller';
 import Animated, { useAnimatedStyle } from 'react-native-reanimated';
 
-import { useScreenLayout, useSemanticColor } from '@/shared';
+import { useSemanticColor } from '@/shared/config';
+import { useScreenLayout } from '@/shared/lib';
 
 import { type ChatActions, ChatActionsContext, useAiChatData } from '../model';
 import { AiChatHeader } from './AiChatHeader';

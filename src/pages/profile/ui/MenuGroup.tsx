@@ -2,7 +2,7 @@ import { type Href, router } from 'expo-router';
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { semantics, useSemanticColor } from '@/shared';
+import { semantics, useSemanticColor } from '@/shared/config';
 
 import { MenuItem } from './MenuItem';
 import type { ProfileMenuGroup } from './profileMenuConfig';

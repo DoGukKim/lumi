@@ -14,7 +14,8 @@ import {
 } from '@/entities/verse';
 import { VerseHeartOverlay } from '@/features/like-verse';
 import { useVerseGestures } from '@/features/swipe-verse';
-import { components, DISABLED_OPACITY, Loading, semantics } from '@/shared';
+import { components, DISABLED_OPACITY, semantics } from '@/shared/config';
+import { Loading } from '@/shared/ui';
 
 import type { UseVerseDataReturn } from '../model';
 import { VerseActionButtons } from './VerseActionButtons';

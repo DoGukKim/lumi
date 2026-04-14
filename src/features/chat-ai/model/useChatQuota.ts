@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useState } from 'react';
 
 import { useIsPremium } from '@/entities/subscription';
-import { getDeviceFingerprint, Logger, supabase } from '@/shared';
+import { supabase } from '@/shared/api';
+import { getDeviceFingerprint, Logger } from '@/shared/lib';
 
 import { useChatQuotaStore } from './useChatQuotaStore';
 

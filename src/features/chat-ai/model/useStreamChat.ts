@@ -3,7 +3,7 @@ import { AppState } from 'react-native';
 
 import { type ChatRoom, type Message, useChatStore, type VerseContext } from '@/entities/chat';
 import { formatVerseReference } from '@/entities/verse';
-import { useToast } from '@/shared';
+import { useToast } from '@/shared/ui';
 
 import { requestSummary, streamQuestion } from '../api';
 import { truncateAssistantContent } from '../lib/truncateAssistantContent';

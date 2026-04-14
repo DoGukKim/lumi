@@ -9,7 +9,7 @@ import Animated, {
 } from 'react-native-reanimated';
 
 import { LOADING_INTERVAL_MS, LOADING_MESSAGES } from '@/features/chat-ai';
-import { AppText } from '@/shared';
+import { AppText } from '@/shared/ui';
 
 function shuffleArray(array: readonly string[]): string[] {
   const result = [...array];

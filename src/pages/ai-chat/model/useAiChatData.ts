@@ -3,7 +3,7 @@ import { useEffect } from 'react';
 import { Alert, Platform } from 'react-native';
 
 import { useChatQuota, useChatStore, useStreamChat } from '@/features/chat-ai';
-import { checkLowStorage } from '@/shared';
+import { checkLowStorage } from '@/shared/lib';
 
 export function useAiChatData() {
   useChatQuota();

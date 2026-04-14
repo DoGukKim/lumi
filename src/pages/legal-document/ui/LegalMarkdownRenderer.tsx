@@ -2,7 +2,8 @@ import { openBrowserAsync } from 'expo-web-browser';
 import React, { useMemo } from 'react';
 import { EnrichedMarkdownText, type MarkdownStyle } from 'react-native-enriched-markdown';
 
-import { semantics, useResponsiveTypography, useSemanticColor } from '@/shared';
+import { semantics, useSemanticColor } from '@/shared/config';
+import { useResponsiveTypography } from '@/shared/lib';
 
 interface LegalMarkdownRendererProps {
   content: string;

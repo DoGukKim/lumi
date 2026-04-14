@@ -2,7 +2,9 @@ import { Feather } from '@expo/vector-icons';
 import { Stack } from 'expo-router';
 import { Alert, FlatList, Pressable, StyleSheet, View } from 'react-native';
 
-import { AppText, useScreenLayout, useSemanticColor } from '@/shared';
+import { useSemanticColor } from '@/shared/config';
+import { useScreenLayout } from '@/shared/lib';
+import { AppText } from '@/shared/ui';
 
 import { useStorageExplorer } from '../model/useStorageExplorer';
 

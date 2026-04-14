@@ -4,17 +4,9 @@ import React, { useCallback, useMemo } from 'react';
 import { Alert, FlatList, StyleSheet, View } from 'react-native';
 
 import { type ChatRoom, useChatStore } from '@/features/chat-ai';
-import {
-  AndroidHeaderButton,
-  AndroidModalHeader,
-  AppText,
-  components,
-  IS_ANDROID,
-  IS_IOS,
-  semantics,
-  useScreenLayout,
-  useSemanticColor,
-} from '@/shared';
+import { components, semantics, useSemanticColor } from '@/shared/config';
+import { IS_ANDROID, IS_IOS, useScreenLayout } from '@/shared/lib';
+import { AndroidHeaderButton, AndroidModalHeader, AppText } from '@/shared/ui';
 
 import { ChatHistoryItem } from './ChatHistoryItem';
 

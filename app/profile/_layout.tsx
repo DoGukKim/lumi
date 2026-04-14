@@ -3,7 +3,8 @@ import { router, Stack } from 'expo-router';
 import { ChevronLeft, X } from 'lucide-react-native';
 import { Platform } from 'react-native';
 
-import { HeaderButton, useSemanticColor } from '@/shared';
+import { useSemanticColor } from '@/shared/config';
+import { HeaderButton } from '@/shared/ui';
 
 function getSettingsScreenOptions(colors: ReturnType<typeof useSemanticColor>) {
   return {

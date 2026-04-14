@@ -2,7 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 
-import { Logger } from '@/shared';
+import { Logger } from '@/shared/lib';
 
 import { syncNotificationSettings } from '../api';
 import { addNotificationBreadcrumb } from './notificationSentry';

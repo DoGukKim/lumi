@@ -2,7 +2,7 @@ import { Button, Host, Image, Popover, Text, VStack } from '@expo/ui/swift-ui';
 import { padding } from '@expo/ui/swift-ui/modifiers';
 import { useState } from 'react';
 
-import { useSemanticColor } from '@/shared';
+import { useSemanticColor } from '@/shared/config';
 
 interface BenefitPopoverProps {
   content: string;

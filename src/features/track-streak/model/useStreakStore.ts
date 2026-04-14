@@ -2,7 +2,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 
-import { getToday, getWeekDateStrings } from '@/shared';
+import { getToday, getWeekDateStrings } from '@/shared/lib';
 
 interface StreakState {
   visitedDates: string[];

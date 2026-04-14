@@ -4,16 +4,9 @@ import React, { useCallback } from 'react';
 import { FlatList, StyleSheet, View } from 'react-native';
 
 import { EmptyLikedVerseList, useLikedVerses, type Verse } from '@/entities/verse';
-import {
-  AndroidHeaderButton,
-  AndroidModalHeader,
-  AppText,
-  components,
-  IS_ANDROID,
-  semantics,
-  useScreenLayout,
-  useSemanticColor,
-} from '@/shared';
+import { components, semantics, useSemanticColor } from '@/shared/config';
+import { IS_ANDROID, useScreenLayout } from '@/shared/lib';
+import { AndroidHeaderButton, AndroidModalHeader, AppText } from '@/shared/ui';
 
 import { SavedVerseCard } from './SavedVerseCard';
 

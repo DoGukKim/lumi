@@ -2,7 +2,8 @@ import { BellPlus, LockOpen, type LucideIcon, MessageCirclePlus } from 'lucide-r
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { AppText, semantics } from '@/shared';
+import { semantics } from '@/shared/config';
+import { AppText } from '@/shared/ui';
 
 import { PAYWALL_BENEFITS } from './benefitConstants';
 import { BenefitItem } from './BenefitItem';

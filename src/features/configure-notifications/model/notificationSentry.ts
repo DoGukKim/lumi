@@ -1,4 +1,4 @@
-import { addSentryBreadcrumb, captureSentryError } from '@/shared';
+import { addSentryBreadcrumb, captureSentryError } from '@/shared/lib';
 
 type NotificationOperation = 'sync' | 'token_registration';
 

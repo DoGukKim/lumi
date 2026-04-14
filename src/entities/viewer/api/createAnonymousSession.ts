@@ -1,6 +1,7 @@
 import { type AuthSession } from '@supabase/supabase-js';
 
-import { AppError, supabase } from '@/shared';
+import { supabase } from '@/shared/api';
+import { AppError } from '@/shared/lib';
 
 import { addAuthBreadcrumb } from '../model/authSentry';
 

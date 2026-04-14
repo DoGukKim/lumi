@@ -4,17 +4,9 @@ import React from 'react';
 import { StyleSheet, useColorScheme, View } from 'react-native';
 
 import { type ThemeMode, useThemeStore } from '@/features/toggle-theme';
-import {
-  AndroidHeaderButton,
-  AndroidModalHeader,
-  AppText,
-  components,
-  generateHapticFeedback,
-  IS_ANDROID,
-  semantics,
-  useScreenLayout,
-  useSemanticColor,
-} from '@/shared';
+import { components, semantics, useSemanticColor } from '@/shared/config';
+import { generateHapticFeedback, IS_ANDROID, useScreenLayout } from '@/shared/lib';
+import { AndroidHeaderButton, AndroidModalHeader, AppText } from '@/shared/ui';
 
 import { ThemeOptionCard } from './ThemeOptionCard';
 

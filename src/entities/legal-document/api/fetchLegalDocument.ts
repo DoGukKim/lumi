@@ -1,6 +1,7 @@
 import { z } from 'zod';
 
-import { AppError, parseResponse, supabase } from '@/shared';
+import { supabase } from '@/shared/api';
+import { AppError, parseResponse } from '@/shared/lib';
 
 import {
   type LegalDocument,

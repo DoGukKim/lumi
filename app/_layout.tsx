@@ -8,11 +8,13 @@ import { Clock, SquarePen, Trash2, X } from 'lucide-react-native';
 import { useEffect } from 'react';
 import { Alert, Platform, StyleSheet, View } from 'react-native';
 
-import { AppProviders } from '@/app-layer';
+import { AppProviders } from '@/application';
 import { useChatStore } from '@/features/chat-ai';
 import { useThemeStore } from '@/features/toggle-theme';
 import { useStreakStore } from '@/features/track-streak';
-import { HeaderButton, Logger, useSemanticColor } from '@/shared';
+import { useSemanticColor } from '@/shared/config';
+import { Logger } from '@/shared/lib';
+import { HeaderButton } from '@/shared/ui';
 
 Sentry.init({
   dsn: process.env.EXPO_PUBLIC_SENTRY_DSN,

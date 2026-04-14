@@ -16,7 +16,7 @@ import {
   usePushNotifications,
   useSubscriptionSync,
 } from '@/features';
-import { ErrorBoundary, Loading, ToastProvider } from '@/shared';
+import { ErrorBoundary, Loading, ToastProvider } from '@/shared/ui';
 
 import { configureRevenueCat } from '../init';
 import { DatabaseProvider } from './DatabaseProvider';

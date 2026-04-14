@@ -1,7 +1,8 @@
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { AndroidBackButton, useSemanticColor } from '@/shared';
+import { useSemanticColor } from '@/shared/config';
+import { AndroidBackButton } from '@/shared/ui';
 
 // const ORANGE_500 = primitives.color.orange[500];
 

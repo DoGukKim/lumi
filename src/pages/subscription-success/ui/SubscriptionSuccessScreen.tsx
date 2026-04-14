@@ -2,7 +2,9 @@ import { Image } from 'expo-image';
 import { router } from 'expo-router';
 import { StyleSheet, View } from 'react-native';
 
-import { AppText, BottomCTA, Button, logoHeart, semantics, useSemanticColor } from '@/shared';
+import { logoHeart } from '@/shared/assets';
+import { semantics, useSemanticColor } from '@/shared/config';
+import { AppText, BottomCTA, Button } from '@/shared/ui';
 
 const { spacing } = semantics;
 

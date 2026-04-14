@@ -1,7 +1,8 @@
 import type { ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { AppText, semantics } from '@/shared';
+import { semantics } from '@/shared/config';
+import { AppText } from '@/shared/ui';
 
 interface VerseEmptyLayoutProps {
   icon: ReactNode;

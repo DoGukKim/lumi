@@ -3,7 +3,7 @@ import * as Device from 'expo-device';
 import * as Notifications from 'expo-notifications';
 import { Platform } from 'react-native';
 
-import { Logger } from '@/shared';
+import { Logger } from '@/shared/lib';
 
 /**
  * 푸시 알림 권한을 요청하고 Expo Push Token을 반환합니다.

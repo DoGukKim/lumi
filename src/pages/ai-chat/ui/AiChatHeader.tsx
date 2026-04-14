@@ -4,7 +4,8 @@ import React from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { useChatStore } from '@/features/chat-ai';
-import { AndroidHeaderButton, AndroidModalHeader, useSemanticColor } from '@/shared';
+import { useSemanticColor } from '@/shared/config';
+import { AndroidHeaderButton, AndroidModalHeader } from '@/shared/ui';
 
 export function AiChatHeader() {
   const colors = useSemanticColor();

@@ -8,7 +8,8 @@ import {
   type Message,
   useStreamingStore,
 } from '@/features/chat-ai';
-import { AppText, HIT_SLOP_SM, useSemanticColor } from '@/shared';
+import { HIT_SLOP_SM, useSemanticColor } from '@/shared/config';
+import { AppText } from '@/shared/ui';
 
 import { InterruptedMessage } from './InterruptedMessage';
 import { LoadingIndicator } from './LoadingIndicator';

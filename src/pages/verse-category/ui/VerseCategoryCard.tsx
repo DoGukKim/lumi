@@ -5,13 +5,9 @@ import React from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import Animated from 'react-native-reanimated';
 
-import {
-  AppText,
-  DISABLED_OPACITY,
-  semantics,
-  usePressAnimation,
-  useSemanticColor,
-} from '@/shared';
+import { DISABLED_OPACITY, semantics, useSemanticColor } from '@/shared/config';
+import { usePressAnimation } from '@/shared/lib';
+import { AppText } from '@/shared/ui';
 
 interface VerseCategoryCardProps {
   name: string;

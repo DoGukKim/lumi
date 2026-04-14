@@ -1,7 +1,7 @@
 import * as StoreReview from 'expo-store-review';
 import { Linking } from 'react-native';
 
-import { STORE_URL } from '@/shared';
+import { STORE_URL } from '@/shared/config';
 
 export async function openStoreReview(): Promise<void> {
   if (__DEV__) {

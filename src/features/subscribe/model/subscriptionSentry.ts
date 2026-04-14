@@ -1,6 +1,6 @@
 import { PURCHASES_ERROR_CODE, type PurchasesError } from 'react-native-purchases';
 
-import { addSentryBreadcrumb, captureSentryError } from '@/shared';
+import { addSentryBreadcrumb, captureSentryError } from '@/shared/lib';
 
 type SubscriptionOperation =
   | 'purchase'

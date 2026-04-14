@@ -2,7 +2,7 @@ import { useCallback, useState } from 'react';
 import Purchases from 'react-native-purchases';
 
 import { useSubscriptionStore } from '@/entities/subscription';
-import { useToast } from '@/shared';
+import { useToast } from '@/shared/ui';
 
 import { REVENUECAT_ENTITLEMENT_ID } from './constants';
 import { addSubscriptionBreadcrumb, captureSubscriptionError } from './subscriptionSentry';

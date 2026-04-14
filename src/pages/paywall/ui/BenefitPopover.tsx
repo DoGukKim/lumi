@@ -3,7 +3,8 @@ import { BadgeInfo } from 'lucide-react-native';
 import { useRef, useState } from 'react';
 import { Modal, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 
-import { AppText, semantics, useSemanticColor } from '@/shared';
+import { semantics, useSemanticColor } from '@/shared/config';
+import { AppText } from '@/shared/ui';
 
 const ARROW_SIZE = 8;
 

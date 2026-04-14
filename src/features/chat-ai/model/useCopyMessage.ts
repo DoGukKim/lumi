@@ -1,7 +1,8 @@
 import * as Clipboard from 'expo-clipboard';
 import { useCallback } from 'react';
 
-import { generateHapticFeedback, useToast } from '@/shared';
+import { generateHapticFeedback } from '@/shared/lib';
+import { useToast } from '@/shared/ui';
 
 import { COPY_TOAST } from './constants';
 

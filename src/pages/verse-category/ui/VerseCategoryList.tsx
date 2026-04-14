@@ -13,15 +13,10 @@ import {
   verseCategoryQueries,
 } from '@/entities/verse-category';
 import { PaywallBanner } from '@/features/subscribe';
-import {
-  AppText,
-  components,
-  formatNumber,
-  logo,
-  semantics,
-  useFloatingAnimation,
-  useScreenLayout,
-} from '@/shared';
+import { logo } from '@/shared/assets';
+import { components, semantics } from '@/shared/config';
+import { formatNumber, useFloatingAnimation, useScreenLayout } from '@/shared/lib';
+import { AppText } from '@/shared/ui';
 
 import { getVerseCategoryIcon } from '../lib';
 import { VerseCategoryCard } from './VerseCategoryCard';

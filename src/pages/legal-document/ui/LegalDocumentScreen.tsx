@@ -5,17 +5,9 @@ import { ScrollView, StyleSheet, View } from 'react-native';
 
 import { useLegalDocumentVersions } from '@/entities/legal-document';
 import { type LegalDocumentType } from '@/entities/legal-document';
-import {
-  AndroidHeaderButton,
-  AndroidModalHeader,
-  AppText,
-  components,
-  IS_ANDROID,
-  Loading,
-  semantics,
-  useScreenLayout,
-  useSemanticColor,
-} from '@/shared';
+import { components, semantics, useSemanticColor } from '@/shared/config';
+import { IS_ANDROID, useScreenLayout } from '@/shared/lib';
+import { AndroidHeaderButton, AndroidModalHeader, AppText, Loading } from '@/shared/ui';
 
 import { LegalDocumentContent } from './LegalDocumentContent';
 import { VersionPicker } from './VersionPicker';

@@ -18,9 +18,6 @@ Pre-commit hooks (Husky + lint-staged)가 staged 파일에 ESLint + Prettier를 
 - **Named Exports Only**: `export *` 금지, 항상 named export 사용
 - **FSD Public API**: 모든 슬라이스/세그먼트는 `index.ts` 필수. 내부 파일 직접 접근 금지
 - **Semantic Colors**: hardcoded hex 금지. `useSemanticColor()` 사용
-- **shared 레이어 임포트**: `@/shared`를 단일 진입점으로 사용 (세그먼트 직접 접근 금지)
-  - ❌ `import { AppText } from '@/shared/ui'`
-  - ✅ `import { AppText, useSemanticColor } from '@/shared'`
 
 ## Architecture (FSD)
 
@@ -79,7 +76,6 @@ EXPO_PUBLIC_SENTRY_DSN=...
 context 압축 시 반드시 보존할 항목:
 
 - Verification 명령어 (`npm run lint && npm run type-check`)
-- shared 단일 진입점 임포트 규칙
-- FSD 의존성 방향
+- FSD Public API 규칙 및 의존성 방향
 - function declaration 규칙
 - Commit Conventions

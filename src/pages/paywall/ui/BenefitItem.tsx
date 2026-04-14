@@ -1,7 +1,8 @@
 import { type LucideIcon } from 'lucide-react-native';
 import { StyleSheet, View } from 'react-native';
 
-import { AppText, semantics, useSemanticColor } from '@/shared';
+import { semantics, useSemanticColor } from '@/shared/config';
+import { AppText } from '@/shared/ui';
 
 import { BenefitPopover } from './BenefitPopover';
 

@@ -3,7 +3,8 @@ import { Star } from 'lucide-react-native';
 import React from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import { AppText, DISABLED_OPACITY, semantics, useSemanticColor } from '@/shared';
+import { DISABLED_OPACITY, semantics, useSemanticColor } from '@/shared/config';
+import { AppText } from '@/shared/ui';
 
 import type { ProfileMenuIconName } from './profileMenuConfig';
 

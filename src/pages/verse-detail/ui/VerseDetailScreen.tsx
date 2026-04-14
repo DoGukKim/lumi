@@ -3,16 +3,9 @@ import { X } from 'lucide-react-native';
 import React from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 
-import {
-  AndroidHeaderButton,
-  AndroidModalHeader,
-  AppText,
-  components,
-  IS_IOS,
-  semantics,
-  useScreenLayout,
-  useSemanticColor,
-} from '@/shared';
+import { components, semantics, useSemanticColor } from '@/shared/config';
+import { IS_IOS, useScreenLayout } from '@/shared/lib';
+import { AndroidHeaderButton, AndroidModalHeader, AppText } from '@/shared/ui';
 
 import { VerseNotFoundView } from './VerseNotFoundView';
 

@@ -5,15 +5,9 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import Animated from 'react-native-reanimated';
 
 import { type ChatRoom, useChatStore } from '@/features/chat-ai';
-import {
-  AppText,
-  confirmDelete,
-  generateHapticFeedback,
-  HIT_SLOP_MD,
-  semantics,
-  usePressAnimation,
-  useSemanticColor,
-} from '@/shared';
+import { HIT_SLOP_MD, semantics, useSemanticColor } from '@/shared/config';
+import { generateHapticFeedback, usePressAnimation } from '@/shared/lib';
+import { AppText, confirmDelete } from '@/shared/ui';
 
 import { formatRelativeDate } from '../lib/formatRelativeDate';
 

@@ -1,6 +1,7 @@
 import { StyleSheet } from 'react-native';
 
-import { AppText, semantics } from '@/shared';
+import { semantics } from '@/shared/config';
+import { AppText } from '@/shared/ui';
 
 import { formatVerseReference } from '../lib';
 import type { Verse } from '../model/types';

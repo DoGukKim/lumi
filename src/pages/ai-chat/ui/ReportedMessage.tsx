@@ -2,7 +2,8 @@ import { ShieldAlert } from 'lucide-react-native';
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { AppText, semantics, useSemanticColor } from '@/shared';
+import { semantics, useSemanticColor } from '@/shared/config';
+import { AppText } from '@/shared/ui';
 
 export function ReportedMessage() {
   const colors = useSemanticColor();

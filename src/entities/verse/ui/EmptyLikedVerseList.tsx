@@ -1,7 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
 import React from 'react';
 
-import { useSemanticColor } from '@/shared';
+import { useSemanticColor } from '@/shared/config';
 
 import { VerseEmptyLayout } from './VerseEmptyLayout';
 

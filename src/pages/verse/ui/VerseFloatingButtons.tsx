@@ -6,7 +6,9 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import type { Verse } from '@/entities/verse';
 import { useChatStore } from '@/features/chat-ai';
-import { FloatingActionButton, SAFE_AREA_BOTTOM_MIN, semantics } from '@/shared';
+import { semantics } from '@/shared/config';
+import { SAFE_AREA_BOTTOM_MIN } from '@/shared/lib';
+import { FloatingActionButton } from '@/shared/ui';
 
 interface VerseFloatingButtonsProps {
   currentVerse: Verse | null;

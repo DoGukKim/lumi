@@ -1,6 +1,6 @@
 import { Platform } from 'react-native';
 
-import { supabase } from '@/shared';
+import { supabase } from '@/shared/api';
 
 interface SyncParams {
   enabled: boolean;

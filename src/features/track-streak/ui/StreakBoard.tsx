@@ -2,7 +2,9 @@ import { Ionicons } from '@expo/vector-icons';
 import React, { useMemo } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { AppText, getDayIndex, getWeekDateStrings, semantics, useSemanticColor } from '@/shared';
+import { semantics, useSemanticColor } from '@/shared/config';
+import { getDayIndex, getWeekDateStrings } from '@/shared/lib';
+import { AppText } from '@/shared/ui';
 
 import { useStreakStore } from '../model';
 

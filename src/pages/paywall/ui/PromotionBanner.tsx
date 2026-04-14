@@ -2,7 +2,9 @@ import { Image } from 'expo-image';
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { AppText, coffee, semantics } from '@/shared';
+import { coffee } from '@/shared/assets';
+import { semantics } from '@/shared/config';
+import { AppText } from '@/shared/ui';
 
 export function PromotionBanner() {
   return (

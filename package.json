@@ -25,7 +25,7 @@
       "node_modules/(?!((jest-)?react-native|@react-native(-community)?)|expo(nent)?|@expo(nent)?/.*|@expo-google-fonts/.*|react-navigation|@react-navigation/.*|@sentry/react-native|native-base|react-native-svg|lucide-react-native|@shopify/flash-list|@gorhom/bottom-sheet|@floating-ui/react-native|lottie-react-native|react-native-enriched-markdown|react-native-keyboard-controller)"
     ],
     "moduleNameMapper": {
-      "^@/app-layer/(.*)$": "<rootDir>/src/app-layer/$1",
+      "^@/application/(.*)$": "<rootDir>/src/application/$1",
       "^@/pages/(.*)$": "<rootDir>/src/pages/$1",
       "^@/widgets/(.*)$": "<rootDir>/src/widgets/$1",
       "^@/features/(.*)$": "<rootDir>/src/features/$1",
