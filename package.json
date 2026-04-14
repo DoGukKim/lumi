@@ -11,7 +11,35 @@
     "lint": "expo lint",
     "type-check": "tsc --noEmit",
     "format": "prettier --write .",
+    "test": "jest",
+    "test:watch": "jest --watch",
+    "test:coverage": "jest --coverage",
     "prepare": "husky"
+  },
+  "jest": {
+    "preset": "jest-expo",
+    "setupFilesAfterEnv": [
+      "<rootDir>/jest-setup.js"
+    ],
+    "transformIgnorePatterns": [
+      "node_modules/(?!((jest-)?react-native|@react-native(-community)?)|expo(nent)?|@expo(nent)?/.*|@expo-google-fonts/.*|react-navigation|@react-navigation/.*|@sentry/react-native|native-base|react-native-svg|lucide-react-native|@shopify/flash-list|@gorhom/bottom-sheet|@floating-ui/react-native|lottie-react-native|react-native-enriched-markdown|react-native-keyboard-controller)"
+    ],
+    "moduleNameMapper": {
+      "^@/app-layer/(.*)$": "<rootDir>/src/app-layer/$1",
+      "^@/pages/(.*)$": "<rootDir>/src/pages/$1",
+      "^@/widgets/(.*)$": "<rootDir>/src/widgets/$1",
+      "^@/features/(.*)$": "<rootDir>/src/features/$1",
+      "^@/entities/(.*)$": "<rootDir>/src/entities/$1",
+      "^@/shared/(.*)$": "<rootDir>/src/shared/$1",
+      "^@/assets/(.*)$": "<rootDir>/assets/$1",
+      "^@/(.*)$": "<rootDir>/src/$1"
+    },
+    "testPathIgnorePatterns": [
+      "/node_modules/",
+      "/\\.expo/",
+      "/android/",
+      "/ios/"
+    ]
   },
   "lint-staged": {
     "*.{js,jsx,ts,tsx}": [
@@ -37,7 +65,7 @@
     "@supabase/supabase-js": "^2.100.0",
     "@tanstack/react-query": "^5.95.2",
     "aes-js": "^3.1.2",
-    "drizzle-orm": "^0.45.1",
+    "drizzle-orm": "^0.45.2",
     "expo": "^55.0.0",
     "expo-application": "~55.0.10",
     "expo-clipboard": "~55.0.9",
@@ -81,7 +109,9 @@
     "zustand": "^5.0.12"
   },
   "devDependencies": {
+    "@testing-library/react-native": "^14.0.0-beta.0",
     "@types/aes-js": "^3.1.4",
+    "@types/jest": "^30.0.0",
     "@types/react": "~19.2.10",
     "babel-plugin-inline-import": "^3.0.0",
     "babel-plugin-react-compiler": "^1.0.0",
@@ -93,9 +123,12 @@
     "eslint-plugin-simple-import-sort": "^12.1.1",
     "expo-drizzle-studio-plugin": "^0.2.1",
     "husky": "^9.1.7",
+    "jest": "~29.7.0",
+    "jest-expo": "~55.0.16",
     "lint-staged": "^16.2.7",
     "prettier": "^3.8.1",
     "sharp-cli": "^5.2.0",
+    "test-renderer": "^0.14.0",
     "typescript": "~5.9.3"
   },
   "overrides": {
