@@ -1,4 +1,4 @@
-export { useLegalDocument, useLegalDocumentVersions } from './api';
+export { useLegalDocument, useLegalDocumentVersions } from './api/queries';
 export {
   type LegalDocument,
   LegalDocumentSchema,
@@ -6,4 +6,4 @@ export {
   LegalDocumentTypeSchema,
   type LegalDocumentVersion,
   LegalDocumentVersionSchema,
-} from './model';
+} from './model/types';

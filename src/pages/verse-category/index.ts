@@ -1,1 +1,1 @@
-export { VerseCategoryScreen } from './ui';
+export { VerseCategoryScreen } from './ui/VerseCategoryScreen';

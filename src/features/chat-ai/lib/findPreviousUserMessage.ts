@@ -1,4 +1,4 @@
-import type { Message } from '../model';
+import type { Message } from '@/entities/chat';
 
 /** Find the nearest user message before the message with `targetId`. */
 export function findPreviousUserMessage(

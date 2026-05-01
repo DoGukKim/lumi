@@ -4,7 +4,8 @@ import { safeDbWrite } from '@/shared/lib';
 
 import type { RoomPatch } from '../../api/chatRepository';
 import * as repo from '../../api/chatRepository';
-import { generateId, generateTitle } from '../../lib';
+import { generateId } from '../../lib/generateId';
+import { generateTitle } from '../../lib/generateTitle';
 import {
   patchLastMessage,
   patchMessage,

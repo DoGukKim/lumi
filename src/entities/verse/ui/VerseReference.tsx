@@ -3,7 +3,7 @@ import { StyleSheet } from 'react-native';
 import { semantics } from '@/shared/config';
 import { AppText } from '@/shared/ui';
 
-import { formatVerseReference } from '../lib';
+import { formatVerseReference } from '../lib/formatVerseReference';
 import type { Verse } from '../model/types';
 
 interface VerseReferenceProps {

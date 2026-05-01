@@ -1,1 +1,1 @@
-export { LegalDocumentScreen } from './ui';
+export { LegalDocumentScreen } from './ui/LegalDocumentScreen';

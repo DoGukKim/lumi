@@ -14,7 +14,8 @@ import { semantics } from '@/shared/config';
 import { IS_ANDROID, useScreenLayout } from '@/shared/lib';
 import { AppText } from '@/shared/ui';
 
-import { LOAD_MORE_THRESHOLD, SCROLL_THRESHOLD, useChatActions } from '../model';
+import { useChatActions } from '../model/ChatActionsContext';
+import { LOAD_MORE_THRESHOLD, SCROLL_THRESHOLD } from '../model/constants';
 import { AssistantMessage } from './AssistantMessage';
 import { ScrollToBottomButton } from './ScrollToBottomButton';
 import { UserMessage } from './UserMessage';

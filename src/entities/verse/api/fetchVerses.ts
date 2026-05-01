@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { supabase } from '@/shared/api';
 import { AppError, parseResponse } from '@/shared/lib';
 
-import { Verse } from '../model';
+import { Verse } from '../model/types';
 
 export const PAGE_SIZE = 50;
 

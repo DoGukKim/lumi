@@ -1,1 +1,1 @@
-export { SubscriptionSuccessScreen } from './ui';
+export { SubscriptionSuccessScreen } from './ui/SubscriptionSuccessScreen';

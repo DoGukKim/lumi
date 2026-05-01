@@ -5,7 +5,8 @@ import { type ChatRoom, type Message, useChatStore, type VerseContext } from '@/
 import { formatVerseReference } from '@/entities/verse';
 import { useToast } from '@/shared/ui';
 
-import { requestSummary, streamQuestion } from '../api';
+import { requestSummary } from '../api/requestSummary';
+import { streamQuestion } from '../api/streamQuestion';
 import { truncateAssistantContent } from '../lib/truncateAssistantContent';
 import { addAIChatBreadcrumb, captureAIChatError, isExpectedChatError } from './chatSentry';
 import {

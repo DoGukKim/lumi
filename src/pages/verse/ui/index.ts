@@ -1,1 +1,0 @@
-export { VerseScreen } from './VerseScreen';

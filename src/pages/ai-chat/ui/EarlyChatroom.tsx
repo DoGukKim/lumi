@@ -16,7 +16,7 @@ import { logo } from '@/shared/assets';
 import { PRESS_SCALE, primitives, semantics, useSemanticColor } from '@/shared/config';
 import { AppText } from '@/shared/ui';
 
-import { useChatActions } from '../model';
+import { useChatActions } from '../model/ChatActionsContext';
 
 interface EarlyChatroomProps {
   verseContext: VerseContext | null;

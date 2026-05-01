@@ -1,6 +1,6 @@
 import { queryOptions, useSuspenseQuery } from '@tanstack/react-query';
 
-import { type LegalDocumentType } from '../model';
+import { type LegalDocumentType } from '../model/types';
 import { fetchLegalDocument, fetchLegalDocumentVersions } from './fetchLegalDocument';
 import { legalDocumentKeys } from './queryKeys';
 

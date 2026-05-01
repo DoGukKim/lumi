@@ -18,7 +18,7 @@ import { components, semantics } from '@/shared/config';
 import { formatNumber, useFloatingAnimation, useScreenLayout } from '@/shared/lib';
 import { AppText } from '@/shared/ui';
 
-import { getVerseCategoryIcon } from '../lib';
+import { getVerseCategoryIcon } from '../lib/verseCategoryIcons';
 import { VerseCategoryCard } from './VerseCategoryCard';
 
 const LOCAL_CATEGORIES: { filter: VerseCategoryFilter; name: string }[] = [

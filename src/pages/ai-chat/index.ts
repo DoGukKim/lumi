@@ -1,1 +1,1 @@
-export { AiChatScreen } from './ui';
+export { AiChatScreen } from './ui/AiChatScreen';
