@@ -16,7 +16,7 @@ Pre-commit hooks (Husky + lint-staged)가 staged 파일에 ESLint + Prettier를 
 - **Function Declarations**: 컴포넌트와 최상위 함수는 반드시 function declaration 사용 (arrow function 금지)
 - **No `any`**: TypeScript `any` 타입 사용 금지. `unknown` + type narrowing 사용
 - **Named Exports Only**: `export *` 금지, 항상 named export 사용
-- **FSD Public API**: 모든 슬라이스/세그먼트는 `index.ts` 필수. 내부 파일 직접 접근 금지
+- **FSD Public API**: 슬라이스에는 `index.ts`(public API) 필수. 슬라이스 내부 세그먼트(`ui/`, `model/`, `api/`, `lib/`)에는 index.ts를 두지 않음 (FSD 공식 권고 — barrel-of-barrels는 dev server 빌드를 느리게 함). 외부에서는 슬라이스 단위로만 import. shared 레이어는 컴포넌트/모듈 단위 index 권장 (`shared/ui/Button/index.ts` 형태).
 - **Semantic Colors**: hardcoded hex 금지. `useSemanticColor()` 사용
 
 ## Architecture (FSD)
