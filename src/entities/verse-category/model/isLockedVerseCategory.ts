@@ -1,5 +1,5 @@
-import { LOCKED_SLUGS } from './constants';
+import { LOCKED_SLUGS, type LockedVerseCategorySlug } from './constants';
 
-export function isLockedVerseCategory(slug: string): boolean {
-  return (LOCKED_SLUGS as readonly string[]).includes(slug);
+export function isLockedVerseCategory(slug: string): slug is LockedVerseCategorySlug {
+  return LOCKED_SLUGS.some((s) => s === slug);
 }
