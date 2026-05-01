@@ -1,6 +1,6 @@
 import React from 'react';
 
-import { useVerseData } from '../model';
+import { useVerseData } from '../model/useVerseData';
 import { VerseContent } from './VerseContent';
 import { VerseFloatingButtons } from './VerseFloatingButtons';
 

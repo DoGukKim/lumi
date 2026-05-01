@@ -4,7 +4,8 @@ import { Alert } from 'react-native';
 
 import { Logger, withTimeout } from '@/shared/lib';
 
-import { createAnonymousSession, getAnonymousSession } from '../api';
+import { createAnonymousSession } from '../api/createAnonymousSession';
+import { getAnonymousSession } from '../api/getAnonymousSession';
 import { addAuthBreadcrumb, captureAuthError } from './authSentry';
 import { useViewerStore } from './useViewerStore';
 

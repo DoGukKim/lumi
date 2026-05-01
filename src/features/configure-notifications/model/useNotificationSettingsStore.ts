@@ -4,7 +4,7 @@ import { createJSONStorage, persist } from 'zustand/middleware';
 
 import { Logger } from '@/shared/lib';
 
-import { syncNotificationSettings } from '../api';
+import { syncNotificationSettings } from '../api/syncNotificationSettings';
 import { addNotificationBreadcrumb } from './notificationSentry';
 
 const SYNC_DEBOUNCE_MS = 1500;

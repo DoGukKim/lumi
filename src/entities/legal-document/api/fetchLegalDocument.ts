@@ -8,7 +8,7 @@ import {
   type LegalDocumentType,
   LegalDocumentTypeSchema,
   type LegalDocumentVersion,
-} from '../model';
+} from '../model/types';
 
 const LegalDocumentVersionDtoSchema = z.object({
   id: z.number(),

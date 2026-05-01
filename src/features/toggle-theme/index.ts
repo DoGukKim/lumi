@@ -1,1 +1,1 @@
-export { type ThemeMode, useThemeStore } from './model';
+export { type ThemeMode, useThemeStore } from './model/useThemeStore';

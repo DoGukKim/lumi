@@ -1,6 +1,6 @@
 import { supabase } from '@/shared/api';
 
-import { FeedbackError, type FeedbackPayload } from '../model';
+import { FeedbackError, type FeedbackPayload } from '../model/types';
 import { getAuthUserId } from './auth';
 
 const FEEDBACK_LIMITS = {

@@ -1,1 +1,0 @@
-export { formatRelativeDate } from './formatRelativeDate';

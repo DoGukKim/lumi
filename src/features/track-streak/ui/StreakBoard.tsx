@@ -6,7 +6,7 @@ import { semantics, useSemanticColor } from '@/shared/config';
 import { getDayIndex, getWeekDateStrings } from '@/shared/lib';
 import { AppText } from '@/shared/ui';
 
-import { useStreakStore } from '../model';
+import { useStreakStore } from '../model/useStreakStore';
 
 const DAY_LABELS = ['월', '화', '수', '목', '금', '토', '일'] as const;
 const CIRCLE_SIZE = 28;

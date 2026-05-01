@@ -8,7 +8,8 @@ import { useChatQuotaStore, useStreamingStore } from '@/features/chat-ai';
 import { semantics, useSemanticColor } from '@/shared/config';
 import { AppText } from '@/shared/ui';
 
-import { APPROACHING_LIMIT_CHARS, MAX_INPUT_CHARS, useChatActions } from '../model';
+import { useChatActions } from '../model/ChatActionsContext';
+import { APPROACHING_LIMIT_CHARS, MAX_INPUT_CHARS } from '../model/constants';
 import { CharLimitWarning } from './CharLimitWarning';
 
 interface ChatInputBarProps {

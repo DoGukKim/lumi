@@ -1,1 +1,0 @@
-export { useCopyVerse } from './useCopyVerse';

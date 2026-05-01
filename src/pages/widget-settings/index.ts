@@ -1,1 +1,1 @@
-export { WidgetSettingsScreen } from './ui';
+export { WidgetSettingsScreen } from './ui/WidgetSettingsScreen';

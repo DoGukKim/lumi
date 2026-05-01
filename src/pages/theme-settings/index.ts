@@ -1,1 +1,1 @@
-export { ThemeSettingsScreen } from './ui';
+export { ThemeSettingsScreen } from './ui/ThemeSettingsScreen';

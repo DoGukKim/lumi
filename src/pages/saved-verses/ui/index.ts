@@ -1,1 +1,0 @@
-export { SavedVersesScreen } from './SavedVersesScreen';

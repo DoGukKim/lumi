@@ -3,7 +3,7 @@ import type { StateCreator } from 'zustand';
 import { safeDbWrite } from '@/shared/lib';
 
 import * as repo from '../../api/chatRepository';
-import { generateId } from '../../lib';
+import { generateId } from '../../lib/generateId';
 import { buildRoomsMap, MESSAGES_PAGE_SIZE, updateRoom } from '../stateHelpers';
 import type { ChatRoom, VerseContext } from '../types';
 import type { ChatState } from '../useChatStore';

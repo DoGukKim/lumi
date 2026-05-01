@@ -1,4 +1,4 @@
-import type { Verse } from '../model';
+import type { Verse } from '../model/types';
 
 type ReferenceStyle = 'short' | 'full';
 

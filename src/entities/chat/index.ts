@@ -1,1 +1,2 @@
-export { type ChatRoom, type Message, useChatStore, type VerseContext } from './model';
+export { type ChatRoom, type Message, type VerseContext } from './model/types';
+export { useChatStore } from './model/useChatStore';

@@ -1,1 +1,1 @@
-export { VerseDetailScreen } from './ui';
+export { VerseDetailScreen } from './ui/VerseDetailScreen';

@@ -6,7 +6,7 @@ import Animated, { FadeOut } from 'react-native-reanimated';
 import { HIT_SLOP_SM, useSemanticColor } from '@/shared/config';
 import { AppText } from '@/shared/ui';
 
-import { INTERRUPTED_MESSAGE } from '../model';
+import { INTERRUPTED_MESSAGE } from '../model/constants';
 
 interface InterruptedMessageProps {
   onRetry: () => void;

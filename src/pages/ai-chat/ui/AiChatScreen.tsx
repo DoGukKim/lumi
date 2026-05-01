@@ -6,7 +6,8 @@ import Animated, { useAnimatedStyle } from 'react-native-reanimated';
 import { useSemanticColor } from '@/shared/config';
 import { useScreenLayout } from '@/shared/lib';
 
-import { type ChatActions, ChatActionsContext, useAiChatData } from '../model';
+import { type ChatActions, ChatActionsContext } from '../model/ChatActionsContext';
+import { useAiChatData } from '../model/useAiChatData';
 import { AiChatHeader } from './AiChatHeader';
 import { ChatInputBar } from './ChatInputBar';
 import { ChatMessageList } from './ChatMessageList';

@@ -17,7 +17,7 @@ import { useVerseGestures } from '@/features/swipe-verse';
 import { components, DISABLED_OPACITY, semantics } from '@/shared/config';
 import { Loading } from '@/shared/ui';
 
-import type { UseVerseDataReturn } from '../model';
+import type { UseVerseDataReturn } from '../model/useVerseData';
 import { VerseActionButtons } from './VerseActionButtons';
 
 export function VerseContent({

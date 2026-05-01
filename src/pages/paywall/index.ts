@@ -1,1 +1,1 @@
-export { PaywallScreen } from './ui';
+export { PaywallScreen } from './ui/PaywallScreen';

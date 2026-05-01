@@ -1,4 +1,4 @@
-import { type LegalDocumentType } from '../model';
+import { type LegalDocumentType } from '../model/types';
 
 const LEGAL_DOCUMENT_BASE = ['legal-documents'] as const;
 

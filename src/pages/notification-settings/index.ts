@@ -1,1 +1,1 @@
-export { NotificationSettingsScreen } from './ui';
+export { NotificationSettingsScreen } from './ui/NotificationSettingsScreen';

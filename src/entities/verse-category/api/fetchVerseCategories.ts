@@ -3,7 +3,7 @@ import { z } from 'zod';
 import { supabase } from '@/shared/api';
 import { AppError, parseResponse } from '@/shared/lib';
 
-import { type VerseCategory } from '../model';
+import { type VerseCategory } from '../model/types';
 
 const VerseCategoryDtoSchema = z.object({
   id: z.number(),
