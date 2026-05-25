@@ -19,7 +19,9 @@
       "mcp__supabase__list_migrations",
       "mcp__ide__getDiagnostics",
       "mcp__supabase__list_edge_functions",
-      "mcp__supabase__list_extensions"
+      "mcp__supabase__list_extensions",
+      "mcp__supabase__search_docs",
+      "mcp__supabase__get_edge_function"
     ]
   },
   "enableAllProjectMcpServers": true,
