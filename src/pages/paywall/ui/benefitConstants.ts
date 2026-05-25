@@ -3,7 +3,7 @@ export const PAYWALL_BENEFITS = [
     icon: 'message-circle-plus',
     title: 'AI 루미와 자유로운 대화',
     description: '언제든 말씀에 대해 묻고 깊이 이해해요',
-    popover: '매일 50달란트가 충전돼요. \n1달란트 = 1회 대화',
+    popover: '매일 30달란트가 충전돼요. \n1달란트 = 1회 대화',
   },
   {
     icon: 'bell-plus',

@@ -6,7 +6,8 @@ const MAX_QUESTION_LENGTH = 1000;
 const MAX_HISTORY_LENGTH = 10;
 const MAX_SUMMARY_HISTORY_LENGTH = 40;
 const MAX_MESSAGE_CONTENT_LENGTH = 4000;
-const MAX_CONTEXT_LENGTH = 3000;
+const MAX_VERSE_CONTEXT_LENGTH = 500;
+const MAX_SUMMARY_LENGTH = 1500;
 const MAX_FINGERPRINT_LENGTH = 256;
 const MAX_RC_APP_USER_ID_LENGTH = 256;
 const REVENUECAT_ENTITLEMENT_ID = 'Lumi Pro';
@@ -20,7 +21,7 @@ const LANGUAGE_INSTRUCTIONS: Record<AppLocale, string> = {
   en: 'You MUST respond in English. All your responses, explanations, and conversations must be in English.',
 };
 const FREE_QUOTA_LIMIT = 10;
-const PREMIUM_DAILY_LIMIT = 50;
+const PREMIUM_DAILY_LIMIT = 30;
 const DAILY_WINDOW_SECONDS = 86400;
 const PREMIUM_MINUTE_LIMIT = 30;
 const MINUTE_WINDOW_SECONDS = 60;
@@ -298,14 +299,14 @@ Deno.serve(async (req) => {
 
     // --- 입력 검증: verseContext ---
     if (verseContext !== undefined && verseContext !== null) {
-      if (typeof verseContext !== 'string' || verseContext.length > MAX_CONTEXT_LENGTH) {
+      if (typeof verseContext !== 'string' || verseContext.length > MAX_VERSE_CONTEXT_LENGTH) {
         return jsonResponse({ error: '말씀 컨텍스트가 너무 깁니다.' }, 400);
       }
     }
 
     // --- 입력 검증: summary ---
     if (summary !== undefined && summary !== null) {
-      if (typeof summary !== 'string' || summary.length > MAX_CONTEXT_LENGTH) {
+      if (typeof summary !== 'string' || summary.length > MAX_SUMMARY_LENGTH) {
         return jsonResponse({ error: '요약 내용이 너무 깁니다.' }, 400);
       }
     }
@@ -464,7 +465,7 @@ Deno.serve(async (req) => {
       body: JSON.stringify({
         model: 'gpt-4o-mini',
         messages,
-        max_completion_tokens: 3072,
+        max_completion_tokens: 2048,
         temperature: 0.7,
         frequency_penalty: 0.3,
         store: true,
