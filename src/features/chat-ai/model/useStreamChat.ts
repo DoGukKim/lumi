@@ -21,6 +21,7 @@ import {
   ERROR_SERVER,
   ERROR_TIMEOUT,
   MAX_CONTEXT_MESSAGES,
+  MAX_SUMMARY_REQUEST_MESSAGES,
   MIN_SEND_INTERVAL_MS,
   STREAM_INACTIVITY_TIMEOUT_MS,
   SUMMARY_INITIAL_THRESHOLD,
@@ -87,6 +88,7 @@ export function useStreamChat() {
   const lastSendRef = useRef<number>(0);
   const chunkBufferRef = useRef('');
   const rafIdRef = useRef<number | null>(null);
+  const summaryInflightRef = useRef<Set<string>>(new Set<string>());
   const toast = useToast();
 
   const isStreaming = useStreamingStore((s) => s.isStreaming);
@@ -109,6 +111,8 @@ export function useStreamChat() {
   }, []);
 
   const triggerSummaryIfNeeded = useCallback((room: ChatRoom) => {
+    if (summaryInflightRef.current.has(room.id)) return;
+
     const sentMessages = room.messages.filter((m: Message) => m.status === 'sent');
     const sentCount = sentMessages.length;
     const lastIdx = room.lastSummarizedIndex ?? 0;
@@ -118,13 +122,22 @@ export function useStreamChat() {
     if (!needsInitial && !needsUpdate) return;
 
     const newMessages = needsUpdate ? sentMessages.slice(lastIdx) : sentMessages;
-    const history = newMessages.map((m: Message) => ({ role: m.role, content: m.content }));
+    // 요약 실패가 누적되어 slice가 폭증하면 서버 MAX_SUMMARY_HISTORY_LENGTH(40)를 초과할 수 있어 안전 캡.
+    const cappedMessages =
+      newMessages.length > MAX_SUMMARY_REQUEST_MESSAGES
+        ? newMessages.slice(-MAX_SUMMARY_REQUEST_MESSAGES)
+        : newMessages;
+    const history = cappedMessages.map((m: Message) => ({ role: m.role, content: m.content }));
 
+    summaryInflightRef.current.add(room.id);
     requestSummary(history, room.summary)
       .then((summaryText) => getRoomActions().setRoomSummary(room.id, summaryText, sentCount))
       .catch((err) => {
         addAIChatBreadcrumb('summary failed');
         captureAIChatError('summary', err, { roomId: room.id, messageCount: sentCount });
+      })
+      .finally(() => {
+        summaryInflightRef.current.delete(room.id);
       });
   }, []);
 

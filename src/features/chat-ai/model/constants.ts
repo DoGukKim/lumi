@@ -5,9 +5,18 @@ export const STREAM_INACTIVITY_TIMEOUT_MS = 30_000; // 마지막 데이터 수�
 export const MIN_SEND_INTERVAL_MS = 2_000;
 
 // --- Conversation context ---
-export const SUMMARY_INITIAL_THRESHOLD = 30; // 최초 요약: 15턴(30메시지)
-export const SUMMARY_UPDATE_INTERVAL = 20; // 이후 갱신: 10턴(20메시지)마다
-export const MAX_CONTEXT_MESSAGES = 6;
+// 정합 불변식: SUMMARY_UPDATE_INTERVAL === MAX_CONTEXT_MESSAGES.
+// 갱신 직전 시점에 (sentCount - lastSummarizedIndex) === MAX_CONTEXT_MESSAGES가 되어
+// [summary] + [최근 N 윈도우]가 처음~현재 메시지를 빠짐없이 커버한다.
+// INITIAL을 윈도우(8)보다 작게 두는 이유: 첫 요약은 비동기로 도착하기 때문에 윈도우 초과 직전에
+// 트리거되어야 도착 지연 중에도 윈도우가 메시지 1을 포함할 수 있어 손실 0이 보장된다.
+// 서버 ask-question은 MAX_HISTORY_LENGTH=10, MAX_SUMMARY_HISTORY_LENGTH=40을 강제하므로
+// 두 값 모두 이 한계 안쪽이어야 한다.
+export const SUMMARY_INITIAL_THRESHOLD = 6; // 최초 요약: 3턴(6메시지)
+export const SUMMARY_UPDATE_INTERVAL = 8; // 이후 갱신: 4턴(8메시지)마다
+export const MAX_CONTEXT_MESSAGES = 8;
+// 요약 실패가 누적되어 slice(lastIdx)가 폭증할 경우의 안전 캡 (서버 한계 40 미만)
+export const MAX_SUMMARY_REQUEST_MESSAGES = 30;
 
 // --- Loading messages ---
 export const LOADING_MESSAGES: readonly string[] = [
