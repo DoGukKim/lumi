@@ -15,6 +15,27 @@
       "when": 1772277042663,
       "tag": "0001_third_the_hood",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1781175526385,
+      "tag": "0002_rename_chat_error_codes",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "6",
+      "when": 1781178511649,
+      "tag": "0003_daffy_jigsaw",
+      "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "6",
+      "when": 1781222855080,
+      "tag": "0004_backfill_last_summarized_sort_order",
+      "breakpoints": true
     }
   ]
 }

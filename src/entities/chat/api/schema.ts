@@ -6,9 +6,10 @@ export const chatRooms = sqliteTable('chat_rooms', {
   createdAt: integer('created_at').notNull(),
   updatedAt: integer('updated_at').notNull(),
   summary: text('summary'),
-  lastSummarizedIndex: integer('last_summarized_index').notNull().default(0),
+  lastSummarizedSortOrder: integer('last_summarized_index').notNull().default(0),
   verseContextJson: text('verse_context_json'),
   totalMessageCount: integer('message_count').notNull().default(0),
+  nextSortOrder: integer('next_sort_order').notNull().default(0),
 });
 
 export const chatMessages = sqliteTable('chat_messages', {
@@ -25,7 +26,13 @@ export const chatMessages = sqliteTable('chat_messages', {
   feedback: text('feedback', { enum: ['like', 'dislike'] }),
   reported: integer('reported').notNull().default(0),
   errorCode: text('error_code', {
-    enum: ['QUOTA_EXHAUSTED', 'DAILY_LIMIT', 'RATE_LIMIT', 'SERVER_ERROR'],
+    enum: [
+      'DEVICE_VERIFICATION_FAILED',
+      'FREE_QUOTA_EXHAUSTED',
+      'PREMIUM_DAILY_LIMIT',
+      'RATE_LIMIT',
+      'SERVER_ERROR',
+    ],
   }),
   sortOrder: integer('sort_order').notNull().default(0),
 });

@@ -9,7 +9,7 @@ export interface RoomPatch {
   title?: string;
   updatedAt?: number;
   summary?: string;
-  lastSummarizedIndex?: number;
+  lastSummarizedSortOrder?: number;
 }
 
 // ---------------------------------------------------------------------------
@@ -37,7 +37,14 @@ function toMessage(m: {
   status: 'pending' | 'streaming' | 'sent' | 'error' | 'interrupted';
   feedback: 'like' | 'dislike' | null;
   reported: number;
-  errorCode: 'QUOTA_EXHAUSTED' | 'DAILY_LIMIT' | 'RATE_LIMIT' | 'SERVER_ERROR' | null;
+  errorCode:
+    | 'DEVICE_VERIFICATION_FAILED'
+    | 'FREE_QUOTA_EXHAUSTED'
+    | 'PREMIUM_DAILY_LIMIT'
+    | 'RATE_LIMIT'
+    | 'SERVER_ERROR'
+    | null;
+  sortOrder: number;
 }): Message {
   return {
     id: m.id,
@@ -48,6 +55,7 @@ function toMessage(m: {
     feedback: m.feedback ?? null,
     reported: m.reported === 1,
     errorCode: m.errorCode ?? undefined,
+    sortOrder: m.sortOrder,
   };
 }
 
@@ -64,7 +72,7 @@ export function getAllRooms(): ChatRoom[] {
     createdAt: r.createdAt,
     updatedAt: r.updatedAt,
     summary: r.summary,
-    lastSummarizedIndex: r.lastSummarizedIndex,
+    lastSummarizedSortOrder: r.lastSummarizedSortOrder,
     verseContext: fromVerseContextJson(r.verseContextJson),
     messages: [],
     totalMessageCount: r.totalMessageCount,
@@ -88,7 +96,7 @@ export function getRoomWithMessages(roomId: string): ChatRoom | undefined {
     createdAt: row.createdAt,
     updatedAt: row.updatedAt,
     summary: row.summary,
-    lastSummarizedIndex: row.lastSummarizedIndex,
+    lastSummarizedSortOrder: row.lastSummarizedSortOrder,
     verseContext: fromVerseContextJson(row.verseContextJson),
     totalMessageCount: row.totalMessageCount,
     messages: msgs.map(toMessage),
@@ -145,9 +153,10 @@ export function insertRoom(room: ChatRoom): void {
       createdAt: room.createdAt,
       updatedAt: room.updatedAt,
       summary: room.summary,
-      lastSummarizedIndex: room.lastSummarizedIndex,
+      lastSummarizedSortOrder: room.lastSummarizedSortOrder,
       verseContextJson: toVerseContextJson(room.verseContext),
       totalMessageCount: room.messages.length,
+      nextSortOrder: room.messages.length,
     })
     .run();
 }
@@ -169,7 +178,8 @@ function buildRoomPatchSet(
   if (patch.title !== undefined) set.title = patch.title;
   if (patch.updatedAt !== undefined) set.updatedAt = patch.updatedAt;
   if (patch.summary !== undefined) set.summary = patch.summary;
-  if (patch.lastSummarizedIndex !== undefined) set.lastSummarizedIndex = patch.lastSummarizedIndex;
+  if (patch.lastSummarizedSortOrder !== undefined)
+    set.lastSummarizedSortOrder = patch.lastSummarizedSortOrder;
 
   if (options.incrementMessageCount) {
     set.totalMessageCount = sql`${chatRooms.totalMessageCount} + 1`;
@@ -191,23 +201,6 @@ export function patchRoom(roomId: string, patch: RoomPatch): void {
 // ---------------------------------------------------------------------------
 // Message mutations
 // ---------------------------------------------------------------------------
-
-export function insertMessage(roomId: string, msg: Message, sortOrder: number): void {
-  db.insert(chatMessages)
-    .values({
-      id: msg.id,
-      roomId,
-      role: msg.role,
-      content: msg.content,
-      createdAt: msg.createdAt,
-      status: msg.status,
-      feedback: msg.feedback ?? null,
-      reported: msg.reported ? 1 : 0,
-      errorCode: msg.errorCode ?? null,
-      sortOrder,
-    })
-    .run();
-}
 
 export function finalizeMessage(msgId: string, content: string, status: Message['status']): void {
   db.update(chatMessages).set({ content, status }).where(eq(chatMessages.id, msgId)).run();
@@ -246,20 +239,31 @@ export function deleteAllRooms(): void {
 
 type InsertMsgWithRoomPatchParams = {
   roomId: string;
-  message: Message;
-  sortOrder: number;
+  message: Omit<Message, 'sortOrder'>;
   roomPatch?: RoomPatch;
 };
 
+/**
+ * 메시지 insert와 room 패치를 한 트랜잭션으로 처리하고, 발급된 sortOrder를 반환.
+ * sortOrder는 room의 nextSortOrder 카운터에서 발급 — 삭제와 무관하게 단조 증가하며 재사용되지 않음.
+ */
 export function insertMsgWithRoomPatch({
   roomId,
   message,
-  sortOrder,
   roomPatch,
-}: InsertMsgWithRoomPatchParams): void {
+}: InsertMsgWithRoomPatchParams): number {
   const roomPatchSet = buildRoomPatchSet(roomPatch ?? {}, { incrementMessageCount: true });
 
-  db.transaction((tx) => {
+  return db.transaction((tx) => {
+    const room = tx
+      .select({ nextSortOrder: chatRooms.nextSortOrder })
+      .from(chatRooms)
+      .where(eq(chatRooms.id, roomId))
+      .get();
+    if (!room) throw new Error(`[chatRepository] room not found: ${roomId}`);
+
+    const sortOrder = room.nextSortOrder;
+
     tx.insert(chatMessages)
       .values({
         id: message.id,
@@ -275,7 +279,12 @@ export function insertMsgWithRoomPatch({
       })
       .run();
 
-    tx.update(chatRooms).set(roomPatchSet).where(eq(chatRooms.id, roomId)).run();
+    tx.update(chatRooms)
+      .set({ ...roomPatchSet, nextSortOrder: sortOrder + 1 })
+      .where(eq(chatRooms.id, roomId))
+      .run();
+
+    return sortOrder;
   });
 }
 

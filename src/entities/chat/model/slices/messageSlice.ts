@@ -32,14 +32,6 @@ export const createMessageSlice: StateCreator<ChatState, [], [], MessageSlice> =
   addUserMessage: (content) => {
     const msgId = generateId();
     const now = Date.now();
-    const message: Message = {
-      id: msgId,
-      role: 'user',
-      content,
-      createdAt: now,
-      status: 'sent',
-      feedback: null,
-    };
 
     set((state) => {
       const activeRoom = resolveActiveRoom(state);
@@ -47,7 +39,14 @@ export const createMessageSlice: StateCreator<ChatState, [], [], MessageSlice> =
       const { roomId, room } = activeRoom;
 
       const isFirstMessage = room.totalMessageCount === 0;
-      const sortOrder = room.totalMessageCount;
+      const messageDraft: Omit<Message, 'sortOrder'> = {
+        id: msgId,
+        role: 'user',
+        content,
+        createdAt: now,
+        status: 'sent',
+        feedback: null,
+      };
       const nextTitle = isFirstMessage ? generateTitle(content) : room.title;
       const roomPatch: RoomPatch = {
         updatedAt: now,
@@ -57,13 +56,14 @@ export const createMessageSlice: StateCreator<ChatState, [], [], MessageSlice> =
       const dbWrite = safeDbWrite(() =>
         repo.insertMsgWithRoomPatch({
           roomId,
-          message,
-          sortOrder,
+          message: messageDraft,
           roomPatch,
         }),
       );
 
       if (!dbWrite.success) return state;
+
+      const message: Message = { ...messageDraft, sortOrder: dbWrite.result };
 
       const updatedRoom = {
         ...room,
@@ -80,31 +80,31 @@ export const createMessageSlice: StateCreator<ChatState, [], [], MessageSlice> =
   addAssistantMessage: () => {
     const msgId = generateId();
     const now = Date.now();
-    const message: Message = {
-      id: msgId,
-      role: 'assistant',
-      content: '',
-      createdAt: now,
-      status: 'pending',
-      feedback: null,
-    };
 
     set((state) => {
       const activeRoom = resolveActiveRoom(state);
       if (!activeRoom) return state;
       const { roomId, room } = activeRoom;
 
-      const sortOrder = room.totalMessageCount;
+      const messageDraft: Omit<Message, 'sortOrder'> = {
+        id: msgId,
+        role: 'assistant',
+        content: '',
+        createdAt: now,
+        status: 'pending',
+        feedback: null,
+      };
 
       const dbWrite = safeDbWrite(() =>
         repo.insertMsgWithRoomPatch({
           roomId,
-          message,
-          sortOrder,
+          message: messageDraft,
         }),
       );
 
       if (!dbWrite.success) return state;
+
+      const message: Message = { ...messageDraft, sortOrder: dbWrite.result };
 
       const updatedRoom = {
         ...room,

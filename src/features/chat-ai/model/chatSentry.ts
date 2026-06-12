@@ -1,6 +1,6 @@
 import { addSentryBreadcrumb, captureSentryError } from '@/shared/lib';
 
-import { DailyLimitError, QuotaExhaustedError, RateLimitError } from './types';
+import { FreeQuotaExhaustedError, PremiumDailyLimitError, RateLimitError } from './types';
 
 type AIChatOperation = 'stream' | 'summary';
 
@@ -13,8 +13,8 @@ interface AIChatErrorContext {
 
 function isExpectedChatError(error: unknown): boolean {
   return (
-    error instanceof QuotaExhaustedError ||
-    error instanceof DailyLimitError ||
+    error instanceof FreeQuotaExhaustedError ||
+    error instanceof PremiumDailyLimitError ||
     error instanceof RateLimitError
   );
 }

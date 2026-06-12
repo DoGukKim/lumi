@@ -22,7 +22,7 @@ export interface RoomSlice {
   setActiveRoom: (roomId: string) => void;
   deleteRoom: (id: string) => void;
   deleteAllRooms: () => void;
-  setRoomSummary: (roomId: string, summary: string, lastSummarizedIndex: number) => void;
+  setRoomSummary: (roomId: string, summary: string, lastSummarizedSortOrder: number) => void;
   getActiveRoom: () => ChatRoom | undefined;
 }
 
@@ -72,7 +72,7 @@ export const createRoomSlice: StateCreator<ChatState, [], [], RoomSlice> = (set,
       createdAt: now,
       updatedAt: now,
       summary: null,
-      lastSummarizedIndex: 0,
+      lastSummarizedSortOrder: 0,
       messages: [],
       verseContext: verseContext ?? null,
       totalMessageCount: 0,
@@ -153,15 +153,15 @@ export const createRoomSlice: StateCreator<ChatState, [], [], RoomSlice> = (set,
     });
   },
 
-  setRoomSummary: (roomId, summary, lastSummarizedIndex) => {
-    const dbWrite = safeDbWrite(() => repo.patchRoom(roomId, { summary, lastSummarizedIndex }));
+  setRoomSummary: (roomId, summary, lastSummarizedSortOrder) => {
+    const dbWrite = safeDbWrite(() => repo.patchRoom(roomId, { summary, lastSummarizedSortOrder }));
     if (!dbWrite.success) return;
 
     set((state) => {
       const room = state.roomsMap[roomId];
       if (!room) return state;
 
-      return updateRoom(state, roomId, { ...room, summary, lastSummarizedIndex });
+      return updateRoom(state, roomId, { ...room, summary, lastSummarizedSortOrder });
     });
   },
 

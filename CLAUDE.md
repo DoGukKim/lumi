@@ -62,6 +62,10 @@ EXPO_PUBLIC_SENTRY_DSN=...
 ## Common Gotchas
 
 - Supabase 데이터 접근은 주로 RPC 함수 사용 (`supabase.rpc()`). 직접 테이블 접근 시 기존 패턴 확인 필수
+- Supabase Edge Function 소스는 리포에 없음 (리모트 전용). 수정 시 MCP `get_edge_function`으로 조회 → `deploy_edge_function`으로 재배포 (`deno.json` 파일 포함 + `import_map_path` 지정 필수, 누락 시 500)
+- 새 `sqliteTable` 스키마 파일 생성 시 `drizzle.config.ts`의 `schema` 배열에 등록 필수. 누락 시 drizzle-kit이 해당 테이블을 삭제된 것으로 판단해 DROP 마이그레이션을 생성할 수 있음
+- 로컬 drizzle 마이그레이션에 데이터 백필 등 커스텀 SQL이 필요하면 `drizzle-kit generate`로 생성된 `.sql` 파일에 `--> statement-breakpoint` 뒤에 수기 SQL을 추가 (`migrations.js`가 `.sql`을 번들 타임에 import하므로 재생성 불필요). generate가 `migrations.js`를 비포맷 상태로 재생성하지만 pre-commit hook이 정리함
+- `sqliteTable`의 `text(..., { enum })` 값 추가/변경은 타입 전용 (SQLite에 CHECK 제약 없음) — 마이그레이션 불필요, `drizzle-kit generate` 실행하지 말 것
 - React Native Reanimated worklet 함수에는 `'worklet'` 지시문 필요
 - `AppText` 컴포넌트 + `variant` prop으로 타이포그래피 적용 (직접 fontSize 지정 금지)
 

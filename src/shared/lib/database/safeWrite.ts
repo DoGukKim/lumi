@@ -11,12 +11,11 @@ const showAlert = throttle(
   { edges: ['leading'] },
 );
 
-type SafeDbWriteResult = { success: boolean };
+type SafeDbWriteResult<T> = { success: true; result: T } | { success: false };
 
-export function safeDbWrite(fn: () => void): SafeDbWriteResult {
+export function safeDbWrite<T>(fn: () => T): SafeDbWriteResult<T> {
   try {
-    fn();
-    return { success: true };
+    return { success: true, result: fn() };
   } catch (error) {
     Logger.error('[database] DB write failed', error);
 

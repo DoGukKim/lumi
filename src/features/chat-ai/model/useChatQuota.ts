@@ -12,20 +12,29 @@ export function useChatQuota(): void {
   const setLoading = useChatQuotaStore((s) => s.setLoading);
   const setError = useChatQuotaStore((s) => s.setError);
   const [fingerprint, setFingerprint] = useState<string | null>(null);
+  const [fingerprintFailed, setFingerprintFailed] = useState(false);
 
   useEffect(() => {
     getDeviceFingerprint()
       .then(setFingerprint)
-      .catch(() => setFingerprint(null));
+      .catch(() => setFingerprintFailed(true));
   }, []);
 
   const refresh = useCallback(async () => {
-    if (!fingerprint) return;
-
+    // 프리미엄: 한도가 서버에서 auth.uid() 기준으로 집계되므로 fingerprint와 무관
     if (isPremium) {
       setQuota(-1);
       return;
     }
+
+    // fingerprint 획득 실패: isLoading 고착을 풀어 전송 버튼 차단 해제 —
+    // 전송 시도 시 streamQuestion이 재획득하거나 명확한 에러로 처리
+    if (fingerprintFailed) {
+      setError();
+      return;
+    }
+
+    if (!fingerprint) return; // 아직 획득 중
 
     setLoading(true);
 
@@ -47,7 +56,7 @@ export function useChatQuota(): void {
       Logger.error('[ChatQuota] Failed to fetch quota', error);
       setError();
     }
-  }, [fingerprint, isPremium, setQuota, setLoading, setError]);
+  }, [fingerprint, fingerprintFailed, isPremium, setQuota, setLoading, setError]);
 
   useEffect(() => {
     refresh();

@@ -36,10 +36,20 @@ export async function getDeviceFingerprint(): Promise<string> {
   if (cached) return cached;
 
   const vendorId = await getVendorId();
-  if (!vendorId) throw new Error('Vendor ID unavailable');
 
-  const fingerprint = await buildFingerprint(vendorId);
-  await SecureStore.setItemAsync(FINGERPRINT_KEY, fingerprint);
+  if (vendorId) {
+    const fingerprint = await buildFingerprint(vendorId);
+    try {
+      await SecureStore.setItemAsync(FINGERPRINT_KEY, fingerprint);
+    } catch {
+      // 결정적 값(동일 기기 → 동일 해시)이므로 영속화에 실패해도 반환 허용
+    }
+    return fingerprint;
+  }
 
-  return fingerprint;
+  // Vendor ID 없음 → 랜덤 UUID 폴백. 미영속 랜덤 값은 요청마다 새 무료 쿼터가 되므로
+  // (어뷰즈 벡터) 영속화 실패 시에는 throw를 유지한다
+  const fallback = Crypto.randomUUID();
+  await SecureStore.setItemAsync(FINGERPRINT_KEY, fallback);
+  return fallback;
 }

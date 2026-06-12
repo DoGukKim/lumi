@@ -1,25 +1,22 @@
 import { z } from 'zod';
 
-// --- Quota Error ---
-export class QuotaExhaustedError extends Error {
-  readonly code = 'QUOTA_EXHAUSTED' as const;
+// --- Free Quota Error ---
+export class FreeQuotaExhaustedError extends Error {
+  readonly code = 'FREE_QUOTA_EXHAUSTED' as const;
 
-  constructor(
-    public usage: number,
-    public limit: number,
-  ) {
+  constructor() {
     super('무료 사용 횟수를 모두 사용했습니다.');
-    this.name = 'QuotaExhaustedError';
+    this.name = 'FreeQuotaExhaustedError';
   }
 }
 
-// --- Daily Limit Error ---
-export class DailyLimitError extends Error {
-  readonly code = 'DAILY_LIMIT' as const;
+// --- Premium Daily Limit Error ---
+export class PremiumDailyLimitError extends Error {
+  readonly code = 'PREMIUM_DAILY_LIMIT' as const;
 
   constructor(message?: string) {
     super(message ?? '오늘의 질문 횟수를 모두 사용했습니다. 내일 다시 이용해 주세요.');
-    this.name = 'DailyLimitError';
+    this.name = 'PremiumDailyLimitError';
   }
 }
 
@@ -40,6 +37,19 @@ export class ServerError extends Error {
   constructor(message?: string) {
     super(message ?? '서버에 일시적인 문제가 발생했습니다.');
     this.name = 'ServerError';
+  }
+}
+
+// --- Device Verification Error ---
+export class DeviceVerificationError extends Error {
+  readonly code = 'DEVICE_VERIFICATION_FAILED' as const;
+
+  constructor(
+    message?: string,
+    public originalError?: unknown,
+  ) {
+    super(message ?? '기기 확인에 실패했어요. 다시 시도해 주세요.');
+    this.name = 'DeviceVerificationError';
   }
 }
 

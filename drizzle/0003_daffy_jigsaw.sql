@@ -1,0 +1,2 @@
+ALTER TABLE `chat_rooms` ADD `next_sort_order` integer DEFAULT 0 NOT NULL;--> statement-breakpoint
+UPDATE `chat_rooms` SET `next_sort_order` = COALESCE((SELECT MAX(`sort_order`) + 1 FROM `chat_messages` WHERE `chat_messages`.`room_id` = `chat_rooms`.`id`), 0);

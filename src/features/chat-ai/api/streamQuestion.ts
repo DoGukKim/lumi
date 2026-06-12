@@ -2,19 +2,24 @@ import { fetch as expoFetch } from 'expo/fetch';
 import Purchases from 'react-native-purchases';
 import { z } from 'zod';
 
+import { getIsPremium } from '@/entities/subscription';
 import { supabase } from '@/shared/api';
 import { DEFAULT_LOCALE, env } from '@/shared/config';
 import { AppError, getDeviceFingerprint, getDeviceLocale, Logger } from '@/shared/lib';
 
 import { addAIChatBreadcrumb, captureAIChatError } from '../model/chatSentry';
-import { DailyLimitError, QuotaExhaustedError, RateLimitError, ServerError } from '../model/types';
+import {
+  DeviceVerificationError,
+  FreeQuotaExhaustedError,
+  PremiumDailyLimitError,
+  RateLimitError,
+  ServerError,
+} from '../model/types';
 import { getAccessToken } from './auth';
 
 const ErrorResponseSchema = z.object({
   error: z.string().optional(),
   code: z.string().optional(),
-  usage: z.number().optional(),
-  limit: z.number().optional(),
 });
 
 interface StreamQuestionParams {
@@ -81,6 +86,13 @@ async function fetchWithAuthRetry(
   return response;
 }
 
+// 프리미엄 응답은 X-Quota-Limit이 빈 문자열(NULL)로 내려옴 — NaN은 소비처의
+// != null 가드를 통과해 quota store를 오염시키므로 undefined로 정규화
+function parseQuotaHeader(value: string | null): number | undefined {
+  const parsed = parseInt(value ?? '', 10);
+  return Number.isNaN(parsed) ? undefined : parsed;
+}
+
 export async function streamQuestion({
   question,
   conversationHistory,
@@ -98,8 +110,13 @@ export async function streamQuestion({
     let deviceFingerprint: string | undefined;
     try {
       deviceFingerprint = await getDeviceFingerprint();
-    } catch {
-      // Fingerprint is optional; proceed without it
+    } catch (fingerprintError) {
+      // 무료 사용자: fingerprint 없이는 서버가 400(FINGERPRINT_REQUIRED) — 네트워크 진입 전 fail fast
+      if (!getIsPremium()) {
+        onError(new DeviceVerificationError(undefined, fingerprintError));
+        return;
+      }
+      // 프리미엄: 한도가 auth.uid() 기준으로 집계되므로 fingerprint 없이 진행
     }
 
     let revenueCatAppUserId: string | undefined;
@@ -127,13 +144,19 @@ export async function streamQuestion({
       const parsed = ErrorResponseSchema.safeParse(raw);
       const errorData = parsed.success ? parsed.data : {};
 
-      if (response.status === 403 && errorData.code === 'QUOTA_EXHAUSTED') {
-        onError(new QuotaExhaustedError(errorData.usage ?? 0, errorData.limit ?? 10));
+      // 클라이언트는 프리미엄으로 알지만 서버가 무료로 판정한 불일치 대비 방어선
+      if (response.status === 400 && errorData.code === 'FINGERPRINT_REQUIRED') {
+        onError(new DeviceVerificationError(errorData.error));
         return;
       }
 
-      if (response.status === 429 && errorData.code === 'DAILY_LIMIT_EXCEEDED') {
-        onError(new DailyLimitError(errorData.error));
+      if (response.status === 403 && errorData.code === 'FREE_QUOTA_EXHAUSTED') {
+        onError(new FreeQuotaExhaustedError());
+        return;
+      }
+
+      if (response.status === 429 && errorData.code === 'PREMIUM_DAILY_LIMIT') {
+        onError(new PremiumDailyLimitError(errorData.error));
         return;
       }
 
@@ -153,8 +176,8 @@ export async function streamQuestion({
 
     // Read quota headers from response
     const quotaHeaders = {
-      usage: parseInt(response.headers.get('X-Quota-Usage') ?? '', 10) || undefined,
-      limit: parseInt(response.headers.get('X-Quota-Limit') ?? '', 10) || undefined,
+      usage: parseQuotaHeader(response.headers.get('X-Quota-Usage')),
+      limit: parseQuotaHeader(response.headers.get('X-Quota-Limit')),
       isPremium: response.headers.get('X-Is-Premium') === 'true',
     };
 

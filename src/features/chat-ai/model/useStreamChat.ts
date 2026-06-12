@@ -10,27 +10,29 @@ import { streamQuestion } from '../api/streamQuestion';
 import { truncateAssistantContent } from '../lib/truncateAssistantContent';
 import { addAIChatBreadcrumb, captureAIChatError, isExpectedChatError } from './chatSentry';
 import {
+  CONTEXT_WINDOW_MAX,
+  CONTEXT_WINDOW_MIN,
   ERROR_AUTH,
   ERROR_BACKGROUND_INTERRUPTED,
-  ERROR_DAILY_LIMIT,
+  ERROR_DEVICE_VERIFICATION,
+  ERROR_FREE_QUOTA_EXHAUSTED,
   ERROR_GENERIC,
   ERROR_NAVIGATION_INTERRUPTED,
   ERROR_NETWORK,
-  ERROR_QUOTA_EXHAUSTED,
+  ERROR_PREMIUM_DAILY_LIMIT,
   ERROR_RATE_LIMIT,
   ERROR_SERVER,
   ERROR_TIMEOUT,
-  MAX_CONTEXT_MESSAGES,
   MAX_SUMMARY_REQUEST_MESSAGES,
   MIN_SEND_INTERVAL_MS,
   STREAM_INACTIVITY_TIMEOUT_MS,
-  SUMMARY_INITIAL_THRESHOLD,
-  SUMMARY_UPDATE_INTERVAL,
+  SUMMARY_INTERVAL,
 } from './constants';
 import {
   AskQuestionRequestSchema,
-  DailyLimitError,
-  QuotaExhaustedError,
+  DeviceVerificationError,
+  FreeQuotaExhaustedError,
+  PremiumDailyLimitError,
   RateLimitError,
   ServerError,
 } from './types';
@@ -54,15 +56,16 @@ function formatVerseContext(vc: VerseContext): string {
 }
 
 function buildConversationContext(room: ChatRoom) {
-  const recent: { role: Message['role']; content: string }[] = [];
-  for (let i = room.messages.length - 1; i >= 0 && recent.length < MAX_CONTEXT_MESSAGES; i--) {
-    const m = room.messages[i];
-    if (m.status === 'sent') {
-      const content = m.role === 'assistant' ? truncateAssistantContent(m.content) : m.content;
-      recent.push({ role: m.role, content });
-    }
-  }
-  recent.reverse();
+  const sent = room.messages.filter((m) => m.status === 'sent');
+  // summary가 덮지 못한 메시지는 윈도우에서 빼지 않는다(요약 완료에 슬라이딩을 결속).
+  // 단 서버 캡(CONTEXT_WINDOW_MAX)을 넘기면 가장 오래된 것부터 graceful drop.
+  const boundary = room.summary ? room.lastSummarizedSortOrder : -1;
+  const unsummarized = sent.filter((m) => m.sortOrder > boundary).length;
+  const windowSize = Math.min(Math.max(CONTEXT_WINDOW_MIN, unsummarized), CONTEXT_WINDOW_MAX);
+  const recent = sent.slice(-windowSize).map((m) => ({
+    role: m.role,
+    content: m.role === 'assistant' ? truncateAssistantContent(m.content) : m.content,
+  }));
   return { conversationHistory: recent, summary: room.summary };
 }
 
@@ -114,27 +117,28 @@ export function useStreamChat() {
     if (summaryInflightRef.current.has(room.id)) return;
 
     const sentMessages = room.messages.filter((m: Message) => m.status === 'sent');
-    const sentCount = sentMessages.length;
-    const lastIdx = room.lastSummarizedIndex ?? 0;
-    const needsInitial = !room.summary && sentCount >= SUMMARY_INITIAL_THRESHOLD;
-    const needsUpdate = !!room.summary && sentCount - lastIdx >= SUMMARY_UPDATE_INTERVAL;
+    if (sentMessages.length === 0) return;
 
-    if (!needsInitial && !needsUpdate) return;
+    // 미요약 = summary 경계(sortOrder) 이후의 sent 메시지. summary 없으면 전부 미요약.
+    const boundary = room.summary ? room.lastSummarizedSortOrder : -1;
+    const unsummarized = sentMessages.filter((m: Message) => m.sortOrder > boundary);
+    if (unsummarized.length < SUMMARY_INTERVAL) return;
 
-    const newMessages = needsUpdate ? sentMessages.slice(lastIdx) : sentMessages;
-    // 요약 실패가 누적되어 slice가 폭증하면 서버 MAX_SUMMARY_HISTORY_LENGTH(40)를 초과할 수 있어 안전 캡.
+    // 미요약분이 폭증하면 서버 MAX_SUMMARY_HISTORY_LENGTH(40)를 초과할 수 있어 안전 캡.
     const cappedMessages =
-      newMessages.length > MAX_SUMMARY_REQUEST_MESSAGES
-        ? newMessages.slice(-MAX_SUMMARY_REQUEST_MESSAGES)
-        : newMessages;
+      unsummarized.length > MAX_SUMMARY_REQUEST_MESSAGES
+        ? unsummarized.slice(-MAX_SUMMARY_REQUEST_MESSAGES)
+        : unsummarized;
     const history = cappedMessages.map((m: Message) => ({ role: m.role, content: m.content }));
+    // 최신 sent 메시지의 sortOrder까지 요약이 덮는 것으로 경계를 전진.
+    const newBoundary = sentMessages[sentMessages.length - 1].sortOrder;
 
     summaryInflightRef.current.add(room.id);
     requestSummary(history, room.summary)
-      .then((summaryText) => getRoomActions().setRoomSummary(room.id, summaryText, sentCount))
+      .then((summaryText) => getRoomActions().setRoomSummary(room.id, summaryText, newBoundary))
       .catch((err) => {
         addAIChatBreadcrumb('summary failed');
-        captureAIChatError('summary', err, { roomId: room.id, messageCount: sentCount });
+        captureAIChatError('summary', err, { roomId: room.id, messageCount: sentMessages.length });
       })
       .finally(() => {
         summaryInflightRef.current.delete(room.id);
@@ -171,16 +175,19 @@ export function useStreamChat() {
       const handleError = (error: Error) => {
         let msg = ERROR_GENERIC;
         let errorCode: Message['errorCode'];
-        if (error instanceof QuotaExhaustedError) {
-          msg = ERROR_QUOTA_EXHAUSTED;
-          errorCode = 'QUOTA_EXHAUSTED';
+        if (error instanceof FreeQuotaExhaustedError) {
+          msg = ERROR_FREE_QUOTA_EXHAUSTED;
+          errorCode = 'FREE_QUOTA_EXHAUSTED';
           useChatQuotaStore.getState().setQuota(0);
-        } else if (error instanceof DailyLimitError) {
-          msg = ERROR_DAILY_LIMIT;
-          errorCode = 'DAILY_LIMIT';
+        } else if (error instanceof PremiumDailyLimitError) {
+          msg = ERROR_PREMIUM_DAILY_LIMIT;
+          errorCode = 'PREMIUM_DAILY_LIMIT';
         } else if (error instanceof RateLimitError) {
           msg = ERROR_RATE_LIMIT;
           errorCode = 'RATE_LIMIT';
+        } else if (error instanceof DeviceVerificationError) {
+          msg = ERROR_DEVICE_VERIFICATION;
+          errorCode = 'DEVICE_VERIFICATION_FAILED';
         } else if (error instanceof ServerError) {
           msg = ERROR_SERVER;
           errorCode = 'SERVER_ERROR';

@@ -10,10 +10,16 @@ export interface Message {
   role: 'user' | 'assistant';
   content: string;
   status: 'pending' | 'streaming' | 'sent' | 'error' | 'interrupted';
-  errorCode?: 'QUOTA_EXHAUSTED' | 'DAILY_LIMIT' | 'RATE_LIMIT' | 'SERVER_ERROR';
+  errorCode?:
+    | 'DEVICE_VERIFICATION_FAILED'
+    | 'FREE_QUOTA_EXHAUSTED'
+    | 'PREMIUM_DAILY_LIMIT'
+    | 'RATE_LIMIT'
+    | 'SERVER_ERROR';
   feedback?: 'like' | 'dislike' | null;
   reported?: boolean;
   createdAt: number;
+  sortOrder: number;
 }
 
 export interface ChatRoom {
@@ -23,7 +29,7 @@ export interface ChatRoom {
   messages: Message[];
   totalMessageCount: number;
   summary: string | null;
-  lastSummarizedIndex: number;
+  lastSummarizedSortOrder: number;
   createdAt: number;
   updatedAt: number;
 }

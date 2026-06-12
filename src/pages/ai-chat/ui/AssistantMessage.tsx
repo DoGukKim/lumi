@@ -48,7 +48,7 @@ export const AssistantMessage = React.memo(function AssistantMessage({
     const isApiError = !!message.errorCode;
     const hasPartialAiContent = !isApiError && displayContent.length > 0;
     const showRetry =
-      message.errorCode !== 'QUOTA_EXHAUSTED' && message.errorCode !== 'DAILY_LIMIT';
+      message.errorCode !== 'FREE_QUOTA_EXHAUSTED' && message.errorCode !== 'PREMIUM_DAILY_LIMIT';
 
     return (
       <View>

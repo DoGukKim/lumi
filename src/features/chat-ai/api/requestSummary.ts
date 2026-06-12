@@ -41,7 +41,7 @@ export async function requestSummary(
   try {
     deviceFingerprint = await getDeviceFingerprint();
   } catch {
-    // Fingerprint acquisition may fail; proceed without it
+    // 요약 요청은 quota를 건너뛰므로(p_skip_quota) fingerprint는 서버 계약상 선택값
   }
 
   const { data, error } = await supabase.functions.invoke('ask-question', {
