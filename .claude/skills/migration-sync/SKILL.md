@@ -18,15 +18,19 @@ description: Supabase 마이그레이션 로컬/리모트 동기화 검증. DDL 
 ### DDL 변경 시
 
 1. **`apply_migration` 사용** (`execute_sql`로 DDL 금지)
-   - `apply_migration`은 로컬 파일 + 리모트 레코드를 동시에 생성
-   - `execute_sql`은 리모트만 변경 → 동기화 깨짐
-2. 파일명: `YYYYMMDDHHMMSS_description.sql`
+   - `apply_migration`: 리모트 DB에 SQL 적용 + 리모트 `schema_migrations`에 version 기록.
+     **로컬 파일은 생성하지 않음** (hosted MCP) — 로컬 파일은 2단계로 직접 만든다
+   - `execute_sql`: `schema_migrations`에 기록을 남기지 않음 → 마이그레이션으로 추적 불가
+2. **로컬 파일 수기 생성** (apply_migration 직후 필수)
+   1. `list_migrations`로 리모트가 부여한 version 확인 (예: `20260630080118`)
+   2. `supabase/migrations/<version>_<description>.sql`을 적용한 SQL과 동일 내용으로 작성
+   - 파일명의 version·description은 리모트 `version`/`name`과 정확히 일치 (rename 불가)
 
 ### 절대 금지
 
 - 마이그레이션 파일 **rename** 금지 — 리모트 version과 불일치
 - 마이그레이션 파일 **squash/merge** 금지 — 1:1 매핑 깨짐
-- `execute_sql`로 DDL 실행 금지 — 로컬 파일 없이 리모트만 변경됨
+- `execute_sql`로 DDL 실행 금지 — `schema_migrations`에 기록되지 않아 추적 불가
 
 ### 작업 후 검증
 
@@ -35,3 +39,17 @@ description: Supabase 마이그레이션 로컬/리모트 동기화 검증. DDL 
 - 파일 수 일치
 - 각 타임스탬프(버전) 일치
 - 불일치 발견 시 사용자에게 알리고 해결 후 진행
+
+## 드리프트 복구
+
+리모트(`list_migrations`)에는 있으나 로컬에 없는 마이그레이션은, 리모트에 보존된 원본 SQL로
+로컬 파일만 복원한다 (리모트 재적용 불필요):
+
+```sql
+select version, name, array_to_string(statements, E'\n') as sql
+from supabase_migrations.schema_migrations
+where version in ('<version>', ...);
+```
+
+각 결과를 `supabase/migrations/<version>_<name>.sql`로 그대로 작성한다.
+(`statements`는 이미 적용된 SQL이라 원본과 포맷이 미세하게 다를 수 있으나 동작은 동일)
