@@ -1,6 +1,6 @@
 import { addSentryBreadcrumb, captureSentryError } from '@/shared/lib';
 
-type NotificationOperation = 'sync' | 'token_registration';
+type NotificationOperation = 'sync' | 'token_registration' | 'permission_request';
 
 function captureNotificationError(
   operation: NotificationOperation,

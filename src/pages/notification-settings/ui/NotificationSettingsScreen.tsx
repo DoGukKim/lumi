@@ -6,6 +6,7 @@ import { Alert, Linking, Pressable, StyleSheet, View } from 'react-native';
 
 import { useIsPremium } from '@/entities/subscription';
 import {
+  captureNotificationError,
   registerForPushNotificationsAsync,
   useNotificationSettingsStore,
 } from '@/features/configure-notifications';
@@ -16,7 +17,7 @@ import {
   semantics,
   useSemanticColor,
 } from '@/shared/config';
-import { generateHapticFeedback, IS_ANDROID, useScreenLayout } from '@/shared/lib';
+import { generateHapticFeedback, IS_ANDROID, Logger, useScreenLayout } from '@/shared/lib';
 import {
   AndroidHeaderButton,
   AndroidModalHeader,
@@ -114,22 +115,32 @@ export function NotificationSettingsScreen() {
     [editingField, startHour, endHour, setStartTime, setEndTime, toast],
   );
 
+  // 토큰 발급은 내부 재시도로 오래 걸릴 수 있어 토글 UI를 막지 않도록 백그라운드로 진행
+  const registerPushTokenInBackground = useCallback(() => {
+    registerForPushNotificationsAsync()
+      .then((token) => {
+        if (token) setPushToken(token);
+      })
+      .catch((err) => {
+        Logger.warn('[Notification] Token registration failed:', err);
+        captureNotificationError('token_registration', err);
+      });
+  }, [setPushToken]);
+
   const requestPermissionAndEnable = useCallback(async () => {
     const { status: existingStatus } = await Notifications.getPermissionsAsync();
 
     if (existingStatus === 'granted') {
-      const token = await registerForPushNotificationsAsync();
       setEnabled(true);
-      if (token) setPushToken(token);
+      registerPushTokenInBackground();
       return;
     }
 
     const { status } = await Notifications.requestPermissionsAsync();
 
     if (status === 'granted') {
-      const token = await registerForPushNotificationsAsync();
       setEnabled(true);
-      if (token) setPushToken(token);
+      registerPushTokenInBackground();
       return;
     }
 
@@ -137,13 +148,16 @@ export function NotificationSettingsScreen() {
       { text: '취소', style: 'cancel' },
       { text: '설정으로 이동', onPress: () => Linking.openSettings() },
     ]);
-  }, [setEnabled, setPushToken]);
+  }, [setEnabled, registerPushTokenInBackground]);
 
   const handleToggle = useCallback(
     (checked: boolean) => {
       generateHapticFeedback({ type: 'select' });
       if (checked) {
-        requestPermissionAndEnable();
+        requestPermissionAndEnable().catch((err) => {
+          Logger.warn('[Notification] Permission request failed:', err);
+          captureNotificationError('permission_request', err);
+        });
       } else {
         setEnabled(false);
       }
