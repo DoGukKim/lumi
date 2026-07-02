@@ -6,7 +6,14 @@ const EXPO_PUSH_API = 'https://exp.host/--/api/v2/push/send';
 const BATCH_SIZE = 100;
 const MAX_CONCURRENCY = 6;
 const SLOT_MINUTES = 5;
-const FREE_MAX_NOTIFICATION_COUNT = 3;
+
+const MAX_SEND_ATTEMPTS = 3; // fetch attempts per batch (at most 2 backoff sleeps)
+const FETCH_TIMEOUT_MS = 10_000; // per-attempt abort — a hung connection must not eat the wall clock
+const BASE_BACKOFF_MS = 250; // 2^attempt * 250 → 500ms, 1000ms
+const MAX_BACKOFF_MS = 4_000;
+const MAX_JITTER_MS = 250;
+const RETRY_AFTER_CAP_MS = 10_000; // distrust huge Retry-After values
+const RETRY_DEADLINE_MS = 90_000; // soft deadline for the whole send phase (slot is 300s, wall clock 150s)
 
 interface NotificationUser {
   user_id: string;
@@ -27,15 +34,9 @@ interface ExpoMessage {
   sound: 'default';
 }
 
-interface ExpoPushTicket {
-  status: 'ok' | 'error';
-  details?: { error?: string };
-  id?: string;
-}
-
 interface BatchResult {
-  sent: number;
-  invalidTokens: string[];
+  acceptedTokens: string[]; // positive evidence: ticket.status === 'ok'
+  invalidTokens: string[]; // DeviceNotRegistered — delete from push_tokens
 }
 
 function jsonResponse(body: object, status: number) {
@@ -69,6 +70,58 @@ function fnv1aHash(str: string): number {
  */
 function formatDate(d: Date): string {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
+const tzFormatterCache = new Map<string, Intl.DateTimeFormat>();
+
+/**
+ * Returns a cached Intl.DateTimeFormat that exposes wall-clock components
+ * for the given IANA timezone. Falls back to Asia/Seoul when the timezone
+ * string is invalid (Intl throws a RangeError at construction). Caching
+ * avoids rebuilding a formatter per user on every invocation.
+ *
+ * hourCycle 'h23' guarantees a 0-23 hour and avoids the '24' midnight quirk
+ * that hour12: false produces on some ICU/V8 builds.
+ */
+function getZonedFormatter(timeZone: string): Intl.DateTimeFormat {
+  const cached = tzFormatterCache.get(timeZone);
+  if (cached) return cached;
+
+  let formatter: Intl.DateTimeFormat;
+  try {
+    formatter = new Intl.DateTimeFormat('en-US', {
+      timeZone,
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit',
+      hourCycle: 'h23',
+    });
+  } catch {
+    formatter = getZonedFormatter('Asia/Seoul');
+  }
+
+  tzFormatterCache.set(timeZone, formatter);
+  return formatter;
+}
+
+/**
+ * Extracts the wall-clock date ('YYYY-MM-DD') and minute-of-day for an instant
+ * in a specific timezone using Intl.DateTimeFormat.formatToParts, instead of
+ * re-parsing a locale-formatted string with new Date() (which is brittle and
+ * engine-dependent for non-ISO inputs).
+ */
+function getZonedTime(date: Date, timeZone: string): { dateStr: string; minuteOfDay: number } {
+  const map: Record<string, string> = {};
+  for (const part of getZonedFormatter(timeZone).formatToParts(date)) {
+    if (part.type !== 'literal') map[part.type] = part.value;
+  }
+
+  return {
+    dateStr: `${map.year}-${map.month}-${map.day}`,
+    minuteOfDay: Number(map.hour) * 60 + Number(map.minute),
+  };
 }
 
 function shouldNotifyInSlot(
@@ -115,34 +168,165 @@ function shouldNotifyInSlot(
   return false;
 }
 
-async function sendOneBatch(batch: ExpoMessage[], expoAccessToken: string): Promise<BatchResult> {
-  const response = await fetch(EXPO_PUSH_API, {
-    method: 'POST',
-    headers: {
-      'Content-Type': 'application/json',
-      Accept: 'application/json',
-      Authorization: `Bearer ${expoAccessToken}`,
-    },
-    body: JSON.stringify(batch),
-  });
+function sleep(ms: number): Promise<void> {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
 
-  if (!response.ok) {
-    console.error('[Notifications] Expo API error:', response.status, await response.text());
-    return { sent: 0, invalidTokens: [] };
+// Transient failures worth retrying; every other 4xx is a permanent rejection
+function isRetryableStatus(status: number): boolean {
+  return status === 429 || status >= 500;
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null;
+}
+
+/**
+ * Extracts the role claim from a JWT without verifying its signature.
+ * Safe ONLY because the platform gateway (verify_jwt: true) has already
+ * verified the token's signature and expiry before this function runs —
+ * keep verify_jwt enabled for this function.
+ */
+function jwtRoleClaim(token: string): string | null {
+  try {
+    const segment = token.split('.')[1] ?? '';
+    const padded = segment + '='.repeat((4 - (segment.length % 4)) % 4);
+    const payload: unknown = JSON.parse(atob(padded.replace(/-/g, '+').replace(/_/g, '/')));
+    return isRecord(payload) && typeof payload.role === 'string' ? payload.role : null;
+  } catch {
+    return null;
   }
+}
 
-  const result = await response.json();
-  const tickets: ExpoPushTicket[] = result.data ?? [];
+/**
+ * Backoff before the next retry. Honors a numeric Retry-After header (seconds)
+ * when present — Expo doesn't document one, so it is capped rather than trusted —
+ * otherwise exponential from the attempt number. Jitter desynchronizes batches
+ * of the same wave retrying together.
+ */
+function computeBackoffMs(attempt: number, retryAfterHeader: string | null): number {
+  const retryAfterSec = retryAfterHeader === null ? NaN : Number(retryAfterHeader);
+  const base =
+    Number.isFinite(retryAfterSec) && retryAfterSec > 0
+      ? Math.min(retryAfterSec * 1000, RETRY_AFTER_CAP_MS)
+      : Math.min(2 ** attempt * BASE_BACKOFF_MS, MAX_BACKOFF_MS);
+  return base + Math.random() * MAX_JITTER_MS;
+}
+
+/**
+ * Maps Expo push tickets back to batch tokens by index. Only status 'ok' counts
+ * as accepted; DeviceNotRegistered marks the token for deletion; any other
+ * ticket error leaves the token neither accepted nor deleted (no per-message
+ * retry in this stage). A 2xx body without a data array is a definitive Expo
+ * response — the batch is failed without retry, because retrying would
+ * double-send every message Expo may have already accepted.
+ */
+function extractBatchResult(batch: ExpoMessage[], parsed: unknown): BatchResult {
+  const acceptedTokens: string[] = [];
   const invalidTokens: string[] = [];
 
-  for (let j = 0; j < tickets.length; j++) {
-    const ticket = tickets[j];
-    if (ticket.status === 'error' && ticket.details?.error === 'DeviceNotRegistered') {
+  const data = isRecord(parsed) ? parsed.data : undefined;
+  if (!Array.isArray(data)) {
+    console.error('[Notifications] 2xx response missing data array; batch treated as failed');
+    return { acceptedTokens, invalidTokens };
+  }
+
+  if (data.length !== batch.length) {
+    console.error(
+      `[Notifications] Ticket mismatch: ${data.length} tickets for ${batch.length} messages`,
+    );
+  }
+
+  const pairedCount = Math.min(data.length, batch.length);
+  let otherErrorCount = 0;
+
+  for (let j = 0; j < pairedCount; j++) {
+    const ticket: unknown = data[j];
+    if (!isRecord(ticket)) continue;
+
+    if (ticket.status === 'ok') {
+      acceptedTokens.push(batch[j].to);
+    } else if (isRecord(ticket.details) && ticket.details.error === 'DeviceNotRegistered') {
       invalidTokens.push(batch[j].to);
+    } else {
+      otherErrorCount++;
     }
   }
 
-  return { sent: batch.length - invalidTokens.length, invalidTokens };
+  if (otherErrorCount > 0) {
+    console.warn(
+      `[Notifications] ${otherErrorCount} non-DeviceNotRegistered ticket errors in batch`,
+    );
+  }
+
+  return { acceptedTokens, invalidTokens };
+}
+
+/**
+ * Sends one batch (≤100 messages) to the Expo push API with bounded retries.
+ *
+ * Never throws — every outcome resolves to a BatchResult so a failed batch
+ * keeps its identity in the wave loop. Only transient failures are retried
+ * (429/5xx/network/timeout); a parsed 2xx response is always terminal.
+ * `deadlineAt` bounds the total send phase: no retry sleep may cross it.
+ */
+async function sendOneBatch(
+  batch: ExpoMessage[],
+  expoAccessToken: string,
+  deadlineAt: number,
+): Promise<BatchResult> {
+  for (let attempt = 1; attempt <= MAX_SEND_ATTEMPTS; attempt++) {
+    let retryAfterHeader: string | null = null;
+    try {
+      const response = await fetch(EXPO_PUSH_API, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Accept: 'application/json',
+          Authorization: `Bearer ${expoAccessToken}`,
+        },
+        body: JSON.stringify(batch),
+        signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
+      });
+
+      if (!response.ok) {
+        const bodyText = await response.text().catch(() => '');
+        if (!isRetryableStatus(response.status)) {
+          console.error(
+            `[Notifications] Batch permanently rejected (HTTP ${response.status}):`,
+            bodyText.slice(0, 300),
+          );
+          return { acceptedTokens: [], invalidTokens: [] };
+        }
+        retryAfterHeader = response.headers.get('Retry-After');
+        throw new Error(`HTTP ${response.status}: ${bodyText.slice(0, 300)}`);
+      }
+
+      let parsed: unknown;
+      try {
+        parsed = await response.json();
+      } catch (parseError) {
+        // Transport noise on an otherwise-2xx response — retried, accepting the
+        // small double-send risk over silently dropping the batch.
+        throw new Error(`2xx body parse failure: ${String(parseError)}`);
+      }
+
+      return extractBatchResult(batch, parsed);
+    } catch (error) {
+      const backoff = computeBackoffMs(attempt, retryAfterHeader);
+      const canRetry = attempt < MAX_SEND_ATTEMPTS && Date.now() + backoff < deadlineAt;
+      if (!canRetry) {
+        console.error(
+          `[Notifications] Batch failed after ${attempt} attempt(s) (${batch.length} messages):`,
+          String(error),
+        );
+        return { acceptedTokens: [], invalidTokens: [] };
+      }
+      await sleep(backoff);
+    }
+  }
+
+  return { acceptedTokens: [], invalidTokens: [] };
 }
 
 Deno.serve(async (req) => {
@@ -151,13 +335,17 @@ Deno.serve(async (req) => {
   }
 
   try {
-    const serviceRoleKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '';
-
-    const authHeader = req.headers.get('Authorization');
-    if (authHeader !== `Bearer ${serviceRoleKey}`) {
+    // Authorize by the verified JWT's role claim instead of comparing the raw
+    // string against the SUPABASE_SERVICE_ROLE_KEY env: the two can drift (the
+    // cron sends the vault copy), and a mismatch silently kills every tick with
+    // 403. The gateway has already proven the token authentic; only the claim
+    // that it is the service role matters here.
+    const authHeader = req.headers.get('Authorization') ?? '';
+    if (jwtRoleClaim(authHeader.replace(/^Bearer /, '')) !== 'service_role') {
       return jsonResponse({ error: 'Forbidden' }, 403);
     }
 
+    const serviceRoleKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? '';
     const supabaseUrl = Deno.env.get('SUPABASE_URL') ?? '';
     const expoAccessToken = Deno.env.get('EXPO_ACCESS_TOKEN') ?? '';
     const supabase = createClient(supabaseUrl, serviceRoleKey);
@@ -194,23 +382,8 @@ Deno.serve(async (req) => {
       }
     }
 
+    // count is premium-gated client-side (RevenueCat) and bounded by DB CHECK (1..10)
     const users = Array.from(userMap.values());
-
-    // Cap notification count for non-premium users
-    const userIds = Array.from(userMap.keys());
-    const { data: premiumRows } = await supabase
-      .from('user_subscriptions')
-      .select('user_id')
-      .in('user_id', userIds)
-      .eq('is_premium', true);
-
-    const premiumUserIds = new Set((premiumRows ?? []).map((r: { user_id: string }) => r.user_id));
-
-    for (const user of users) {
-      if (!premiumUserIds.has(user.user_id)) {
-        user.count = Math.min(user.count, FREE_MAX_NOTIFICATION_COUNT);
-      }
-    }
 
     // Determine current slot per timezone
     const now = new Date();
@@ -219,20 +392,9 @@ Deno.serve(async (req) => {
     const userDateMap = new Map<string, string>();
 
     for (const user of users) {
-      // Get current time in user's timezone
-      let userNow: Date;
-      try {
-        const tzStr = now.toLocaleString('en-US', { timeZone: user.timezone });
-        userNow = new Date(tzStr);
-      } catch {
-        // Fallback to Asia/Seoul if timezone is invalid
-        const tzStr = now.toLocaleString('en-US', { timeZone: 'Asia/Seoul' });
-        userNow = new Date(tzStr);
-      }
-
-      const todayDate = `${userNow.getFullYear()}-${String(userNow.getMonth() + 1).padStart(2, '0')}-${String(userNow.getDate()).padStart(2, '0')}`;
-      const currentMinuteOfDay = userNow.getHours() * 60 + userNow.getMinutes();
-      const slotStart = Math.floor(currentMinuteOfDay / SLOT_MINUTES) * SLOT_MINUTES;
+      // Get current wall-clock date/time in the user's timezone
+      const { dateStr: todayDate, minuteOfDay } = getZonedTime(now, user.timezone);
+      const slotStart = Math.floor(minuteOfDay / SLOT_MINUTES) * SLOT_MINUTES;
 
       // Daily limit check: skip if already sent count times today
       const effectiveSent = user.sent_date === todayDate ? user.sent_today : 0;
@@ -304,30 +466,54 @@ Deno.serve(async (req) => {
       batches.push(messages.slice(i, i + BATCH_SIZE));
     }
 
-    // Send in waves of MAX_CONCURRENCY (6) using Promise.allSettled
+    // Send in waves of MAX_CONCURRENCY (6). Retries happen inside each batch's
+    // promise, so a wave waits for its slowest batch; later waves are delayed,
+    // never skipped. All waves share one send-phase deadline.
+    const sendDeadlineAt = Date.now() + RETRY_DEADLINE_MS;
+    const acceptedTokenSet = new Set<string>();
     const invalidTokens: string[] = [];
-    let totalSent = 0;
 
     for (let i = 0; i < batches.length; i += MAX_CONCURRENCY) {
       const wave = batches.slice(i, i + MAX_CONCURRENCY);
       const results = await Promise.allSettled(
-        wave.map((batch) => sendOneBatch(batch, expoAccessToken)),
+        wave.map((batch) => sendOneBatch(batch, expoAccessToken, sendDeadlineAt)),
       );
 
-      for (const result of results) {
+      for (let k = 0; k < results.length; k++) {
+        const result = results[k];
         if (result.status === 'fulfilled') {
-          totalSent += result.value.sent;
+          for (const token of result.value.acceptedTokens) acceptedTokenSet.add(token);
           invalidTokens.push(...result.value.invalidTokens);
         } else {
-          console.error('[Notifications] Wave batch error:', result.reason);
+          // Unreachable by sendOneBatch's contract; index keeps batch identity anyway
+          console.error(
+            `[Notifications] Batch ${i + k} rejected unexpectedly (${wave[k].length} messages):`,
+            result.reason,
+          );
         }
       }
     }
 
-    // Increment daily notification counters (grouped by date for timezone differences)
-    if (notifiedUserIds.length > 0) {
+    // Single summary line so total failures are one get_logs search away
+    const failedCount = uniqueTokens.length - acceptedTokenSet.size - invalidTokens.length;
+    if (failedCount > 0) {
+      console.error(
+        `[Notifications] SEND FAILURES: ${failedCount}/${uniqueTokens.length} tokens not accepted ` +
+          `(accepted=${acceptedTokenSet.size}, invalid=${invalidTokens.length})`,
+      );
+    }
+
+    // Increment daily notification counters (grouped by date for timezone differences).
+    // Only users with ≥1 accepted token count — a failed batch must not consume
+    // the user's daily quota (count delivery outcome, not send intent).
+    const deliveredUserIds = notifiedUserIds.filter((userId) => {
+      const user = userMap.get(userId);
+      return user !== undefined && user.tokens.some((token) => acceptedTokenSet.has(token));
+    });
+
+    if (deliveredUserIds.length > 0) {
       const dateGroups = new Map<string, string[]>();
-      for (const userId of notifiedUserIds) {
+      for (const userId of deliveredUserIds) {
         const date = userDateMap.get(userId)!;
         const group = dateGroups.get(date);
         if (group) group.push(userId);
@@ -359,8 +545,11 @@ Deno.serve(async (req) => {
 
     return jsonResponse(
       {
-        sent: totalSent,
+        sent: acceptedTokenSet.size,
+        failed: failedCount,
         eligible: uniqueTokens.length,
+        usersTargeted: notifiedUserIds.length,
+        usersCounted: deliveredUserIds.length,
         invalidTokensCleaned: invalidTokens.length,
       },
       200,
