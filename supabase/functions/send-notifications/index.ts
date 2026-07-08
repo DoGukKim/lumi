@@ -5,7 +5,6 @@ import { createClient } from '@supabase/supabase-js';
 const EXPO_PUSH_API = 'https://exp.host/--/api/v2/push/send';
 const BATCH_SIZE = 100;
 const MAX_CONCURRENCY = 6;
-const SLOT_MINUTES = 5;
 
 const MAX_SEND_ATTEMPTS = 3; // fetch attempts per batch (at most 2 backoff sleeps)
 const FETCH_TIMEOUT_MS = 10_000; // per-attempt abort — a hung connection must not eat the wall clock
@@ -13,7 +12,13 @@ const BASE_BACKOFF_MS = 250; // 2^attempt * 250 → 500ms, 1000ms
 const MAX_BACKOFF_MS = 4_000;
 const MAX_JITTER_MS = 250;
 const RETRY_AFTER_CAP_MS = 10_000; // distrust huge Retry-After values
-const RETRY_DEADLINE_MS = 90_000; // soft deadline for the whole send phase (slot is 300s, wall clock 150s)
+const RETRY_DEADLINE_MS = 90_000; // soft deadline for the whole send phase (wall clock is 150s)
+
+// A segment missed at its minute (dead tick, failed invocation) stays sendable
+// until GRACE_MINUTES pass — two to three cron cycles of makeup — then is
+// recorded as expired: this product discards stale notifications over
+// delivering outside the moment the user scheduled them for.
+const GRACE_MINUTES = 15;
 
 interface NotificationUser {
   user_id: string;
@@ -22,8 +27,7 @@ interface NotificationUser {
   end_hour: number;
   timezone: string;
   tokens: string[];
-  sent_today: number;
-  sent_date: string | null;
+  settings_updated_at: string;
 }
 
 interface ExpoMessage {
@@ -37,6 +41,19 @@ interface ExpoMessage {
 interface BatchResult {
   acceptedTokens: string[]; // positive evidence: ticket.status === 'ok'
   invalidTokens: string[]; // DeviceNotRegistered — delete from push_tokens
+}
+
+// One concrete occurrence of a user's notification segment: the window-start
+// day it belongs to (= ledger sent_date = hash seed date) plus its index.
+interface SegmentInstance {
+  date: string;
+  segmentIndex: number;
+  overdueMinutes: number; // now minus scheduled minute on the instance's timeline
+}
+
+interface UserSegmentJudgment {
+  due: SegmentInstance[]; // passed < GRACE_MINUTES ago, window still open, unlogged
+  expiredUnlogged: SegmentInstance[]; // passed beyond grace or window end, unlogged
 }
 
 function jsonResponse(body: object, status: number) {
@@ -59,17 +76,15 @@ function fnv1aHash(str: string): number {
   return hash;
 }
 
-/**
- * Check if any of the user's scheduled notification times
- * fall within the current 10-minute slot.
- *
- * Uses segment-based distribution: the time window is divided into
- * `count` equal segments, and each notification is placed within its
- * segment using a deterministic per-user offset. This guarantees all
- * notifications land in different slots (segmentSize >= SLOT_MINUTES).
- */
 function formatDate(d: Date): string {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
+function addDays(dateStr: string, delta: number): string {
+  const [year, month, day] = dateStr.split('-').map(Number);
+  const d = new Date(year, month - 1, day);
+  d.setDate(d.getDate() + delta);
+  return formatDate(d);
 }
 
 const tzFormatterCache = new Map<string, Intl.DateTimeFormat>();
@@ -124,48 +139,78 @@ function getZonedTime(date: Date, timeZone: string): { dateStr: string; minuteOf
   };
 }
 
-function shouldNotifyInSlot(
-  userId: string,
+/**
+ * Classifies every segment of the user's yesterday/today window instances
+ * relative to the current wall-clock minute in the user's timezone.
+ *
+ * Segments keep their deterministic layout: the window is divided into
+ * `count` equal parts, shifted by a per-(user, day) FNV-1a offset. Evaluating
+ * yesterday's instance on an extended timeline (minutes offset by +1440)
+ * subsumes the midnight-crossing correction: the stretch of a 22→02 window
+ * that runs past midnight belongs to yesterday's seed date.
+ *
+ * A passed, unlogged segment is DUE while both hold — its minute passed less
+ * than GRACE_MINUTES ago (fresh enough to still deliver) and the window has
+ * not ended (never notify into the user's quiet hours). Otherwise it is
+ * EXPIRED and gets recorded as lost instead of silently forgotten.
+ *
+ * Segments scheduled at or before the user's last settings change are skipped
+ * entirely: enabling notifications or reshaping the window mid-day must not
+ * fabricate makeup sends or phantom losses for minutes predating the change.
+ *
+ * Cadence shift from the v19 slot model: a segment fires at the first tick
+ * at-or-after its minute (previously the slot-start tick, up to 5 min early).
+ */
+function classifyUserSegments(
+  user: NotificationUser,
   todayDate: string,
-  count: number,
-  startHour: number,
-  endHour: number,
-  slotStartMinute: number,
-): boolean {
-  const windowStart = startHour * 60;
-  const windowEnd = endHour * 60;
+  minuteOfDay: number,
+  settingsUpdated: { dateStr: string; minuteOfDay: number },
+  isLogged: (date: string, segmentIndex: number) => boolean,
+): UserSegmentJudgment {
+  const due: SegmentInstance[] = [];
+  const expiredUnlogged: SegmentInstance[] = [];
 
-  // 1. Detect midnight crossing and calculate correct duration
+  const windowStart = user.start_hour * 60;
+  const windowEnd = user.end_hour * 60;
   const crossesMidnight = windowEnd < windowStart;
   const windowDuration = crossesMidnight ? 1440 - windowStart + windowEnd : windowEnd - windowStart;
+  if (windowDuration <= 0) return { due, expiredUnlogged };
 
-  if (windowDuration <= 0) return false;
+  const segmentSize = windowDuration / user.count;
 
-  // 2. Hash date correction for slots after midnight
-  let hashDate = todayDate;
-  if (crossesMidnight && slotStartMinute < windowEnd) {
-    const [year, month, day] = todayDate.split('-').map(Number);
-    const d = new Date(year, month - 1, day);
-    d.setDate(d.getDate() - 1);
-    hashDate = formatDate(d);
-  }
+  // dayOffset 1 = yesterday's window instance, 0 = today's
+  for (const dayOffset of [1, 0]) {
+    const seedDate = dayOffset === 0 ? todayDate : addDays(todayDate, -1);
+    const nowOnTimeline = minuteOfDay + dayOffset * 1440;
+    const baseOffset = fnv1aHash(`${user.user_id}:${seedDate}`) % Math.floor(segmentSize);
 
-  // 3. Normalize slot for comparison on extended timeline
-  const normalizedSlot =
-    crossesMidnight && slotStartMinute < windowEnd ? slotStartMinute + 1440 : slotStartMinute;
+    for (let i = 0; i < user.count; i++) {
+      const scheduledMinute = windowStart + Math.floor(i * segmentSize) + baseOffset;
+      const overdueMinutes = nowOnTimeline - scheduledMinute;
+      if (overdueMinutes < 0) continue; // future
+      if (isLogged(seedDate, i)) continue;
 
-  const segmentSize = windowDuration / count;
-  const baseOffset = fnv1aHash(`${userId}:${hashDate}`) % Math.floor(segmentSize);
+      // Calendar position of the scheduled instant (extended minutes roll over
+      // to the next day) for comparison against the settings-change instant
+      const scheduledDate = scheduledMinute < 1440 ? seedDate : addDays(seedDate, 1);
+      const scheduledMinuteOfDay = scheduledMinute % 1440;
+      const predatesSettings =
+        scheduledDate < settingsUpdated.dateStr ||
+        (scheduledDate === settingsUpdated.dateStr &&
+          scheduledMinuteOfDay <= settingsUpdated.minuteOfDay);
+      if (predatesSettings) continue;
 
-  for (let i = 0; i < count; i++) {
-    const scheduledMinute = windowStart + Math.floor(i * segmentSize) + baseOffset;
-
-    if (scheduledMinute >= normalizedSlot && scheduledMinute < normalizedSlot + SLOT_MINUTES) {
-      return true;
+      const segment = { date: seedDate, segmentIndex: i, overdueMinutes };
+      if (overdueMinutes < GRACE_MINUTES && nowOnTimeline < windowStart + windowDuration) {
+        due.push(segment);
+      } else {
+        expiredUnlogged.push(segment);
+      }
     }
   }
 
-  return false;
+  return { due, expiredUnlogged };
 }
 
 function sleep(ms: number): Promise<void> {
@@ -376,8 +421,7 @@ Deno.serve(async (req) => {
           end_hour: row.end_hour,
           timezone: row.timezone,
           tokens: [row.token],
-          sent_today: row.sent_today,
-          sent_date: row.sent_date,
+          settings_updated_at: row.updated_at,
         });
       }
     }
@@ -385,39 +429,90 @@ Deno.serve(async (req) => {
     // count is premium-gated client-side (RevenueCat) and bounded by DB CHECK (1..10)
     const users = Array.from(userMap.values());
 
-    // Determine current slot per timezone
+    // Ledger snapshot: every (user, date, segment) already accepted or expired.
+    // -2/+1 days around UTC today covers yesterday/today in any timezone. Fail
+    // closed on read errors — sending blind risks duplicates, while due
+    // segments stay fresh for GRACE_MINUTES and the next tick retries them.
     const now = new Date();
+    const utcToday = now.toISOString().slice(0, 10);
+    const { data: ledgerRows, error: ledgerError } = await supabase
+      .from('notification_log')
+      .select('user_id, sent_date, segment_index')
+      .gte('sent_date', addDays(utcToday, -2))
+      .lte('sent_date', addDays(utcToday, 1));
+
+    if (ledgerError) {
+      console.error('[Notifications] Ledger read error:', ledgerError.message);
+      return jsonResponse({ error: 'DB error' }, 500);
+    }
+
+    const loggedSet = new Set(
+      (ledgerRows ?? []).map((r) => `${r.user_id}|${r.sent_date}|${r.segment_index}`),
+    );
+
     const eligibleTokens: string[] = [];
     const notifiedUserIds: string[] = [];
-    const userDateMap = new Map<string, string>();
+    const chosenSegmentByUser = new Map<string, SegmentInstance>();
+    const expiredRows: {
+      user_id: string;
+      sent_date: string;
+      segment_index: number;
+      status: string;
+    }[] = [];
 
     for (const user of users) {
-      // Get current wall-clock date/time in the user's timezone
       const { dateStr: todayDate, minuteOfDay } = getZonedTime(now, user.timezone);
-      const slotStart = Math.floor(minuteOfDay / SLOT_MINUTES) * SLOT_MINUTES;
+      const settingsUpdated = getZonedTime(new Date(user.settings_updated_at), user.timezone);
+      const { due, expiredUnlogged } = classifyUserSegments(
+        user,
+        todayDate,
+        minuteOfDay,
+        settingsUpdated,
+        (date, segmentIndex) => loggedSet.has(`${user.user_id}|${date}|${segmentIndex}`),
+      );
 
-      // Daily limit check: skip if already sent count times today
-      const effectiveSent = user.sent_date === todayDate ? user.sent_today : 0;
-      if (effectiveSent >= user.count) continue;
+      for (const segment of expiredUnlogged) {
+        expiredRows.push({
+          user_id: user.user_id,
+          sent_date: segment.date,
+          segment_index: segment.segmentIndex,
+          status: 'expired',
+        });
+      }
 
-      if (
-        shouldNotifyInSlot(
-          user.user_id,
-          todayDate,
-          user.count,
-          user.start_hour,
-          user.end_hour,
-          slotStart,
-        )
-      ) {
-        eligibleTokens.push(...user.tokens);
-        notifiedUserIds.push(user.user_id);
-        userDateMap.set(user.user_id, todayDate);
+      if (due.length === 0) continue;
+
+      // At most one send per user per tick, oldest first — after an outage the
+      // remaining due segments drain one per cycle instead of bursting at once.
+      due.sort((a, b) => b.overdueMinutes - a.overdueMinutes);
+      chosenSegmentByUser.set(user.user_id, due[0]);
+      eligibleTokens.push(...user.tokens);
+      notifiedUserIds.push(user.user_id);
+    }
+
+    // Record losses before the quiet-tick early return; ignoreDuplicates
+    // (ON CONFLICT DO NOTHING) keeps concurrent invocations from racing.
+    let expiredMarked = 0;
+    if (expiredRows.length > 0) {
+      const { error: expiredError } = await supabase.from('notification_log').upsert(expiredRows, {
+        onConflict: 'user_id,sent_date,segment_index',
+        ignoreDuplicates: true,
+      });
+      if (expiredError) {
+        console.error('[Notifications] Expired marking error:', expiredError.message);
+      } else {
+        expiredMarked = expiredRows.length;
+        console.error(
+          `[Notifications] EXPIRED UNSENT: ${expiredRows.length} segment(s) lost to grace/window`,
+        );
       }
     }
 
     if (eligibleTokens.length === 0) {
-      return jsonResponse({ sent: 0, message: 'No notifications in current slot' }, 200);
+      return jsonResponse(
+        { sent: 0, expiredMarked, message: 'No notifications due in this tick' },
+        200,
+      );
     }
 
     // Fetch a random verse from DB
@@ -503,29 +598,44 @@ Deno.serve(async (req) => {
       );
     }
 
-    // Increment daily notification counters (grouped by date for timezone differences).
-    // Only users with ≥1 accepted token count — a failed batch must not consume
-    // the user's daily quota (count delivery outcome, not send intent).
+    // Ledger the outcome. Only users with ≥1 accepted token are recorded, so a
+    // failed batch keeps its segment unlogged and the next tick retries it
+    // within grace (count delivery outcome, not send intent).
     const deliveredUserIds = notifiedUserIds.filter((userId) => {
       const user = userMap.get(userId);
       return user !== undefined && user.tokens.some((token) => acceptedTokenSet.has(token));
     });
 
+    let ledgerLogged = 0;
     if (deliveredUserIds.length > 0) {
-      const dateGroups = new Map<string, string[]>();
-      for (const userId of deliveredUserIds) {
-        const date = userDateMap.get(userId)!;
-        const group = dateGroups.get(date);
-        if (group) group.push(userId);
-        else dateGroups.set(date, [userId]);
-      }
+      const acceptedRows = deliveredUserIds.map((userId) => {
+        const segment = chosenSegmentByUser.get(userId)!;
+        return {
+          user_id: userId,
+          sent_date: segment.date,
+          segment_index: segment.segmentIndex,
+          status: 'accepted',
+        };
+      });
 
-      for (const [date, userIds] of dateGroups) {
-        const { error } = await supabase.rpc('increment_notification_sent', {
-          p_user_ids: userIds,
-          p_date: date,
-        });
-        if (error) console.error('[Notifications] Counter increment error:', error.message);
+      // One retry: an accepted send that goes unrecorded re-fires next tick as
+      // a duplicate, so a transient write failure is worth a second attempt.
+      for (let attempt = 1; attempt <= 2; attempt++) {
+        const { error: ledgerWriteError } = await supabase
+          .from('notification_log')
+          .upsert(acceptedRows, {
+            onConflict: 'user_id,sent_date,segment_index',
+            ignoreDuplicates: true,
+          });
+        if (!ledgerWriteError) {
+          ledgerLogged = acceptedRows.length;
+          break;
+        }
+        console.error(
+          `[Notifications] Ledger write error (attempt ${attempt}):`,
+          ledgerWriteError.message,
+        );
+        if (attempt === 1) await sleep(500);
       }
     }
 
@@ -549,7 +659,8 @@ Deno.serve(async (req) => {
         failed: failedCount,
         eligible: uniqueTokens.length,
         usersTargeted: notifiedUserIds.length,
-        usersCounted: deliveredUserIds.length,
+        usersLogged: ledgerLogged,
+        expiredMarked,
         invalidTokensCleaned: invalidTokens.length,
       },
       200,
