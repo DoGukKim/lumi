@@ -1,8 +1,9 @@
 import '@supabase/functions-js/edge-runtime.d.ts';
 
-import { createClient } from '@supabase/supabase-js';
+import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 
 const EXPO_PUSH_API = 'https://exp.host/--/api/v2/push/send';
+const EXPO_RECEIPT_API = 'https://exp.host/--/api/v2/push/getReceipts';
 const BATCH_SIZE = 100;
 const MAX_CONCURRENCY = 6;
 
@@ -19,6 +20,13 @@ const RETRY_DEADLINE_MS = 90_000; // soft deadline for the whole send phase (wal
 // recorded as expired: this product discards stale notifications over
 // delivering outside the moment the user scheduled them for.
 const GRACE_MINUTES = 15;
+
+// Receipts close the accepted-vs-delivered gap: an accepted ticket can still
+// fail downstream at FCM/APNs. Expo recommends polling ~15 minutes after the
+// send and deletes receipts after 24 hours.
+const RECEIPT_DELAY_MS = 15 * 60 * 1000;
+const RECEIPT_GIVEUP_MS = 24 * 60 * 60 * 1000;
+const RECEIPT_BATCH_LIMIT = 1000; // getReceipts hard cap per request
 
 interface NotificationUser {
   user_id: string;
@@ -38,9 +46,15 @@ interface ExpoMessage {
   sound: 'default';
 }
 
+interface TicketRef {
+  ticket_id: string; // Expo receipt id
+  token: string;
+}
+
 interface BatchResult {
   acceptedTokens: string[]; // positive evidence: ticket.status === 'ok'
   invalidTokens: string[]; // DeviceNotRegistered — delete from push_tokens
+  acceptedTickets: TicketRef[]; // queued for receipt polling on later ticks
 }
 
 // One concrete occurrence of a user's notification segment: the window-start
@@ -269,11 +283,12 @@ function computeBackoffMs(attempt: number, retryAfterHeader: string | null): num
 function extractBatchResult(batch: ExpoMessage[], parsed: unknown): BatchResult {
   const acceptedTokens: string[] = [];
   const invalidTokens: string[] = [];
+  const acceptedTickets: TicketRef[] = [];
 
   const data = isRecord(parsed) ? parsed.data : undefined;
   if (!Array.isArray(data)) {
     console.error('[Notifications] 2xx response missing data array; batch treated as failed');
-    return { acceptedTokens, invalidTokens };
+    return { acceptedTokens, invalidTokens, acceptedTickets };
   }
 
   if (data.length !== batch.length) {
@@ -291,6 +306,9 @@ function extractBatchResult(batch: ExpoMessage[], parsed: unknown): BatchResult 
 
     if (ticket.status === 'ok') {
       acceptedTokens.push(batch[j].to);
+      if (typeof ticket.id === 'string') {
+        acceptedTickets.push({ ticket_id: ticket.id, token: batch[j].to });
+      }
     } else if (isRecord(ticket.details) && ticket.details.error === 'DeviceNotRegistered') {
       invalidTokens.push(batch[j].to);
     } else {
@@ -304,7 +322,7 @@ function extractBatchResult(batch: ExpoMessage[], parsed: unknown): BatchResult 
     );
   }
 
-  return { acceptedTokens, invalidTokens };
+  return { acceptedTokens, invalidTokens, acceptedTickets };
 }
 
 /**
@@ -341,7 +359,7 @@ async function sendOneBatch(
             `[Notifications] Batch permanently rejected (HTTP ${response.status}):`,
             bodyText.slice(0, 300),
           );
-          return { acceptedTokens: [], invalidTokens: [] };
+          return { acceptedTokens: [], invalidTokens: [], acceptedTickets: [] };
         }
         retryAfterHeader = response.headers.get('Retry-After');
         throw new Error(`HTTP ${response.status}: ${bodyText.slice(0, 300)}`);
@@ -365,13 +383,135 @@ async function sendOneBatch(
           `[Notifications] Batch failed after ${attempt} attempt(s) (${batch.length} messages):`,
           String(error),
         );
-        return { acceptedTokens: [], invalidTokens: [] };
+        return { acceptedTokens: [], invalidTokens: [], acceptedTickets: [] };
       }
       await sleep(backoff);
     }
   }
 
-  return { acceptedTokens: [], invalidTokens: [] };
+  return { acceptedTokens: [], invalidTokens: [], acceptedTickets: [] };
+}
+
+interface ReceiptPollStats {
+  checked: number;
+  deadTokens: number;
+}
+
+/**
+ * Polls Expo push receipts for tickets accepted at least RECEIPT_DELAY_MS ago.
+ *
+ * ok → row deleted; DeviceNotRegistered → token deleted (Expo obligation) and
+ * row deleted; other errors → logged and row deleted; receipt not yet present
+ * → row stays for the next tick until RECEIPT_GIVEUP_MS. Never throws — a
+ * receipt problem must not block the send phase sharing this invocation.
+ */
+async function pollPushReceipts(
+  supabase: SupabaseClient,
+  expoAccessToken: string,
+): Promise<ReceiptPollStats> {
+  const none: ReceiptPollStats = { checked: 0, deadTokens: 0 };
+  try {
+    const threshold = new Date(Date.now() - RECEIPT_DELAY_MS).toISOString();
+    const { data: pending, error: pendingError } = await supabase
+      .from('push_receipt_queue')
+      .select('ticket_id, token, created_at')
+      .lt('created_at', threshold)
+      .order('created_at', { ascending: true })
+      .limit(RECEIPT_BATCH_LIMIT);
+
+    if (pendingError) {
+      console.error('[Notifications] Receipt queue read error:', pendingError.message);
+      return none;
+    }
+    if (!pending || pending.length === 0) return none;
+
+    const response = await fetch(EXPO_RECEIPT_API, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        Accept: 'application/json',
+        Authorization: `Bearer ${expoAccessToken}`,
+      },
+      body: JSON.stringify({ ids: pending.map((row) => row.ticket_id) }),
+      signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
+    });
+
+    if (!response.ok) {
+      // Transient by assumption: rows stay queued and the next tick retries
+      console.error(`[Notifications] Receipt fetch failed (HTTP ${response.status})`);
+      return none;
+    }
+
+    const parsed: unknown = await response.json();
+    const receipts = isRecord(parsed) && isRecord(parsed.data) ? parsed.data : undefined;
+    if (!receipts) {
+      console.error('[Notifications] Receipt response missing data object');
+      return none;
+    }
+
+    const resolvedIds: string[] = [];
+    const deadTokens: string[] = [];
+    let otherErrorCount = 0;
+    let gaveUpCount = 0;
+    const nowMs = Date.now();
+
+    for (const row of pending) {
+      const receipt = receipts[row.ticket_id];
+      if (receipt === undefined) {
+        // Not available yet; Expo purges receipts after 24h, so stop waiting then
+        if (nowMs - new Date(row.created_at).getTime() > RECEIPT_GIVEUP_MS) {
+          resolvedIds.push(row.ticket_id);
+          gaveUpCount++;
+        }
+        continue;
+      }
+
+      resolvedIds.push(row.ticket_id);
+      if (!isRecord(receipt) || receipt.status === 'ok') continue;
+
+      if (isRecord(receipt.details) && receipt.details.error === 'DeviceNotRegistered') {
+        deadTokens.push(row.token);
+      } else {
+        otherErrorCount++;
+        console.error('[Notifications] Receipt error:', JSON.stringify(receipt).slice(0, 300));
+      }
+    }
+
+    if (gaveUpCount > 0) {
+      console.warn(`[Notifications] ${gaveUpCount} receipt(s) expired unchecked (>24h)`);
+    }
+    // Single summary line, same convention as SEND FAILURES
+    if (otherErrorCount > 0) {
+      console.error(`[Notifications] RECEIPT FAILURES: ${otherErrorCount} delivery error(s)`);
+    }
+
+    if (deadTokens.length > 0) {
+      const { error: tokenError } = await supabase
+        .from('push_tokens')
+        .delete()
+        .in('token', deadTokens);
+      if (tokenError) {
+        console.error('[Notifications] Receipt token cleanup error:', tokenError.message);
+      } else {
+        console.log(`[Notifications] Receipt cleanup: ${deadTokens.length} dead token(s) removed`);
+      }
+    }
+
+    if (resolvedIds.length > 0) {
+      const { error: queueError } = await supabase
+        .from('push_receipt_queue')
+        .delete()
+        .in('ticket_id', resolvedIds);
+      if (queueError) {
+        console.error('[Notifications] Receipt queue cleanup error:', queueError.message);
+      }
+    }
+
+    return { checked: resolvedIds.length, deadTokens: deadTokens.length };
+  } catch (error) {
+    console.error('[Notifications] Receipt polling error:', String(error));
+    return none;
+  }
 }
 
 Deno.serve(async (req) => {
@@ -395,6 +535,10 @@ Deno.serve(async (req) => {
     const expoAccessToken = Deno.env.get('EXPO_ACCESS_TOKEN') ?? '';
     const supabase = createClient(supabaseUrl, serviceRoleKey);
 
+    // Resolve receipts for sends from ≥15 minutes ago before this tick's own
+    // send work; isolated so receipt trouble cannot block sending.
+    const receiptStats = await pollPushReceipts(supabase, expoAccessToken);
+
     // Query all enabled users with their push tokens (single JOIN RPC)
     const { data: rows, error: rpcError } = await supabase.rpc('get_enabled_users_with_tokens');
 
@@ -404,7 +548,10 @@ Deno.serve(async (req) => {
     }
 
     if (!rows || rows.length === 0) {
-      return jsonResponse({ sent: 0, message: 'No enabled users with tokens' }, 200);
+      return jsonResponse(
+        { sent: 0, receiptsChecked: receiptStats.checked, message: 'No enabled users with tokens' },
+        200,
+      );
     }
 
     // Group rows by user_id to build NotificationUser list
@@ -510,7 +657,12 @@ Deno.serve(async (req) => {
 
     if (eligibleTokens.length === 0) {
       return jsonResponse(
-        { sent: 0, expiredMarked, message: 'No notifications due in this tick' },
+        {
+          sent: 0,
+          expiredMarked,
+          receiptsChecked: receiptStats.checked,
+          message: 'No notifications due in this tick',
+        },
         200,
       );
     }
@@ -567,6 +719,7 @@ Deno.serve(async (req) => {
     const sendDeadlineAt = Date.now() + RETRY_DEADLINE_MS;
     const acceptedTokenSet = new Set<string>();
     const invalidTokens: string[] = [];
+    const acceptedTickets: TicketRef[] = [];
 
     for (let i = 0; i < batches.length; i += MAX_CONCURRENCY) {
       const wave = batches.slice(i, i + MAX_CONCURRENCY);
@@ -579,6 +732,7 @@ Deno.serve(async (req) => {
         if (result.status === 'fulfilled') {
           for (const token of result.value.acceptedTokens) acceptedTokenSet.add(token);
           invalidTokens.push(...result.value.invalidTokens);
+          acceptedTickets.push(...result.value.acceptedTickets);
         } else {
           // Unreachable by sendOneBatch's contract; index keeps batch identity anyway
           console.error(
@@ -639,6 +793,17 @@ Deno.serve(async (req) => {
       }
     }
 
+    // Queue accepted tickets for receipt polling on later ticks. A failed
+    // insert only skips delivery verification for these sends — log and move on.
+    if (acceptedTickets.length > 0) {
+      const { error: receiptQueueError } = await supabase
+        .from('push_receipt_queue')
+        .insert(acceptedTickets);
+      if (receiptQueueError) {
+        console.error('[Notifications] Receipt queue insert error:', receiptQueueError.message);
+      }
+    }
+
     // Cleanup invalid tokens
     if (invalidTokens.length > 0) {
       const { error: deleteError } = await supabase
@@ -661,6 +826,8 @@ Deno.serve(async (req) => {
         usersTargeted: notifiedUserIds.length,
         usersLogged: ledgerLogged,
         expiredMarked,
+        receiptsChecked: receiptStats.checked,
+        receiptDeadTokens: receiptStats.deadTokens,
         invalidTokensCleaned: invalidTokens.length,
       },
       200,
