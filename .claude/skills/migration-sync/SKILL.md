@@ -25,6 +25,10 @@ description: Supabase 마이그레이션 로컬/리모트 동기화 검증. DDL 
    1. `list_migrations`로 리모트가 부여한 version 확인 (예: `20260630080118`)
    2. `supabase/migrations/<version>_<description>.sql`을 적용한 SQL과 동일 내용으로 작성
    - 파일명의 version·description은 리모트 `version`/`name`과 정확히 일치 (rename 불가)
+3. **SECURITY DEFINER 함수 재생성(DROP 후 CREATE) 시 명시적 REVOKE 재포함**
+   - Supabase default privileges가 anon/authenticated EXECUTE를 재부여함 — `REVOKE ALL FROM PUBLIC`만으로는 부족
+   - `REVOKE EXECUTE ... FROM anon, authenticated`를 마이그레이션에 재포함하고, 적용 후
+     `get_advisors(security)` lint 0028/0029로 확인 (실사례: `20260708101037`)
 
 ### 절대 금지
 
