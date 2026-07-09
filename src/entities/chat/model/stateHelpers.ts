@@ -54,27 +54,3 @@ export function updateActiveRoomMessages(
 export function patchMessage(id: string, patch: Partial<Message>): (msgs: Message[]) => Message[] {
   return (msgs) => msgs.map((m) => (m.id === id ? { ...m, ...patch } : m));
 }
-
-/**
- * Fast-path variant for streaming: checks the last message first and
- * short-circuits when the patch would not change any fields.
- */
-export function patchLastMessage(
-  id: string,
-  patch: Partial<Message>,
-): (msgs: Message[]) => Message[] {
-  return (msgs) => {
-    const last = msgs[msgs.length - 1];
-    if (last?.id !== id) {
-      return msgs.map((m) => (m.id === id ? { ...m, ...patch } : m));
-    }
-
-    const patchKeys = Object.keys(patch) as (keyof Message)[];
-    const hasChange = patchKeys.some((key) => patch[key] !== last[key]);
-    if (!hasChange) return msgs;
-
-    const updated = msgs.slice();
-    updated[msgs.length - 1] = { ...last, ...patch };
-    return updated;
-  };
-}

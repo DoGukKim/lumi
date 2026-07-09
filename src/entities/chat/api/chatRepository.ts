@@ -1,4 +1,4 @@
-import { and, desc, eq, lt, sql } from 'drizzle-orm';
+import { and, desc, eq, inArray, lt, sql } from 'drizzle-orm';
 
 import { db } from '@/shared/lib';
 
@@ -206,8 +206,15 @@ export function finalizeMessage(msgId: string, content: string, status: Message[
   db.update(chatMessages).set({ content, status }).where(eq(chatMessages.id, msgId)).run();
 }
 
-export function updateMessageStatus(id: string, status: Message['status']): void {
-  db.update(chatMessages).set({ status }).where(eq(chatMessages.id, id)).run();
+/**
+ * 앱 부팅 시점에는 살아있는 스트림이 없으므로, 이전 세션(크래시·강제 종료)이
+ * 남긴 미확정(pending/streaming) 메시지를 interrupted로 정리한다.
+ */
+export function markUnfinishedMessagesInterrupted(): void {
+  db.update(chatMessages)
+    .set({ status: 'interrupted' })
+    .where(inArray(chatMessages.status, ['pending', 'streaming']))
+    .run();
 }
 
 export function updateMessageFeedback(id: string, feedback: Message['feedback']): void {

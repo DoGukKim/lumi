@@ -7,7 +7,6 @@ import * as repo from '../../api/chatRepository';
 import { generateId } from '../../lib/generateId';
 import { generateTitle } from '../../lib/generateTitle';
 import {
-  patchLastMessage,
   patchMessage,
   resolveActiveRoom,
   updateActiveRoomMessages,
@@ -16,11 +15,12 @@ import {
 import type { Message } from '../types';
 import type { ChatState } from '../useChatStore';
 
+type FinalMessageStatus = Extract<Message['status'], 'sent' | 'error' | 'interrupted'>;
+
 export interface MessageSlice {
   addUserMessage: (content: string) => void;
   addAssistantMessage: () => string;
-  updateMessageContent: (msgId: string, content: string) => void;
-  setMessageStatus: (msgId: string, nextStatus: Message['status']) => void;
+  finalizeAssistantMessage: (msgId: string, content: string, status: FinalMessageStatus) => boolean;
   setMessageFeedback: (msgId: string, feedback: Message['feedback']) => void;
   setMessageReported: (msgId: string, reported: boolean) => void;
   setMessageErrorCode: (msgId: string, errorCode: Message['errorCode']) => void;
@@ -119,35 +119,16 @@ export const createMessageSlice: StateCreator<ChatState, [], [], MessageSlice> =
     return msgId;
   },
 
-  updateMessageContent: (msgId, content) => {
-    set((state) => updateActiveRoomMessages(state, patchLastMessage(msgId, { content })));
-  },
+  /**
+   * 어시스턴트 메시지의 최종 내용+상태를 SQLite에 확정하는 유일한 커밋 포인트.
+   * 쓰기 실패 시 상태를 갱신하지 않고 false를 반환한다.
+   */
+  finalizeAssistantMessage: (msgId, content, status) => {
+    const dbWrite = safeDbWrite(() => repo.finalizeMessage(msgId, content, status));
+    if (!dbWrite.success) return false;
 
-  setMessageStatus: (msgId, nextStatus) => {
-    set((state) => {
-      const activeRoom = resolveActiveRoom(state);
-      if (!activeRoom) return state;
-      const { room } = activeRoom;
-
-      const targetMsg = room.messages.find((m) => m.id === msgId);
-
-      const dbWrite = safeDbWrite(() => {
-        if (
-          targetMsg &&
-          (targetMsg.status === 'streaming' || targetMsg.status === 'pending') &&
-          (nextStatus === 'sent' || nextStatus === 'error' || nextStatus === 'interrupted')
-        ) {
-          repo.finalizeMessage(msgId, targetMsg.content, nextStatus);
-          return;
-        }
-
-        repo.updateMessageStatus(msgId, nextStatus);
-      });
-
-      if (!dbWrite.success) return state;
-
-      return updateActiveRoomMessages(state, patchMessage(msgId, { status: nextStatus }));
-    });
+    set((state) => updateActiveRoomMessages(state, patchMessage(msgId, { content, status })));
+    return true;
   },
 
   setMessageFeedback: (msgId, feedback) => {

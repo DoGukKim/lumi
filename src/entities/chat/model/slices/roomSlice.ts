@@ -36,6 +36,9 @@ export const createRoomSlice: StateCreator<ChatState, [], [], RoomSlice> = (set,
   hydrate: () => {
     if (get()._isHydrated) return;
 
+    // 이전 세션(크래시·강제 종료)이 남긴 미확정 행 정리 — 실패해도 하이드레이션은 계속 진행
+    safeDbWrite(() => repo.markUnfinishedMessagesInterrupted());
+
     const rooms = repo.getAllRooms();
 
     set({

@@ -77,12 +77,19 @@ function getStreamingActions() {
   return useStreamingStore.getState();
 }
 
-/** Move buffered streaming content into the message store, then clean up the buffer. */
-function finalizeStreaming(msgId: string): void {
-  const content = getStreamingActions().streamingContent[msgId];
-  if (content === undefined) return;
-  getRoomActions().updateMessageContent(msgId, content);
-  getStreamingActions().clearContent(msgId);
+/** 스트리밍 버퍼(없으면 fallback)를 최종 내용으로 SQLite에 확정하고, 성공 시 버퍼를 정리한다. */
+function commitAssistantMessage(
+  msgId: string,
+  status: 'sent' | 'error' | 'interrupted',
+  fallbackContent = '',
+): void {
+  const streamed = getStreamingActions().streamingContent[msgId] ?? '';
+  const committed = getRoomActions().finalizeAssistantMessage(
+    msgId,
+    streamed || fallbackContent,
+    status,
+  );
+  if (committed) getStreamingActions().clearContent(msgId);
 }
 
 export function useStreamChat() {
@@ -207,18 +214,11 @@ export function useStreamChat() {
           });
         }
 
-        // Finalize any streamed content before error handling
-        finalizeStreaming(assistantMsgId);
-
-        const currentRoom = getRoomActions().getActiveRoom();
-        const currentMsg = currentRoom?.messages.find((m: Message) => m.id === assistantMsgId);
-        if (currentMsg && !currentMsg.content) {
-          getRoomActions().updateMessageContent(assistantMsgId, msg);
-        }
         if (errorCode) {
           getRoomActions().setMessageErrorCode(assistantMsgId, errorCode);
         }
-        getRoomActions().setMessageStatus(assistantMsgId, 'error');
+        // 부분 스트리밍 내용이 있으면 유지하고, 없으면 에러 문구를 내용으로 확정
+        commitAssistantMessage(assistantMsgId, 'error', msg);
         cleanup();
       };
 
@@ -267,16 +267,10 @@ export function useStreamChat() {
             chunkBufferRef.current = '';
             getStreamingActions().appendChunk(assistantMsgId, remaining);
           }
-          finalizeStreaming(assistantMsgId);
-
           // Empty response guard
-          const streamedContent = getRoomActions()
-            .getActiveRoom()
-            ?.messages.find((m: Message) => m.id === assistantMsgId)?.content;
-          if (!streamedContent) {
+          if (!getStreamingActions().streamingContent[assistantMsgId]) {
             addAIChatBreadcrumb('empty response received');
-            getRoomActions().updateMessageContent(assistantMsgId, ERROR_GENERIC);
-            getRoomActions().setMessageStatus(assistantMsgId, 'error');
+            commitAssistantMessage(assistantMsgId, 'error', ERROR_GENERIC);
             cleanup();
             return;
           }
@@ -284,7 +278,7 @@ export function useStreamChat() {
           addAIChatBreadcrumb('stream completed', {
             messageCount: getRoomActions().getActiveRoom()?.messages.length,
           });
-          getRoomActions().setMessageStatus(assistantMsgId, 'sent');
+          commitAssistantMessage(assistantMsgId, 'sent');
           cleanup();
           if (headers && headers.usage != null && headers.limit != null) {
             useChatQuotaStore.getState().setQuota(Math.max(0, headers.limit - headers.usage));
@@ -308,8 +302,7 @@ export function useStreamChat() {
         (m: Message) => m.status === 'streaming' || m.status === 'pending',
       );
       if (streamingMsg) {
-        finalizeStreaming(streamingMsg.id);
-        getRoomActions().setMessageStatus(streamingMsg.id, 'interrupted');
+        commitAssistantMessage(streamingMsg.id, 'interrupted');
       }
       cleanup();
     }
