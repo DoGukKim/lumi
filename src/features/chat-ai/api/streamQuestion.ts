@@ -11,6 +11,7 @@ import { addAIChatBreadcrumb, captureAIChatError } from '../model/chatSentry';
 import {
   DeviceVerificationError,
   FreeQuotaExhaustedError,
+  NetworkError,
   PremiumDailyLimitError,
   RateLimitError,
   ServerError,
@@ -21,6 +22,50 @@ const ErrorResponseSchema = z.object({
   error: z.string().optional(),
   code: z.string().optional(),
 });
+
+// expo/fetch는 네트워크 실패를 표준 fetch(TypeError)와 다르게 전달한다:
+//  - 요청 단계 실패: 'fetch failed: ' 접두어의 내부 FetchError로 래핑 (클래스가 export되지 않아 instanceof 불가)
+//  - 스트리밍 중 실패: 네이티브 localizedDescription을 담은 일반 Error — OS 언어에 따라 문구가 달라짐
+// 1차 판별은 기기 연결 상태 조회(ground truth)로 하고, 아래 패턴은 조회 불가 시의 보조 휴리스틱.
+// 패턴은 이 파일의 catch에 도달하는 경로가 검증된 메시지만 유지한다
+// (요청 단계 에러는 전부 'fetch failed'로 래핑되므로 개별 네이티브 요청 에러 문구는 불필요).
+const NETWORK_ERROR_MESSAGE_PATTERNS = [
+  'fetch failed', // 요청 단계 전체 (DNS·연결·TLS 포함) — expo/fetch 래퍼 접두어, 로케일 무관
+  'failed to fetch', // 웹 실행 시 브라우저 fetch (fetch.web.ts는 래핑 없이 globalThis.fetch 노출)
+  'connection reset', // Android 스트리밍 중 SocketException (Java 예외 메시지는 비현지화)
+  'software caused connection abort', // Android 스트리밍 중 연결 유실 (ECONNABORTED)
+  'network connection was lost', // iOS 스트리밍 중 NSURLErrorNetworkConnectionLost (영어 로케일)
+  'internet connection appears to be offline', // iOS 스트리밍 중 NSURLErrorNotConnectedToInternet (영어 로케일)
+  '인터넷 연결', // iOS 스트리밍 중 NSURLError 한국어 로케일
+  '네트워크 연결', // iOS 스트리밍 중 NSURLError 한국어 로케일
+] as const;
+
+function matchesNetworkErrorMessage(error: Error): boolean {
+  const msg = error.message.toLowerCase();
+  return NETWORK_ERROR_MESSAGE_PATTERNS.some((pattern) => msg.includes(pattern));
+}
+
+/** 기기 연결 상태 ground truth 조회. 네이티브 모듈 미탑재(리빌드 전 dev client)·조회 실패 시 오프라인 확정 불가로 false. */
+async function getIsDeviceOffline(): Promise<boolean> {
+  try {
+    const Network = await import('expo-network');
+    const state = await Network.getNetworkStateAsync();
+    return state.isConnected === false || state.isInternetReachable === false;
+  } catch {
+    return false;
+  }
+}
+
+/** 스트림 도중 던져진 원인 불명 에러를 소비처(useStreamChat)가 instanceof로 판별할 타입으로 분류 */
+async function classifyStreamError(error: unknown): Promise<Error> {
+  if (await getIsDeviceOffline()) {
+    return new NetworkError(undefined, error, true);
+  }
+  if (error instanceof Error && matchesNetworkErrorMessage(error)) {
+    return new NetworkError(undefined, error);
+  }
+  return error instanceof Error ? error : new Error('알 수 없는 오류가 발생했습니다.');
+}
 
 interface StreamQuestionParams {
   question: string;
@@ -237,10 +282,9 @@ export async function streamQuestion({
       onDone(quotaHeaders);
     }
   } catch (error) {
-    const err = error as Error;
-    if (err.name === 'AbortError' || err.message?.includes('aborted')) {
-      return;
-    }
-    onError(error instanceof Error ? error : new Error('알 수 없는 오류가 발생했습니다.'));
+    // 의도적 중단(사용자 stop·백그라운드 전환·inactivity timeout)은 에러로 처리하지 않는다.
+    // expo/fetch는 중단 시 표준 AbortError가 아닌 네이티브 취소 메시지를 던지므로 signal 상태로 판별.
+    if (signal?.aborted) return;
+    onError(await classifyStreamError(error));
   }
 }

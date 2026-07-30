@@ -40,6 +40,31 @@ export class ServerError extends Error {
   }
 }
 
+// --- Network Error ---
+export class NetworkError extends Error {
+  readonly code = 'NETWORK_ERROR' as const;
+
+  constructor(
+    message?: string,
+    public originalError?: unknown,
+    /** true면 발생 시점에 기기 연결 상태 조회(expo-network)로 오프라인이 확인된 경우. 메시지 휴리스틱 분류는 false. */
+    public confirmedOffline = false,
+  ) {
+    super(message ?? '네트워크 연결을 확인해 주세요.');
+    this.name = 'NetworkError';
+  }
+}
+
+// --- Stream Timeout Error ---
+export class StreamTimeoutError extends Error {
+  readonly code = 'STREAM_TIMEOUT' as const;
+
+  constructor() {
+    super('응답 시간이 초과되었습니다. 다시 시도해 주세요.');
+    this.name = 'StreamTimeoutError';
+  }
+}
+
 // --- Device Verification Error ---
 export class DeviceVerificationError extends Error {
   readonly code = 'DEVICE_VERIFICATION_FAILED' as const;

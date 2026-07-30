@@ -1,6 +1,11 @@
 import { addSentryBreadcrumb, captureSentryError } from '@/shared/lib';
 
-import { FreeQuotaExhaustedError, PremiumDailyLimitError, RateLimitError } from './types';
+import {
+  FreeQuotaExhaustedError,
+  NetworkError,
+  PremiumDailyLimitError,
+  RateLimitError,
+} from './types';
 
 type AIChatOperation = 'stream' | 'summary';
 
@@ -15,7 +20,10 @@ function isExpectedChatError(error: unknown): boolean {
   return (
     error instanceof FreeQuotaExhaustedError ||
     error instanceof PremiumDailyLimitError ||
-    error instanceof RateLimitError
+    error instanceof RateLimitError ||
+    // 기기 오프라인이 확인된 네트워크 에러는 앱 결함이 아니므로 제외.
+    // 휴리스틱으로만 분류된 NetworkError(confirmedOffline=false)는 오분류 가능성이 있어 계속 수집.
+    (error instanceof NetworkError && error.confirmedOffline)
   );
 }
 

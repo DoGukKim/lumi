@@ -21,7 +21,11 @@
       "mcp__supabase__list_edge_functions",
       "mcp__supabase__list_extensions",
       "mcp__supabase__search_docs",
-      "mcp__supabase__get_edge_function"
+      "mcp__supabase__get_edge_function",
+      "mcp__supabase__get_logs",
+      "PowerShell(npx expo install expo-network)",
+      "PowerShell(git show 92ed297~1:src/entities/chat/model/useChatStore.ts > \"$env:TEMP\\\\pre_streaming_useChatStore.ts\"; git show 92ed297 --stat | Select-Object -First 25)",
+      "PowerShell(git show *)"
     ]
   },
   "enableAllProjectMcpServers": true,

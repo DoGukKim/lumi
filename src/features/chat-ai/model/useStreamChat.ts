@@ -3,6 +3,7 @@ import { AppState } from 'react-native';
 
 import { type ChatRoom, type Message, useChatStore, type VerseContext } from '@/entities/chat';
 import { formatVerseReference } from '@/entities/verse';
+import { AppError } from '@/shared/lib';
 import { useToast } from '@/shared/ui';
 
 import { requestSummary } from '../api/requestSummary';
@@ -32,24 +33,14 @@ import {
   AskQuestionRequestSchema,
   DeviceVerificationError,
   FreeQuotaExhaustedError,
+  NetworkError,
   PremiumDailyLimitError,
   RateLimitError,
   ServerError,
+  StreamTimeoutError,
 } from './types';
 import { useChatQuotaStore } from './useChatQuotaStore';
 import { useStreamingStore } from './useStreamingStore';
-
-function isNetworkError(error: Error): boolean {
-  const msg = error.message?.toLowerCase() ?? '';
-  return (
-    msg.includes('network request failed') ||
-    msg.includes('failed to fetch') ||
-    msg.includes('network error') ||
-    msg.includes('unable to resolve host') ||
-    msg.includes('internet') ||
-    msg.includes('not connected to the internet')
-  );
-}
 
 function formatVerseContext(vc: VerseContext): string {
   return `${formatVerseReference(vc, 'full')}\n"${vc.content}"`;
@@ -57,8 +48,6 @@ function formatVerseContext(vc: VerseContext): string {
 
 function buildConversationContext(room: ChatRoom) {
   const sent = room.messages.filter((m) => m.status === 'sent');
-  // summary가 덮지 못한 메시지는 윈도우에서 빼지 않는다(요약 완료에 슬라이딩을 결속).
-  // 단 서버 캡(CONTEXT_WINDOW_MAX)을 넘기면 가장 오래된 것부터 graceful drop.
   const boundary = room.summary ? room.lastSummarizedSortOrder : -1;
   const unsummarized = sent.filter((m) => m.sortOrder > boundary).length;
   const windowSize = Math.min(Math.max(CONTEXT_WINDOW_MIN, unsummarized), CONTEXT_WINDOW_MAX);
@@ -66,6 +55,7 @@ function buildConversationContext(room: ChatRoom) {
     role: m.role,
     content: m.role === 'assistant' ? truncateAssistantContent(m.content) : m.content,
   }));
+
   return { conversationHistory: recent, summary: room.summary };
 }
 
@@ -77,7 +67,6 @@ function getStreamingActions() {
   return useStreamingStore.getState();
 }
 
-/** 스트리밍 버퍼(없으면 fallback)를 최종 내용으로 SQLite에 확정하고, 성공 시 버퍼를 정리한다. */
 function commitAssistantMessage(
   msgId: string,
   status: 'sent' | 'error' | 'interrupted',
@@ -198,11 +187,11 @@ export function useStreamChat() {
         } else if (error instanceof ServerError) {
           msg = ERROR_SERVER;
           errorCode = 'SERVER_ERROR';
-        } else if (error.message === ERROR_TIMEOUT) {
+        } else if (error instanceof StreamTimeoutError) {
           msg = ERROR_TIMEOUT;
-        } else if (isNetworkError(error)) {
+        } else if (error instanceof NetworkError) {
           msg = ERROR_NETWORK;
-        } else if (error.message.includes('인증')) {
+        } else if (error instanceof AppError && error.code === 'AUTH_ERROR') {
           msg = ERROR_AUTH;
         }
         if (!isExpectedChatError(error)) {
@@ -227,7 +216,7 @@ export function useStreamChat() {
         if (timeoutRef.current) clearTimeout(timeoutRef.current);
         timeoutRef.current = setTimeout(() => {
           abortController.abort();
-          handleError(new Error(ERROR_TIMEOUT));
+          handleError(new StreamTimeoutError());
         }, STREAM_INACTIVITY_TIMEOUT_MS);
       };
 
