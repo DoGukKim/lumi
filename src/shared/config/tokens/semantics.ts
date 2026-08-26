@@ -52,10 +52,10 @@ export const semantics = {
       },
 
       shadow: {
-        card: `${primitives.shadow.xs} ${primitives.color.black}08`, // 3% opacity
-        cardProminent: `${primitives.shadow.sm} ${primitives.color.black}0D`, // 5% opacity
-        elevated: `${primitives.shadow.lg} ${primitives.color.black}1A`, // 10% opacity
-        modal: `${primitives.shadow.xl} ${primitives.color.black}1F`, // 12% opacity
+        card: `${primitives.shadow.xs} ${primitives.color.black}08`, // 투명도 3%
+        cardProminent: `${primitives.shadow.sm} ${primitives.color.black}0D`, // 투명도 5%
+        elevated: `${primitives.shadow.lg} ${primitives.color.black}1A`, // 투명도 10%
+        modal: `${primitives.shadow.xl} ${primitives.color.black}1F`, // 투명도 12%
       },
     },
 
@@ -107,10 +107,10 @@ export const semantics = {
       },
 
       shadow: {
-        card: `${primitives.shadow.xs} ${primitives.color.black}26`, // 15% opacity
-        cardProminent: `${primitives.shadow.sm} ${primitives.color.black}33`, // 20% opacity
-        elevated: `${primitives.shadow.lg} ${primitives.color.black}66`, // 40% opacity
-        modal: `${primitives.shadow.xl} ${primitives.color.black}80`, // 50% opacity
+        card: `${primitives.shadow.xs} ${primitives.color.black}26`, // 투명도 15%
+        cardProminent: `${primitives.shadow.sm} ${primitives.color.black}33`, // 투명도 20%
+        elevated: `${primitives.shadow.lg} ${primitives.color.black}66`, // 투명도 40%
+        modal: `${primitives.shadow.xl} ${primitives.color.black}80`, // 투명도 50%
       },
     },
   },
@@ -152,7 +152,7 @@ export const semantics = {
     '6xl': primitives.spacing[80],
   },
   zIndex: {
-    // Component-level z-index
+    // 컴포넌트 단위 z-index
     base: 0,
     local: 10,
     localOverlay: 20,
@@ -161,10 +161,10 @@ export const semantics = {
     dropdown: 50,
     sticky: 100,
 
-    // Global-level z-index (1000+ is used to render above 3rd-party libs, navigation borders, or modals)
+    // 전역 단위 z-index (1000 이상은 서드파티 라이브러리·내비게이션 보더·모달 위에 그리기 위한 대역)
     overlay: 1200,
     modal: 1300,
-    system: 1400, // Toasts, system alerts
+    system: 1400, // 토스트, 시스템 알림
     toast: 1500,
   },
 } as const;

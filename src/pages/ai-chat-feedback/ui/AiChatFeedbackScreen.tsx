@@ -106,12 +106,10 @@ export function AiChatFeedbackScreen() {
         ]}
         keyboardShouldPersistTaps="handled"
       >
-        {/* Title */}
         <AppText typography="title3" style={styles.title}>
           이렇게 평가하신 이유는 무엇인가요?
         </AppText>
 
-        {/* Accordion */}
         <View
           style={[
             styles.accordionContainer,
@@ -149,7 +147,6 @@ export function AiChatFeedbackScreen() {
           )}
         </View>
 
-        {/* Textarea */}
         {selectedReasons.other && (
           <TextInput
             style={[
@@ -169,7 +166,6 @@ export function AiChatFeedbackScreen() {
           />
         )}
 
-        {/* CTA Button */}
         <Button
           variant="primary"
           size="xlarge"

@@ -1,7 +1,7 @@
-// Primitives (unified color + typography)
+// 원시 토큰 (컬러 + 타이포그래피)
 export { primitives, type PrimitiveSizeToken, type PrimitiveWeightValue } from './tokens';
 
-// Semantics (unified color + typography)
+// 시맨틱 토큰 (컬러 + 타이포그래피)
 export {
   components,
   semantics,
@@ -11,19 +11,19 @@ export {
   type TypographyToken,
 } from './tokens';
 
-// Interaction tokens
+// 인터랙션 토큰
 export { ANIMATION, DISABLED_OPACITY, HIT_SLOP_MD, HIT_SLOP_SM, PRESS_SCALE } from './tokens';
 
-// App Store
+// 앱스토어
 export { STORE_URL } from './appStore';
 
-// Environment
+// 환경 변수
 export { env } from './env';
 
-// Locale
+// 로케일
 export { type AppLocale, DEFAULT_LOCALE, SUPPORTED_LOCALES } from './locale';
 
-// Theme
+// 테마
 export { useComponentTokens } from './useComponentTokens';
 export { useSemanticColor } from './useSemanticColor';
 export { useThemeAnimatedBackground } from './useThemeAnimatedBackground';

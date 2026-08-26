@@ -13,7 +13,7 @@ export interface RoomPatch {
 }
 
 // ---------------------------------------------------------------------------
-// Helpers
+// 헬퍼
 // ---------------------------------------------------------------------------
 
 function toVerseContextJson(vc: VerseContext | null): string | null {
@@ -60,7 +60,7 @@ function toMessage(m: {
 }
 
 // ---------------------------------------------------------------------------
-// Room queries
+// 대화방 조회
 // ---------------------------------------------------------------------------
 
 export function getAllRooms(): ChatRoom[] {
@@ -142,7 +142,7 @@ export function getMessagesBeforeSortOrder(
 }
 
 // ---------------------------------------------------------------------------
-// Room mutations
+// 대화방 변경
 // ---------------------------------------------------------------------------
 
 export function insertRoom(room: ChatRoom): void {
@@ -199,7 +199,7 @@ export function patchRoom(roomId: string, patch: RoomPatch): void {
 }
 
 // ---------------------------------------------------------------------------
-// Message mutations
+// 메시지 변경
 // ---------------------------------------------------------------------------
 
 export function finalizeMessage(msgId: string, content: string, status: Message['status']): void {

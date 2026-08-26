@@ -26,8 +26,8 @@ function handleNotificationResponse(response: Notifications.NotificationResponse
 }
 
 /**
- * Initializes push notification listeners and registers token if permission is already granted.
- * Does NOT prompt for permission - that happens in NotificationSettingsScreen.
+ * 푸시 알림 리스너를 등록하고, 이미 권한이 허용된 경우에만 토큰을 등록한다.
+ * 권한 요청 프롬프트는 띄우지 않는다 — 프롬프트는 NotificationSettingsScreen에서 처리한다.
  */
 export function usePushNotifications(): void {
   const setPushToken = useNotificationSettingsStore((s) => s.setPushToken);
@@ -38,7 +38,7 @@ export function usePushNotifications(): void {
   useEffect(() => {
     setupNotificationHandler();
 
-    // Only register token if permission is already granted (no prompt)
+    // 이미 허용된 경우에만 토큰 등록 (권한 프롬프트를 띄우지 않음)
     Notifications.getPermissionsAsync().then(({ status }) => {
       if (status === 'granted') {
         registerForPushNotificationsAsync()

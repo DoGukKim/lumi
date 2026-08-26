@@ -99,17 +99,8 @@ export function Switch({
   });
 
   const animatedHandleStyle = useAnimatedStyle(() => {
-    // 0 -> OFF state
-    // 1 -> ON state
-
+    // transition 0 = 꺼짐, 1 = 켜짐
     const size = interpolate(transition.value, [0, 1], [HANDLE_SIZE_OFF, HANDLE_SIZE_ON]);
-
-    // Calculate position
-    // OFF: left = PADDING_OFF (7px)
-    // ON: left = TRACK_WIDTH - HANDLE_SIZE_ON - PADDING_ON (50 - 24 - 3 = 23px)
-
-    // Start X (OFF): 7px
-    // End X (ON): 23px
 
     const translateX = interpolate(
       transition.value,
@@ -117,16 +108,13 @@ export function Switch({
       [PADDING_OFF, TRACK_WIDTH - HANDLE_SIZE_ON - PADDING_ON],
     );
 
-    // Center vertically
-    // OFF: 7px
-    // ON: 3px
     const marginVertical = interpolate(transition.value, [0, 1], [PADDING_OFF, PADDING_ON]);
 
     return {
       width: size,
       height: size,
       transform: [{ translateX }, { scale: pressScale.value }],
-      top: marginVertical, // simple way to vertical center since we know heights
+      top: marginVertical, // 핸들·트랙 높이가 고정이라 top 오프셋만으로 수직 중앙 정렬
       borderRadius: semantics.radius.round,
     };
   });
@@ -160,18 +148,10 @@ const styles = StyleSheet.create({
     width: '100%',
     height: '100%',
     borderRadius: semantics.radius.round,
-    // Padding logic handled by absolute positioning of handle inside
   },
   handle: {
     position: 'absolute',
-    // backgroundColor는 tokens.handle을 통해 동적으로 적용
-    // borderRadius set in animated style
-    // width/height set in animated style
-    // top/left set in animated style
-
-    // Shadow for better visibility (optional, looks like Toss has no shadow or very subtle?)
-    // Checking Toss docs image: looks flat and clean. No strong shadow mentioned in "flat" design.
-    // I will omit shadow to match flat design unless needed.
+    // backgroundColor는 tokens.handle로, 나머지 크기·위치·radius는 animatedHandleStyle에서 동적으로 적용
   },
   disabled: {
     opacity: DISABLED_OPACITY,

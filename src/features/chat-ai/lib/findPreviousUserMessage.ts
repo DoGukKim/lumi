@@ -1,6 +1,6 @@
 import type { Message } from '@/entities/chat';
 
-/** Find the nearest user message before the message with `targetId`. */
+/** `targetId` 메시지 직전에 위치한 가장 가까운 사용자 메시지를 찾는다. */
 export function findPreviousUserMessage(
   messages: Message[],
   targetId: string,

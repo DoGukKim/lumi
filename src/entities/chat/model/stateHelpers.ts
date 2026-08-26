@@ -33,8 +33,8 @@ export function resolveActiveRoom(state: ChatState): { roomId: string; room: Cha
 }
 
 /**
- * Maps messages of the active room. Returns `state` unchanged when no active
- * room exists or when the updater returns the same messages reference.
+ * 활성 대화방의 메시지 목록을 변환한다. 활성 방이 없거나 updater가 동일한 메시지
+ * 참조를 그대로 반환하면 `state`를 변경 없이 그대로 돌려준다.
  */
 export function updateActiveRoomMessages(
   state: ChatState,

@@ -1,4 +1,4 @@
-/** Shared interaction constants for press animations and touch targets. */
+/** 프레스 애니메이션과 터치 영역에 공통으로 쓰이는 인터랙션 상수. */
 
 export const PRESS_SCALE = 0.96;
 export const DISABLED_OPACITY = 0.4;

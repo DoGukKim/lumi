@@ -60,12 +60,12 @@ export function BenefitPopover({ content }: BenefitPopoverProps) {
         onRequestClose={handleClose}
         statusBarTranslucent
       >
-        {/* Backdrop — closes popover on tap */}
+        {/* 배경 — 탭하면 팝오버를 닫는다 */}
         <Pressable style={StyleSheet.absoluteFill} onPress={handleClose} />
 
-        {/* Content layer — passes touches through except on popover */}
+        {/* 콘텐츠 레이어 — 팝오버 영역 외의 터치는 아래로 통과시킨다 */}
         <View style={StyleSheet.absoluteFill} pointerEvents="box-none">
-          {/* Virtual reference at measured screen position */}
+          {/* 측정된 화면 좌표에 놓는 가상 기준점 (@floating-ui의 reference 역할) */}
           <View
             ref={refs.setReference}
             collapsable={false}
@@ -79,10 +79,8 @@ export function BenefitPopover({ content }: BenefitPopoverProps) {
             }}
           />
 
-          {/* Floating popover */}
           {/* eslint-disable-next-line react-hooks/refs -- @floating-ui callback ref API */}
           <Pressable ref={refs.setFloating} collapsable={false} style={floatingStyles}>
-            {/* Bubble */}
             <View
               style={[
                 styles.bubble,
@@ -91,7 +89,6 @@ export function BenefitPopover({ content }: BenefitPopoverProps) {
             >
               <AppText typography="body2">{content}</AppText>
             </View>
-            {/* Arrow */}
             <View
               ref={arrowRef}
               style={[

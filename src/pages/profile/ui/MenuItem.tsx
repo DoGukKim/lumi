@@ -19,7 +19,7 @@ const ICON_MAP: Record<ProfileMenuIconName, keyof typeof Ionicons.glyphMap> = {
   'saved-verses': 'heart-outline',
   terms: 'document-text-outline',
   privacy: 'shield-checkmark-outline',
-  'star-lucide': 'star', // fallback, won't be used directly by Ionicons
+  'star-lucide': 'star', // 폴백 값 — Ionicons가 직접 사용하지는 않음
   'card-outline': 'card-outline',
 };
 

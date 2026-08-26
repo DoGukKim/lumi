@@ -101,7 +101,7 @@ export function useStreamChat() {
       cancelAnimationFrame(rafIdRef.current);
       rafIdRef.current = null;
     }
-    // Flush remaining buffered chunks
+    // 남은 버퍼는 비우기만 한다 — 중단 경로라 이미 커밋 대상이 아니다
     if (chunkBufferRef.current) {
       chunkBufferRef.current = '';
     }
@@ -246,7 +246,7 @@ export function useStreamChat() {
           }
         },
         onDone: (headers) => {
-          // Flush any remaining buffered chunks before finalizing
+          // 확정 전에 rAF 대기 중인 잔여 청크를 먼저 반영
           if (rafIdRef.current !== null) {
             cancelAnimationFrame(rafIdRef.current);
             rafIdRef.current = null;
@@ -256,7 +256,7 @@ export function useStreamChat() {
             chunkBufferRef.current = '';
             getStreamingActions().appendChunk(assistantMsgId, remaining);
           }
-          // Empty response guard
+          // 빈 응답 가드
           if (!getStreamingActions().streamingContent[assistantMsgId]) {
             addAIChatBreadcrumb('empty response received');
             commitAssistantMessage(assistantMsgId, 'error', ERROR_GENERIC);
@@ -272,7 +272,7 @@ export function useStreamChat() {
           if (headers && headers.usage != null && headers.limit != null) {
             useChatQuotaStore.getState().setQuota(Math.max(0, headers.limit - headers.usage));
           }
-          // Check summary after response
+          // 응답 확정 후 요약 트리거 조건 확인
           const updatedRoom = getRoomActions().getActiveRoom();
           if (updatedRoom) triggerSummaryIfNeeded(updatedRoom);
         },
@@ -316,7 +316,7 @@ export function useStreamChat() {
     [sendMessage],
   );
 
-  // AppState listener - abort stream when app goes to background
+  // 앱이 백그라운드로 전환되면 스트림 중단
   useEffect(() => {
     const subscription = AppState.addEventListener('change', (nextState) => {
       if (nextState !== 'active' && abortRef.current) {
@@ -328,7 +328,7 @@ export function useStreamChat() {
     return () => subscription.remove();
   }, [handleStop, toast]);
 
-  // Abort stream when screen unmounts (navigation away)
+  // 화면 언마운트(다른 화면으로 이동) 시 스트림 중단
   useEffect(() => {
     return () => {
       if (abortRef.current) {

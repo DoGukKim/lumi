@@ -1,6 +1,5 @@
 import { z } from 'zod';
 
-// --- Free Quota Error ---
 export class FreeQuotaExhaustedError extends Error {
   readonly code = 'FREE_QUOTA_EXHAUSTED' as const;
 
@@ -10,7 +9,6 @@ export class FreeQuotaExhaustedError extends Error {
   }
 }
 
-// --- Premium Daily Limit Error ---
 export class PremiumDailyLimitError extends Error {
   readonly code = 'PREMIUM_DAILY_LIMIT' as const;
 
@@ -20,7 +18,6 @@ export class PremiumDailyLimitError extends Error {
   }
 }
 
-// --- Rate Limit Error ---
 export class RateLimitError extends Error {
   readonly code = 'RATE_LIMIT' as const;
 
@@ -30,7 +27,6 @@ export class RateLimitError extends Error {
   }
 }
 
-// --- Server Error ---
 export class ServerError extends Error {
   readonly code = 'SERVER_ERROR' as const;
 
@@ -40,7 +36,6 @@ export class ServerError extends Error {
   }
 }
 
-// --- Network Error ---
 export class NetworkError extends Error {
   readonly code = 'NETWORK_ERROR' as const;
 
@@ -55,7 +50,6 @@ export class NetworkError extends Error {
   }
 }
 
-// --- Stream Timeout Error ---
 export class StreamTimeoutError extends Error {
   readonly code = 'STREAM_TIMEOUT' as const;
 
@@ -65,7 +59,6 @@ export class StreamTimeoutError extends Error {
   }
 }
 
-// --- Device Verification Error ---
 export class DeviceVerificationError extends Error {
   readonly code = 'DEVICE_VERIFICATION_FAILED' as const;
 
@@ -78,7 +71,6 @@ export class DeviceVerificationError extends Error {
   }
 }
 
-// --- Feedback Error ---
 export class FeedbackError extends Error {
   readonly code = 'FEEDBACK_ERROR' as const;
 
@@ -91,7 +83,6 @@ export class FeedbackError extends Error {
   }
 }
 
-// --- Summary Error ---
 export class SummaryError extends Error {
   readonly code = 'SUMMARY_ERROR' as const;
 
@@ -104,7 +95,7 @@ export class SummaryError extends Error {
   }
 }
 
-// --- Summary Request (non-streaming, kept for requestSummary) ---
+// 요약 요청 스키마 — 스트리밍이 아닌 requestSummary 경로에서만 사용
 export const AskQuestionRequestSchema = z.object({
   question: z
     .string()

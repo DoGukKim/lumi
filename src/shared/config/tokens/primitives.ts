@@ -164,13 +164,13 @@ export const primitives = {
 
 type Primitives = typeof primitives;
 
-// Typography
+// 타이포그래피
 export type PrimitiveSizeToken = keyof Primitives['typography']['size'];
 export type PrimitiveWeightValue =
   Primitives['typography']['weight'][keyof Primitives['typography']['weight']];
 export type PrimitiveLetterSpacingToken = keyof Primitives['typography']['letterSpacing'];
 
-// Layout & Visual
+// 레이아웃 & 시각 효과
 export type PrimitiveSpacingToken = keyof Primitives['spacing'];
 export type PrimitiveRadiusToken = keyof Primitives['radius'];
 export type PrimitiveShadowToken = keyof Primitives['shadow'];

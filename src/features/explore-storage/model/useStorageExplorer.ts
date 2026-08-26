@@ -23,7 +23,6 @@ export function useStorageExplorer() {
         value,
       }));
 
-      // Sort keys alphabetically
       storageItems.sort((a, b) => a.key.localeCompare(b.key));
 
       setItems(storageItems);

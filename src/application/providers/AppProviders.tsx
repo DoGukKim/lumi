@@ -43,7 +43,7 @@ function AppInit({ children }: { children: React.ReactNode }) {
   useSubscriptionSync();
   usePushNotifications();
 
-  // Downgrade guard: clamp notification count for non-premium users
+  // 다운그레이드 가드: 프리미엄이 아닌 사용자의 알림 횟수를 무료 상한으로 되돌린다
   const subscriptionStatus = useSubscriptionStore((s) => s.status);
   const isPremium = subscriptionStatus === 'active';
   const notifCount = useNotificationSettingsStore((s) => s.count);

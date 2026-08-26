@@ -74,7 +74,7 @@ export function useFeedback() {
 
       const previousFeedback = message.feedback;
 
-      // Optimistic UI
+      // 낙관적 업데이트 — 실패 시 previousFeedback으로 롤백
       useChatStore.getState().setMessageFeedback(message.id, 'dislike');
       if (params.isInappropriate) {
         useChatStore.getState().setMessageReported(message.id, true);

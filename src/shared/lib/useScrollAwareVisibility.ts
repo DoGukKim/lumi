@@ -30,13 +30,13 @@ export function useScrollAwareVisibility({
     const delta = currentY - lastScrollY.value;
 
     if (delta > 0) {
-      // Scrolling down
+      // 아래로 스크롤: 누적 거리가 임계값을 넘으면 숨김
       accumulatedDistance.value += delta;
       if (accumulatedDistance.value > distanceThreshold) {
         visibility.value = withTiming(0, { duration: 200 });
       }
     } else {
-      // Scrolling up
+      // 위로 스크롤: 누적 거리를 초기화하고 즉시 표시
       accumulatedDistance.value = 0;
       visibility.value = withTiming(1, { duration: 200 });
     }

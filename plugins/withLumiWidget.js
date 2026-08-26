@@ -109,7 +109,7 @@ function withWidgetBuildGradle(config) {
   return withAppBuildGradle(config, (cfg) => {
     let contents = cfg.modResults.contents;
 
-    // 4a. apply plugin: "org.jetbrains.kotlin.plugin.compose"
+    // 4a. Compose 컴파일러 플러그인 적용 (apply plugin: "org.jetbrains.kotlin.plugin.compose")
     if (!contents.includes('org.jetbrains.kotlin.plugin.compose')) {
       contents = contents.replace(
         'apply plugin: "com.facebook.react"',
@@ -117,7 +117,7 @@ function withWidgetBuildGradle(config) {
       );
     }
 
-    // 4b. buildFeatures { compose true } inside android {}
+    // 4b. android {} 블록 안에 buildFeatures { compose true } 삽입
     if (!contents.includes('compose true') && !contents.includes('compose = true')) {
       contents = contents.replace(
         /android\s*\{/,

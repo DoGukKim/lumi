@@ -1,10 +1,10 @@
 import { formatVerseReference } from '@/entities/verse';
 
-// --- Streaming ---
+// --- 스트리밍 ---
 export const STREAM_INACTIVITY_TIMEOUT_MS = 30_000; // 마지막 데이터 수신 후 비활성 기준
 export const MIN_SEND_INTERVAL_MS = 2_000;
 
-// --- Conversation context ---
+// --- 대화 컨텍스트 ---
 // 컨텍스트 = [summary] + [최근 sent 메시지 윈도우]. 윈도우는 "미요약 backlog"(= summary가
 // 아직 덮지 못한 sent 메시지 수)를 덮도록 동적으로 확장하되 [MIN, MAX]로 클램프한다.
 // backlog ≤ MAX인 한 summary∪window가 전체를 빠짐없이 덮으므로(무손실), 요약이 비동기로
@@ -19,7 +19,7 @@ export const SUMMARY_INTERVAL = 8; // 4턴(8메시지)마다
 // 요약 실패가 누적돼 미요약분이 폭증할 때 요약 요청 history의 안전 캡 (서버 MAX_SUMMARY_HISTORY_LENGTH=40 미만)
 export const MAX_SUMMARY_REQUEST_MESSAGES = 30;
 
-// --- Loading messages ---
+// --- 로딩 메시지 ---
 export const LOADING_MESSAGES: readonly string[] = [
   '기도하는 마음으로 답변을 생각하고 있어요',
   '성경 말씀을 찾아보고 있어요',
@@ -31,7 +31,7 @@ export const LOADING_MESSAGES: readonly string[] = [
 
 export const LOADING_INTERVAL_MS = 5000;
 
-// --- Error messages ---
+// --- 에러 메시지 ---
 export const ERROR_TIMEOUT = '응답 시간이 초과되었습니다. 다시 시도해 주세요.';
 export const ERROR_NETWORK = '네트워크 연결을 확인해 주세요.';
 export const ERROR_AUTH = '인증에 실패했습니다. 다시 시도해 주세요.';
@@ -46,12 +46,12 @@ export const ERROR_PARTIAL_INTERRUPTED = '응답이 중단되었습니다.';
 export const ERROR_BACKGROUND_INTERRUPTED = '앱이 백그라운드로 전환되어 응답이 중단되었습니다.';
 export const ERROR_NAVIGATION_INTERRUPTED = '화면을 이탈해 응답이 중단되었습니다.';
 
-// --- Feedback ---
+// --- 피드백 ---
 export const FEEDBACK_TOAST = '피드백 감사해요! 더 따뜻한 루미가 될게요.';
 export const FEEDBACK_ERROR_TOAST = '피드백 전송에 실패했어요. 다시 시도해 주세요.';
 export const COPY_TOAST = '클립보드에 응답을 복사했어요';
 
-// --- Early Chatroom ---
+// --- 대화 시작 화면 ---
 export const EARLY_CHAT_TITLE = '샬롬, 무엇을 도와드릴까요?';
 
 export const EARLY_CHAT_ACTIONS = [

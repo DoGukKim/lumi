@@ -79,7 +79,7 @@ async function buildAskQuestionBody({
   try {
     revenueCatAppUserId = await Purchases.getAppUserID();
   } catch {
-    // RevenueCat not configured yet — proceed without it
+    // RevenueCat이 아직 초기화되지 않은 상태 — appUserId 없이 진행
   }
 
   return JSON.stringify({
