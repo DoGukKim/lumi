@@ -7,7 +7,6 @@ import {
   useSubscriptionStore,
 } from '@/entities/subscription';
 import { useVerseCategoryStore } from '@/entities/verse-category';
-import { useIsAuthenticated } from '@/entities/viewer';
 
 import { REVENUECAT_ENTITLEMENT_ID } from './constants';
 import { addSubscriptionBreadcrumb, captureSubscriptionError } from './subscriptionSentry';
@@ -31,14 +30,13 @@ function handleSubscriptionResult(
 
 const RETRY_DELAY_MS = 3000;
 
-export function useSubscriptionSync() {
-  const isAuthenticated = useIsAuthenticated();
+export function useSubscriptionSync(isAuthReady: boolean) {
   const setSubscription = useSubscriptionStore((s) => s.setSubscription);
   const initRef = useRef(false);
 
   useEffect(() => {
     if (initRef.current) return;
-    if (!isAuthenticated) return;
+    if (!isAuthReady) return;
     initRef.current = true;
 
     addSubscriptionBreadcrumb('init: check status');
@@ -82,5 +80,5 @@ export function useSubscriptionSync() {
     return () => {
       Purchases.removeCustomerInfoUpdateListener(listener);
     };
-  }, [isAuthenticated, setSubscription]);
+  }, [isAuthReady, setSubscription]);
 }

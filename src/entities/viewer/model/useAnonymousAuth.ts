@@ -7,7 +7,6 @@ import { Logger, withTimeout } from '@/shared/lib';
 import { createAnonymousSession } from '../api/createAnonymousSession';
 import { getAnonymousSession } from '../api/getAnonymousSession';
 import { addAuthBreadcrumb, captureAuthError } from './authSentry';
-import { useViewerStore } from './useViewerStore';
 
 const AUTH_TIMEOUT_MS = 30_000;
 
@@ -32,34 +31,27 @@ function showAuthErrorAlert(): void {
 }
 
 export function useAnonymousAuth() {
-  const isHydrated = useViewerStore((s) => s.isHydrated);
-  const loginAnonymous = useViewerStore((s) => s.loginAnonymous);
   const [isAuthReady, setIsAuthReady] = useState(false);
 
   useEffect(() => {
-    if (!isHydrated) return;
-
     (async () => {
       try {
         addAuthBreadcrumb('init started');
 
         const existingSession = await withTimeout(getAnonymousSession(), AUTH_TIMEOUT_MS);
         if (existingSession) {
-          loginAnonymous({ id: existingSession.user.id });
           addAuthBreadcrumb('session found');
-          setIsAuthReady(true);
-          return;
+        } else {
+          await withTimeout(createAnonymousSession(), AUTH_TIMEOUT_MS);
         }
 
-        const newSession = await withTimeout(createAnonymousSession(), AUTH_TIMEOUT_MS);
-        loginAnonymous({ id: newSession.user.id });
         setIsAuthReady(true);
       } catch (error) {
         captureAuthError('init', error);
         showAuthErrorAlert();
       }
     })();
-  }, [isHydrated, loginAnonymous]);
+  }, []);
 
   return { isAuthReady };
 }

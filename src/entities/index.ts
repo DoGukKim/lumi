@@ -8,4 +8,4 @@ export {
   type Verse,
 } from './verse';
 export { type VerseCategory } from './verse-category';
-export { useAnonymousAuth, useViewerStore, type Viewer } from './viewer';
+export { useAnonymousAuth } from './viewer';
