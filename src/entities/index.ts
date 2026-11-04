@@ -1,5 +1,5 @@
 export { type ChatRoom, type Message, useChatStore, type VerseContext } from './chat';
-export { type SubscriptionStatus, useIsPremium, useSubscriptionStore } from './subscription';
+export { type SubscriptionStatus, useIsPremium } from './subscription';
 export {
   EmptyVerseList,
   PAGE_SIZE,

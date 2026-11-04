@@ -2,7 +2,7 @@ import { fetch as expoFetch } from 'expo/fetch';
 import Purchases from 'react-native-purchases';
 import { z } from 'zod';
 
-import { getIsPremium } from '@/entities/subscription';
+import { fetchSubscriptionStatus } from '@/entities/subscription';
 import { supabase } from '@/shared/api';
 import { DEFAULT_LOCALE, env } from '@/shared/config';
 import { AppError, getDeviceFingerprint, getDeviceLocale, Logger } from '@/shared/lib';
@@ -69,7 +69,9 @@ async function buildAskQuestionBody({
     deviceFingerprint = await getDeviceFingerprint();
   } catch (fingerprintError) {
     // 무료 사용자: fingerprint 없이는 서버가 400(FINGERPRINT_REQUIRED) — 네트워크 진입 전 fail fast
-    if (!getIsPremium()) {
+    // RevenueCat 조회 실패 시 무료로 간주
+    const subscriptionStatus = await fetchSubscriptionStatus().catch(() => 'none' as const);
+    if (subscriptionStatus !== 'active') {
       throw new DeviceVerificationError(undefined, fingerprintError);
     }
     // 프리미엄: 한도가 auth.uid() 기준으로 집계되므로 fingerprint 없이 진행

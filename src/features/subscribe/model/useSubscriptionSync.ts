@@ -1,84 +1,48 @@
-import { useEffect, useRef } from 'react';
+import { useQueryClient } from '@tanstack/react-query';
+import { useEffect } from 'react';
 import Purchases, { type CustomerInfo } from 'react-native-purchases';
 
-import {
-  checkSubscriptionStatus,
-  restoreSubscription,
-  useSubscriptionStore,
-} from '@/entities/subscription';
+import { subscriptionQueries, toSubscriptionStatus } from '@/entities/subscription';
 import { useVerseCategoryStore } from '@/entities/verse-category';
 
-import { REVENUECAT_ENTITLEMENT_ID } from './constants';
 import { addSubscriptionBreadcrumb, captureSubscriptionError } from './subscriptionSentry';
 
-function handleSubscriptionResult(
-  result: { isActive: boolean },
-  setSubscription: (status: 'active' | 'none') => void,
-): void {
-  if (result.isActive) {
-    setSubscription('active');
-  } else {
-    setSubscription('none');
+// 앱 루트에서 한 번만 호출. 구독 상태 쿼리를 띄우고 RevenueCat 실시간 변경을 쿼리 캐시에 반영한다
+export function useSubscriptionSync(): void {
+  const queryClient = useQueryClient();
+  const { data: subscriptionStatus, error: subscriptionError } =
+    subscriptionQueries.useSubscriptionStatus();
 
-    // 구독 비활성 시 프리미엄 카테고리 선택 리셋
-    const { filter, setFilter } = useVerseCategoryStore.getState();
-    if (typeof filter === 'number') {
-      setFilter('all');
-    }
-  }
-}
-
-const RETRY_DELAY_MS = 3000;
-
-export function useSubscriptionSync(isAuthReady: boolean) {
-  const setSubscription = useSubscriptionStore((s) => s.setSubscription);
-  const initRef = useRef(false);
-
+  // 갱신·만료·다른 기기 구매 등으로 SDK가 새 CustomerInfo를 받으면 호출된다
   useEffect(() => {
-    if (initRef.current) return;
-    if (!isAuthReady) return;
-    initRef.current = true;
+    function handleCustomerInfoUpdate(customerInfo: CustomerInfo): void {
+      subscriptionQueries.setSubscriptionStatus(queryClient, toSubscriptionStatus(customerInfo));
+    }
 
-    addSubscriptionBreadcrumb('init: check status');
-
-    checkSubscriptionStatus(REVENUECAT_ENTITLEMENT_ID)
-      .then((result) => {
-        handleSubscriptionResult(result, setSubscription);
-
-        if (!result.isActive) {
-          addSubscriptionBreadcrumb('init: restore (no active subscription)');
-          return restoreSubscription(REVENUECAT_ENTITLEMENT_ID);
-        }
-      })
-      .then((restoreResult) => {
-        if (restoreResult) {
-          handleSubscriptionResult(restoreResult, setSubscription);
-        }
-      })
-      .catch((error) => {
-        captureSubscriptionError('check_status', error);
-        // 1회 재시도
-        setTimeout(() => {
-          checkSubscriptionStatus(REVENUECAT_ENTITLEMENT_ID)
-            .then((retryResult) => {
-              handleSubscriptionResult(retryResult, setSubscription);
-            })
-            .catch((retryError) => {
-              captureSubscriptionError('check_status', retryError, { isRetry: true });
-            });
-        }, RETRY_DELAY_MS);
-      });
-
-    // 실시간 구독 변경 감지 리스너
-    const listener = (customerInfo: CustomerInfo) => {
-      const entitlement = customerInfo.entitlements.active[REVENUECAT_ENTITLEMENT_ID];
-      handleSubscriptionResult({ isActive: !!entitlement }, setSubscription);
-    };
-
-    Purchases.addCustomerInfoUpdateListener(listener);
+    Purchases.addCustomerInfoUpdateListener(handleCustomerInfoUpdate);
 
     return () => {
-      Purchases.removeCustomerInfoUpdateListener(listener);
+      Purchases.removeCustomerInfoUpdateListener(handleCustomerInfoUpdate);
     };
-  }, [isAuthReady, setSubscription]);
+  }, [queryClient]);
+
+  useEffect(() => {
+    if (!subscriptionStatus) return;
+
+    addSubscriptionBreadcrumb('status resolved', { status: subscriptionStatus });
+
+    // 구독 비활성 시 프리미엄 카테고리 선택 리셋
+    if (subscriptionStatus === 'none') {
+      const { filter, setFilter } = useVerseCategoryStore.getState();
+      if (typeof filter === 'number') {
+        setFilter('all');
+      }
+    }
+  }, [subscriptionStatus]);
+
+  useEffect(() => {
+    if (subscriptionError) {
+      captureSubscriptionError('check_status', subscriptionError);
+    }
+  }, [subscriptionError]);
 }

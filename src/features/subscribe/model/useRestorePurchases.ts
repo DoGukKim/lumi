@@ -1,10 +1,9 @@
+import { useQueryClient } from '@tanstack/react-query';
 import { useCallback, useState } from 'react';
-import Purchases from 'react-native-purchases';
 
-import { useSubscriptionStore } from '@/entities/subscription';
+import { restoreSubscription, subscriptionQueries } from '@/entities/subscription';
 import { useToast } from '@/shared/ui';
 
-import { REVENUECAT_ENTITLEMENT_ID } from './constants';
 import { addSubscriptionBreadcrumb, captureSubscriptionError } from './subscriptionSentry';
 
 const RESTORE_TOAST = {
@@ -16,34 +15,33 @@ const RESTORE_TOAST = {
 export function useRestorePurchases() {
   const [loading, setLoading] = useState(false);
   const toast = useToast();
-  const setSubscription = useSubscriptionStore((s) => s.setSubscription);
+  const queryClient = useQueryClient();
 
   const restore = useCallback(async () => {
     setLoading(true);
     addSubscriptionBreadcrumb('restore tapped');
 
     try {
-      const customerInfo = await Purchases.restorePurchases();
-      const entitlement = customerInfo.entitlements.active[REVENUECAT_ENTITLEMENT_ID];
+      const restoredStatus = await restoreSubscription();
+      subscriptionQueries.setSubscriptionStatus(queryClient, restoredStatus);
 
-      if (entitlement) {
+      if (restoredStatus === 'active') {
         addSubscriptionBreadcrumb('restore successful', { hasEntitlement: true });
-        setSubscription('active');
         toast.show({ message: RESTORE_TOAST.success, higherThanCTA: true });
       } else {
         addSubscriptionBreadcrumb('restore complete, no entitlement');
-        setSubscription('none');
         toast.show({ message: RESTORE_TOAST.none, higherThanCTA: true });
       }
     } catch (error) {
       captureSubscriptionError('restore', error, {
-        subscriptionStatus: useSubscriptionStore.getState().status ?? 'unknown',
+        subscriptionStatus:
+          subscriptionQueries.getCachedSubscriptionStatus(queryClient) ?? 'unknown',
       });
       toast.show({ message: RESTORE_TOAST.failed, higherThanCTA: true });
     } finally {
       setLoading(false);
     }
-  }, [toast, setSubscription]);
+  }, [toast, queryClient]);
 
   return { restore, loading };
 }

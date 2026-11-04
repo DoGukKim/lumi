@@ -4,12 +4,12 @@ import {
   DefaultTheme,
   ThemeProvider as NavigationThemeProvider,
 } from '@react-navigation/native';
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect } from 'react';
 import { StyleSheet, useColorScheme } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { KeyboardProvider } from 'react-native-keyboard-controller';
 
-import { useSubscriptionStore } from '@/entities/subscription';
+import { subscriptionQueries } from '@/entities/subscription';
 import { useAnonymousAuth } from '@/entities/viewer';
 import {
   useNotificationSettingsStore,
@@ -31,29 +31,24 @@ const navigationWrapperStyles = StyleSheet.create({
 
 const FREE_MAX_NOTIFICATION_COUNT = 3;
 
-function AppInit({ children }: { children: React.ReactNode }) {
-  const configuredRef = useRef(false);
-  useEffect(() => {
-    if (configuredRef.current) return;
-    configuredRef.current = true;
-    configureRevenueCat();
-  }, []);
+// Purchases API(getCustomerInfo 등)는 configure 이후에만 호출 가능 — 구독 쿼리가 마운트되기 전에 구성한다
+configureRevenueCat();
 
+function AppInit({ children }: { children: React.ReactNode }) {
   const { isAuthReady } = useAnonymousAuth();
-  useSubscriptionSync(isAuthReady);
+  useSubscriptionSync();
   usePushNotifications();
 
-  // 다운그레이드 가드: 프리미엄이 아닌 사용자의 알림 횟수를 무료 상한으로 되돌린다
-  const subscriptionStatus = useSubscriptionStore((s) => s.status);
-  const isPremium = subscriptionStatus === 'active';
+  // 다운그레이드 가드: 무료로 확인된 사용자의 알림 횟수를 무료 상한으로 되돌린다 (확인 전·조회 실패 시 보류)
+  const { data: subscriptionStatus } = subscriptionQueries.useSubscriptionStatus();
   const notifCount = useNotificationSettingsStore((s) => s.count);
   const setNotifCount = useNotificationSettingsStore((s) => s.setCount);
 
   useEffect(() => {
-    if (subscriptionStatus !== null && !isPremium && notifCount > FREE_MAX_NOTIFICATION_COUNT) {
+    if (subscriptionStatus === 'none' && notifCount > FREE_MAX_NOTIFICATION_COUNT) {
       setNotifCount(FREE_MAX_NOTIFICATION_COUNT);
     }
-  }, [subscriptionStatus, isPremium, notifCount, setNotifCount]);
+  }, [subscriptionStatus, notifCount, setNotifCount]);
 
   if (!isAuthReady) {
     return <Loading fullScreen accessibilityLabel="인증 초기화 중" />;

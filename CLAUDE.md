@@ -66,6 +66,8 @@ EXPO_PUBLIC_SENTRY_DSN=...
 - 새 `sqliteTable` 스키마 파일 생성 시 `drizzle.config.ts`의 `schema` 배열에 등록 필수. 누락 시 drizzle-kit이 해당 테이블을 삭제된 것으로 판단해 DROP 마이그레이션을 생성할 수 있음
 - 로컬 drizzle 마이그레이션에 데이터 백필 등 커스텀 SQL이 필요하면 `drizzle-kit generate`로 생성된 `.sql` 파일에 `--> statement-breakpoint` 뒤에 수기 SQL을 추가 (`migrations.js`가 `.sql`을 번들 타임에 import하므로 재생성 불필요). generate가 `migrations.js`를 비포맷 상태로 재생성하지만 pre-commit hook이 정리함
 - `sqliteTable`의 `text(..., { enum })` 값 추가/변경은 타입 전용 (SQLite에 CHECK 제약 없음) — 마이그레이션 불필요, `drizzle-kit generate` 실행하지 말 것
+- RevenueCat `restorePurchases()`는 사용자 액션(복원 버튼·구매 직후)에서만 호출. 앱 시작 시 자동 호출 금지 (OS 로그인 프롬프트·익명 유저 aliasing 위험)
+- RevenueCat API(`getCustomerInfo` 등)는 configure 전 호출 시 에러. `configureRevenueCat()`은 `AppProviders` 모듈 로드 시점에 실행되므로 effect 안으로 옮기지 말 것 (구독 쿼리가 먼저 마운트될 수 있음)
 - React Native Reanimated worklet 함수에는 `'worklet'` 지시문 필요
 - `AppText` 컴포넌트 + `variant` prop으로 타이포그래피 적용 (직접 fontSize 지정 금지)
 

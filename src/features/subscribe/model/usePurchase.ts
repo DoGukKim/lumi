@@ -1,3 +1,4 @@
+import { useQueryClient } from '@tanstack/react-query';
 import { router } from 'expo-router';
 import { useCallback, useState } from 'react';
 import Purchases from 'react-native-purchases';
@@ -5,12 +6,12 @@ import Purchases from 'react-native-purchases';
 import {
   getMonthlyPackage,
   restoreSubscription,
-  useSubscriptionStore,
+  subscriptionQueries,
+  toSubscriptionStatus,
 } from '@/entities/subscription';
 import { Logger } from '@/shared/lib';
 import { useToast } from '@/shared/ui';
 
-import { REVENUECAT_ENTITLEMENT_ID } from './constants';
 import {
   addSubscriptionBreadcrumb,
   captureSubscriptionError,
@@ -26,7 +27,7 @@ const PURCHASE_TOAST = {
 export function usePurchase() {
   const [loading, setLoading] = useState(false);
   const toast = useToast();
-  const setSubscription = useSubscriptionStore((s) => s.setSubscription);
+  const queryClient = useQueryClient();
 
   const purchase = useCallback(async () => {
     setLoading(true);
@@ -49,12 +50,11 @@ export function usePurchase() {
         '[Purchase] customerInfo received',
         JSON.stringify(customerInfo.entitlements.active),
       );
-      const entitlement = customerInfo.entitlements.active[REVENUECAT_ENTITLEMENT_ID];
 
-      if (entitlement) {
+      if (toSubscriptionStatus(customerInfo) === 'active') {
         addSubscriptionBreadcrumb('entitlement found');
         Logger.info('[Purchase] entitlement found, navigating to success');
-        setSubscription('active');
+        subscriptionQueries.setSubscriptionStatus(queryClient, 'active');
         router.dismiss();
         router.replace('/subscription-success');
       } else {
@@ -62,10 +62,10 @@ export function usePurchase() {
         Logger.warn('[Purchase] no premium entitlement found, attempting restore');
 
         try {
-          const restoreResult = await restoreSubscription(REVENUECAT_ENTITLEMENT_ID);
+          const restoredStatus = await restoreSubscription();
 
-          if (restoreResult.isActive) {
-            setSubscription('active');
+          if (restoredStatus === 'active') {
+            subscriptionQueries.setSubscriptionStatus(queryClient, 'active');
             router.dismiss();
             router.replace('/subscription-success');
           } else {
@@ -85,14 +85,15 @@ export function usePurchase() {
         toast.show({ message: PURCHASE_TOAST.cancelled, higherThanCTA: true });
       } else {
         captureSubscriptionError('purchase', error, {
-          subscriptionStatus: useSubscriptionStore.getState().status ?? 'unknown',
+          subscriptionStatus:
+            subscriptionQueries.getCachedSubscriptionStatus(queryClient) ?? 'unknown',
         });
         toast.show({ message: PURCHASE_TOAST.failed, higherThanCTA: true });
       }
     } finally {
       setLoading(false);
     }
-  }, [toast, setSubscription]);
+  }, [toast, queryClient]);
 
   return { purchase, loading };
 }
