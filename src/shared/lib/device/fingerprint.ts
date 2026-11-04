@@ -6,6 +6,9 @@ import { Platform } from 'react-native';
 
 const FINGERPRINT_KEY = 'lumi_device_fingerprint';
 
+// 앱 실행 동안 1회 획득해 공유하는 모듈 스코프 캐시 (영속 저장은 SecureStore).
+let memoizedFingerprintPromise: Promise<string> | null = null;
+
 async function getVendorId(): Promise<string> {
   if (Platform.OS === 'ios') {
     return (await Application.getIosIdForVendorAsync()) ?? '';
@@ -31,25 +34,41 @@ async function buildFingerprint(vendorId: string): Promise<string> {
   return Crypto.digestStringAsync(Crypto.CryptoDigestAlgorithm.SHA256, raw);
 }
 
-export async function getDeviceFingerprint(): Promise<string> {
-  const cached = await SecureStore.getItemAsync(FINGERPRINT_KEY);
-  if (cached) return cached;
+function readStoredFingerprint(): Promise<string | null> {
+  return SecureStore.getItemAsync(FINGERPRINT_KEY);
+}
 
+async function createAndStoreFingerprint(): Promise<string> {
   const vendorId = await getVendorId();
 
   if (vendorId) {
-    const fingerprint = await buildFingerprint(vendorId);
+    const vendorFingerprint = await buildFingerprint(vendorId);
     try {
-      await SecureStore.setItemAsync(FINGERPRINT_KEY, fingerprint);
-    } catch {
-      // 결정적 값(동일 기기 → 동일 해시)이므로 영속화에 실패해도 반환 허용
-    }
-    return fingerprint;
+      await SecureStore.setItemAsync(FINGERPRINT_KEY, vendorFingerprint);
+    } catch {}
+    return vendorFingerprint;
   }
 
   // Vendor ID 없음 → 랜덤 UUID 폴백. 미영속 랜덤 값은 요청마다 새 무료 쿼터가 되므로
-  // (어뷰즈 벡터) 영속화 실패 시에는 throw를 유지한다
-  const fallback = Crypto.randomUUID();
-  await SecureStore.setItemAsync(FINGERPRINT_KEY, fallback);
-  return fallback;
+  const randomFingerprint = Crypto.randomUUID();
+  await SecureStore.setItemAsync(FINGERPRINT_KEY, randomFingerprint);
+  return randomFingerprint;
+}
+
+async function readOrCreateFingerprint(): Promise<string> {
+  const storedFingerprint = await readStoredFingerprint();
+  if (storedFingerprint) return storedFingerprint;
+
+  return createAndStoreFingerprint();
+}
+
+export function getDeviceFingerprint(): Promise<string> {
+  if (!memoizedFingerprintPromise) {
+    memoizedFingerprintPromise = readOrCreateFingerprint().catch((error: unknown) => {
+      memoizedFingerprintPromise = null;
+      throw error;
+    });
+  }
+
+  return memoizedFingerprintPromise;
 }
