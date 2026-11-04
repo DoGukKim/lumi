@@ -1,22 +1,12 @@
 import { formatVerseReference } from '@/entities/verse';
 
 // --- 스트리밍 ---
-export const STREAM_INACTIVITY_TIMEOUT_MS = 30_000; // 마지막 데이터 수신 후 비활성 기준
+export const STREAM_INACTIVITY_TIMEOUT_MS = 30_000;
 export const MIN_SEND_INTERVAL_MS = 2_000;
 
-// --- 대화 컨텍스트 ---
-// 컨텍스트 = [summary] + [최근 sent 메시지 윈도우]. 윈도우는 "미요약 backlog"(= summary가
-// 아직 덮지 못한 sent 메시지 수)를 덮도록 동적으로 확장하되 [MIN, MAX]로 클램프한다.
-// backlog ≤ MAX인 한 summary∪window가 전체를 빠짐없이 덮으므로(무손실), 요약이 비동기로
-// 늦어도 backlog가 MAX를 넘기 전까지는 손실이 없다.
-// 무손실 슬랙 = (MAX + 2 − SUMMARY_INTERVAL) / 2 턴 (최초·갱신 동일).
-export const CONTEXT_WINDOW_MIN = 8; // 평소 윈도우(=4턴) 및 backlog가 작을 때의 하한
-// 하드 캡 = 서버 ask-question의 MAX_HISTORY_LENGTH (리모트 Edge Function — 소스는 리포에 없음, CLAUDE.md Common Gotchas 참고).
-// 서버는 conversationHistory.length > 이 값이면 400으로 거부하므로 반드시 동기화할 것.
+export const CONTEXT_WINDOW_MIN = 8;
 export const CONTEXT_WINDOW_MAX = 10;
-// 최초/갱신 공통 요약 트리거 간격: 미요약 sent 메시지가 이 수에 도달하면 요약 발사.
-export const SUMMARY_INTERVAL = 8; // 4턴(8메시지)마다
-// 요약 실패가 누적돼 미요약분이 폭증할 때 요약 요청 history의 안전 캡 (서버 MAX_SUMMARY_HISTORY_LENGTH=40 미만)
+export const SUMMARY_INTERVAL = 8;
 export const MAX_SUMMARY_REQUEST_MESSAGES = 30;
 
 // --- 로딩 메시지 ---

@@ -54,10 +54,6 @@ type AskQuestionBodyParams = Pick<
   'question' | 'conversationHistory' | 'summary' | 'verseContext'
 >;
 
-/**
- * ask-question Edge Function 요청 본문 조립.
- * @throws DeviceVerificationError 무료 사용자가 fingerprint 획득에 실패한 경우
- */
 async function buildAskQuestionBody({
   question,
   conversationHistory,
@@ -65,6 +61,7 @@ async function buildAskQuestionBody({
   verseContext,
 }: AskQuestionBodyParams): Promise<string> {
   let deviceFingerprint: string | undefined;
+
   try {
     deviceFingerprint = await getDeviceFingerprint();
   } catch (fingerprintError) {
