@@ -1,5 +1,4 @@
 import { fetch as expoFetch } from 'expo/fetch';
-import Purchases from 'react-native-purchases';
 import { z } from 'zod';
 
 import { fetchSubscriptionStatus } from '@/entities/subscription';
@@ -87,13 +86,6 @@ async function buildAskQuestionBody({
 }: AskQuestionBodyParams): Promise<string> {
   const deviceFingerprint = await resolveDeviceFingerprint();
 
-  let revenueCatAppUserId: string | undefined;
-  try {
-    revenueCatAppUserId = await Purchases.getAppUserID();
-  } catch {
-    // RevenueCat이 아직 초기화되지 않은 상태 — appUserId 없이 진행
-  }
-
   return JSON.stringify({
     question,
     conversationHistory,
@@ -101,7 +93,6 @@ async function buildAskQuestionBody({
     verseContext,
     deviceFingerprint,
     locale: getDeviceLocale() ?? DEFAULT_LOCALE,
-    revenueCatAppUserId,
   });
 }
 

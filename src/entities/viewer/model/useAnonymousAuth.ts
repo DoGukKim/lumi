@@ -31,7 +31,8 @@ function showAuthErrorAlert(): void {
 }
 
 export function useAnonymousAuth() {
-  const [isAuthReady, setIsAuthReady] = useState(false);
+  const [userId, setUserId] = useState<string | undefined>(undefined);
+  const isAuthReady = userId !== undefined;
 
   useEffect(() => {
     (async () => {
@@ -41,11 +42,12 @@ export function useAnonymousAuth() {
         const existingSession = await withTimeout(getAnonymousSession(), AUTH_TIMEOUT_MS);
         if (existingSession) {
           addAuthBreadcrumb('session found');
-        } else {
-          await withTimeout(createAnonymousSession(), AUTH_TIMEOUT_MS);
         }
 
-        setIsAuthReady(true);
+        const session =
+          existingSession ?? (await withTimeout(createAnonymousSession(), AUTH_TIMEOUT_MS));
+
+        setUserId(session.user.id);
       } catch (error) {
         captureAuthError('init', error);
         showAuthErrorAlert();
@@ -53,5 +55,5 @@ export function useAnonymousAuth() {
     })();
   }, []);
 
-  return { isAuthReady };
+  return { isAuthReady, userId };
 }

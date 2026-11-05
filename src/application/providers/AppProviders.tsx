@@ -37,8 +37,8 @@ configureRevenueCat();
 prefetchDeviceFingerprint();
 
 function AppInit({ children }: { children: React.ReactNode }) {
-  const { isAuthReady } = useAnonymousAuth();
-  useSubscriptionSync();
+  const { isAuthReady, userId } = useAnonymousAuth();
+  useSubscriptionSync(userId);
   usePushNotifications();
 
   // 다운그레이드 가드: 무료로 확인된 사용자의 알림 횟수를 무료 상한으로 되돌린다 (확인 전·조회 실패 시 보류)

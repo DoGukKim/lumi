@@ -9,7 +9,6 @@ const MAX_MESSAGE_CONTENT_LENGTH = 4000;
 const MAX_VERSE_CONTEXT_LENGTH = 500;
 const MAX_SUMMARY_LENGTH = 1500;
 const MAX_FINGERPRINT_LENGTH = 256;
-const MAX_RC_APP_USER_ID_LENGTH = 256;
 const REVENUECAT_ENTITLEMENT_ID = 'Lumi Pro';
 const ALLOWED_ROLES = ['user', 'assistant'];
 const ALLOWED_LOCALES = ['ko', 'en'] as const;
@@ -20,11 +19,6 @@ const LANGUAGE_INSTRUCTIONS: Record<AppLocale, string> = {
   ko: 'CRITICAL LANGUAGE RULE: You MUST respond ONLY in Korean (한국어). Every single word of your response must be in Korean. Do NOT use English at all.\n반드시 한국어로만 답변하세요. 영어를 절대 사용하지 마세요.\nSPEECH STYLE: Use polite informal speech (해요체) for general responses. End sentences with ~해요, ~이에요, ~예요, ~세요, ~아요/어요 etc. Do NOT use casual speech (반말: ~해/~야).\nEXCEPTION - PRAYER (기도문): When writing a prayer, use modern reverent language directed to God. Use formal endings like ~합니다, ~주세요, ~하여 주세요, ~감사합니다 instead of ~해요. Address God directly as 하나님 or 주님.',
   en: 'You MUST respond in English. All your responses, explanations, and conversations must be in English.',
 };
-const FREE_QUOTA_LIMIT = 10;
-const PREMIUM_DAILY_LIMIT = 30;
-const DAILY_WINDOW_SECONDS = 86400;
-const PREMIUM_MINUTE_LIMIT = 30;
-const MINUTE_WINDOW_SECONDS = 60;
 
 const SYSTEM_PROMPT = `{language_instruction}
 
@@ -225,7 +219,7 @@ Deno.serve(async (req) => {
       return jsonResponse({ error: '유효하지 않은 인증입니다.', code: 'AUTH_INVALID' }, 401);
     }
 
-    // --- JSON 파싱 (접근 검증 전에 fingerprint 필요) ---
+    // --- JSON 파싱 ---
     let body;
     try {
       body = await req.json();
@@ -241,7 +235,6 @@ Deno.serve(async (req) => {
       isSummaryRequest,
       deviceFingerprint,
       locale: rawLocale,
-      revenueCatAppUserId: rawRcAppUserId,
     } = body;
 
     // --- 로케일 검증 ---
@@ -250,15 +243,11 @@ Deno.serve(async (req) => {
         ? (rawLocale as AppLocale)
         : DEFAULT_LOCALE;
 
-    // --- 핑거프린트 검증 ---
+    // --- 핑거프린트 정규화 (필수 여부는 프리미엄 판별 이후 검증) ---
     const fingerprint =
       typeof deviceFingerprint === 'string' && deviceFingerprint.length > 0
         ? deviceFingerprint.slice(0, MAX_FINGERPRINT_LENGTH)
         : null;
-
-    if (!fingerprint) {
-      return jsonResponse({ error: '잘못된 요청입니다.' }, 400);
-    }
 
     // --- IP 주소 추출 ---
     const ip = req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() ?? null;
@@ -312,12 +301,21 @@ Deno.serve(async (req) => {
     }
 
     // --- RevenueCat 프리미엄 검증 ---
-    const rcAppUserId =
-      typeof rawRcAppUserId === 'string' && rawRcAppUserId.length > 0
-        ? rawRcAppUserId.slice(0, MAX_RC_APP_USER_ID_LENGTH)
-        : null;
+    // JWT로 검증된 uid로 조회 (클라이언트가 Purchases.logIn(uid)로 RevenueCat App User ID를 uid에 연결)
+    const isPremium = await checkRevenueCatPremium(user.id);
 
-    const isPremium = rcAppUserId ? await checkRevenueCatPremium(rcAppUserId) : false;
+    // --- 핑거프린트 필수 검증: 무료 사용자 + 비요약 요청만 (free_chat_usage 키) ---
+    // 프리미엄 한도는 check_chat_access에서 auth.uid() 기준으로 집계되고,
+    // 요약 요청은 p_skip_quota로 쿼터를 건너뛰므로 핑거프린트가 불필요하다.
+    if (!isPremium && isSummaryRequest !== true && !fingerprint) {
+      return jsonResponse(
+        {
+          error: '기기 확인에 실패했어요. 잠시 후 다시 시도해 주세요.',
+          code: 'FINGERPRINT_REQUIRED',
+        },
+        400,
+      );
+    }
 
     // --- 접근 권한 체크 (쿼터 + 요청 제한) ---
     let accessResult: {
@@ -328,16 +326,13 @@ Deno.serve(async (req) => {
       is_premium?: boolean;
     } | null = null;
 
+    // 한도 정책은 DB가 단일 소스: check_chat_access 기본값
+    // (free = chat_free_quota_limit(), daily 30회/86400s, minute 10회/60s)
     const { data, error: accessError } = await supabase.rpc('check_chat_access', {
       p_is_premium: isPremium,
       p_ip_address: ip,
       p_fingerprint: fingerprint,
-      p_free_limit: FREE_QUOTA_LIMIT,
       p_skip_quota: isSummaryRequest === true,
-      p_premium_daily_limit: PREMIUM_DAILY_LIMIT,
-      p_daily_window_seconds: DAILY_WINDOW_SECONDS,
-      p_premium_minute_limit: PREMIUM_MINUTE_LIMIT,
-      p_minute_window_seconds: MINUTE_WINDOW_SECONDS,
     });
 
     // RPC/DB 에러 → 500
@@ -348,27 +343,27 @@ Deno.serve(async (req) => {
 
     accessResult = data;
 
-    // 접근 거부 → QUOTA_EXHAUSTED(403) / RATE_LIMITED(429)
+    // 접근 거부 → FREE_QUOTA_EXHAUSTED(403) / PREMIUM_DAILY_LIMIT·RATE_LIMITED(429)
     if (!accessResult?.allowed) {
       const reason = accessResult?.reason ?? 'UNKNOWN';
 
-      if (reason === 'QUOTA_EXHAUSTED') {
+      if (reason === 'FREE_QUOTA_EXHAUSTED') {
         return jsonResponse(
           {
             error: '무료 사용 횟수를 모두 사용했습니다.',
-            code: 'QUOTA_EXHAUSTED',
+            code: 'FREE_QUOTA_EXHAUSTED',
             usage: accessResult?.usage ?? 0,
-            limit: accessResult?.limit ?? FREE_QUOTA_LIMIT,
+            limit: accessResult?.limit ?? 0,
           },
           403,
         );
       }
 
-      if (reason === 'DAILY_LIMIT_EXCEEDED') {
+      if (reason === 'PREMIUM_DAILY_LIMIT') {
         return jsonResponse(
           {
             error: '오늘의 질문 횟수를 모두 사용했습니다. 내일 다시 이용해 주세요.',
-            code: 'DAILY_LIMIT_EXCEEDED',
+            code: 'PREMIUM_DAILY_LIMIT',
           },
           429,
         );

@@ -6,6 +6,7 @@ type SubscriptionOperation =
   | 'purchase'
   | 'restore'
   | 'check_status'
+  | 'identify'
   | 'get_offerings'
   | 'open_management';
 
