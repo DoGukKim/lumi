@@ -47,7 +47,11 @@ function AppInit({ children }: { children: React.ReactNode }) {
   const setNotifCount = useNotificationSettingsStore((s) => s.setCount);
 
   useEffect(() => {
-    if (subscriptionStatus === 'none' && notifCount > FREE_MAX_NOTIFICATION_COUNT) {
+    if (
+      subscriptionStatus !== undefined &&
+      subscriptionStatus !== 'active' &&
+      notifCount > FREE_MAX_NOTIFICATION_COUNT
+    ) {
       setNotifCount(FREE_MAX_NOTIFICATION_COUNT);
     }
   }, [subscriptionStatus, notifCount, setNotifCount]);

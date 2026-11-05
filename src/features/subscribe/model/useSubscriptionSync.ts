@@ -32,7 +32,7 @@ export function useSubscriptionSync(): void {
     addSubscriptionBreadcrumb('status resolved', { status: subscriptionStatus });
 
     // 구독 비활성 시 프리미엄 카테고리 선택 리셋
-    if (subscriptionStatus === 'none') {
+    if (subscriptionStatus !== 'active') {
       const { filter, setFilter } = useVerseCategoryStore.getState();
       if (typeof filter === 'number') {
         setFilter('all');

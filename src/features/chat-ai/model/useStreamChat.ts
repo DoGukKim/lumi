@@ -1,11 +1,21 @@
 import { useCallback, useEffect, useRef } from 'react';
 import { AppState } from 'react-native';
+import { z } from 'zod';
 
 import { type ChatRoom, type Message, useChatStore, type VerseContext } from '@/entities/chat';
 import { formatVerseReference } from '@/entities/verse';
 import { AppError } from '@/shared/lib';
 import { useToast } from '@/shared/ui';
 
+import {
+  DeviceVerificationError,
+  FreeQuotaExhaustedError,
+  PremiumDailyLimitError,
+  RateLimitError,
+  ServerError,
+  StreamConnectionError,
+  StreamTimeoutError,
+} from '../api/errors';
 import { requestSummary } from '../api/requestSummary';
 import { streamQuestion } from '../api/streamQuestion';
 import { truncateAssistantContent } from '../lib/truncateAssistantContent';
@@ -29,18 +39,16 @@ import {
   STREAM_INACTIVITY_TIMEOUT_MS,
   SUMMARY_INTERVAL,
 } from './constants';
-import {
-  AskQuestionRequestSchema,
-  DeviceVerificationError,
-  FreeQuotaExhaustedError,
-  NetworkError,
-  PremiumDailyLimitError,
-  RateLimitError,
-  ServerError,
-  StreamTimeoutError,
-} from './types';
 import { useChatQuotaStore } from './useChatQuotaStore';
 import { useStreamingStore } from './useStreamingStore';
+
+const AskQuestionRequestSchema = z.object({
+  question: z
+    .string()
+    .min(1, '질문을 입력해주세요.')
+    .max(1000, '질문은 1000자 이내로 입력해주세요.'),
+  verseContext: z.string().optional(),
+});
 
 function formatVerseContext(vc: VerseContext): string {
   return `${formatVerseReference(vc, 'full')}\n"${vc.content}"`;
@@ -189,7 +197,7 @@ export function useStreamChat() {
           errorCode = 'SERVER_ERROR';
         } else if (error instanceof StreamTimeoutError) {
           msg = ERROR_TIMEOUT;
-        } else if (error instanceof NetworkError) {
+        } else if (error instanceof StreamConnectionError) {
           msg = ERROR_NETWORK;
         } else if (error instanceof AppError && error.code === 'AUTH_ERROR') {
           msg = ERROR_AUTH;

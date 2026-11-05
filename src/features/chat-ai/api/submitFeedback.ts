@@ -1,7 +1,16 @@
 import { supabase } from '@/shared/api';
 
-import { FeedbackError, type FeedbackPayload } from '../model/types';
 import { getAuthUserId } from './auth';
+import { FeedbackError } from './errors';
+
+export interface FeedbackPayload {
+  messageId: string;
+  userQuery: string;
+  aiResponse: string;
+  voteType: 'LIKE' | 'DISLIKE';
+  reasonTag?: string | null;
+  feedbackDetail?: string | null;
+}
 
 const FEEDBACK_LIMITS = {
   userQuery: 2000,

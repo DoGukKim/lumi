@@ -4,10 +4,9 @@ import { type Message, useChatStore } from '@/entities/chat';
 import { Logger } from '@/shared/lib';
 import { useToast } from '@/shared/ui';
 
-import { deleteFeedback, submitFeedback } from '../api/submitFeedback';
+import { deleteFeedback, type FeedbackPayload, submitFeedback } from '../api/submitFeedback';
 import { findPreviousUserMessage } from '../lib/findPreviousUserMessage';
 import { FEEDBACK_ERROR_TOAST, FEEDBACK_TOAST } from './constants';
-import { type FeedbackPayload } from './types';
 
 interface DislikeFeedbackParams {
   reasonTag: string;

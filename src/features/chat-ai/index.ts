@@ -22,17 +22,6 @@ export {
   LOADING_MESSAGES,
   STREAM_INACTIVITY_TIMEOUT_MS,
 } from './model/constants';
-export {
-  type AskQuestionRequest,
-  AskQuestionRequestSchema,
-  type AskQuestionResponse,
-  AskQuestionResponseSchema,
-  type FeedbackPayload,
-  FreeQuotaExhaustedError,
-  PremiumDailyLimitError,
-  RateLimitError,
-  ServerError,
-} from './model/types';
 export { useChatQuota } from './model/useChatQuota';
 export { useChatQuotaStore } from './model/useChatQuotaStore';
 export { useCopyMessage } from './model/useCopyMessage';

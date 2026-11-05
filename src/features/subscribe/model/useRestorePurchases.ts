@@ -8,6 +8,7 @@ import { addSubscriptionBreadcrumb, captureSubscriptionError } from './subscript
 
 const RESTORE_TOAST = {
   success: '구독이 복원되었어요!',
+  expired: '구독 기간이 만료되었어요',
   none: '복원할 구독 내역이 없어요',
   failed: '복원 중 오류가 발생했어요',
 } as const;
@@ -28,6 +29,9 @@ export function useRestorePurchases() {
       if (restoredStatus === 'active') {
         addSubscriptionBreadcrumb('restore successful', { hasEntitlement: true });
         toast.show({ message: RESTORE_TOAST.success, higherThanCTA: true });
+      } else if (restoredStatus === 'expired') {
+        addSubscriptionBreadcrumb('restore complete, entitlement expired');
+        toast.show({ message: RESTORE_TOAST.expired, higherThanCTA: true });
       } else {
         addSubscriptionBreadcrumb('restore complete, no entitlement');
         toast.show({ message: RESTORE_TOAST.none, higherThanCTA: true });

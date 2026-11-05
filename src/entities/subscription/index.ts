@@ -2,5 +2,5 @@ export { fetchSubscriptionStatus } from './api/fetchSubscriptionStatus';
 export { getMonthlyPackage } from './api/getOffering';
 export { subscriptionQueries, useIsPremium } from './api/queries';
 export { restoreSubscription } from './api/restoreSubscription';
-export { toSubscriptionStatus } from './lib/toSubscriptionStatus';
+export { toSubscriptionStatus } from './api/toSubscriptionStatus';
 export type { SubscriptionStatus } from './model/types';

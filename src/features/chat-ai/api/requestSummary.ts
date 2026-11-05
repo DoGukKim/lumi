@@ -1,8 +1,14 @@
+import { z } from 'zod';
+
 import { supabase } from '@/shared/api';
 import { DEFAULT_LOCALE } from '@/shared/config';
 import { getDeviceFingerprint, getDeviceLocale, parseResponse } from '@/shared/lib';
 
-import { AskQuestionResponseSchema, SummaryError } from '../model/types';
+import { SummaryError } from './errors';
+
+const AskQuestionResponseSchema = z.object({
+  answer: z.string(),
+});
 
 const SUMMARY_PROMPTS = {
   ko: {

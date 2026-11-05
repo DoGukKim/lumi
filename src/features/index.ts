@@ -1,11 +1,6 @@
 export {
   aiChatKeys,
-  type AskQuestionRequest,
-  AskQuestionRequestSchema,
-  type AskQuestionResponse,
-  AskQuestionResponseSchema,
   type ChatRoom,
-  type FeedbackPayload,
   type Message,
   streamQuestion,
   submitFeedback,

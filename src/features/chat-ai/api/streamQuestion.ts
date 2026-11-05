@@ -8,15 +8,15 @@ import { DEFAULT_LOCALE, env } from '@/shared/config';
 import { AppError, getDeviceFingerprint, getDeviceLocale, Logger } from '@/shared/lib';
 
 import { addAIChatBreadcrumb, captureAIChatError } from '../model/chatSentry';
+import { getAccessToken } from './auth';
 import {
   DeviceVerificationError,
   FreeQuotaExhaustedError,
-  NetworkError,
   PremiumDailyLimitError,
   RateLimitError,
   ServerError,
-} from '../model/types';
-import { getAccessToken } from './auth';
+  StreamConnectionError,
+} from './errors';
 
 const ASK_QUESTION_URL = `${env.EXPO_PUBLIC_SUPABASE_URL}/functions/v1/ask-question`;
 
@@ -54,25 +54,38 @@ type AskQuestionBodyParams = Pick<
   'question' | 'conversationHistory' | 'summary' | 'verseContext'
 >;
 
+// 조회 실패 시 무료로 간주
+async function checkIsSubscriber(): Promise<boolean> {
+  try {
+    return (await fetchSubscriptionStatus()) === 'active';
+  } catch {
+    return false;
+  }
+}
+
+async function resolveDeviceFingerprint(): Promise<string | undefined> {
+  const isSubscriber = await checkIsSubscriber();
+
+  if (isSubscriber) {
+    // 구독자: 한도가 uid 기준이라 불필요. 서버가 무료로 판정하는 경우(구독 만료 직후 등)를 대비해 있으면 첨부
+    return getDeviceFingerprint().catch(() => undefined);
+  }
+
+  // 무료: 쿼터가 fingerprint 기준이라 필수 — 못 얻으면 요청 전에 차단
+  try {
+    return await getDeviceFingerprint();
+  } catch (fingerprintError) {
+    throw new DeviceVerificationError(undefined, fingerprintError);
+  }
+}
+
 async function buildAskQuestionBody({
   question,
   conversationHistory,
   summary,
   verseContext,
 }: AskQuestionBodyParams): Promise<string> {
-  let deviceFingerprint: string | undefined;
-
-  try {
-    deviceFingerprint = await getDeviceFingerprint();
-  } catch (fingerprintError) {
-    // 무료 사용자: fingerprint 없이는 서버가 400(FINGERPRINT_REQUIRED) — 네트워크 진입 전 fail fast
-    // RevenueCat 조회 실패 시 무료로 간주
-    const subscriptionStatus = await fetchSubscriptionStatus().catch(() => 'none' as const);
-    if (subscriptionStatus !== 'active') {
-      throw new DeviceVerificationError(undefined, fingerprintError);
-    }
-    // 프리미엄: 한도가 auth.uid() 기준으로 집계되므로 fingerprint 없이 진행
-  }
+  const deviceFingerprint = await resolveDeviceFingerprint();
 
   let revenueCatAppUserId: string | undefined;
   try {
@@ -293,10 +306,10 @@ async function classifyStreamError(error: unknown): Promise<Error> {
     return error;
   }
   if (await getIsDeviceOffline()) {
-    return new NetworkError(undefined, error, true);
+    return new StreamConnectionError(undefined, error, true);
   }
   if (error instanceof Error && matchesNetworkErrorMessage(error)) {
-    return new NetworkError(undefined, error);
+    return new StreamConnectionError(undefined, error);
   }
   return error instanceof Error ? error : new Error('알 수 없는 오류가 발생했습니다.');
 }
@@ -319,6 +332,7 @@ export async function streamQuestion({
       summary,
       verseContext,
     });
+
     const response = await fetchWithAuthRetry(ASK_QUESTION_URL, body, signal);
 
     if (!response.ok) {

@@ -1,5 +1,3 @@
-import { z } from 'zod';
-
 export class FreeQuotaExhaustedError extends Error {
   readonly code = 'FREE_QUOTA_EXHAUSTED' as const;
 
@@ -36,8 +34,9 @@ export class ServerError extends Error {
   }
 }
 
-export class NetworkError extends Error {
-  readonly code = 'NETWORK_ERROR' as const;
+// 이름에 'NetworkError'를 포함하지 말 것 — Sentry ignoreErrors(app/_layout.tsx)가 에러 이름을 부분 문자열로 매칭해 이벤트를 버린다
+export class StreamConnectionError extends Error {
+  readonly code = 'STREAM_CONNECTION_ERROR' as const;
 
   constructor(
     message?: string,
@@ -46,7 +45,7 @@ export class NetworkError extends Error {
     public confirmedOffline = false,
   ) {
     super(message ?? '네트워크 연결을 확인해 주세요.');
-    this.name = 'NetworkError';
+    this.name = 'StreamConnectionError';
   }
 }
 
@@ -93,28 +92,4 @@ export class SummaryError extends Error {
     super(message ?? '요약 요청에 실패했습니다.');
     this.name = 'SummaryError';
   }
-}
-
-// 요약 요청 스키마 — 스트리밍이 아닌 requestSummary 경로에서만 사용
-export const AskQuestionRequestSchema = z.object({
-  question: z
-    .string()
-    .min(1, '질문을 입력해주세요.')
-    .max(1000, '질문은 1000자 이내로 입력해주세요.'),
-  verseContext: z.string().optional(),
-});
-export type AskQuestionRequest = z.infer<typeof AskQuestionRequestSchema>;
-
-export const AskQuestionResponseSchema = z.object({
-  answer: z.string(),
-});
-export type AskQuestionResponse = z.infer<typeof AskQuestionResponseSchema>;
-
-export interface FeedbackPayload {
-  messageId: string;
-  userQuery: string;
-  aiResponse: string;
-  voteType: 'LIKE' | 'DISLIKE';
-  reasonTag?: string | null;
-  feedbackDetail?: string | null;
 }
