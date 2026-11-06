@@ -14,6 +14,7 @@ import {
   RateLimitError,
   ServerError,
   StreamConnectionError,
+  StreamIncompleteError,
 } from './errors';
 
 const ASK_QUESTION_URL = `${env.EXPO_PUBLIC_SUPABASE_URL}/functions/v1/ask-question`;
@@ -26,6 +27,8 @@ const ErrorResponseSchema = z.object({
   code: z.string().optional(),
 });
 type ErrorResponse = z.infer<typeof ErrorResponseSchema>;
+
+const SseErrorPayloadSchema = z.object({ error: z.unknown().refine(Boolean) });
 
 interface QuotaHeaders {
   usage?: number;
@@ -40,9 +43,10 @@ interface StreamQuestionParams {
   verseContext?: string | null;
   signal?: AbortSignal;
   onChunk: (text: string) => void;
-  onDone: (headers?: QuotaHeaders) => void;
+  onDone: () => void;
   onError: (error: Error) => void;
   onActivity?: () => void; // 청크 수신마다 호출 (keepalive 포함)
+  onQuota?: (headers: QuotaHeaders) => void; // 스트림 종료 후 호출 (성공·실패·중단 모두) — 서버가 요청 시작 시 이미 차감하므로
 }
 
 // --- 요청 조립 ---
@@ -187,14 +191,26 @@ function parseSseDataLine(line: string): string | null {
   return trimmed.slice(SSE_DATA_PREFIX.length);
 }
 
-/** 토큰은 JSON 문자열로 인코딩돼 오지만, 인코딩되지 않은 원문도 그대로 허용 */
-function decodeSseChunk(data: string): string {
+function parseJsonOrRaw(data: string): unknown {
   try {
-    const parsed: unknown = JSON.parse(data);
-    return typeof parsed === 'string' ? parsed : data;
+    return JSON.parse(data);
   } catch {
     return data;
   }
+}
+
+/**
+ * 토큰은 JSON 문자열로 인코딩돼 오지만, 인코딩되지 않은 원문도 그대로 허용.
+ * 그 외 JSON 값은 답변 내용이 아니므로 화면에 내보내지 않는다.
+ * @returns 표시할 텍스트, 없으면 null
+ * @throws {StreamIncompleteError} 서버가 본문으로 에러를 알린 경우
+ */
+function decodeSseChunk(data: string): string | null {
+  const parsed = parseJsonOrRaw(data);
+  if (SseErrorPayloadSchema.safeParse(parsed).success) {
+    throw new StreamIncompleteError();
+  }
+  return typeof parsed === 'string' ? parsed : null;
 }
 
 /** @returns [DONE] 수신 여부 — true면 남은 라인은 처리하지 않는다 */
@@ -203,12 +219,17 @@ function emitSseLines(lines: string[], onChunk: (text: string) => void): boolean
     const data = parseSseDataLine(line);
     if (data === null) continue;
     if (data === SSE_DONE) return true;
-    onChunk(decodeSseChunk(data));
+
+    const text = decodeSseChunk(data);
+    if (text !== null) onChunk(text);
   }
   return false;
 }
 
-/** 스트림을 라인 단위로 소비. [DONE] 수신 또는 스트림 종료 시 반환. */
+/**
+ * 스트림을 라인 단위로 소비. [DONE] 수신 시 반환.
+ * @throws {StreamIncompleteError} [DONE] 없이 스트림이 끝난 경우 — 서버는 정상 완료 시에만 [DONE]을 보낸다
+ */
 async function readSseStream(
   body: NonNullable<Response['body']>,
   onChunk: (text: string) => void,
@@ -220,7 +241,10 @@ async function readSseStream(
 
   while (true) {
     const { done, value } = await reader.read();
-    if (done) return;
+    if (done) {
+      if (emitSseLines([buffer + decoder.decode()], onChunk)) return;
+      throw new StreamIncompleteError();
+    }
     onActivity?.();
 
     buffer += decoder.decode(value, { stream: true });
@@ -233,7 +257,9 @@ async function readSseStream(
 
 /** ReadableStream 미지원 환경 폴백 — 본문 전체를 한 번에 파싱 */
 function readSseText(text: string, onChunk: (text: string) => void): void {
-  emitSseLines(text.split('\n'), onChunk);
+  if (!emitSseLines(text.split('\n'), onChunk)) {
+    throw new StreamIncompleteError();
+  }
 }
 
 // --- 에러 분류 ---
@@ -289,7 +315,10 @@ export async function streamQuestion({
   onDone,
   onError,
   onActivity,
+  onQuota,
 }: StreamQuestionParams): Promise<void> {
+  let quotaHeaders: QuotaHeaders | undefined;
+
   try {
     const body = await buildAskQuestionBody({
       question,
@@ -305,7 +334,7 @@ export async function streamQuestion({
       return;
     }
 
-    const quotaHeaders = readQuotaHeaders(response);
+    quotaHeaders = readQuotaHeaders(response);
 
     if (response.body) {
       await readSseStream(response.body, onChunk, onActivity);
@@ -314,11 +343,13 @@ export async function streamQuestion({
       readSseText(await response.text(), onChunk);
     }
 
-    onDone(quotaHeaders);
+    onDone();
   } catch (error) {
     // 의도적 중단(사용자 stop·백그라운드 전환·inactivity timeout)은 에러로 처리하지 않는다.
     // expo/fetch는 중단 시 표준 AbortError가 아닌 네이티브 취소 메시지를 던지므로 signal 상태로 판별.
     if (signal?.aborted) return;
     onError(await classifyStreamError(error));
+  } finally {
+    if (quotaHeaders) onQuota?.(quotaHeaders);
   }
 }
