@@ -2,12 +2,11 @@ import { fetch as expoFetch } from 'expo/fetch';
 import { z } from 'zod';
 
 import { fetchSubscriptionStatus } from '@/entities/subscription';
-import { supabase } from '@/shared/api';
 import { DEFAULT_LOCALE, env } from '@/shared/config';
 import { AppError, getDeviceFingerprint, getDeviceLocale, Logger } from '@/shared/lib';
 
-import { addAIChatBreadcrumb, captureAIChatError } from '../model/chatSentry';
-import { getAccessToken } from './auth';
+import { addAIChatBreadcrumb } from '../model/chatSentry';
+import { getAccessToken, refreshAccessToken } from './auth';
 import {
   DeviceVerificationError,
   FreeQuotaExhaustedError,
@@ -98,14 +97,8 @@ async function buildAskQuestionBody({
 
 // --- 인증 재시도 fetch ---
 
-async function fetchWithAuthRetry(
-  url: string,
-  body: string,
-  signal?: AbortSignal,
-): Promise<Response> {
-  let accessToken = await getAccessToken();
-
-  const buildOptions = (token: string) => ({
+function postWithToken(url: string, body: string, token: string, signal?: AbortSignal) {
+  return expoFetch(url, {
     method: 'POST',
     headers: {
       Authorization: `Bearer ${token}`,
@@ -115,39 +108,27 @@ async function fetchWithAuthRetry(
     body,
     signal,
   });
+}
 
-  let response = await expoFetch(url, buildOptions(accessToken));
+async function fetchWithAuthRetry(
+  url: string,
+  body: string,
+  signal?: AbortSignal,
+): Promise<Response> {
+  const response = await postWithToken(url, body, await getAccessToken(), signal);
+  if (response.status !== 401) return response;
 
-  if (response.status === 401) {
-    const firstErrorBody = await response
-      .clone()
-      .text()
-      .catch(() => '');
-    Logger.warn('[Auth] 401 received, retrying with fresh token. Response:', firstErrorBody);
-    addAIChatBreadcrumb('401 received, retrying with fresh token', { firstErrorBody });
-    const { data: refreshData } = await supabase.auth.refreshSession();
+  const firstErrorBody = await response.text().catch(() => '');
+  Logger.warn('[Auth] 401 received, retrying with fresh token. Response:', firstErrorBody);
+  addAIChatBreadcrumb('401 received, retrying with fresh token', { firstErrorBody });
 
-    if (refreshData?.session) {
-      accessToken = refreshData.session.access_token;
-    } else {
-      Logger.error('[Auth] Refresh failed, unable to recover session');
-      captureAIChatError('stream', new Error('Session refresh failed during stream'));
-      throw new AppError('인증이 필요합니다.', 'AUTH_ERROR');
-    }
+  const retried = await postWithToken(url, body, await refreshAccessToken(), signal);
+  if (retried.status !== 401) return retried;
 
-    response = await expoFetch(url, buildOptions(accessToken));
-
-    if (response.status === 401) {
-      const errorBody = await response
-        .clone()
-        .text()
-        .catch(() => '');
-      Logger.error('[Auth] Persistent 401 after retry. Response:', errorBody);
-      captureAIChatError('stream', new Error('Persistent 401 after token refresh'), { errorBody });
-    }
-  }
-
-  return response;
+  const errorBody = await retried.text().catch(() => '');
+  Logger.error('[Auth] Persistent 401 after retry. Response:', errorBody);
+  addAIChatBreadcrumb('Persistent 401 after token refresh', { errorBody });
+  throw new AppError('인증이 필요합니다.', 'AUTH_ERROR');
 }
 
 // --- 응답 해석 ---
@@ -256,13 +237,6 @@ function readSseText(text: string, onChunk: (text: string) => void): void {
 }
 
 // --- 에러 분류 ---
-
-// expo/fetch는 네트워크 실패를 표준 fetch(TypeError)와 다르게 전달한다:
-//  - 요청 단계 실패: 'fetch failed: ' 접두어의 내부 FetchError로 래핑 (클래스가 export되지 않아 instanceof 불가)
-//  - 스트리밍 중 실패: 네이티브 localizedDescription을 담은 일반 Error — OS 언어에 따라 문구가 달라짐
-// 1차 판별은 기기 연결 상태 조회(ground truth)로 하고, 아래 패턴은 조회 불가 시의 보조 휴리스틱.
-// 패턴은 이 파일의 catch에 도달하는 경로가 검증된 메시지만 유지한다
-// (요청 단계 에러는 전부 'fetch failed'로 래핑되므로 개별 네이티브 요청 에러 문구는 불필요).
 const NETWORK_ERROR_MESSAGE_PATTERNS = [
   'fetch failed', // 요청 단계 전체 (DNS·연결·TLS 포함) — expo/fetch 래퍼 접두어, 로케일 무관
   'failed to fetch', // 웹 실행 시 브라우저 fetch (fetch.web.ts는 래핑 없이 globalThis.fetch 노출)
