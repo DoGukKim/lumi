@@ -176,6 +176,19 @@ export function useStreamChat() {
       const abortController = new AbortController();
       abortRef.current = abortController;
 
+      // 확정 전에 rAF 대기 중인 잔여 청크를 먼저 반영
+      const flushChunkBuffer = () => {
+        if (rafIdRef.current !== null) {
+          cancelAnimationFrame(rafIdRef.current);
+          rafIdRef.current = null;
+        }
+        if (chunkBufferRef.current) {
+          const remaining = chunkBufferRef.current;
+          chunkBufferRef.current = '';
+          getStreamingActions().appendChunk(assistantMsgId, remaining);
+        }
+      };
+
       const handleError = (error: Error) => {
         let msg = ERROR_GENERIC;
         let errorCode: Message['errorCode'];
@@ -215,6 +228,7 @@ export function useStreamChat() {
           getRoomActions().setMessageErrorCode(assistantMsgId, errorCode);
         }
         // 부분 스트리밍 내용이 있으면 유지하고, 없으면 에러 문구를 내용으로 확정
+        flushChunkBuffer();
         commitAssistantMessage(assistantMsgId, 'error', msg);
         cleanup();
       };
@@ -253,17 +267,8 @@ export function useStreamChat() {
             });
           }
         },
-        onDone: (headers) => {
-          // 확정 전에 rAF 대기 중인 잔여 청크를 먼저 반영
-          if (rafIdRef.current !== null) {
-            cancelAnimationFrame(rafIdRef.current);
-            rafIdRef.current = null;
-          }
-          if (chunkBufferRef.current) {
-            const remaining = chunkBufferRef.current;
-            chunkBufferRef.current = '';
-            getStreamingActions().appendChunk(assistantMsgId, remaining);
-          }
+        onDone: () => {
+          flushChunkBuffer();
           // 빈 응답 가드
           if (!getStreamingActions().streamingContent[assistantMsgId]) {
             addAIChatBreadcrumb('empty response received');
@@ -277,14 +282,16 @@ export function useStreamChat() {
           });
           commitAssistantMessage(assistantMsgId, 'sent');
           cleanup();
-          if (headers && headers.usage != null && headers.limit != null) {
-            useChatQuotaStore.getState().setQuota(Math.max(0, headers.limit - headers.usage));
-          }
           // 응답 확정 후 요약 트리거 조건 확인
           const updatedRoom = getRoomActions().getActiveRoom();
           if (updatedRoom) triggerSummaryIfNeeded(updatedRoom);
         },
         onError: handleError,
+        onQuota: ({ usage, limit }) => {
+          if (usage != null && limit != null) {
+            useChatQuotaStore.getState().setQuota(Math.max(0, limit - usage));
+          }
+        },
       });
     },
     [cleanup, triggerSummaryIfNeeded],

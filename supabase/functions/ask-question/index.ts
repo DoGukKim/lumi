@@ -145,6 +145,41 @@ interface ConversationMessage {
   content: string;
 }
 
+interface OpenAiStreamChunk {
+  error?: unknown;
+  choices?: Array<{
+    finish_reason?: string | null;
+    delta?: { content?: string | null };
+  }>;
+}
+
+/** 내용 없는 줄·OpenAI [DONE]은 null. 손상된 JSON과 error 페이로드는 던져서 실패로 처리한다. */
+function parseUpstreamLine(line: string): OpenAiStreamChunk | null {
+  const trimmed = line.trim();
+  if (!trimmed.startsWith('data: ')) return null;
+
+  const data = trimmed.slice(6);
+  if (data === '[DONE]') return null;
+
+  let chunk: OpenAiStreamChunk;
+  try {
+    chunk = JSON.parse(data);
+  } catch {
+    // SyntaxError 메시지에는 원문 일부가 포함될 수 있어 로그로 넘기지 않는다
+    throw new Error('Malformed upstream chunk');
+  }
+
+  if (chunk.error) {
+    throw new Error(`Upstream error payload: ${JSON.stringify(chunk.error)}`);
+  }
+  return chunk;
+}
+
+/** stop·length만 정상 완료. length는 토큰 한도 도달로 오류가 아니다. */
+function isCompletedFinishReason(finishReason: string | null): boolean {
+  return finishReason === 'stop' || finishReason === 'length';
+}
+
 async function checkRevenueCatPremium(appUserId: string): Promise<boolean> {
   const secretKey = Deno.env.get('REVENUECAT_SECRET_API_KEY');
   if (!secretKey) {
@@ -483,14 +518,20 @@ Deno.serve(async (req) => {
 
     const STREAM_TIMEOUT_MS = 90_000;
 
+    let clientDisconnected = false;
+    let timedOut = false;
+
+    // 클라이언트 계약: [DONE]은 서버가 정상 완료를 확인했을 때만 보낸다. [DONE] 없는 종료는 실패다.
     const stream = new ReadableStream({
       async start(controller) {
         const timeout = setTimeout(() => {
+          timedOut = true;
           abortController.abort();
-          controller.close();
         }, STREAM_TIMEOUT_MS);
 
         let buffer = '';
+        let finishReason: string | null = null;
+        let streamError: unknown = null;
 
         // Reasoning 단계에서 클라이언트 연결 유지를 위한 keepalive
         const keepaliveInterval = setInterval(() => {
@@ -504,42 +545,50 @@ Deno.serve(async (req) => {
         try {
           while (true) {
             const { done, value } = await reader.read();
-            if (done) break;
 
-            buffer += decoder.decode(value, { stream: true });
+            // 종료 시 줄바꿈 없이 남은 마지막 줄까지 처리해 정상 답변을 실패로 판정하지 않는다
+            buffer += done ? decoder.decode() : decoder.decode(value, { stream: true });
             const lines = buffer.split('\n');
-            buffer = lines.pop() ?? '';
+            buffer = done ? '' : (lines.pop() ?? '');
 
             for (const line of lines) {
-              const trimmed = line.trim();
-              if (!trimmed || !trimmed.startsWith('data: ')) continue;
+              const choice = parseUpstreamLine(line)?.choices?.[0];
+              finishReason = choice?.finish_reason ?? finishReason;
 
-              const data = trimmed.slice(6);
-              if (data === '[DONE]') {
-                controller.enqueue(encoder.encode('data: [DONE]\n\n'));
-                continue;
-              }
-
-              try {
-                const parsed = JSON.parse(data);
-                const content = parsed.choices?.[0]?.delta?.content;
-                if (content) {
-                  controller.enqueue(encoder.encode(`data: ${JSON.stringify(content)}\n\n`));
-                }
-              } catch {
-                // skip malformed JSON
+              const content = choice?.delta?.content;
+              if (content) {
+                controller.enqueue(encoder.encode(`data: ${JSON.stringify(content)}\n\n`));
               }
             }
+
+            if (done) break;
           }
-          controller.close();
         } catch (error) {
-          controller.error(error);
+          streamError = error;
         } finally {
           clearTimeout(timeout);
           clearInterval(keepaliveInterval);
         }
+
+        if (clientDisconnected) return;
+
+        // finish_reason 수신 후의 읽기 실패는 답변 내용에 영향이 없어 완료로 본다
+        if (isCompletedFinishReason(finishReason)) {
+          if (finishReason === 'length') {
+            console.warn('[Stream] Response truncated by max_completion_tokens');
+          }
+          controller.enqueue(encoder.encode('data: [DONE]\n\n'));
+        } else {
+          console.error('[Stream] Ended without completion:', {
+            finishReason,
+            timedOut,
+            error: streamError instanceof Error ? streamError.message : streamError,
+          });
+        }
+        controller.close();
       },
       cancel() {
+        clientDisconnected = true;
         abortController.abort();
         reader.cancel();
       },

@@ -2,12 +2,11 @@ import { fetch as expoFetch } from 'expo/fetch';
 import { z } from 'zod';
 
 import { fetchSubscriptionStatus } from '@/entities/subscription';
-import { supabase } from '@/shared/api';
 import { DEFAULT_LOCALE, env } from '@/shared/config';
 import { AppError, getDeviceFingerprint, getDeviceLocale, Logger } from '@/shared/lib';
 
-import { addAIChatBreadcrumb, captureAIChatError } from '../model/chatSentry';
-import { getAccessToken } from './auth';
+import { addAIChatBreadcrumb } from '../model/chatSentry';
+import { getAccessToken, refreshAccessToken } from './auth';
 import {
   DeviceVerificationError,
   FreeQuotaExhaustedError,
@@ -15,6 +14,7 @@ import {
   RateLimitError,
   ServerError,
   StreamConnectionError,
+  StreamIncompleteError,
 } from './errors';
 
 const ASK_QUESTION_URL = `${env.EXPO_PUBLIC_SUPABASE_URL}/functions/v1/ask-question`;
@@ -27,6 +27,8 @@ const ErrorResponseSchema = z.object({
   code: z.string().optional(),
 });
 type ErrorResponse = z.infer<typeof ErrorResponseSchema>;
+
+const SseErrorPayloadSchema = z.object({ error: z.unknown().refine(Boolean) });
 
 interface QuotaHeaders {
   usage?: number;
@@ -41,9 +43,10 @@ interface StreamQuestionParams {
   verseContext?: string | null;
   signal?: AbortSignal;
   onChunk: (text: string) => void;
-  onDone: (headers?: QuotaHeaders) => void;
+  onDone: () => void;
   onError: (error: Error) => void;
   onActivity?: () => void; // 청크 수신마다 호출 (keepalive 포함)
+  onQuota?: (headers: QuotaHeaders) => void; // 스트림 종료 후 호출 (성공·실패·중단 모두) — 서버가 요청 시작 시 이미 차감하므로
 }
 
 // --- 요청 조립 ---
@@ -98,14 +101,8 @@ async function buildAskQuestionBody({
 
 // --- 인증 재시도 fetch ---
 
-async function fetchWithAuthRetry(
-  url: string,
-  body: string,
-  signal?: AbortSignal,
-): Promise<Response> {
-  let accessToken = await getAccessToken();
-
-  const buildOptions = (token: string) => ({
+function postWithToken(url: string, body: string, token: string, signal?: AbortSignal) {
+  return expoFetch(url, {
     method: 'POST',
     headers: {
       Authorization: `Bearer ${token}`,
@@ -115,39 +112,27 @@ async function fetchWithAuthRetry(
     body,
     signal,
   });
+}
 
-  let response = await expoFetch(url, buildOptions(accessToken));
+async function fetchWithAuthRetry(
+  url: string,
+  body: string,
+  signal?: AbortSignal,
+): Promise<Response> {
+  const response = await postWithToken(url, body, await getAccessToken(), signal);
+  if (response.status !== 401) return response;
 
-  if (response.status === 401) {
-    const firstErrorBody = await response
-      .clone()
-      .text()
-      .catch(() => '');
-    Logger.warn('[Auth] 401 received, retrying with fresh token. Response:', firstErrorBody);
-    addAIChatBreadcrumb('401 received, retrying with fresh token', { firstErrorBody });
-    const { data: refreshData } = await supabase.auth.refreshSession();
+  const firstErrorBody = await response.text().catch(() => '');
+  Logger.warn('[Auth] 401 received, retrying with fresh token. Response:', firstErrorBody);
+  addAIChatBreadcrumb('401 received, retrying with fresh token', { firstErrorBody });
 
-    if (refreshData?.session) {
-      accessToken = refreshData.session.access_token;
-    } else {
-      Logger.error('[Auth] Refresh failed, unable to recover session');
-      captureAIChatError('stream', new Error('Session refresh failed during stream'));
-      throw new AppError('인증이 필요합니다.', 'AUTH_ERROR');
-    }
+  const retried = await postWithToken(url, body, await refreshAccessToken(), signal);
+  if (retried.status !== 401) return retried;
 
-    response = await expoFetch(url, buildOptions(accessToken));
-
-    if (response.status === 401) {
-      const errorBody = await response
-        .clone()
-        .text()
-        .catch(() => '');
-      Logger.error('[Auth] Persistent 401 after retry. Response:', errorBody);
-      captureAIChatError('stream', new Error('Persistent 401 after token refresh'), { errorBody });
-    }
-  }
-
-  return response;
+  const errorBody = await retried.text().catch(() => '');
+  Logger.error('[Auth] Persistent 401 after retry. Response:', errorBody);
+  addAIChatBreadcrumb('Persistent 401 after token refresh', { errorBody });
+  throw new AppError('인증이 필요합니다.', 'AUTH_ERROR');
 }
 
 // --- 응답 해석 ---
@@ -206,14 +191,26 @@ function parseSseDataLine(line: string): string | null {
   return trimmed.slice(SSE_DATA_PREFIX.length);
 }
 
-/** 토큰은 JSON 문자열로 인코딩돼 오지만, 인코딩되지 않은 원문도 그대로 허용 */
-function decodeSseChunk(data: string): string {
+function parseJsonOrRaw(data: string): unknown {
   try {
-    const parsed: unknown = JSON.parse(data);
-    return typeof parsed === 'string' ? parsed : data;
+    return JSON.parse(data);
   } catch {
     return data;
   }
+}
+
+/**
+ * 토큰은 JSON 문자열로 인코딩돼 오지만, 인코딩되지 않은 원문도 그대로 허용.
+ * 그 외 JSON 값은 답변 내용이 아니므로 화면에 내보내지 않는다.
+ * @returns 표시할 텍스트, 없으면 null
+ * @throws {StreamIncompleteError} 서버가 본문으로 에러를 알린 경우
+ */
+function decodeSseChunk(data: string): string | null {
+  const parsed = parseJsonOrRaw(data);
+  if (SseErrorPayloadSchema.safeParse(parsed).success) {
+    throw new StreamIncompleteError();
+  }
+  return typeof parsed === 'string' ? parsed : null;
 }
 
 /** @returns [DONE] 수신 여부 — true면 남은 라인은 처리하지 않는다 */
@@ -222,12 +219,17 @@ function emitSseLines(lines: string[], onChunk: (text: string) => void): boolean
     const data = parseSseDataLine(line);
     if (data === null) continue;
     if (data === SSE_DONE) return true;
-    onChunk(decodeSseChunk(data));
+
+    const text = decodeSseChunk(data);
+    if (text !== null) onChunk(text);
   }
   return false;
 }
 
-/** 스트림을 라인 단위로 소비. [DONE] 수신 또는 스트림 종료 시 반환. */
+/**
+ * 스트림을 라인 단위로 소비. [DONE] 수신 시 반환.
+ * @throws {StreamIncompleteError} [DONE] 없이 스트림이 끝난 경우 — 서버는 정상 완료 시에만 [DONE]을 보낸다
+ */
 async function readSseStream(
   body: NonNullable<Response['body']>,
   onChunk: (text: string) => void,
@@ -239,7 +241,10 @@ async function readSseStream(
 
   while (true) {
     const { done, value } = await reader.read();
-    if (done) return;
+    if (done) {
+      if (emitSseLines([buffer + decoder.decode()], onChunk)) return;
+      throw new StreamIncompleteError();
+    }
     onActivity?.();
 
     buffer += decoder.decode(value, { stream: true });
@@ -252,17 +257,12 @@ async function readSseStream(
 
 /** ReadableStream 미지원 환경 폴백 — 본문 전체를 한 번에 파싱 */
 function readSseText(text: string, onChunk: (text: string) => void): void {
-  emitSseLines(text.split('\n'), onChunk);
+  if (!emitSseLines(text.split('\n'), onChunk)) {
+    throw new StreamIncompleteError();
+  }
 }
 
 // --- 에러 분류 ---
-
-// expo/fetch는 네트워크 실패를 표준 fetch(TypeError)와 다르게 전달한다:
-//  - 요청 단계 실패: 'fetch failed: ' 접두어의 내부 FetchError로 래핑 (클래스가 export되지 않아 instanceof 불가)
-//  - 스트리밍 중 실패: 네이티브 localizedDescription을 담은 일반 Error — OS 언어에 따라 문구가 달라짐
-// 1차 판별은 기기 연결 상태 조회(ground truth)로 하고, 아래 패턴은 조회 불가 시의 보조 휴리스틱.
-// 패턴은 이 파일의 catch에 도달하는 경로가 검증된 메시지만 유지한다
-// (요청 단계 에러는 전부 'fetch failed'로 래핑되므로 개별 네이티브 요청 에러 문구는 불필요).
 const NETWORK_ERROR_MESSAGE_PATTERNS = [
   'fetch failed', // 요청 단계 전체 (DNS·연결·TLS 포함) — expo/fetch 래퍼 접두어, 로케일 무관
   'failed to fetch', // 웹 실행 시 브라우저 fetch (fetch.web.ts는 래핑 없이 globalThis.fetch 노출)
@@ -315,7 +315,10 @@ export async function streamQuestion({
   onDone,
   onError,
   onActivity,
+  onQuota,
 }: StreamQuestionParams): Promise<void> {
+  let quotaHeaders: QuotaHeaders | undefined;
+
   try {
     const body = await buildAskQuestionBody({
       question,
@@ -331,7 +334,7 @@ export async function streamQuestion({
       return;
     }
 
-    const quotaHeaders = readQuotaHeaders(response);
+    quotaHeaders = readQuotaHeaders(response);
 
     if (response.body) {
       await readSseStream(response.body, onChunk, onActivity);
@@ -340,11 +343,13 @@ export async function streamQuestion({
       readSseText(await response.text(), onChunk);
     }
 
-    onDone(quotaHeaders);
+    onDone();
   } catch (error) {
     // 의도적 중단(사용자 stop·백그라운드 전환·inactivity timeout)은 에러로 처리하지 않는다.
     // expo/fetch는 중단 시 표준 AbortError가 아닌 네이티브 취소 메시지를 던지므로 signal 상태로 판별.
     if (signal?.aborted) return;
     onError(await classifyStreamError(error));
+  } finally {
+    if (quotaHeaders) onQuota?.(quotaHeaders);
   }
 }

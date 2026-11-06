@@ -1,6 +1,6 @@
 ---
 name: migration-sync
-description: Supabase 마이그레이션 로컬/리모트 동기화 검증. DDL 변경 시 apply_migration 강제.
+description: Supabase 마이그레이션 로컬/리모트 동기화 검증.
 ---
 
 # Migration Sync: 마이그레이션 동기화
