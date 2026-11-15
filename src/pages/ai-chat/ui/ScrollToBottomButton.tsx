@@ -37,7 +37,7 @@ export function ScrollToBottomButton({ visible, onPress }: ScrollToBottomButtonP
 const styles = StyleSheet.create({
   container: {
     position: 'absolute',
-    bottom: 8,
+    bottom: semantics.spacing.xs,
     alignSelf: 'center',
     zIndex: semantics.zIndex.floating,
   },

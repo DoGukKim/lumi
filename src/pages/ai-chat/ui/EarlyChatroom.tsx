@@ -13,7 +13,7 @@ import { scheduleOnRN } from 'react-native-worklets';
 import { formatVerseReference } from '@/entities/verse';
 import { EARLY_CHAT_ACTIONS, EARLY_CHAT_TITLE, type VerseContext } from '@/features/chat-ai';
 import { logo } from '@/shared/assets';
-import { PRESS_SCALE, primitives, semantics, useSemanticColor } from '@/shared/config';
+import { ANIMATION, PRESS_SCALE, semantics, useSemanticColor } from '@/shared/config';
 import { AppText } from '@/shared/ui';
 
 import { useChatActions } from '../model/ChatActionsContext';
@@ -78,12 +78,12 @@ function ActionChip({ action, verseContext, sendMessage }: ActionChipProps) {
   }, [sendMessage]);
 
   const handlePressIn = useCallback(() => {
-    scale.value = withTiming(PRESS_SCALE, { duration: 100 }); // eslint-disable-line react-hooks/immutability -- Reanimated SharedValue API
+    scale.value = withTiming(PRESS_SCALE, { duration: ANIMATION.press.duration }); // eslint-disable-line react-hooks/immutability -- Reanimated SharedValue API
   }, [scale]);
 
   const handlePressOut = useCallback(() => {
     // eslint-disable-next-line react-hooks/immutability -- Reanimated SharedValue .value API
-    scale.value = withTiming(1, { duration: 100 }, (finished) => {
+    scale.value = withTiming(1, { duration: ANIMATION.press.duration }, (finished) => {
       'worklet';
       if (finished) {
         scheduleOnRN(flushPendingMessage);
@@ -126,21 +126,21 @@ const styles = StyleSheet.create({
   container: {},
   logoContainer: {
     alignItems: 'flex-start',
-    marginLeft: -16,
+    marginLeft: -semantics.spacing.md,
   },
   logo: {
     width: 76,
     height: 76,
   },
   actions: {
-    marginTop: primitives.spacing[8],
-    marginBottom: primitives.spacing[16],
-    gap: primitives.spacing[8],
+    marginTop: semantics.spacing.xs,
+    marginBottom: semantics.spacing.md,
+    gap: semantics.spacing.xs,
   },
   actionButton: {
     alignSelf: 'flex-start',
     justifyContent: 'center',
-    paddingVertical: primitives.spacing[8],
+    paddingVertical: semantics.spacing.xs,
     paddingHorizontal: 18,
     borderRadius: semantics.radius['xl'],
   },

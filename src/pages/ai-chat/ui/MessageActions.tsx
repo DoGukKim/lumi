@@ -40,7 +40,7 @@ export function MessageActions({ message, onFeedback, onCopy }: MessageActionsPr
 const styles = StyleSheet.create({
   container: {
     flexDirection: 'row',
-    gap: 20,
+    gap: semantics.spacing.lg,
     marginTop: semantics.spacing['md'],
   },
 });

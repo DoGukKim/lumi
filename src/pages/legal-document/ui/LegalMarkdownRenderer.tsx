@@ -3,39 +3,41 @@ import React, { useMemo } from 'react';
 import { EnrichedMarkdownText, type MarkdownStyle } from 'react-native-enriched-markdown';
 
 import { semantics, useSemanticColor } from '@/shared/config';
-import { useResponsiveTypography } from '@/shared/lib';
+import { getTypography } from '@/shared/lib';
 
 interface LegalMarkdownRendererProps {
   content: string;
 }
 
+// 글꼴 배율은 네이티브가 적용하므로 기준 크기만 넘기고, 상한은 본문 토큰 기준으로 건다
+const BODY = getTypography('body1');
+const H2 = getTypography('title3');
+const H3 = getTypography('subtitle1');
+
 export const LegalMarkdownRenderer = React.memo(function LegalMarkdownRenderer({
   content,
 }: LegalMarkdownRendererProps) {
   const colors = useSemanticColor();
-  const body1 = useResponsiveTypography('body1');
-  const h3 = useResponsiveTypography('title3');
-  const h4 = useResponsiveTypography('subtitle1');
 
   const markdownStyle: MarkdownStyle = useMemo(
     () => ({
       paragraph: {
         color: colors.text.primary,
-        fontSize: body1.fontSize,
-        fontWeight: body1.fontWeight,
-        lineHeight: body1.lineHeight,
+        fontSize: BODY.style.fontSize,
+        fontWeight: BODY.style.fontWeight,
+        lineHeight: BODY.style.lineHeight,
       },
       h2: {
-        fontSize: 20,
-        fontWeight: h3.fontWeight,
-        lineHeight: h3.lineHeight,
+        fontSize: H2.style.fontSize,
+        fontWeight: H2.style.fontWeight,
+        lineHeight: H2.style.lineHeight,
         color: colors.text.primary,
         marginBottom: semantics.spacing['2xs'],
       },
       h3: {
-        fontSize: 18,
-        fontWeight: h4.fontWeight,
-        lineHeight: h4.lineHeight,
+        fontSize: H3.style.fontSize,
+        fontWeight: H3.style.fontWeight,
+        lineHeight: H3.style.lineHeight,
         color: colors.text.primary,
       },
       strong: {
@@ -45,7 +47,7 @@ export const LegalMarkdownRenderer = React.memo(function LegalMarkdownRenderer({
         color: colors.text.secondary,
       },
       list: {
-        fontSize: body1.fontSize,
+        fontSize: BODY.style.fontSize,
         color: colors.text.primary,
         bulletColor: colors.text.secondary,
         markerColor: colors.text.secondary,
@@ -54,7 +56,7 @@ export const LegalMarkdownRenderer = React.memo(function LegalMarkdownRenderer({
       },
       blockquote: {
         color: colors.text.primary,
-        backgroundColor: colors.border.transparent,
+        backgroundColor: 'transparent',
         borderColor: colors.text.primary,
         borderWidth: 4,
         marginBottom: semantics.spacing.md,
@@ -69,13 +71,14 @@ export const LegalMarkdownRenderer = React.memo(function LegalMarkdownRenderer({
         underline: true,
       },
     }),
-    [colors, body1, h3, h4],
+    [colors],
   );
 
   return (
     <EnrichedMarkdownText
       markdown={content}
       markdownStyle={markdownStyle}
+      maxFontSizeMultiplier={BODY.maxFontSizeMultiplier}
       onLinkPress={(event) => {
         openBrowserAsync(event.url);
       }}

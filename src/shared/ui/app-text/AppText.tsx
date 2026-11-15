@@ -1,9 +1,9 @@
 import React from 'react';
-import { Text, TextProps, TextStyle } from 'react-native';
+import { Text, TextProps } from 'react-native';
 
 import { type TextColorToken, type TypographyToken } from '../../config';
 import { useSemanticColor } from '../../config';
-import { useResponsiveTypography } from '../../lib/useResponsiveTypography';
+import { getTypography } from '../../lib/typography';
 
 export interface AppTextProps extends TextProps {
   typography?: TypographyToken;
@@ -20,18 +20,15 @@ export function AppText({
   const semanticColors = useSemanticColor();
   const textColor = semanticColors.text[colorToken];
 
-  const { fontSize, lineHeight, fontWeight, letterSpacing } = useResponsiveTypography(typography);
-
-  const variantStyle: TextStyle = {
-    fontSize,
-    fontWeight,
-    lineHeight,
-    letterSpacing,
-    color: textColor,
-  };
+  // 글꼴 배율은 네이티브 Text가 적용하고, 토큰별 상한만 maxFontSizeMultiplier로 건다
+  const { style: typographyStyle, maxFontSizeMultiplier } = getTypography(typography);
 
   return (
-    <Text style={[variantStyle, style]} {...props}>
+    <Text
+      maxFontSizeMultiplier={maxFontSizeMultiplier}
+      style={[typographyStyle, { color: textColor }, style]}
+      {...props}
+    >
       {children}
     </Text>
   );

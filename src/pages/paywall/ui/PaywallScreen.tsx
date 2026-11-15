@@ -142,9 +142,7 @@ export function PaywallScreen() {
           onPress={isPremium ? openSubscriptionManagement : purchase}
           loading={!isPremium && purchaseLoading}
         >
-          <AppText typography="subtitle1" colorToken="inverse">
-            {isPremium ? '내 구독 관리하기' : '월 4,900원으로 구독하기'}
-          </AppText>
+          {isPremium ? '내 구독 관리하기' : '월 4,900원으로 구독하기'}
         </Button>
       </FixedBottomCTA>
     </View>

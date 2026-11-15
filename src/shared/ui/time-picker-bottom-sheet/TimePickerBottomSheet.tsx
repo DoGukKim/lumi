@@ -1,8 +1,7 @@
-import { useTheme } from '@react-navigation/native';
 import React, { useCallback, useMemo, useRef } from 'react';
 import { Platform, StyleSheet, View } from 'react-native';
 
-import { components, semantics, useSemanticColor } from '../../config';
+import { components, semantics, useAppColorScheme, useSemanticColor } from '../../config';
 import { AppText } from '../app-text/AppText';
 import { BottomSheet } from '../bottom-sheet/BottomSheet';
 import { Button } from '../button/Button';
@@ -41,7 +40,7 @@ export function TimePickerBottomSheet({
   onDismiss,
 }: TimePickerBottomSheetProps & { ref?: React.RefObject<TimePickerBottomSheetRef | null> }) {
   const colors = useSemanticColor();
-  const isDark = useTheme().dark;
+  const isDark = useAppColorScheme() === 'dark';
   const initial = useMemo(() => fromHour24(initialHour), [initialHour]);
 
   const periodRef = useRef(initial.periodIndex);
@@ -95,9 +94,7 @@ export function TimePickerBottomSheet({
           </AppText>
         </View>
         <Button display="block" size="xlarge" haptic={false} onPress={handleConfirm}>
-          <AppText typography="subtitle1" colorToken="inverse">
-            설정하기
-          </AppText>
+          설정하기
         </Button>
       </View>
     </BottomSheet>
@@ -119,8 +116,8 @@ const styles = StyleSheet.create({
   },
   highlight: {
     position: 'absolute',
-    left: 20,
-    right: 20,
+    left: semantics.spacing.lg,
+    right: semantics.spacing.lg,
     height: ITEM_HEIGHT,
     borderRadius: semantics.radius.md,
   },

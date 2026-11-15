@@ -4,7 +4,7 @@ import React from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { useChatStore } from '@/features/chat-ai';
-import { useSemanticColor } from '@/shared/config';
+import { semantics, useSemanticColor } from '@/shared/config';
 import { AndroidHeaderButton, AndroidModalHeader } from '@/shared/ui';
 
 export function AiChatHeader() {
@@ -41,6 +41,6 @@ const styles = StyleSheet.create({
   headerActionsRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
+    gap: semantics.spacing.xs,
   },
 });

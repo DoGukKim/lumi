@@ -9,7 +9,7 @@ import Animated, {
   withTiming,
 } from 'react-native-reanimated';
 
-import { DISABLED_OPACITY, semantics } from '../../config';
+import { ANIMATION, DISABLED_OPACITY, semantics } from '../../config';
 import { generateHapticFeedback } from '../../lib/device';
 import { SwitchVariant, useSwitchTokens } from './useSwitchTokens';
 
@@ -46,6 +46,9 @@ const HANDLE_SIZE_ON = 24;
 const PADDING_OFF = 7;
 const PADDING_ON = 3;
 
+const HANDLE_PRESS_SCALE = 0.9;
+const PRESS_TIMING = { duration: ANIMATION.press.duration };
+
 export function Switch({
   checked,
   onChange,
@@ -78,12 +81,12 @@ export function Switch({
 
   const handlePressIn = () => {
     if (disabled || !hasTouchEffect) return;
-    pressScale.value = withTiming(0.9, { duration: 100 });
+    pressScale.value = withTiming(HANDLE_PRESS_SCALE, PRESS_TIMING);
   };
 
   const handlePressOut = () => {
     if (disabled || !hasTouchEffect) return;
-    pressScale.value = withTiming(1, { duration: 100 });
+    pressScale.value = withTiming(1, PRESS_TIMING);
   };
 
   const animatedTrackStyle = useAnimatedStyle(() => {

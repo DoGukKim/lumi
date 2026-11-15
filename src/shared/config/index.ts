@@ -12,7 +12,14 @@ export {
 } from './tokens';
 
 // 인터랙션 토큰
-export { ANIMATION, DISABLED_OPACITY, HIT_SLOP_MD, HIT_SLOP_SM, PRESS_SCALE } from './tokens';
+export {
+  ANIMATION,
+  DISABLED_OPACITY,
+  HIT_SLOP_MD,
+  HIT_SLOP_SM,
+  PRESS_SCALE,
+  PRESSED_OPACITY,
+} from './tokens';
 
 // 앱스토어
 export { STORE_URL } from './appStore';
@@ -24,6 +31,7 @@ export { env } from './env';
 export { type AppLocale, DEFAULT_LOCALE, SUPPORTED_LOCALES } from './locale';
 
 // 테마
+export { type AppColorScheme, useAppColorScheme } from './useAppColorScheme';
 export { useComponentTokens } from './useComponentTokens';
 export { useSemanticColor } from './useSemanticColor';
 export { useThemeAnimatedBackground } from './useThemeAnimatedBackground';

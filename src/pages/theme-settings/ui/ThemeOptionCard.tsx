@@ -1,7 +1,7 @@
 import React from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import { components, semantics, useSemanticColor } from '@/shared/config';
+import { components, PRESSED_OPACITY, semantics, useSemanticColor } from '@/shared/config';
 import { AppText } from '@/shared/ui';
 
 const RADIO_OUTER = 24;
@@ -24,7 +24,7 @@ export function ThemeOptionCard({ label, isSelected, onPress }: ThemeOptionCardP
         {
           backgroundColor: colors.bg.surface,
           borderColor: isSelected ? colors.primary.main : 'transparent',
-          opacity: pressed ? 0.85 : 1,
+          opacity: pressed ? PRESSED_OPACITY : 1,
         },
       ]}
     >

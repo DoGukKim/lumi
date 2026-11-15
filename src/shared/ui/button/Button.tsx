@@ -2,7 +2,8 @@ import React from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import Animated, { useAnimatedStyle, withTiming } from 'react-native-reanimated';
 
-import { components, semantics } from '../../config';
+import { ANIMATION, components, DISABLED_OPACITY, semantics } from '../../config';
+import { AppText } from '../app-text/AppText';
 import { Loading } from '../loading/Loading';
 import { ButtonProps } from './types';
 import { useButton } from './useButton';
@@ -24,6 +25,7 @@ export function Button({
   size = 'xlarge',
   shape,
   display = 'inline',
+  labelTypography,
   loading = false,
   disabled = false,
   haptic = 'tap',
@@ -48,7 +50,9 @@ export function Button({
 
   const animatedStyle = useAnimatedStyle(() => ({
     transform: [{ scale: scale.value }],
-    opacity: withTiming(isDisabled ? 0.3 : 1, { duration: 200 }),
+    opacity: withTiming(isDisabled ? DISABLED_OPACITY : 1, {
+      duration: ANIMATION.fade.duration,
+    }),
   }));
 
   const overlayStyle = useAnimatedStyle(() => ({
@@ -65,8 +69,6 @@ export function Button({
       paddingHorizontal: sizeTokens.paddingHorizontal,
       borderRadius,
       backgroundColor: tokens.background,
-      borderColor: tokens.border,
-      borderWidth: 0,
     },
     style,
     animatedStyle,
@@ -91,7 +93,18 @@ export function Button({
               accessibilityLabel="로딩 중"
             />
           ) : (
-            <View style={styles.contentContainer}>{children}</View>
+            <View style={styles.contentContainer}>
+              {typeof children === 'string' ? (
+                <AppText
+                  typography={labelTypography ?? sizeTokens.typography}
+                  style={{ color: tokens.text }}
+                >
+                  {children}
+                </AppText>
+              ) : (
+                children
+              )}
+            </View>
           )}
 
           {!isDisabled && (
@@ -119,7 +132,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     overflow: 'hidden',
-    borderStyle: 'solid',
   },
   contentContainer: {
     flexDirection: 'row',

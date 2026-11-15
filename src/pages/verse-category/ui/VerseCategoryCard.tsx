@@ -111,7 +111,7 @@ const styles = StyleSheet.create({
   selectedBadge: {
     position: 'absolute',
     top: 13,
-    right: 16,
+    right: semantics.spacing.md,
     width: 20,
     height: 20,
     borderRadius: semantics.radius.round,
@@ -120,7 +120,7 @@ const styles = StyleSheet.create({
   },
   iconContainer: {
     position: 'absolute',
-    bottom: 12,
+    bottom: semantics.spacing.sm,
     right: 14,
   },
   footer: {

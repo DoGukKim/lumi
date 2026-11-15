@@ -1,5 +1,12 @@
 export { components } from './components';
-export { ANIMATION, DISABLED_OPACITY, HIT_SLOP_MD, HIT_SLOP_SM, PRESS_SCALE } from './interactions';
+export {
+  ANIMATION,
+  DISABLED_OPACITY,
+  HIT_SLOP_MD,
+  HIT_SLOP_SM,
+  PRESS_SCALE,
+  PRESSED_OPACITY,
+} from './interactions';
 export {
   type PrimitiveLetterSpacingToken,
   type PrimitiveRadiusToken,

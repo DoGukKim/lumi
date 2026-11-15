@@ -1,8 +1,7 @@
-import { useColorScheme } from 'react-native';
-
 import { semantics } from './tokens';
+import { useAppColorScheme } from './useAppColorScheme';
 
 export function useSemanticColor() {
-  const theme = useColorScheme() ?? 'light';
-  return theme === 'dark' ? semantics.color.dark : semantics.color.light;
+  const colorScheme = useAppColorScheme();
+  return semantics.color[colorScheme];
 }

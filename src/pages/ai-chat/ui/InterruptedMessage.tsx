@@ -3,7 +3,7 @@ import React from 'react';
 import { Pressable, StyleSheet } from 'react-native';
 import Animated, { FadeOut } from 'react-native-reanimated';
 
-import { HIT_SLOP_SM, useSemanticColor } from '@/shared/config';
+import { HIT_SLOP_SM, semantics, useSemanticColor } from '@/shared/config';
 import { AppText } from '@/shared/ui';
 
 import { INTERRUPTED_MESSAGE } from '../model/constants';
@@ -38,12 +38,12 @@ const styles = StyleSheet.create({
   container: {
     flexDirection: 'column',
     alignItems: 'center',
-    gap: 4,
+    gap: semantics.spacing['2xs'],
   },
   retryButton: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
-    padding: 4,
+    gap: semantics.spacing['2xs'],
+    padding: semantics.spacing['2xs'],
   },
 });

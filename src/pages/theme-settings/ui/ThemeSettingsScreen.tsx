@@ -1,10 +1,10 @@
 import { router } from 'expo-router';
 import { ArrowLeft } from 'lucide-react-native';
 import React from 'react';
-import { StyleSheet, useColorScheme, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
 import { type ThemeMode, useThemeStore } from '@/features/toggle-theme';
-import { components, semantics, useSemanticColor } from '@/shared/config';
+import { components, semantics, useAppColorScheme, useSemanticColor } from '@/shared/config';
 import { generateHapticFeedback, IS_ANDROID, useScreenLayout } from '@/shared/lib';
 import { AndroidHeaderButton, AndroidModalHeader, AppText } from '@/shared/ui';
 
@@ -31,8 +31,8 @@ export function ThemeSettingsScreen() {
   const { paddingTop, paddingBottom } = useScreenLayout();
 
   const { userTheme, setTheme } = useThemeStore();
-  const colorScheme = useColorScheme();
-  const displayTheme = IS_ANDROID && userTheme === 'system' ? (colorScheme ?? 'light') : userTheme;
+  const colorScheme = useAppColorScheme();
+  const displayTheme = IS_ANDROID && userTheme === 'system' ? colorScheme : userTheme;
 
   const options = IS_ANDROID ? ANDROID_OPTIONS : ALL_OPTIONS;
 

@@ -34,7 +34,7 @@ export function AndroidBackButton({ variant = 'back', onPress }: AndroidBackButt
       positionStyle={{
         position: 'absolute',
         top: insets.top + FLOATING_OFFSET,
-        left: 20,
+        left: semantics.spacing.lg,
         zIndex: semantics.zIndex.floating,
       }}
     />

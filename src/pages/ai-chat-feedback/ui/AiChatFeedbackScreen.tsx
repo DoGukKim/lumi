@@ -173,9 +173,7 @@ export function AiChatFeedbackScreen() {
           disabled={!hasSelection}
           onPress={handleSubmit}
         >
-          <AppText typography="subtitle1" colorToken="inverse">
-            보내기
-          </AppText>
+          보내기
         </Button>
       </ScrollView>
     </View>
@@ -223,6 +221,6 @@ const styles = StyleSheet.create({
     minHeight: 120,
     padding: semantics.spacing.md,
     marginBottom: semantics.spacing.md,
-    fontSize: 16,
+    fontSize: semantics.typography.body1.size,
   },
 });

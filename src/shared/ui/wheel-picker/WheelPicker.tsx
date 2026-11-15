@@ -8,7 +8,7 @@ import Animated, {
   useSharedValue,
 } from 'react-native-reanimated';
 
-import { useSemanticColor } from '../../config';
+import { semantics, useSemanticColor } from '../../config';
 import type { WheelPickerProps } from './types';
 
 const DEFAULT_ITEM_HEIGHT = 50;
@@ -130,7 +130,7 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   itemText: {
-    fontSize: 20,
-    fontWeight: '600',
+    fontSize: semantics.typography.title3.size,
+    fontWeight: semantics.typography.title3.weight,
   },
 });

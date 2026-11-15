@@ -2,6 +2,7 @@ import { type ReactNode } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { semantics } from '../../config';
 import { IS_ANDROID } from '../../lib/device';
 import { AppText } from '../app-text';
 
@@ -55,7 +56,7 @@ const styles = StyleSheet.create({
   container: {
     flexDirection: 'row',
     alignItems: 'center',
-    paddingHorizontal: 12,
+    paddingHorizontal: semantics.spacing.sm,
   },
   slot: {
     alignItems: 'center',

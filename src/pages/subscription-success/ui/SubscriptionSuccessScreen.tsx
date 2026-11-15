@@ -30,9 +30,7 @@ export function SubscriptionSuccessScreen() {
       </View>
       <BottomCTA>
         <Button variant="primary" size="xlarge" display="block" onPress={handleStart}>
-          <AppText typography="subtitle1" colorToken="inverse">
-            시작하기
-          </AppText>
+          시작하기
         </Button>
       </BottomCTA>
     </View>

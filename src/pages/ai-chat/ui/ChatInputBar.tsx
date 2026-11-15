@@ -5,7 +5,7 @@ import { Pressable, StyleSheet, TextInput, View } from 'react-native';
 
 import { useIsPremium } from '@/entities/subscription';
 import { useChatQuotaStore, useStreamingStore } from '@/features/chat-ai';
-import { semantics, useSemanticColor } from '@/shared/config';
+import { PRESSED_OPACITY, semantics, useSemanticColor } from '@/shared/config';
 import { AppText } from '@/shared/ui';
 
 import { useChatActions } from '../model/ChatActionsContext';
@@ -69,10 +69,10 @@ export function ChatInputBar({ autoFocus = false }: ChatInputBarProps) {
           onPress={() => router.push('/paywall')}
           style={({ pressed }) => [
             styles.paywallButton,
-            { backgroundColor: colors.primary.main, opacity: pressed ? 0.8 : 1 },
+            { backgroundColor: colors.primary.main, opacity: pressed ? PRESSED_OPACITY : 1 },
           ]}
         >
-          <AppText typography="body1" colorToken="inverse" style={styles.paywallText}>
+          <AppText typography="subtitle2" style={{ color: colors.primary.onPrimary }}>
             루미 프리미엄 구독하기
           </AppText>
         </Pressable>
@@ -97,7 +97,7 @@ export function ChatInputBar({ autoFocus = false }: ChatInputBarProps) {
             backgroundColor: colors.bg.surface,
             borderColor: isOverLimit ? colors.feedback.warning : colors.bg.surface,
             borderRadius: dynamicRadius,
-            boxShadow: semantics.color.light.shadow.card,
+            boxShadow: colors.shadow.card,
           },
         ]}
       >
@@ -124,9 +124,9 @@ export function ChatInputBar({ autoFocus = false }: ChatInputBarProps) {
           style={[styles.sendButton, { backgroundColor: buttonBg }]}
         >
           {isStreaming ? (
-            <Square size={16} color={colors.text.inverse} fill={colors.text.inverse} />
+            <Square size={16} color={colors.primary.onPrimary} fill={colors.primary.onPrimary} />
           ) : (
-            <ArrowUp size={18} color={colors.text.inverse} />
+            <ArrowUp size={18} color={colors.primary.onPrimary} />
           )}
         </Pressable>
       </View>
@@ -171,9 +171,6 @@ const styles = StyleSheet.create({
     borderRadius: semantics.radius.lg,
     paddingVertical: 14,
     marginHorizontal: semantics.spacing['2xs'],
-  },
-  paywallText: {
-    fontWeight: '600',
   },
   quotaDescription: {
     textAlign: 'center',

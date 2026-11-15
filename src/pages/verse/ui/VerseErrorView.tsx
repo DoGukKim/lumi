@@ -23,10 +23,15 @@ export function VerseErrorView({ onRetry }: VerseErrorViewProps) {
           네트워크 연결을 확인하고 다시 시도해주세요
         </AppText>
       </View>
-      <Button variant="dark" size="xlarge" shape="pill" display="block" onPress={onRetry}>
-        <AppText typography="subtitle2" style={{ color: colors.text.inverse }}>
-          다시 시도
-        </AppText>
+      <Button
+        variant="dark"
+        size="xlarge"
+        shape="pill"
+        display="block"
+        labelTypography="subtitle2"
+        onPress={onRetry}
+      >
+        다시 시도
       </Button>
     </View>
   );

@@ -1,5 +1,4 @@
 import { useEffect } from 'react';
-import { useColorScheme } from 'react-native';
 import {
   interpolateColor,
   useAnimatedStyle,
@@ -7,16 +6,16 @@ import {
   withTiming,
 } from 'react-native-reanimated';
 
-import { semantics } from './tokens';
+import { ANIMATION, semantics } from './tokens';
+import { useAppColorScheme } from './useAppColorScheme';
 
 export function useThemeAnimatedBackground() {
-  const theme = useColorScheme();
-  const isDark = theme === 'dark';
+  const isDark = useAppColorScheme() === 'dark';
 
   const progress = useSharedValue(isDark ? 1 : 0);
 
   useEffect(() => {
-    progress.value = withTiming(isDark ? 1 : 0, { duration: 300 });
+    progress.value = withTiming(isDark ? 1 : 0, { duration: ANIMATION.theme.duration });
   }, [isDark, progress]);
 
   const animatedBackgroundStyle = useAnimatedStyle(() => {

@@ -1,9 +1,10 @@
 import * as Sentry from '@sentry/react-native';
 import React, { Component, ErrorInfo, ReactNode } from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
-import { semantics } from '../../config';
+import { semantics, useSemanticColor } from '../../config';
 import { Logger } from '../../lib/logger';
+import { AppText } from '../app-text/AppText';
 
 interface FallbackRenderProps {
   resetErrorBoundary: () => void;
@@ -57,16 +58,24 @@ export class ErrorBoundary extends Component<Props, State> {
         return fallback;
       }
 
-      return (
-        <View style={styles.container}>
-          <Text style={styles.title}>Something went wrong</Text>
-          <Text style={styles.message}>{this.state.error?.message}</Text>
-        </View>
-      );
+      return <DefaultErrorFallback message={this.state.error?.message} />;
     }
 
     return this.props.children;
   }
+}
+
+function DefaultErrorFallback({ message }: { message?: string }) {
+  const colors = useSemanticColor();
+
+  return (
+    <View style={[styles.container, { backgroundColor: colors.bg.surface }]}>
+      <AppText typography="title3">Something went wrong</AppText>
+      <AppText typography="body1" style={[styles.message, { color: colors.feedback.error }]}>
+        {message}
+      </AppText>
+    </View>
+  );
 }
 
 const styles = StyleSheet.create({
@@ -74,17 +83,10 @@ const styles = StyleSheet.create({
     flex: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    padding: 20,
-    backgroundColor: semantics.color.light.bg.surface,
-  },
-  title: {
-    fontSize: 20,
-    fontWeight: 'bold',
-    marginBottom: 10,
+    gap: semantics.spacing.sm,
+    padding: semantics.spacing.lg,
   },
   message: {
-    fontSize: 16,
-    color: semantics.color.light.feedback.error,
     textAlign: 'center',
   },
 });

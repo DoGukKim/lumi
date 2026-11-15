@@ -321,12 +321,12 @@ const styles = StyleSheet.create({
   },
   cardTextGroup: {
     flex: 1,
-    gap: 2,
+    gap: semantics.spacing['3xs'],
   },
   settingsGroup: {
     borderRadius: semantics.radius.xl,
     paddingHorizontal: components.screen.paddingHorizontal,
-    paddingVertical: 20,
+    paddingVertical: semantics.spacing.lg,
   },
   settingsGroupDisabled: {
     opacity: DISABLED_OPACITY,

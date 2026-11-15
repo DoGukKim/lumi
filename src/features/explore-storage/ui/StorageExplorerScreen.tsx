@@ -2,7 +2,7 @@ import { Feather } from '@expo/vector-icons';
 import { Stack } from 'expo-router';
 import { Alert, FlatList, Pressable, StyleSheet, View } from 'react-native';
 
-import { useSemanticColor } from '@/shared/config';
+import { HIT_SLOP_MD, PRESSED_OPACITY, semantics, useSemanticColor } from '@/shared/config';
 import { useScreenLayout } from '@/shared/lib';
 import { AppText } from '@/shared/ui';
 
@@ -48,15 +48,15 @@ export function StorageExplorerScreen() {
         <AppText
           typography="caption1"
           numberOfLines={3}
-          style={{ color: colors.text.secondary, marginTop: 4 }}
+          style={{ color: colors.text.secondary, marginTop: semantics.spacing['2xs'] }}
         >
           {item.value || '(null)'}
         </AppText>
       </View>
       <Pressable
         onPress={() => handleDelete(item.key)}
-        style={({ pressed }) => [styles.deleteButton, { opacity: pressed ? 0.7 : 1 }]}
-        hitSlop={10}
+        style={({ pressed }) => [styles.deleteButton, { opacity: pressed ? PRESSED_OPACITY : 1 }]}
+        hitSlop={HIT_SLOP_MD}
       >
         <Feather name="trash-2" size={20} color={colors.feedback.error} />
       </Pressable>
@@ -70,7 +70,7 @@ export function StorageExplorerScreen() {
           headerShown: true,
           title: '저장소 탐색기',
           headerRight: () => (
-            <Pressable onPress={handleClearAll} disabled={isLoading} hitSlop={10}>
+            <Pressable onPress={handleClearAll} disabled={isLoading} hitSlop={HIT_SLOP_MD}>
               <AppText typography="label" style={{ color: colors.feedback.error }}>
                 전체 삭제
               </AppText>
@@ -104,12 +104,12 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   listContent: {
-    padding: 16,
+    padding: semantics.spacing.md,
   },
   itemContainer: {
     flexDirection: 'row',
     alignItems: 'flex-start',
-    paddingVertical: 12,
+    paddingVertical: semantics.spacing.sm,
     borderBottomWidth: 1,
   },
   itemContent: {
@@ -117,10 +117,10 @@ const styles = StyleSheet.create({
     paddingRight: 10,
   },
   deleteButton: {
-    padding: 8,
+    padding: semantics.spacing.xs,
   },
   emptyContainer: {
-    padding: 40,
+    padding: semantics.spacing['3xl'],
     alignItems: 'center',
     justifyContent: 'center',
   },

@@ -3,7 +3,7 @@ import { Star } from 'lucide-react-native';
 import React from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import { DISABLED_OPACITY, semantics, useSemanticColor } from '@/shared/config';
+import { DISABLED_OPACITY, PRESSED_OPACITY, semantics, useSemanticColor } from '@/shared/config';
 import { AppText } from '@/shared/ui';
 
 import type { ProfileMenuIconName } from './profileMenuConfig';
@@ -39,7 +39,7 @@ export function MenuItem({ label, icon, onPress, showSeparator = true }: MenuIte
   return (
     <Pressable
       onPress={onPress}
-      style={({ pressed }) => [styles.container, { opacity: pressed ? 0.6 : 1 }]}
+      style={({ pressed }) => [styles.container, { opacity: pressed ? PRESSED_OPACITY : 1 }]}
     >
       <View style={styles.content}>
         <View style={styles.leftContent}>

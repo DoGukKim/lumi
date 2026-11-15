@@ -14,9 +14,7 @@ export function VerseNotFoundView({ onBack }: VerseNotFoundViewProps) {
     <View style={[styles.container, { backgroundColor: colors.bg.base }]}>
       <AppText typography="subtitle1">말씀 데이터를 찾을 수 없습니다.</AppText>
       <Button size="medium" onPress={onBack} variant="dark" style={styles.centeredButton}>
-        <AppText typography="label" style={{ color: colors.text.inverse }}>
-          돌아가기
-        </AppText>
+        돌아가기
       </Button>
     </View>
   );

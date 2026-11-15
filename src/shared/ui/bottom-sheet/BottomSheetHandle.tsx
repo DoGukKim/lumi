@@ -2,7 +2,7 @@ import type { BottomSheetHandleProps } from '@gorhom/bottom-sheet';
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { components, useComponentTokens } from '../../config';
+import { components, semantics, useComponentTokens } from '../../config';
 import { AppText } from '../app-text/AppText';
 
 const handleTokens = components.bottomSheet.handle;
@@ -38,7 +38,7 @@ const styles = StyleSheet.create({
   handleContainer: {
     alignItems: 'center',
     paddingTop: handleTokens.marginTop,
-    paddingBottom: 8,
+    paddingBottom: semantics.spacing.xs,
   },
   handleIndicator: {
     width: handleTokens.width,
@@ -48,9 +48,9 @@ const styles = StyleSheet.create({
   titledHandleContainer: {
     alignItems: 'center',
     paddingTop: handleTokens.marginTop,
-    paddingBottom: 16,
+    paddingBottom: semantics.spacing.md,
   },
   title: {
-    marginTop: 12,
+    marginTop: semantics.spacing.sm,
   },
 });

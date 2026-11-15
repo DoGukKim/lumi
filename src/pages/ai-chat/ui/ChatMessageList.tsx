@@ -218,7 +218,7 @@ export function ChatMessageList() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    paddingHorizontal: 24,
+    paddingHorizontal: semantics.spacing.xl,
   },
   userMessageContainer: {
     marginBottom: semantics.spacing['md'],

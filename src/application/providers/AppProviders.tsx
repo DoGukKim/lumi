@@ -5,7 +5,7 @@ import {
   ThemeProvider as NavigationThemeProvider,
 } from '@react-navigation/native';
 import React, { useEffect } from 'react';
-import { StyleSheet, useColorScheme } from 'react-native';
+import { StyleSheet } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { KeyboardProvider } from 'react-native-keyboard-controller';
 
@@ -16,6 +16,7 @@ import {
   usePushNotifications,
   useSubscriptionSync,
 } from '@/features';
+import { useAppColorScheme } from '@/shared/config';
 import { ErrorBoundary, Loading, ToastProvider } from '@/shared/ui';
 
 import { configureRevenueCat, prefetchDeviceFingerprint } from '../init';
@@ -64,13 +65,13 @@ function AppInit({ children }: { children: React.ReactNode }) {
 }
 
 function NavigationThemeWrapper({ children }: { children: React.ReactNode }) {
-  const theme = useColorScheme();
+  const colorScheme = useAppColorScheme();
 
   return (
     <GestureHandlerRootView style={navigationWrapperStyles.root}>
       <KeyboardProvider>
         <BottomSheetModalProvider>
-          <NavigationThemeProvider value={theme === 'dark' ? DarkTheme : DefaultTheme}>
+          <NavigationThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
             <ToastProvider>{children}</ToastProvider>
           </NavigationThemeProvider>
         </BottomSheetModalProvider>

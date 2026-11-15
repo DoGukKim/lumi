@@ -9,6 +9,7 @@ import Animated, {
 } from 'react-native-reanimated';
 
 import { LOADING_INTERVAL_MS, LOADING_MESSAGES } from '@/features/chat-ai';
+import { semantics } from '@/shared/config';
 import { AppText } from '@/shared/ui';
 
 function shuffleArray(array: readonly string[]): string[] {
@@ -65,6 +66,6 @@ export function LoadingIndicator() {
 
 const styles = StyleSheet.create({
   container: {
-    paddingVertical: 8,
+    paddingVertical: semantics.spacing.xs,
   },
 });

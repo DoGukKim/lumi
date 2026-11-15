@@ -2,6 +2,7 @@ import { ReactNode } from 'react';
 import { GestureResponderEvent, PressableProps, StyleProp, ViewStyle } from 'react-native';
 import { SharedValue } from 'react-native-reanimated';
 
+import { type TypographyToken } from '../../config';
 import { HapticType } from '../../lib/device';
 
 export type ButtonVariant = 'primary' | 'dark';
@@ -28,7 +29,10 @@ export interface UseButtonReturn {
 }
 
 export interface ButtonProps extends Omit<PressableProps, 'style' | 'children'> {
+  /** 문자열이면 Button이 variant·size에 맞는 색과 타이포로 라벨을 그린다 */
   children: ReactNode;
+  /** 문자열 라벨의 타이포그래피. 기본값은 size별 토큰 */
+  labelTypography?: TypographyToken;
   variant?: ButtonVariant;
   size?: ButtonSize;
   shape?: ButtonShape;

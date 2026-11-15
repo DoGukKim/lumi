@@ -1,7 +1,10 @@
 import { useSharedValue, withTiming } from 'react-native-reanimated';
 
+import { ANIMATION, components, PRESS_SCALE } from '../../config';
 import { generateHapticFeedback } from '../../lib/device';
 import { UseButtonOptions, UseButtonReturn } from './types';
+
+const PRESS_TIMING = { duration: ANIMATION.press.duration };
 
 export function useButton({
   disabled = false,
@@ -19,14 +22,14 @@ export function useButton({
     if (haptic) {
       generateHapticFeedback({ type: haptic });
     }
-    scale.value = withTiming(0.98, { duration: 100 });
-    overlayOpacity.value = withTiming(0.2, { duration: 100 });
+    scale.value = withTiming(PRESS_SCALE, PRESS_TIMING);
+    overlayOpacity.value = withTiming(components.button.pressOverlayOpacity, PRESS_TIMING);
   }
 
   function handlePressOut() {
     if (isDisabled) return;
-    scale.value = withTiming(1, { duration: 100 });
-    overlayOpacity.value = withTiming(0, { duration: 100 });
+    scale.value = withTiming(1, PRESS_TIMING);
+    overlayOpacity.value = withTiming(0, PRESS_TIMING);
   }
 
   const handlePress = isDisabled ? undefined : (onPress ?? undefined);

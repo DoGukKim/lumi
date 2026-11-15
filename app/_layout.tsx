@@ -12,7 +12,7 @@ import { AppProviders } from '@/application';
 import { useChatStore } from '@/features/chat-ai';
 import { useThemeStore } from '@/features/toggle-theme';
 import { useStreakStore } from '@/features/track-streak';
-import { useSemanticColor } from '@/shared/config';
+import { semantics, useSemanticColor } from '@/shared/config';
 import { Logger } from '@/shared/lib';
 import { HeaderButton } from '@/shared/ui';
 
@@ -211,6 +211,6 @@ const styles = StyleSheet.create({
   headerActionsRow: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 8,
+    gap: semantics.spacing.xs,
   },
 });

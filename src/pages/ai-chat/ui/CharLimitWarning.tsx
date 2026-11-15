@@ -2,7 +2,7 @@ import React from 'react';
 import { StyleSheet } from 'react-native';
 import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
 
-import { useSemanticColor } from '@/shared/config';
+import { semantics, useSemanticColor } from '@/shared/config';
 import { AppText } from '@/shared/ui';
 
 interface CharLimitWarningProps {
@@ -31,7 +31,7 @@ export function CharLimitWarning({ remaining, isOver }: CharLimitWarningProps) {
 
 const styles = StyleSheet.create({
   container: {
-    paddingHorizontal: 16,
-    paddingVertical: 4,
+    paddingHorizontal: semantics.spacing.md,
+    paddingVertical: semantics.spacing['2xs'],
   },
 });

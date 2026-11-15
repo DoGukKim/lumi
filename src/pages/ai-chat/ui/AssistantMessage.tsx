@@ -8,7 +8,7 @@ import {
   type Message,
   useStreamingStore,
 } from '@/features/chat-ai';
-import { HIT_SLOP_SM, useSemanticColor } from '@/shared/config';
+import { HIT_SLOP_SM, semantics, useSemanticColor } from '@/shared/config';
 import { AppText } from '@/shared/ui';
 
 import { InterruptedMessage } from './InterruptedMessage';
@@ -97,7 +97,7 @@ const styles = StyleSheet.create({
   retryButton: {
     flexDirection: 'row',
     alignItems: 'center',
-    gap: 4,
-    marginTop: 4,
+    gap: semantics.spacing['2xs'],
+    marginTop: semantics.spacing['2xs'],
   },
 });

@@ -3,7 +3,7 @@ import { BadgeInfo } from 'lucide-react-native';
 import { useRef, useState } from 'react';
 import { Modal, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 
-import { semantics, useSemanticColor } from '@/shared/config';
+import { HIT_SLOP_MD, semantics, useSemanticColor } from '@/shared/config';
 import { AppText } from '@/shared/ui';
 
 const ARROW_SIZE = 8;
@@ -27,7 +27,7 @@ export function BenefitPopover({ content }: BenefitPopoverProps) {
     middleware: [
       offset(ARROW_SIZE + 4),
       flip(),
-      shift({ padding: 16 }),
+      shift({ padding: semantics.spacing.md }),
       arrow({ element: arrowRef }), // eslint-disable-line react-hooks/refs -- @floating-ui API requires ref during render
     ],
   });
@@ -49,7 +49,7 @@ export function BenefitPopover({ content }: BenefitPopoverProps) {
 
   return (
     <>
-      <Pressable ref={iconRef} onPress={handleOpen} hitSlop={10} collapsable={false}>
+      <Pressable ref={iconRef} onPress={handleOpen} hitSlop={HIT_SLOP_MD} collapsable={false}>
         <BadgeInfo size={18} color={colors.text.secondary} />
       </Pressable>
 

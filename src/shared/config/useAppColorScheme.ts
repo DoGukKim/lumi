@@ -1,21 +1,12 @@
-import { useMemo } from 'react';
 import { useColorScheme } from 'react-native';
 
+/** 앱 토큰 맵이 사용하는 테마 키 */
 export type AppColorScheme = 'light' | 'dark';
 
-interface AppColorSchemeResult {
-  colorScheme: AppColorScheme;
-  isDark: boolean;
-  isLight: boolean;
-}
-
-export function useAppColorScheme(): AppColorSchemeResult {
-  const scheme = useColorScheme();
-
-  return useMemo(() => {
-    const colorScheme: AppColorScheme = scheme === 'dark' ? 'dark' : 'light';
-    const isDark = colorScheme === 'dark';
-
-    return { colorScheme, isDark, isLight: !isDark };
-  }, [scheme]);
+/**
+ * 앱 전체의 테마 판정 단일 지점.
+ * RN `useColorScheme`의 `unspecified`·null·undefined는 모두 light로 매핑한다.
+ */
+export function useAppColorScheme(): AppColorScheme {
+  return useColorScheme() === 'dark' ? 'dark' : 'light';
 }

@@ -69,15 +69,15 @@ export function Toast({ id, message, duration, onDismiss }: ToastProps) {
 
 const styles = StyleSheet.create({
   container: {
-    backgroundColor: semantics.color.light.bg.scrim,
+    backgroundColor: components.toast.background,
     paddingHorizontal: components.screen.paddingHorizontal,
-    paddingVertical: 12,
+    paddingVertical: semantics.spacing.sm,
     borderRadius: semantics.radius.round,
     alignSelf: 'center',
     maxWidth: '85%',
   },
   text: {
-    color: semantics.color.light.text.inverse,
+    color: components.toast.text,
     textAlign: 'center',
   },
 });

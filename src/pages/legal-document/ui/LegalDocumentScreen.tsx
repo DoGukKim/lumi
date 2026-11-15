@@ -84,6 +84,6 @@ const styles = StyleSheet.create({
   },
   scrollContent: {
     paddingHorizontal: components.screen.paddingHorizontal,
-    paddingBottom: 40,
+    paddingBottom: semantics.spacing['3xl'],
   },
 });

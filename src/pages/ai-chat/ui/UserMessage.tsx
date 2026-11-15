@@ -30,8 +30,7 @@ export function UserMessage({ message }: UserMessageProps) {
     >
       <AppText
         typography="body1"
-        colorToken="inverse"
-        style={styles.messageText}
+        style={[styles.messageText, { color: colors.primary.onPrimary }]}
         lineBreakStrategyIOS="hangul-word"
         onTextLayout={handleTextLayout}
       >

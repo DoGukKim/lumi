@@ -43,6 +43,42 @@ module.exports = defineConfig([
       ],
     },
   },
+  // 디자인 토큰 사용 규칙: 토큰 정의·테마 판정은 shared/config 안에서만 다룬다
+  {
+    files: ['src/**/*.{ts,tsx}', 'app/**/*.{ts,tsx}'],
+    ignores: ['src/shared/config/**'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          paths: [
+            {
+              name: 'react-native',
+              importNames: ['useColorScheme'],
+              message: '테마 판정은 @/shared/config의 useAppColorScheme을 사용하세요.',
+            },
+          ],
+          patterns: [
+            {
+              group: ['@/shared/config', '@/shared/config/*', '**/config', '**/config/tokens*'],
+              importNames: ['primitives'],
+              message:
+                'primitives는 토큰 정의 전용입니다. semantics 또는 components 토큰을 사용하세요.',
+            },
+          ],
+        },
+      ],
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector:
+            "MemberExpression[property.name=/^(light|dark)$/][object.type='MemberExpression'][object.property.name='color'][object.object.name='semantics']",
+          message:
+            'semantics.color.light/dark에 직접 접근하지 마세요. useSemanticColor() 또는 components 토큰 + useComponentTokens()를 사용하세요.',
+        },
+      ],
+    },
+  },
   {
     files: ['jest-setup.js', '**/__tests__/**/*', '**/*.test.{js,jsx,ts,tsx}'],
     languageOptions: {
