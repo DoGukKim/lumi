@@ -34,7 +34,6 @@ export class ServerError extends Error {
   }
 }
 
-// 이름에 'NetworkError'를 포함하지 말 것 — Sentry ignoreErrors(app/_layout.tsx)가 에러 이름을 부분 문자열로 매칭해 이벤트를 버린다
 export class StreamConnectionError extends Error {
   readonly code = 'STREAM_CONNECTION_ERROR' as const;
 
@@ -102,4 +101,15 @@ export class SummaryError extends Error {
     super(message ?? '요약 요청에 실패했습니다.');
     this.name = 'SummaryError';
   }
+}
+
+/** 사용량 한도·확인된 오프라인처럼 앱 결함이 아닌 예상된 에러인지 판별한다 (에러 로그 제외 대상) */
+export function isExpectedChatError(error: unknown): boolean {
+  return (
+    error instanceof FreeQuotaExhaustedError ||
+    error instanceof PremiumDailyLimitError ||
+    error instanceof RateLimitError ||
+    // 휴리스틱으로만 분류된 StreamConnectionError(confirmedOffline=false)는 오분류 가능성이 있어 계속 로깅한다
+    (error instanceof StreamConnectionError && error.confirmedOffline)
+  );
 }

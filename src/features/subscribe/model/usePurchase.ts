@@ -12,11 +12,7 @@ import {
 import { Logger } from '@/shared/lib';
 import { useToast } from '@/shared/ui';
 
-import {
-  addSubscriptionBreadcrumb,
-  captureSubscriptionError,
-  isUserCancellation,
-} from './subscriptionSentry';
+import { isUserCancellation } from '../lib/isUserCancellation';
 
 const PURCHASE_TOAST = {
   notReady: '아직 준비 중이에요',
@@ -31,7 +27,6 @@ export function usePurchase() {
 
   const purchase = useCallback(async () => {
     setLoading(true);
-    addSubscriptionBreadcrumb('purchase tapped');
 
     try {
       const pkg = await getMonthlyPackage();
@@ -41,10 +36,7 @@ export function usePurchase() {
         return;
       }
 
-      addSubscriptionBreadcrumb('package fetched', { identifier: pkg.identifier });
-
       const { customerInfo } = await Purchases.purchasePackage(pkg);
-      addSubscriptionBreadcrumb('purchase completed');
 
       Logger.info(
         '[Purchase] customerInfo received',
@@ -52,13 +44,11 @@ export function usePurchase() {
       );
 
       if (toSubscriptionStatus(customerInfo) === 'active') {
-        addSubscriptionBreadcrumb('entitlement found');
         Logger.info('[Purchase] entitlement found, navigating to success');
         subscriptionQueries.setSubscriptionStatus(queryClient, 'active');
         router.dismiss();
         router.replace('/subscription-success');
       } else {
-        addSubscriptionBreadcrumb('no entitlement, attempting fallback restore');
         Logger.warn('[Purchase] no premium entitlement found, attempting restore');
 
         try {
@@ -69,14 +59,11 @@ export function usePurchase() {
             router.dismiss();
             router.replace('/subscription-success');
           } else {
-            captureSubscriptionError(
-              'restore',
-              new Error('Purchase completed but no entitlement after restore'),
-            );
+            Logger.error('[Purchase] Purchase completed but no entitlement after restore');
             toast.show({ message: PURCHASE_TOAST.failed, higherThanCTA: true });
           }
         } catch (restoreError) {
-          captureSubscriptionError('restore', restoreError);
+          Logger.error('[Purchase] Fallback restore failed:', restoreError);
           toast.show({ message: PURCHASE_TOAST.failed, higherThanCTA: true });
         }
       }
@@ -84,10 +71,7 @@ export function usePurchase() {
       if (isUserCancellation(error)) {
         toast.show({ message: PURCHASE_TOAST.cancelled, higherThanCTA: true });
       } else {
-        captureSubscriptionError('purchase', error, {
-          subscriptionStatus:
-            subscriptionQueries.getCachedSubscriptionStatus(queryClient) ?? 'unknown',
-        });
+        Logger.error('[Purchase] Purchase failed:', error);
         toast.show({ message: PURCHASE_TOAST.failed, higherThanCTA: true });
       }
     } finally {

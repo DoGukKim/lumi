@@ -5,7 +5,6 @@ import { createJSONStorage, persist } from 'zustand/middleware';
 import { Logger } from '@/shared/lib';
 
 import { syncNotificationSettings } from '../api/syncNotificationSettings';
-import { addNotificationBreadcrumb } from './notificationSentry';
 
 const SYNC_DEBOUNCE_MS = 1500;
 let syncTimer: ReturnType<typeof setTimeout> | null = null;
@@ -36,7 +35,6 @@ function syncSettings(state: NotificationSettingsState, delay?: number) {
       pushToken: state.pushToken,
     }).catch((err: unknown) => {
       Logger.warn('[Notification] Sync failed:', err);
-      addNotificationBreadcrumb('Sync failed', { error: String(err) });
     });
   };
 

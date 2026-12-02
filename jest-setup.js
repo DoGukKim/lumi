@@ -14,12 +14,3 @@ jest.mock('expo-secure-store', () => ({
 jest.mock('@react-native-async-storage/async-storage', () =>
   require('@react-native-async-storage/async-storage/jest/async-storage-mock'),
 );
-
-jest.mock('@sentry/react-native', () => ({
-  init: jest.fn(),
-  captureException: jest.fn(),
-  captureMessage: jest.fn(),
-  addBreadcrumb: jest.fn(),
-  withScope: jest.fn((cb) => cb({ setContext: jest.fn(), setTag: jest.fn() })),
-  setUser: jest.fn(),
-}));

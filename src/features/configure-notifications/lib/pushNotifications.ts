@@ -2,11 +2,10 @@ import { isRunningInExpoGo } from 'expo';
 import Constants from 'expo-constants';
 import * as Device from 'expo-device';
 import * as Notifications from 'expo-notifications';
+import { AndroidImportance } from 'expo-notifications';
 import { Platform } from 'react-native';
 
 import { Logger } from '@/shared/lib';
-
-import { captureNotificationError } from '../model/notificationSentry';
 
 const EXPO_PUSH_TOKEN_MAX_RETRIES = 3; // 최초 시도를 제외한 재시도 횟수
 const EXPO_PUSH_TOKEN_RETRY_BASE_DELAY_MS = 1000; // 1s → 2s → 4s 지수 백오프
@@ -51,7 +50,7 @@ export async function registerForPushNotificationsAsync(): Promise<string | unde
   if (Platform.OS === 'android') {
     await Notifications.setNotificationChannelAsync('default', {
       name: 'default',
-      importance: Notifications.AndroidImportance.MAX,
+      importance: AndroidImportance.MAX,
       vibrationPattern: [0, 250, 250, 250],
       lightColor: '#FF231F7C',
     });
@@ -97,9 +96,6 @@ export async function registerForPushNotificationsAsync(): Promise<string | unde
     return await fetchExpoPushTokenWithRetry(projectId);
   } catch (error) {
     Logger.warn('[Push Notifications] Token fetch failed after retries:', error);
-    captureNotificationError('token_registration', error, {
-      retries: EXPO_PUSH_TOKEN_MAX_RETRIES,
-    });
     return undefined;
   }
 }

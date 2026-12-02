@@ -60,13 +60,6 @@ function defineConfig({ config }: ConfigContext): ExpoConfig {
       'expo-font',
       'expo-image',
       'expo-web-browser',
-      [
-        '@sentry/react-native/expo',
-        {
-          organization: process.env.SENTRY_ORG,
-          project: process.env.SENTRY_PROJECT,
-        },
-      ],
     ],
     locales: {
       ko: './languages/ko.json',

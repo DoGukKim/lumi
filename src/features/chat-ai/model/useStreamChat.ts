@@ -4,12 +4,13 @@ import { z } from 'zod';
 
 import { type ChatRoom, type Message, useChatStore, type VerseContext } from '@/entities/chat';
 import { formatVerseReference } from '@/entities/verse';
-import { AppError } from '@/shared/lib';
+import { AppError, Logger } from '@/shared/lib';
 import { useToast } from '@/shared/ui';
 
 import {
   DeviceVerificationError,
   FreeQuotaExhaustedError,
+  isExpectedChatError,
   PremiumDailyLimitError,
   RateLimitError,
   ServerError,
@@ -19,7 +20,6 @@ import {
 import { requestSummary } from '../api/requestSummary';
 import { streamQuestion } from '../api/streamQuestion';
 import { truncateAssistantContent } from '../lib/truncateAssistantContent';
-import { addAIChatBreadcrumb, captureAIChatError, isExpectedChatError } from './chatSentry';
 import {
   CONTEXT_WINDOW_MAX,
   CONTEXT_WINDOW_MIN,
@@ -141,8 +141,9 @@ export function useStreamChat() {
     requestSummary(history, room.summary)
       .then((summaryText) => getRoomActions().setRoomSummary(room.id, summaryText, newBoundary))
       .catch((err) => {
-        addAIChatBreadcrumb('summary failed');
-        captureAIChatError('summary', err, { roomId: room.id, messageCount: sentMessages.length });
+        if (!isExpectedChatError(err)) {
+          Logger.error('[AIChat] Summary failed:', err);
+        }
       })
       .finally(() => {
         summaryInflightRef.current.delete(room.id);
@@ -163,11 +164,6 @@ export function useStreamChat() {
 
       const validation = AskQuestionRequestSchema.safeParse({ question });
       if (!validation.success) return;
-
-      addAIChatBreadcrumb('message sent', {
-        questionLength: question.length,
-        hasVerseContext: !!room.verseContext,
-      });
 
       getRoomActions().addUserMessage(content);
       const assistantMsgId = getRoomActions().addAssistantMessage();
@@ -216,12 +212,7 @@ export function useStreamChat() {
           msg = ERROR_AUTH;
         }
         if (!isExpectedChatError(error)) {
-          const errorRoom = getRoomActions().getActiveRoom();
-          captureAIChatError('stream', error, {
-            roomId: errorRoom?.id,
-            messageCount: errorRoom?.messages.length,
-            hasVerseContext: !!errorRoom?.verseContext,
-          });
+          Logger.error('[AIChat] Stream failed:', error);
         }
 
         if (errorCode) {
@@ -271,15 +262,12 @@ export function useStreamChat() {
           flushChunkBuffer();
           // 빈 응답 가드
           if (!getStreamingActions().streamingContent[assistantMsgId]) {
-            addAIChatBreadcrumb('empty response received');
+            Logger.warn('[AIChat] Empty response received');
             commitAssistantMessage(assistantMsgId, 'error', ERROR_GENERIC);
             cleanup();
             return;
           }
 
-          addAIChatBreadcrumb('stream completed', {
-            messageCount: getRoomActions().getActiveRoom()?.messages.length,
-          });
           commitAssistantMessage(assistantMsgId, 'sent');
           cleanup();
           // 응답 확정 후 요약 트리거 조건 확인
@@ -299,7 +287,6 @@ export function useStreamChat() {
 
   const handleStop = useCallback(() => {
     if (abortRef.current) {
-      addAIChatBreadcrumb('stream stopped by user');
       abortRef.current.abort();
       const room = getRoomActions().getActiveRoom();
       const streamingMsg = room?.messages.find(
@@ -315,7 +302,6 @@ export function useStreamChat() {
   const handleRetry = useCallback(
     (userContent: string, failedMsgId: string) => {
       if (!userContent.trim()) return;
-      addAIChatBreadcrumb('message retry');
       getRoomActions().removeMessage(failedMsgId);
       const room = getRoomActions().getActiveRoom();
       if (room) {
@@ -335,7 +321,6 @@ export function useStreamChat() {
   useEffect(() => {
     const subscription = AppState.addEventListener('change', (nextState) => {
       if (nextState !== 'active' && abortRef.current) {
-        addAIChatBreadcrumb('stream interrupted: background');
         handleStop();
         toast.show({ message: ERROR_BACKGROUND_INTERRUPTED });
       }

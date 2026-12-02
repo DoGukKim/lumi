@@ -1,6 +1,5 @@
 import '@supabase/functions-js/edge-runtime.d.ts';
 
-import * as Sentry from '@sentry/deno';
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 
 const EXPO_PUSH_API = 'https://exp.host/--/api/v2/push/send';
@@ -32,35 +31,6 @@ const GRACE_MINUTES = 15;
 const RECEIPT_DELAY_MS = 15 * 60 * 1000;
 const RECEIPT_GIVEUP_MS = 24 * 60 * 60 * 1000;
 const RECEIPT_BATCH_LIMIT = 1000; // getReceipts hard cap per request
-
-// Failure alerting. Every other signal this function emits lives in
-// short-retention logs nobody is paged on, so Sentry carries two things: a cron
-// monitor check-in per tick — its absence is the alert for failures invisible
-// from inside (pg_cron stopped, gateway 401, boot error, timeout) — and one
-// issue per kind of loss.
-const SENTRY_MONITOR_SLUG = 'send-notifications';
-const SENTRY_FLUSH_TIMEOUT_MS = 2_000;
-// @sentry/deno does not re-export the MonitorConfig type
-const SENTRY_MONITOR_CONFIG: NonNullable<Parameters<typeof Sentry.captureCheckIn>[1]> = {
-  schedule: { type: 'crontab', value: `*/${TICK_INTERVAL_MINUTES} * * * *` },
-  timezone: 'Etc/UTC',
-  checkinMargin: 2, // minutes; the in_progress check-in lands seconds after the tick
-  maxRuntime: 3, // minutes; the function wall clock is 150s
-  // One dead tick is absorbed by the grace makeup; two in a row is an outage
-  failureIssueThreshold: 2,
-  recoveryThreshold: 1,
-};
-
-const sentryDsn = Deno.env.get('SENTRY_DSN');
-if (!sentryDsn) {
-  console.warn('[Notifications] SENTRY_DSN is not set; check-ins and loss alerts are disabled');
-}
-
-// defaultIntegrations off per the Supabase guide: the Deno SDK cannot isolate
-// scope per Deno.serve request, so context is passed with each capture instead.
-Sentry.init({ dsn: sentryDsn, defaultIntegrations: false });
-Sentry.setTag('region', Deno.env.get('SB_REGION'));
-Sentry.setTag('execution_id', Deno.env.get('SB_EXECUTION_ID'));
 
 interface NotificationUser {
   user_id: string;
@@ -109,53 +79,6 @@ function jsonResponse(body: object, status: number) {
     status,
     headers: { 'Content-Type': 'application/json' },
   });
-}
-
-/**
- * Raises a Sentry issue for a loss or an aborted tick. `title` is a fixed
- * string per kind so occurrences group into one issue; the numbers go in
- * `extra`. Never throws — it runs mid-pipeline (between send and ledger
- * write), where an escaping error would cost a duplicate send.
- */
-function reportIncident(title: string, extra: Record<string, unknown>): void {
-  try {
-    Sentry.captureMessage(`[send-notifications] ${title}`, { level: 'error', extra });
-  } catch (error) {
-    console.error('[Notifications] Sentry report error:', String(error));
-  }
-}
-
-/** Opens this tick's cron check-in; undefined when Sentry itself misbehaves. */
-function beginTickCheckIn(): string | undefined {
-  try {
-    return Sentry.captureCheckIn(
-      { monitorSlug: SENTRY_MONITOR_SLUG, status: 'in_progress' },
-      SENTRY_MONITOR_CONFIG,
-    );
-  } catch (error) {
-    console.error('[Notifications] Sentry check-in error:', String(error));
-    return undefined;
-  }
-}
-
-/**
- * Closes the tick's check-in and flushes everything queued during it — the
- * worker may be frozen once the response is returned. Never throws: monitoring
- * trouble must not turn a finished tick into a 500.
- */
-async function endTickCheckIn(checkInId: string | undefined, ok: boolean): Promise<void> {
-  try {
-    if (checkInId !== undefined) {
-      Sentry.captureCheckIn({
-        monitorSlug: SENTRY_MONITOR_SLUG,
-        status: ok ? 'ok' : 'error',
-        checkInId,
-      });
-    }
-    await Sentry.flush(SENTRY_FLUSH_TIMEOUT_MS);
-  } catch (error) {
-    console.error('[Notifications] Sentry check-in error:', String(error));
-  }
 }
 
 /**
@@ -578,7 +501,6 @@ async function pollPushReceipts(
     // Single summary line, same convention as SEND FAILURES
     if (otherErrorCount > 0) {
       console.error(`[Notifications] RECEIPT FAILURES: ${otherErrorCount} delivery error(s)`);
-      reportIncident('RECEIPT FAILURES', { deliveryErrors: otherErrorCount });
     }
 
     if (deadTokens.length > 0) {
@@ -612,7 +534,7 @@ async function pollPushReceipts(
 
 /**
  * One cron tick: receipt polling, due-segment selection, send, ledger. Never
- * throws — every outcome is a Response, whose status closes the check-in.
+ * throws — every outcome is a Response.
  */
 async function runTick(): Promise<Response> {
   try {
@@ -630,7 +552,6 @@ async function runTick(): Promise<Response> {
 
     if (rpcError) {
       console.error('[Notifications] RPC error:', rpcError.message);
-      reportIncident('TICK ABORTED: enabled-users RPC error', { error: rpcError.message });
       return jsonResponse({ error: 'DB error' }, 500);
     }
 
@@ -677,7 +598,6 @@ async function runTick(): Promise<Response> {
 
     if (ledgerError) {
       console.error('[Notifications] Ledger read error:', ledgerError.message);
-      reportIncident('TICK ABORTED: ledger read error', { error: ledgerError.message });
       return jsonResponse({ error: 'DB error' }, 500);
     }
 
@@ -740,7 +660,6 @@ async function runTick(): Promise<Response> {
         console.error(
           `[Notifications] EXPIRED UNSENT: ${expiredRows.length} segment(s) lost to grace/window`,
         );
-        reportIncident('EXPIRED UNSENT', { segments: expiredRows.length });
       }
     }
 
@@ -839,12 +758,6 @@ async function runTick(): Promise<Response> {
         `[Notifications] SEND FAILURES: ${failedCount}/${uniqueTokens.length} tokens not accepted ` +
           `(accepted=${acceptedTokenSet.size}, invalid=${invalidTokens.length})`,
       );
-      reportIncident('SEND FAILURES', {
-        failed: failedCount,
-        eligible: uniqueTokens.length,
-        accepted: acceptedTokenSet.size,
-        invalid: invalidTokens.length,
-      });
     }
 
     // Ledger the outcome. Only users with ≥1 accepted token are recorded, so a
@@ -889,7 +802,9 @@ async function runTick(): Promise<Response> {
 
       if (ledgerLogged === 0) {
         // Unrecorded accepted sends re-fire as duplicates on the next tick
-        reportIncident('LEDGER WRITE FAILED', { users: acceptedRows.length });
+        console.error(
+          `[Notifications] LEDGER WRITE FAILED: ${acceptedRows.length} user(s) unrecorded`,
+        );
       }
     }
 
@@ -934,9 +849,6 @@ async function runTick(): Promise<Response> {
     );
   } catch (error) {
     console.error('[Notifications] Unexpected error:', error);
-    reportIncident('TICK ABORTED: unexpected error', {
-      error: error instanceof Error ? (error.stack ?? error.message) : String(error),
-    });
     return jsonResponse({ error: 'Internal error' }, 500);
   }
 }
@@ -956,10 +868,5 @@ Deno.serve(async (req) => {
     return jsonResponse({ error: 'Forbidden' }, 403);
   }
 
-  // Check-ins bracket authorized ticks only: a stranger's request must not
-  // satisfy the monitor, and a cron whose key went bad must read as missed.
-  const checkInId = beginTickCheckIn();
-  const response = await runTick();
-  await endTickCheckIn(checkInId, response.ok);
-  return response;
+  return runTick();
 });

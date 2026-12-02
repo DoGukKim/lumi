@@ -6,7 +6,6 @@ import { Logger, withTimeout } from '@/shared/lib';
 
 import { createAnonymousSession } from '../api/createAnonymousSession';
 import { getAnonymousSession } from '../api/getAnonymousSession';
-import { addAuthBreadcrumb, captureAuthError } from './authSentry';
 
 const AUTH_TIMEOUT_MS = 30_000;
 
@@ -37,19 +36,13 @@ export function useAnonymousAuth() {
   useEffect(() => {
     (async () => {
       try {
-        addAuthBreadcrumb('init started');
-
         const existingSession = await withTimeout(getAnonymousSession(), AUTH_TIMEOUT_MS);
-        if (existingSession) {
-          addAuthBreadcrumb('session found');
-        }
-
         const session =
           existingSession ?? (await withTimeout(createAnonymousSession(), AUTH_TIMEOUT_MS));
 
         setUserId(session.user.id);
       } catch (error) {
-        captureAuthError('init', error);
+        Logger.error('[Auth] Init failed:', error);
         showAuthErrorAlert();
       }
     })();

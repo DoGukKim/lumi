@@ -52,7 +52,6 @@ Lumi는 성경 말씀을 카드 형태로 묵상하고, 궁금한 점을 AI와 �
 | **AI**             | OpenAI API (`gpt-4o-mini`), SSE 스트리밍                        |
 | **Push**           | Expo Notifications + Expo Push API                              |
 | **Payment**        | RevenueCat (인앱 구독)                                          |
-| **Monitoring**     | Sentry (앱 · Edge Function 에러 추적, Cron 모니터링)            |
 | **Build / Deploy** | EAS Build, EAS Update (OTA)                                     |
 | **Code Quality**   | ESLint, Prettier, Husky + lint-staged, React Compiler           |
 
@@ -139,7 +138,6 @@ src/
 - 사용자가 설정한 시간대 · 횟수에 맞춰 말씀 알림 발송
 - `pg_cron`이 5분마다 Edge Function을 실행해 **사용자 타임존별로 발송 대상을 계산**
 - 배치 발송 · 재시도(백오프) · 발송 결과(Receipt) 확인 · 발송 이력 기록으로 **누락 · 중복 발송 방지**
-- Sentry Cron 모니터링으로 스케줄러 장애를 감지
 
 ### 5. 인앱 구독 (Lumi Pro)
 

@@ -8,8 +8,7 @@ import {
   toSubscriptionStatus,
 } from '@/entities/subscription';
 import { useVerseCategoryStore } from '@/entities/verse-category';
-
-import { addSubscriptionBreadcrumb, captureSubscriptionError } from './subscriptionSentry';
+import { Logger } from '@/shared/lib';
 
 // 앱 루트에서 한 번만 호출. 구독 상태 쿼리를 띄우고 RevenueCat 실시간 변경을 쿼리 캐시에 반영한다
 // userId: Supabase 세션 uid — 확보되면 RevenueCat App User ID로 연결한다
@@ -25,10 +24,9 @@ export function useSubscriptionSync(userId: string | undefined): void {
     identifySubscriber(userId)
       .then((status) => {
         subscriptionQueries.setSubscriptionStatus(queryClient, status);
-        addSubscriptionBreadcrumb('subscriber identified', { status });
       })
       .catch((error: unknown) => {
-        captureSubscriptionError('identify', error);
+        Logger.error('[Subscription] Identify failed:', error);
       });
   }, [userId, queryClient]);
 
@@ -48,8 +46,6 @@ export function useSubscriptionSync(userId: string | undefined): void {
   useEffect(() => {
     if (!subscriptionStatus) return;
 
-    addSubscriptionBreadcrumb('status resolved', { status: subscriptionStatus });
-
     // 구독 비활성 시 프리미엄 카테고리 선택 리셋
     if (subscriptionStatus !== 'active') {
       const { filter, setFilter } = useVerseCategoryStore.getState();
@@ -61,7 +57,7 @@ export function useSubscriptionSync(userId: string | undefined): void {
 
   useEffect(() => {
     if (subscriptionError) {
-      captureSubscriptionError('check_status', subscriptionError);
+      Logger.error('[Subscription] Status check failed:', subscriptionError);
     }
   }, [subscriptionError]);
 }

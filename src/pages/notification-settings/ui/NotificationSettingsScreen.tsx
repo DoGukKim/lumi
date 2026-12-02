@@ -6,7 +6,6 @@ import { Alert, Linking, Pressable, StyleSheet, View } from 'react-native';
 
 import { useIsPremium } from '@/entities/subscription';
 import {
-  captureNotificationError,
   registerForPushNotificationsAsync,
   useNotificationSettingsStore,
 } from '@/features/configure-notifications';
@@ -123,7 +122,6 @@ export function NotificationSettingsScreen() {
       })
       .catch((err) => {
         Logger.warn('[Notification] Token registration failed:', err);
-        captureNotificationError('token_registration', err);
       });
   }, [setPushToken]);
 
@@ -156,7 +154,6 @@ export function NotificationSettingsScreen() {
       if (checked) {
         requestPermissionAndEnable().catch((err) => {
           Logger.warn('[Notification] Permission request failed:', err);
-          captureNotificationError('permission_request', err);
         });
       } else {
         setEnabled(false);

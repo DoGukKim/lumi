@@ -9,7 +9,6 @@ import {
   registerForPushNotificationsAsync,
   setupNotificationHandler,
 } from '../lib/pushNotifications';
-import { captureNotificationError } from './notificationSentry';
 import { useNotificationSettingsStore } from './useNotificationSettingsStore';
 
 function handleNotificationResponse(response: Notifications.NotificationResponse): void {
@@ -50,7 +49,6 @@ export function usePushNotifications(): void {
           })
           .catch((err) => {
             Logger.warn('[Notification] Token registration failed:', err);
-            captureNotificationError('token_registration', err);
           });
       }
     });

@@ -14,7 +14,6 @@ export {
 export { AppError } from './errors';
 export { Logger } from './logger';
 export { formatNumber } from './numberFormat';
-export { addSentryBreadcrumb, captureSentryError } from './sentry';
 export { throttle } from './throttle';
 export { getTypography, type ResolvedTypography, type TypographyStyle } from './typography';
 export { useFloatingAnimation } from './useFloatingAnimation';

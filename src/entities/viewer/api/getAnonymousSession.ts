@@ -1,14 +1,13 @@
 import { type AuthSession } from '@supabase/supabase-js';
 
 import { supabase } from '@/shared/api';
-
-import { addAuthBreadcrumb } from '../model/authSentry';
+import { Logger } from '@/shared/lib';
 
 export async function getAnonymousSession(): Promise<AuthSession | null> {
   const { data, error } = await supabase.auth.getSession();
 
   if (error) {
-    addAuthBreadcrumb('session restore failed', { error: error.message });
+    Logger.warn('[Auth] Session restore failed:', error.message);
     return null;
   }
 

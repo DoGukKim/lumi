@@ -5,7 +5,6 @@ import { fetchSubscriptionStatus } from '@/entities/subscription';
 import { DEFAULT_LOCALE, env } from '@/shared/config';
 import { AppError, getDeviceFingerprint, getDeviceLocale, Logger } from '@/shared/lib';
 
-import { addAIChatBreadcrumb } from '../model/chatSentry';
 import { getAccessToken, refreshAccessToken } from './auth';
 import {
   DeviceVerificationError,
@@ -124,14 +123,12 @@ async function fetchWithAuthRetry(
 
   const firstErrorBody = await response.text().catch(() => '');
   Logger.warn('[Auth] 401 received, retrying with fresh token. Response:', firstErrorBody);
-  addAIChatBreadcrumb('401 received, retrying with fresh token', { firstErrorBody });
 
   const retried = await postWithToken(url, body, await refreshAccessToken(), signal);
   if (retried.status !== 401) return retried;
 
   const errorBody = await retried.text().catch(() => '');
   Logger.error('[Auth] Persistent 401 after retry. Response:', errorBody);
-  addAIChatBreadcrumb('Persistent 401 after token refresh', { errorBody });
   throw new AppError('인증이 필요합니다.', 'AUTH_ERROR');
 }
 
