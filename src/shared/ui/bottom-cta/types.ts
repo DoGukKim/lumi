@@ -5,6 +5,7 @@ import {
   type StyleProp,
   type ViewStyle,
 } from 'react-native';
+import { type AnimatedStyle } from 'react-native-reanimated';
 
 export interface UseBottomCTAOptions {
   fixed?: boolean;
@@ -22,7 +23,7 @@ export interface UseBottomCTAOptions {
 }
 
 export interface UseBottomCTAReturn {
-  animatedStyle: ViewStyle;
+  animatedStyle: AnimatedStyle<ViewStyle>;
   containerStyle: StyleProp<ViewStyle>;
   handleLayout: (event: LayoutChangeEvent) => void;
   onScroll: (event: { nativeEvent: NativeScrollEvent }) => void;

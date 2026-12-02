@@ -59,6 +59,7 @@ function defineConfig({ config }: ConfigContext): ExpoConfig {
       'expo-sqlite',
       'expo-font',
       'expo-image',
+      'expo-status-bar',
       'expo-web-browser',
     ],
     locales: {

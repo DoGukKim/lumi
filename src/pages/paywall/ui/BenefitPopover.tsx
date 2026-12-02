@@ -1,7 +1,15 @@
 import { arrow, flip, offset, shift, useFloating } from '@floating-ui/react-native';
 import { BadgeInfo } from 'lucide-react-native';
 import { useRef, useState } from 'react';
-import { Modal, Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
+import {
+  Modal,
+  Pressable,
+  type PressableInstance,
+  StyleSheet,
+  useWindowDimensions,
+  View,
+  type ViewInstance,
+} from 'react-native';
 
 import { HIT_SLOP_MD, semantics, useSemanticColor } from '@/shared/config';
 import { AppText } from '@/shared/ui';
@@ -16,8 +24,8 @@ export function BenefitPopover({ content }: BenefitPopoverProps) {
   const [isOpen, setIsOpen] = useState(false);
   const [anchor, setAnchor] = useState({ x: 0, y: 0, width: 0, height: 0 });
   const [preferredPlacement, setPreferredPlacement] = useState<'top' | 'bottom'>('top');
-  const iconRef = useRef<View>(null);
-  const arrowRef = useRef<View>(null);
+  const iconRef = useRef<PressableInstance>(null);
+  const arrowRef = useRef<ViewInstance>(null);
   const colors = useSemanticColor();
   const { height: screenHeight } = useWindowDimensions();
 

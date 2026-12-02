@@ -1,7 +1,7 @@
 import { router, useFocusEffect } from 'expo-router';
 import { ArrowUp, Square } from 'lucide-react-native';
 import React, { useCallback, useRef, useState } from 'react';
-import { Pressable, StyleSheet, TextInput, View } from 'react-native';
+import { Pressable, StyleSheet, TextInput, type TextInputInstance, View } from 'react-native';
 
 import { useIsPremium } from '@/entities/subscription';
 import { useChatQuotaStore, useStreamingStore } from '@/features/chat-ai';
@@ -19,7 +19,7 @@ interface ChatInputBarProps {
 export function ChatInputBar({ autoFocus = false }: ChatInputBarProps) {
   const [text, setText] = useState('');
   const [lineCount, setLineCount] = useState(1);
-  const inputRef = useRef<TextInput>(null);
+  const inputRef = useRef<TextInputInstance>(null);
   const colors = useSemanticColor();
 
   useFocusEffect(

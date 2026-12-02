@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef } from 'react';
-import { Gesture, PanGesture } from 'react-native-gesture-handler';
+import { Gesture, type LegacyPanGesture } from 'react-native-gesture-handler';
 import {
+  type AnimatedStyle,
   Easing,
   useAnimatedStyle,
   useSharedValue,
@@ -27,13 +28,13 @@ const GESTURE_CONFIG = {
 } as const;
 
 export interface UseVerseGesturesReturn {
-  gesture: PanGesture;
-  swipeAnimatedStyle: {
+  gesture: LegacyPanGesture;
+  swipeAnimatedStyle: AnimatedStyle<{
     transform: {
       translateY: number;
     }[];
     opacity: number;
-  };
+  }>;
   displayedIndex: number;
   resetIndex: (index?: number) => void;
 }

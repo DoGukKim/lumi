@@ -1,12 +1,26 @@
+const path = require('path');
+
 const { getDefaultConfig } = require('expo/metro-config');
 
 const config = getDefaultConfig(__dirname);
 
-// 우회: Metro 0.83+에서 package exports가 켜져 있으면
-// @revenuecat/purchases-typescript-internal의 서브패스 해석이 실패한다.
-// 이 패키지에는 "exports" 필드가 없는데도 Metro가 dist/index.js 내부의
-// require("./errors") 같은 상대 경로를 해석하지 못한다.
-config.resolver.unstable_enablePackageExports = false;
+const REVENUECAT_INTERNAL = `${path.sep}@revenuecat${path.sep}purchases-typescript-internal${path.sep}`;
+
+// SDK 58의 @expo/log-box/LogBox 는 package exports 서브패스다.
+// exports 해석을 프로젝트 전체에서 끄면 이 경로를 찾지 못한다.
+// RevenueCat 내부 패키지만 exports 필드가 없는데도 상대 require가 깨지므로,
+// 그 패키지 안에서 시작하는 해석만 고전 방식으로 돌린다.
+config.resolver.resolveRequest = (context, moduleName, platform) => {
+  if (context.originModulePath?.includes(REVENUECAT_INTERNAL)) {
+    return context.resolveRequest(
+      { ...context, unstable_enablePackageExports: false },
+      moduleName,
+      platform,
+    );
+  }
+
+  return context.resolveRequest(context, moduleName, platform);
+};
 
 // Drizzle ORM 마이그레이션의 .sql 파일을 Metro가 번들에 포함하도록 허용
 config.resolver.sourceExts.push('sql');
