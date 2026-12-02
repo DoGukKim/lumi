@@ -9,23 +9,16 @@ import {
   registerForPushNotificationsAsync,
   useNotificationSettingsStore,
 } from '@/features/configure-notifications';
-import {
-  components,
-  DISABLED_OPACITY,
-  HIT_SLOP_SM,
-  semantics,
-  useSemanticColor,
-} from '@/shared/config';
-import { generateHapticFeedback, IS_ANDROID, Logger, useScreenLayout } from '@/shared/lib';
-import {
-  AndroidHeaderButton,
-  AndroidModalHeader,
-  AppText,
-  type BottomSheetRef,
-  Switch,
-  TimePickerBottomSheet,
-  useToast,
-} from '@/shared/ui';
+import { DISABLED_OPACITY, HIT_SLOP_SM, semantics, useSemanticColor } from '@/shared/config';
+import { generateHapticFeedback, IS_ANDROID } from '@/shared/lib/device';
+import { Logger } from '@/shared/lib/logger';
+import { useScreenLayout } from '@/shared/lib/useScreenLayout';
+import { AndroidHeaderButton, AndroidModalHeader } from '@/shared/ui/android-modal-header';
+import { AppText } from '@/shared/ui/app-text';
+import { type BottomSheetRef } from '@/shared/ui/bottom-sheet';
+import { Switch } from '@/shared/ui/switch';
+import { TimePickerBottomSheet } from '@/shared/ui/time-picker-bottom-sheet';
+import { useToast } from '@/shared/ui/toast';
 
 const MIN_COUNT = 1;
 const FREE_MAX_COUNT = 3;
@@ -303,12 +296,12 @@ const styles = StyleSheet.create({
     gap: semantics.spacing.sm,
   },
   content: {
-    paddingHorizontal: components.screen.paddingHorizontal,
+    paddingHorizontal: semantics.layout.screenPaddingHorizontal,
     gap: semantics.spacing.sm,
   },
   card: {
     borderRadius: semantics.radius.xl,
-    paddingHorizontal: components.screen.paddingHorizontal,
+    paddingHorizontal: semantics.spacing.lg,
     paddingVertical: 18,
   },
   cardContent: {
@@ -322,7 +315,7 @@ const styles = StyleSheet.create({
   },
   settingsGroup: {
     borderRadius: semantics.radius.xl,
-    paddingHorizontal: components.screen.paddingHorizontal,
+    paddingHorizontal: semantics.spacing.lg,
     paddingVertical: semantics.spacing.lg,
   },
   settingsGroupDisabled: {

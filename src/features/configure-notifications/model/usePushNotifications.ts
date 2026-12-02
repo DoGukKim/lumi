@@ -3,7 +3,7 @@ import { router } from 'expo-router';
 import { useEffect, useRef } from 'react';
 
 import { VerseSchema } from '@/entities/verse';
-import { Logger } from '@/shared/lib';
+import { Logger } from '@/shared/lib/logger';
 
 import {
   registerForPushNotificationsAsync,

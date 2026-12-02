@@ -2,9 +2,9 @@ import React from 'react';
 import { Pressable, type StyleProp, StyleSheet, View, type ViewStyle } from 'react-native';
 import Animated from 'react-native-reanimated';
 
-import { usePressAnimation } from '@/shared/lib';
+import { usePressAnimation } from '@/shared/lib/usePressAnimation';
 
-import { semantics, useSemanticColor } from '../../config';
+import { semantics, useElevation, useSemanticColor } from '../../config';
 import { HIT_SLOP_MD } from '../../config/tokens/interactions';
 
 interface FloatingActionButtonProps {
@@ -23,6 +23,7 @@ export function FloatingActionButton({
   style,
 }: FloatingActionButtonProps) {
   const colors = useSemanticColor();
+  const elevation = useElevation();
   const { animatedStyle, handlePressIn, handlePressOut } = usePressAnimation();
 
   return (
@@ -41,7 +42,7 @@ export function FloatingActionButton({
               height: size,
               borderRadius: semantics.radius.round,
               backgroundColor: colors.bg.surface,
-              boxShadow: colors.shadow.card,
+              boxShadow: elevation.card,
             },
           ]}
         >

@@ -2,7 +2,8 @@ import * as Updates from 'expo-updates';
 import { useEffect, useState } from 'react';
 import { Alert } from 'react-native';
 
-import { Logger, withTimeout } from '@/shared/lib';
+import { Logger } from '@/shared/lib/logger';
+import { withTimeout } from '@/shared/lib/withTimeout';
 
 import { createAnonymousSession } from '../api/createAnonymousSession';
 import { getAnonymousSession } from '../api/getAnonymousSession';

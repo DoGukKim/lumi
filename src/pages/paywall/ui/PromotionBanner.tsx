@@ -4,7 +4,7 @@ import { StyleSheet, View } from 'react-native';
 
 import { coffee } from '@/shared/assets';
 import { semantics } from '@/shared/config';
-import { AppText } from '@/shared/ui';
+import { AppText } from '@/shared/ui/app-text';
 
 export function PromotionBanner() {
   return (

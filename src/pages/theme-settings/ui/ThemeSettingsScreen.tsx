@@ -4,9 +4,11 @@ import React from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { type ThemeMode, useThemeStore } from '@/features/toggle-theme';
-import { components, semantics, useAppColorScheme, useSemanticColor } from '@/shared/config';
-import { generateHapticFeedback, IS_ANDROID, useScreenLayout } from '@/shared/lib';
-import { AndroidHeaderButton, AndroidModalHeader, AppText } from '@/shared/ui';
+import { semantics, useAppColorScheme, useSemanticColor } from '@/shared/config';
+import { generateHapticFeedback, IS_ANDROID } from '@/shared/lib/device';
+import { useScreenLayout } from '@/shared/lib/useScreenLayout';
+import { AndroidHeaderButton, AndroidModalHeader } from '@/shared/ui/android-modal-header';
+import { AppText } from '@/shared/ui/app-text';
 
 import { ThemeOptionCard } from './ThemeOptionCard';
 
@@ -92,6 +94,6 @@ const styles = StyleSheet.create({
   },
   optionList: {
     gap: semantics.spacing.sm,
-    paddingHorizontal: components.screen.paddingHorizontal,
+    paddingHorizontal: semantics.layout.screenPaddingHorizontal,
   },
 });

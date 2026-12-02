@@ -1,6 +1,6 @@
 import { and, desc, eq, inArray, lt, sql } from 'drizzle-orm';
 
-import { db } from '@/shared/lib';
+import { db } from '@/shared/lib/database';
 
 import type { ChatRoom, Message, VerseContext } from '../model/types';
 import { chatMessages, chatRooms } from './schema';

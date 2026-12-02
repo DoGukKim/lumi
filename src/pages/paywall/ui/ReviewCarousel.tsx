@@ -9,7 +9,7 @@ import {
 } from 'react-native';
 
 import { semantics, useSemanticColor } from '@/shared/config';
-import { AppText } from '@/shared/ui';
+import { AppText } from '@/shared/ui/app-text';
 
 import { ReviewCard } from './ReviewCard';
 import { PAYWALL_REVIEWS, type ReviewItem } from './reviewConstants';

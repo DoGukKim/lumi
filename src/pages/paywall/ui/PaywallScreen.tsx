@@ -9,15 +9,13 @@ import { useIsPremium } from '@/entities/subscription';
 import { openSubscriptionManagement, usePurchase, useRestorePurchases } from '@/features/subscribe';
 import { logo } from '@/shared/assets';
 import { semantics, useSemanticColor } from '@/shared/config';
-import { IS_IOS, useFloatingAnimation, useScreenLayout } from '@/shared/lib';
-import {
-  AndroidHeaderButton,
-  AndroidModalHeader,
-  AppText,
-  type BottomCTARef,
-  Button,
-  FixedBottomCTA,
-} from '@/shared/ui';
+import { IS_IOS } from '@/shared/lib/device';
+import { useFloatingAnimation } from '@/shared/lib/useFloatingAnimation';
+import { useScreenLayout } from '@/shared/lib/useScreenLayout';
+import { AndroidHeaderButton, AndroidModalHeader } from '@/shared/ui/android-modal-header';
+import { AppText } from '@/shared/ui/app-text';
+import { type BottomCTARef, FixedBottomCTA } from '@/shared/ui/bottom-cta';
+import { Button } from '@/shared/ui/button';
 
 import { BenefitList } from './BenefitList';
 import { PromotionBanner } from './PromotionBanner';

@@ -6,7 +6,8 @@ import Animated from 'react-native-reanimated';
 import { verseCategoryQueries } from '@/entities/verse-category';
 import { preloadLogoImages } from '@/shared/assets';
 import { useThemeAnimatedBackground } from '@/shared/config';
-import { ErrorBoundary, Loading } from '@/shared/ui';
+import { ErrorBoundary } from '@/shared/ui/error-boundary';
+import { Loading } from '@/shared/ui/loading';
 
 import { VerseErrorView } from './VerseErrorView';
 import { VersePageContent } from './VersePageContent';

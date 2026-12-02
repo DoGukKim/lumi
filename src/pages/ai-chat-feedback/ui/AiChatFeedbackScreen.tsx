@@ -3,10 +3,15 @@ import { ArrowLeft, ChevronDown, ChevronUp } from 'lucide-react-native';
 import React, { useEffect, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 
-import { useChatStore, useFeedback } from '@/features/chat-ai';
+import { useChatStore } from '@/entities/chat';
+import { useFeedback } from '@/features/chat-ai';
 import { semantics, useSemanticColor } from '@/shared/config';
-import { IS_ANDROID, useScreenLayout } from '@/shared/lib';
-import { AndroidHeaderButton, AndroidModalHeader, AppText, Button, Switch } from '@/shared/ui';
+import { IS_ANDROID } from '@/shared/lib/device';
+import { useScreenLayout } from '@/shared/lib/useScreenLayout';
+import { AndroidHeaderButton, AndroidModalHeader } from '@/shared/ui/android-modal-header';
+import { AppText } from '@/shared/ui/app-text';
+import { Button } from '@/shared/ui/button';
+import { Switch } from '@/shared/ui/switch';
 
 const HEADER_EXPANDED_OFFSET = 72;
 

@@ -4,9 +4,11 @@ import React, { useCallback } from 'react';
 import { FlatList, StyleSheet, View } from 'react-native';
 
 import { EmptyLikedVerseList, useLikedVerses, type Verse } from '@/entities/verse';
-import { components, semantics, useSemanticColor } from '@/shared/config';
-import { IS_ANDROID, useScreenLayout } from '@/shared/lib';
-import { AndroidHeaderButton, AndroidModalHeader, AppText } from '@/shared/ui';
+import { semantics, useSemanticColor } from '@/shared/config';
+import { IS_ANDROID } from '@/shared/lib/device';
+import { useScreenLayout } from '@/shared/lib/useScreenLayout';
+import { AndroidHeaderButton, AndroidModalHeader } from '@/shared/ui/android-modal-header';
+import { AppText } from '@/shared/ui/app-text';
 
 import { SavedVerseCard } from './SavedVerseCard';
 
@@ -72,7 +74,7 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   content: {
-    paddingHorizontal: components.screen.paddingHorizontal,
+    paddingHorizontal: semantics.layout.screenPaddingHorizontal,
   },
   header: {
     marginBottom: semantics.spacing.xl,

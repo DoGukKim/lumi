@@ -2,7 +2,8 @@ import { z } from 'zod';
 
 import { supabase } from '@/shared/api';
 import { DEFAULT_LOCALE } from '@/shared/config';
-import { getDeviceFingerprint, getDeviceLocale, parseResponse } from '@/shared/lib';
+import { getDeviceFingerprint, getDeviceLocale } from '@/shared/lib/device';
+import { parseResponse } from '@/shared/lib/validation';
 
 import { SummaryError } from './errors';
 

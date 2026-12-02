@@ -4,12 +4,13 @@ import { Pressable, StyleSheet, View } from 'react-native';
 import Animated from 'react-native-reanimated';
 
 import { useIsPremium } from '@/entities/subscription';
-import { semantics, useSemanticColor } from '@/shared/config';
-import { usePressAnimation } from '@/shared/lib';
-import { AppText } from '@/shared/ui';
+import { semantics, useElevation, useSemanticColor } from '@/shared/config';
+import { usePressAnimation } from '@/shared/lib/usePressAnimation';
+import { AppText } from '@/shared/ui/app-text';
 
 export function PaywallBanner() {
   const colors = useSemanticColor();
+  const elevation = useElevation();
   const isPremium = useIsPremium();
   const { animatedStyle, handlePressIn, handlePressOut } = usePressAnimation();
 
@@ -20,7 +21,7 @@ export function PaywallBanner() {
       <Pressable
         style={[
           styles.container,
-          { backgroundColor: colors.primary.main, boxShadow: colors.shadow.card },
+          { backgroundColor: colors.primary.main, boxShadow: elevation.card },
         ]}
         onPress={() => router.push('/paywall')}
         onPressIn={handlePressIn}

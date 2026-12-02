@@ -5,9 +5,12 @@ import { ScrollView, StyleSheet, View } from 'react-native';
 
 import { useLegalDocumentVersions } from '@/entities/legal-document';
 import { type LegalDocumentType } from '@/entities/legal-document';
-import { components, semantics, useSemanticColor } from '@/shared/config';
-import { IS_ANDROID, useScreenLayout } from '@/shared/lib';
-import { AndroidHeaderButton, AndroidModalHeader, AppText, Loading } from '@/shared/ui';
+import { semantics, useSemanticColor } from '@/shared/config';
+import { IS_ANDROID } from '@/shared/lib/device';
+import { useScreenLayout } from '@/shared/lib/useScreenLayout';
+import { AndroidHeaderButton, AndroidModalHeader } from '@/shared/ui/android-modal-header';
+import { AppText } from '@/shared/ui/app-text';
+import { Loading } from '@/shared/ui/loading';
 
 import { LegalDocumentContent } from './LegalDocumentContent';
 import { VersionPicker } from './VersionPicker';
@@ -75,7 +78,7 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   header: {
-    paddingHorizontal: components.screen.paddingHorizontal,
+    paddingHorizontal: semantics.layout.screenPaddingHorizontal,
     gap: semantics.spacing.sm,
     marginBottom: semantics.spacing.md,
   },
@@ -83,7 +86,7 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   scrollContent: {
-    paddingHorizontal: components.screen.paddingHorizontal,
+    paddingHorizontal: semantics.layout.screenPaddingHorizontal,
     paddingBottom: semantics.spacing['3xl'],
   },
 });

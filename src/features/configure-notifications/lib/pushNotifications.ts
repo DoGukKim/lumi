@@ -5,7 +5,7 @@ import * as Notifications from 'expo-notifications';
 import { AndroidImportance } from 'expo-notifications';
 import { Platform } from 'react-native';
 
-import { Logger } from '@/shared/lib';
+import { Logger } from '@/shared/lib/logger';
 
 const EXPO_PUSH_TOKEN_MAX_RETRIES = 3; // 최초 시도를 제외한 재시도 횟수
 const EXPO_PUSH_TOKEN_RETRY_BASE_DELAY_MS = 1000; // 1s → 2s → 4s 지수 백오프

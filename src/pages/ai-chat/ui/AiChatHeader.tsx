@@ -3,9 +3,9 @@ import { Clock, X } from 'lucide-react-native';
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { useChatStore } from '@/features/chat-ai';
+import { useChatStore } from '@/entities/chat';
 import { semantics, useSemanticColor } from '@/shared/config';
-import { AndroidHeaderButton, AndroidModalHeader } from '@/shared/ui';
+import { AndroidHeaderButton, AndroidModalHeader } from '@/shared/ui/android-modal-header';
 
 export function AiChatHeader() {
   const colors = useSemanticColor();

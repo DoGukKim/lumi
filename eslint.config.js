@@ -72,9 +72,9 @@ module.exports = defineConfig([
         'error',
         {
           selector:
-            "MemberExpression[property.name=/^(light|dark)$/][object.type='MemberExpression'][object.property.name='color'][object.object.name='semantics']",
+            "MemberExpression[property.name=/^(light|dark)$/][object.type='MemberExpression'][object.property.name=/^(color|elevation)$/][object.object.name='semantics']",
           message:
-            'semantics.color.light/dark에 직접 접근하지 마세요. useSemanticColor() 또는 components 토큰 + useComponentTokens()를 사용하세요.',
+            'semantics.color/elevation의 light/dark에 직접 접근하지 마세요. useSemanticColor()·useElevation() 또는 components 토큰 + useComponentTokens()를 사용하세요.',
         },
       ],
     },

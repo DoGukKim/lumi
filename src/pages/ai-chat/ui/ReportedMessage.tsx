@@ -3,7 +3,7 @@ import React from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { semantics, useSemanticColor } from '@/shared/config';
-import { AppText } from '@/shared/ui';
+import { AppText } from '@/shared/ui/app-text';
 
 export function ReportedMessage() {
   const colors = useSemanticColor();

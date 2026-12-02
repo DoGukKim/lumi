@@ -1,6 +1,6 @@
 import type { StateCreator } from 'zustand';
 
-import { safeDbWrite } from '@/shared/lib';
+import { safeDbWrite } from '@/shared/lib/database';
 
 import type { RoomPatch } from '../../api/chatRepository';
 import * as repo from '../../api/chatRepository';

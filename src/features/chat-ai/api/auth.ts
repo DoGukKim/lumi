@@ -1,7 +1,8 @@
 import { isAuthRetryableFetchError } from '@supabase/supabase-js';
 
 import { supabase } from '@/shared/api';
-import { AppError, Logger } from '@/shared/lib';
+import { AppError } from '@/shared/lib/errors';
+import { Logger } from '@/shared/lib/logger';
 
 import { ServerError, StreamConnectionError } from './errors';
 

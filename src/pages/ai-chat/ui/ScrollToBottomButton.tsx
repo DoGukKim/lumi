@@ -3,7 +3,7 @@ import React from 'react';
 import { Pressable, StyleSheet } from 'react-native';
 import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
 
-import { semantics, useSemanticColor } from '@/shared/config';
+import { semantics, useElevation, useSemanticColor } from '@/shared/config';
 
 interface ScrollToBottomButtonProps {
   visible: boolean;
@@ -12,6 +12,7 @@ interface ScrollToBottomButtonProps {
 
 export function ScrollToBottomButton({ visible, onPress }: ScrollToBottomButtonProps) {
   const colors = useSemanticColor();
+  const elevation = useElevation();
 
   if (!visible) return null;
 
@@ -25,7 +26,7 @@ export function ScrollToBottomButton({ visible, onPress }: ScrollToBottomButtonP
         onPress={onPress}
         style={[
           styles.button,
-          { backgroundColor: colors.bg.surface, boxShadow: colors.shadow.elevated },
+          { backgroundColor: colors.bg.surface, boxShadow: elevation.elevated },
         ]}
       >
         <ArrowDown size={18} color={colors.text.secondary} />

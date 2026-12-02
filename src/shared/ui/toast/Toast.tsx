@@ -8,7 +8,7 @@ import Animated, {
 } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 
-import { components, semantics } from '../../config';
+import { components, semantics, useComponentTokens } from '../../config';
 import { ANIMATION } from '../../config/tokens/interactions';
 import { AppText } from '../app-text';
 
@@ -25,6 +25,8 @@ const EXIT_EASING = Easing.in(Easing.cubic);
 export function Toast({ id, message, duration, onDismiss }: ToastProps) {
   const opacity = useSharedValue(0);
   const translateY = useSharedValue(30);
+  const backgroundColor = useComponentTokens(components.toast.background);
+  const textColor = useComponentTokens(components.toast.text);
 
   useEffect(() => {
     opacity.value = withTiming(1, {
@@ -59,8 +61,8 @@ export function Toast({ id, message, duration, onDismiss }: ToastProps) {
   }));
 
   return (
-    <Animated.View style={[styles.container, animatedStyle]}>
-      <AppText typography="body2" style={styles.text}>
+    <Animated.View style={[styles.container, { backgroundColor }, animatedStyle]}>
+      <AppText typography="body2" style={[styles.text, { color: textColor }]}>
         {message}
       </AppText>
     </Animated.View>
@@ -69,15 +71,13 @@ export function Toast({ id, message, duration, onDismiss }: ToastProps) {
 
 const styles = StyleSheet.create({
   container: {
-    backgroundColor: components.toast.background,
-    paddingHorizontal: components.screen.paddingHorizontal,
+    paddingHorizontal: components.toast.paddingHorizontal,
     paddingVertical: semantics.spacing.sm,
     borderRadius: semantics.radius.round,
     alignSelf: 'center',
     maxWidth: '85%',
   },
   text: {
-    color: components.toast.text,
     textAlign: 'center',
   },
 });

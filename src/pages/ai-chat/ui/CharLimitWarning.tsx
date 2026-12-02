@@ -3,7 +3,7 @@ import { StyleSheet } from 'react-native';
 import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
 
 import { semantics, useSemanticColor } from '@/shared/config';
-import { AppText } from '@/shared/ui';
+import { AppText } from '@/shared/ui/app-text';
 
 interface CharLimitWarningProps {
   remaining: number;

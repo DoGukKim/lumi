@@ -2,7 +2,7 @@ import React from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { useSemanticColor } from '@/shared/config';
-import { AndroidBackButton } from '@/shared/ui';
+import { AndroidBackButton } from '@/shared/ui/android-back-button';
 
 export function WidgetSettingsScreen() {
   const colors = useSemanticColor();

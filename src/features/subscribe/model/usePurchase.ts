@@ -9,8 +9,8 @@ import {
   subscriptionQueries,
   toSubscriptionStatus,
 } from '@/entities/subscription';
-import { Logger } from '@/shared/lib';
-import { useToast } from '@/shared/ui';
+import { Logger } from '@/shared/lib/logger';
+import { useToast } from '@/shared/ui/toast';
 
 import { isUserCancellation } from '../lib/isUserCancellation';
 

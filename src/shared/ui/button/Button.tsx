@@ -113,7 +113,7 @@ export function Button({
               style={[
                 StyleSheet.absoluteFill,
                 {
-                  backgroundColor: components.button.pressOverlay,
+                  backgroundColor: tokens.pressOverlay,
                   borderRadius,
                   zIndex: semantics.zIndex.localOverlay,
                 },

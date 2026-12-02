@@ -4,7 +4,7 @@ import React from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { DISABLED_OPACITY, PRESSED_OPACITY, semantics, useSemanticColor } from '@/shared/config';
-import { AppText } from '@/shared/ui';
+import { AppText } from '@/shared/ui/app-text';
 
 import type { ProfileMenuIconName } from './profileMenuConfig';
 

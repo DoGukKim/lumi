@@ -1,7 +1,8 @@
 import { StyleSheet, View } from 'react-native';
 
 import { semantics, useSemanticColor } from '@/shared/config';
-import { AppText, Button } from '@/shared/ui';
+import { AppText } from '@/shared/ui/app-text';
+import { Button } from '@/shared/ui/button';
 
 interface VerseNotFoundViewProps {
   onBack: () => void;
@@ -13,7 +14,7 @@ export function VerseNotFoundView({ onBack }: VerseNotFoundViewProps) {
   return (
     <View style={[styles.container, { backgroundColor: colors.bg.base }]}>
       <AppText typography="subtitle1">말씀 데이터를 찾을 수 없습니다.</AppText>
-      <Button size="medium" onPress={onBack} variant="dark" style={styles.centeredButton}>
+      <Button size="medium" onPress={onBack} variant="secondary" style={styles.centeredButton}>
         돌아가기
       </Button>
     </View>

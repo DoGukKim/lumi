@@ -1,8 +1,8 @@
 import React from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import { components, PRESSED_OPACITY, semantics, useSemanticColor } from '@/shared/config';
-import { AppText } from '@/shared/ui';
+import { PRESSED_OPACITY, semantics, useSemanticColor } from '@/shared/config';
+import { AppText } from '@/shared/ui/app-text';
 
 const RADIO_OUTER = 24;
 const RADIO_INNER = 14;
@@ -51,7 +51,7 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingHorizontal: components.screen.paddingHorizontal,
+    paddingHorizontal: semantics.spacing.lg,
     paddingVertical: 18,
     borderRadius: semantics.radius['round'],
     borderWidth: 2,

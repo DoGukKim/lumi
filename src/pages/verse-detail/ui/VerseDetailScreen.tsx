@@ -3,9 +3,11 @@ import { X } from 'lucide-react-native';
 import React from 'react';
 import { ScrollView, StyleSheet, View } from 'react-native';
 
-import { components, semantics, useSemanticColor } from '@/shared/config';
-import { IS_IOS, useScreenLayout } from '@/shared/lib';
-import { AndroidHeaderButton, AndroidModalHeader, AppText } from '@/shared/ui';
+import { semantics, useSemanticColor } from '@/shared/config';
+import { IS_IOS } from '@/shared/lib/device';
+import { useScreenLayout } from '@/shared/lib/useScreenLayout';
+import { AndroidHeaderButton, AndroidModalHeader } from '@/shared/ui/android-modal-header';
+import { AppText } from '@/shared/ui/app-text';
 
 import { VerseNotFoundView } from './VerseNotFoundView';
 
@@ -67,7 +69,7 @@ const styles = StyleSheet.create({
     flexGrow: 1,
     justifyContent: 'center',
     alignItems: 'center',
-    paddingHorizontal: components.screen.paddingHorizontal,
+    paddingHorizontal: semantics.layout.screenPaddingHorizontal,
   },
   verseText: {
     textAlign: 'center',

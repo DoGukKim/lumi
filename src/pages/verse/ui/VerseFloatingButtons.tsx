@@ -4,11 +4,11 @@ import React from 'react';
 import { StyleSheet } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
+import { useChatStore } from '@/entities/chat';
 import type { Verse } from '@/entities/verse';
-import { useChatStore } from '@/features/chat-ai';
 import { semantics } from '@/shared/config';
-import { SAFE_AREA_BOTTOM_MIN } from '@/shared/lib';
-import { FloatingActionButton } from '@/shared/ui';
+import { SAFE_AREA_BOTTOM_MIN } from '@/shared/lib/useScreenLayout';
+import { FloatingActionButton } from '@/shared/ui/floating-action-button';
 
 interface VerseFloatingButtonsProps {
   currentVerse: Verse | null;

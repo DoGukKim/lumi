@@ -33,5 +33,6 @@ export { type AppLocale, DEFAULT_LOCALE, SUPPORTED_LOCALES } from './locale';
 // 테마
 export { type AppColorScheme, useAppColorScheme } from './useAppColorScheme';
 export { useComponentTokens } from './useComponentTokens';
+export { useElevation } from './useElevation';
 export { useSemanticColor } from './useSemanticColor';
 export { useThemeAnimatedBackground } from './useThemeAnimatedBackground';

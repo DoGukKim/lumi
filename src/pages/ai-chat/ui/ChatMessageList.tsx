@@ -3,16 +3,12 @@ import { router } from 'expo-router';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { ActivityIndicator, StyleSheet, View } from 'react-native';
 
-import {
-  findPreviousUserMessage,
-  type Message,
-  useChatStore,
-  useCopyMessage,
-  useFeedback,
-} from '@/features/chat-ai';
+import { type Message, useChatStore } from '@/entities/chat';
+import { findPreviousUserMessage, useCopyMessage, useFeedback } from '@/features/chat-ai';
 import { semantics } from '@/shared/config';
-import { IS_ANDROID, useScreenLayout } from '@/shared/lib';
-import { AppText } from '@/shared/ui';
+import { IS_ANDROID } from '@/shared/lib/device';
+import { useScreenLayout } from '@/shared/lib/useScreenLayout';
+import { AppText } from '@/shared/ui/app-text';
 
 import { useChatActions } from '../model/ChatActionsContext';
 import { LOAD_MORE_THRESHOLD, SCROLL_THRESHOLD } from '../model/constants';

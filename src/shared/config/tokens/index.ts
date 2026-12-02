@@ -17,9 +17,9 @@ export {
   type PrimitiveWeightValue,
 } from './primitives';
 export {
+  type ElevationToken,
   type RadiusToken,
   semantics,
-  type ShadowToken,
   type SpacingToken,
   type TextColorToken,
   type ThemeColors,

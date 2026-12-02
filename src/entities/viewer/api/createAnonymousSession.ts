@@ -1,7 +1,7 @@
 import { type AuthSession } from '@supabase/supabase-js';
 
 import { supabase } from '@/shared/api';
-import { AppError } from '@/shared/lib';
+import { AppError } from '@/shared/lib/errors';
 
 export async function createAnonymousSession(): Promise<AuthSession> {
   const { data, error } = await supabase.auth.signInAnonymously();

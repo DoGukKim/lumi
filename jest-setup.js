@@ -1,5 +1,6 @@
 process.env.EXPO_PUBLIC_SUPABASE_URL ||= 'https://test.supabase.co';
 process.env.EXPO_PUBLIC_SUPABASE_ANON_KEY ||= 'test-anon-key';
+process.env.EXPO_PUBLIC_REVENUECAT_API_KEY ||= 'test-revenuecat-key';
 
 jest.mock('react-native-worklets', () => require('react-native-worklets/lib/module/mock'));
 

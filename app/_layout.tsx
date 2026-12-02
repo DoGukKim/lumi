@@ -8,12 +8,12 @@ import { useEffect } from 'react';
 import { Alert, Platform, StyleSheet, View } from 'react-native';
 
 import { AppProviders } from '@/application';
-import { useChatStore } from '@/features/chat-ai';
+import { useChatStore } from '@/entities/chat';
 import { useThemeStore } from '@/features/toggle-theme';
 import { useStreakStore } from '@/features/track-streak';
 import { semantics, useSemanticColor } from '@/shared/config';
-import { Logger } from '@/shared/lib';
-import { HeaderButton } from '@/shared/ui';
+import { Logger } from '@/shared/lib/logger';
+import { HeaderButton } from '@/shared/ui/header-button';
 
 SplashScreen.preventAutoHideAsync();
 

@@ -11,8 +11,8 @@ import {
   type ViewInstance,
 } from 'react-native';
 
-import { HIT_SLOP_MD, semantics, useSemanticColor } from '@/shared/config';
-import { AppText } from '@/shared/ui';
+import { HIT_SLOP_MD, semantics, useElevation, useSemanticColor } from '@/shared/config';
+import { AppText } from '@/shared/ui/app-text';
 
 const ARROW_SIZE = 8;
 
@@ -27,6 +27,7 @@ export function BenefitPopover({ content }: BenefitPopoverProps) {
   const iconRef = useRef<PressableInstance>(null);
   const arrowRef = useRef<ViewInstance>(null);
   const colors = useSemanticColor();
+  const elevation = useElevation();
   const { height: screenHeight } = useWindowDimensions();
 
   const { refs, floatingStyles, middlewareData, placement } = useFloating({
@@ -92,7 +93,7 @@ export function BenefitPopover({ content }: BenefitPopoverProps) {
             <View
               style={[
                 styles.bubble,
-                { backgroundColor: colors.bg.surface, boxShadow: colors.shadow.elevated },
+                { backgroundColor: colors.bg.surface, boxShadow: elevation.elevated },
               ]}
             >
               <AppText typography="body2">{content}</AppText>

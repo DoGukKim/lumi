@@ -3,7 +3,7 @@ import React from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { semantics } from '@/shared/config';
-import { AppText } from '@/shared/ui';
+import { AppText } from '@/shared/ui/app-text';
 
 import { PAYWALL_BENEFITS } from './benefitConstants';
 import { BenefitItem } from './BenefitItem';

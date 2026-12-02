@@ -2,14 +2,10 @@ import { RotateCcw } from 'lucide-react-native';
 import React from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
-import {
-  ERROR_GENERIC,
-  ERROR_PARTIAL_INTERRUPTED,
-  type Message,
-  useStreamingStore,
-} from '@/features/chat-ai';
+import { type Message } from '@/entities/chat';
+import { ERROR_GENERIC, ERROR_PARTIAL_INTERRUPTED, useStreamingStore } from '@/features/chat-ai';
 import { HIT_SLOP_SM, semantics, useSemanticColor } from '@/shared/config';
-import { AppText } from '@/shared/ui';
+import { AppText } from '@/shared/ui/app-text';
 
 import { InterruptedMessage } from './InterruptedMessage';
 import { LoadingIndicator } from './LoadingIndicator';

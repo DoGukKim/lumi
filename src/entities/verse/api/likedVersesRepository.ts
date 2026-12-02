@@ -1,6 +1,6 @@
 import { eq } from 'drizzle-orm';
 
-import { db } from '@/shared/lib';
+import { db } from '@/shared/lib/database';
 
 import type { Verse } from '../model/types';
 import { likedVerses } from './schema';

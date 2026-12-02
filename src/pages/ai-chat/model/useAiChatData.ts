@@ -2,8 +2,9 @@ import { useNavigation } from 'expo-router';
 import { useEffect } from 'react';
 import { Alert, Platform } from 'react-native';
 
-import { useChatQuota, useChatStore, useStreamChat } from '@/features/chat-ai';
-import { checkLowStorage } from '@/shared/lib';
+import { useChatStore } from '@/entities/chat';
+import { useChatQuota, useStreamChat } from '@/features/chat-ai';
+import { checkLowStorage } from '@/shared/lib/device';
 
 export function useAiChatData() {
   useChatQuota();

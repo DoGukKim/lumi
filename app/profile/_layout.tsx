@@ -4,7 +4,7 @@ import { ChevronLeft, X } from 'lucide-react-native';
 import { Platform } from 'react-native';
 
 import { useSemanticColor } from '@/shared/config';
-import { HeaderButton } from '@/shared/ui';
+import { HeaderButton } from '@/shared/ui/header-button';
 
 function getSettingsScreenOptions(colors: ReturnType<typeof useSemanticColor>) {
   return {

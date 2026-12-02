@@ -14,9 +14,11 @@ import {
 } from '@/entities/verse-category';
 import { PaywallBanner } from '@/features/subscribe';
 import { logo } from '@/shared/assets';
-import { components, semantics } from '@/shared/config';
-import { formatNumber, useFloatingAnimation, useScreenLayout } from '@/shared/lib';
-import { AppText } from '@/shared/ui';
+import { semantics } from '@/shared/config';
+import { formatNumber } from '@/shared/lib/numberFormat';
+import { useFloatingAnimation } from '@/shared/lib/useFloatingAnimation';
+import { useScreenLayout } from '@/shared/lib/useScreenLayout';
+import { AppText } from '@/shared/ui/app-text';
 
 import { getVerseCategoryIcon } from '../lib/verseCategoryIcons';
 import { VerseCategoryCard } from './VerseCategoryCard';
@@ -107,7 +109,7 @@ export function VerseCategoryList() {
 
 const styles = StyleSheet.create({
   container: {
-    paddingHorizontal: components.screen.paddingHorizontal,
+    paddingHorizontal: semantics.layout.screenPaddingHorizontal,
   },
   bannerContainer: {
     marginBottom: semantics.spacing.sm,

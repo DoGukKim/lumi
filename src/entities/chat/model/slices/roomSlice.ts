@@ -1,6 +1,6 @@
 import type { StateCreator } from 'zustand';
 
-import { safeDbWrite } from '@/shared/lib';
+import { safeDbWrite } from '@/shared/lib/database';
 
 import * as repo from '../../api/chatRepository';
 import { generateId } from '../../lib/generateId';

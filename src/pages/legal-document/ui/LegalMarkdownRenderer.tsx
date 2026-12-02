@@ -3,7 +3,7 @@ import React, { useMemo } from 'react';
 import { EnrichedMarkdownText, type MarkdownStyle } from 'react-native-enriched-markdown';
 
 import { semantics, useSemanticColor } from '@/shared/config';
-import { getTypography } from '@/shared/lib';
+import { getTypography } from '@/shared/lib/typography';
 
 interface LegalMarkdownRendererProps {
   content: string;

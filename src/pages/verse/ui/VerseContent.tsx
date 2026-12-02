@@ -14,8 +14,8 @@ import {
 } from '@/entities/verse';
 import { VerseHeartOverlay } from '@/features/like-verse';
 import { useVerseGestures } from '@/features/swipe-verse';
-import { components, DISABLED_OPACITY, semantics } from '@/shared/config';
-import { Loading } from '@/shared/ui';
+import { DISABLED_OPACITY, semantics } from '@/shared/config';
+import { Loading } from '@/shared/ui/loading';
 
 import type { UseVerseDataReturn } from '../model/useVerseData';
 import { VerseActionButtons } from './VerseActionButtons';
@@ -122,7 +122,7 @@ const styles = StyleSheet.create({
   },
   verseContainer: {
     alignItems: 'center',
-    paddingHorizontal: components.screen.paddingHorizontal,
+    paddingHorizontal: semantics.layout.screenPaddingHorizontal,
   },
   loadingOverlay: {
     ...StyleSheet.absoluteFill,

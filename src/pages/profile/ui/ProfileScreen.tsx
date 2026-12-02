@@ -7,9 +7,9 @@ import { ScrollView, StyleSheet, View } from 'react-native';
 import { PaywallBanner } from '@/features/subscribe';
 import { StreakBoard } from '@/features/track-streak';
 import { logoProfile } from '@/shared/assets';
-import { components, semantics, useSemanticColor } from '@/shared/config';
-import { useScreenLayout } from '@/shared/lib';
-import { AndroidHeaderButton, AndroidModalHeader } from '@/shared/ui';
+import { semantics, useSemanticColor } from '@/shared/config';
+import { useScreenLayout } from '@/shared/lib/useScreenLayout';
+import { AndroidHeaderButton, AndroidModalHeader } from '@/shared/ui/android-modal-header';
 
 import { MenuGroup } from './MenuGroup';
 import { PROFILE_MENU_GROUPS } from './profileMenuConfig';
@@ -55,7 +55,7 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   contentContainer: {
-    paddingHorizontal: components.screen.paddingHorizontal,
+    paddingHorizontal: semantics.layout.screenPaddingHorizontal,
     gap: semantics.spacing.sm,
   },
   logoContainer: {

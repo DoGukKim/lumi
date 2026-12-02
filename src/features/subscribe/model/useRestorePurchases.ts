@@ -2,8 +2,8 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useCallback, useState } from 'react';
 
 import { restoreSubscription, subscriptionQueries } from '@/entities/subscription';
-import { Logger } from '@/shared/lib';
-import { useToast } from '@/shared/ui';
+import { Logger } from '@/shared/lib/logger';
+import { useToast } from '@/shared/ui/toast';
 
 const RESTORE_TOAST = {
   success: '구독이 복원되었어요!',

@@ -2,7 +2,7 @@ import { type Href, router } from 'expo-router';
 import React from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { semantics, useSemanticColor } from '@/shared/config';
+import { semantics, useElevation, useSemanticColor } from '@/shared/config';
 
 import { MenuItem } from './MenuItem';
 import type { ProfileMenuGroup } from './profileMenuConfig';
@@ -13,6 +13,7 @@ interface MenuGroupProps {
 
 export function MenuGroup({ group }: MenuGroupProps) {
   const colors = useSemanticColor();
+  const elevation = useElevation();
 
   return (
     <View style={styles.wrapper}>
@@ -21,7 +22,7 @@ export function MenuGroup({ group }: MenuGroupProps) {
           styles.card,
           {
             backgroundColor: colors.bg.surface,
-            boxShadow: colors.shadow.card,
+            boxShadow: elevation.card,
             borderRadius: semantics.radius['xl'],
           },
         ]}

@@ -10,11 +10,12 @@ import Animated, {
 } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 
+import { type VerseContext } from '@/entities/chat';
 import { formatVerseReference } from '@/entities/verse';
-import { EARLY_CHAT_ACTIONS, EARLY_CHAT_TITLE, type VerseContext } from '@/features/chat-ai';
+import { EARLY_CHAT_ACTIONS, EARLY_CHAT_TITLE } from '@/features/chat-ai';
 import { logo } from '@/shared/assets';
-import { ANIMATION, PRESS_SCALE, semantics, useSemanticColor } from '@/shared/config';
-import { AppText } from '@/shared/ui';
+import { ANIMATION, PRESS_SCALE, semantics, useElevation, useSemanticColor } from '@/shared/config';
+import { AppText } from '@/shared/ui/app-text';
 
 import { useChatActions } from '../model/ChatActionsContext';
 
@@ -67,6 +68,7 @@ interface ActionChipProps {
 
 function ActionChip({ action, verseContext, sendMessage }: ActionChipProps) {
   const colors = useSemanticColor();
+  const elevation = useElevation();
   const scale = useSharedValue(1);
   const pendingMessage = useRef<{ label: string; prompt: string } | null>(null);
 
@@ -113,7 +115,7 @@ function ActionChip({ action, verseContext, sendMessage }: ActionChipProps) {
         disabled={!verseContext}
         style={[
           styles.actionButton,
-          { backgroundColor: colors.bg.surface, boxShadow: colors.shadow.card },
+          { backgroundColor: colors.bg.surface, boxShadow: elevation.card },
         ]}
       >
         <AppText typography="body1">{action.label}</AppText>

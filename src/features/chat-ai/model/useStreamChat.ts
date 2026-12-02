@@ -4,8 +4,9 @@ import { z } from 'zod';
 
 import { type ChatRoom, type Message, useChatStore, type VerseContext } from '@/entities/chat';
 import { formatVerseReference } from '@/entities/verse';
-import { AppError, Logger } from '@/shared/lib';
-import { useToast } from '@/shared/ui';
+import { AppError } from '@/shared/lib/errors';
+import { Logger } from '@/shared/lib/logger';
+import { useToast } from '@/shared/ui/toast';
 
 import {
   DeviceVerificationError,

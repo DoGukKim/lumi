@@ -4,7 +4,7 @@ import { useReanimatedKeyboardAnimation } from 'react-native-keyboard-controller
 import Animated, { useAnimatedStyle } from 'react-native-reanimated';
 
 import { semantics, useSemanticColor } from '@/shared/config';
-import { useScreenLayout } from '@/shared/lib';
+import { useScreenLayout } from '@/shared/lib/useScreenLayout';
 
 import { type ChatActions, ChatActionsContext } from '../model/ChatActionsContext';
 import { useAiChatData } from '../model/useAiChatData';

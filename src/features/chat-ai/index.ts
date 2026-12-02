@@ -28,4 +28,3 @@ export { useCopyMessage } from './model/useCopyMessage';
 export { useFeedback } from './model/useFeedback';
 export { useStreamChat } from './model/useStreamChat';
 export { useStreamingStore } from './model/useStreamingStore';
-export { type ChatRoom, type Message, useChatStore, type VerseContext } from '@/entities/chat';

@@ -3,7 +3,9 @@ import { z } from 'zod';
 
 import { fetchSubscriptionStatus } from '@/entities/subscription';
 import { DEFAULT_LOCALE, env } from '@/shared/config';
-import { AppError, getDeviceFingerprint, getDeviceLocale, Logger } from '@/shared/lib';
+import { getDeviceFingerprint, getDeviceLocale } from '@/shared/lib/device';
+import { AppError } from '@/shared/lib/errors';
+import { Logger } from '@/shared/lib/logger';
 
 import { getAccessToken, refreshAccessToken } from './auth';
 import {

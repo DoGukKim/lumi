@@ -10,7 +10,7 @@ import Animated, {
 
 import { LOADING_INTERVAL_MS, LOADING_MESSAGES } from '@/features/chat-ai';
 import { semantics } from '@/shared/config';
-import { AppText } from '@/shared/ui';
+import { AppText } from '@/shared/ui/app-text';
 
 function shuffleArray(array: readonly string[]): string[] {
   const result = [...array];

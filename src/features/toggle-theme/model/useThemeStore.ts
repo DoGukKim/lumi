@@ -3,7 +3,7 @@ import { Appearance } from 'react-native';
 import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 
-import { Logger } from '@/shared/lib';
+import { Logger } from '@/shared/lib/logger';
 
 export type ThemeMode = 'light' | 'dark' | 'system';
 

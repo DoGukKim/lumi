@@ -8,7 +8,7 @@ import {
   toSubscriptionStatus,
 } from '@/entities/subscription';
 import { useVerseCategoryStore } from '@/entities/verse-category';
-import { Logger } from '@/shared/lib';
+import { Logger } from '@/shared/lib/logger';
 
 // 앱 루트에서 한 번만 호출. 구독 상태 쿼리를 띄우고 RevenueCat 실시간 변경을 쿼리 캐시에 반영한다
 // userId: Supabase 세션 uid — 확보되면 RevenueCat App User ID로 연결한다

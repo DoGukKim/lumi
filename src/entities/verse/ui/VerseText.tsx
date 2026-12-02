@@ -1,8 +1,8 @@
 import { Platform, Pressable, StyleSheet, useWindowDimensions } from 'react-native';
 
 import { semantics } from '@/shared/config';
-import { useTextTruncation } from '@/shared/lib';
-import { AppText } from '@/shared/ui';
+import { useTextTruncation } from '@/shared/lib/useTextTruncation';
+import { AppText } from '@/shared/ui/app-text';
 
 import type { Verse } from '../model/types';
 

@@ -3,7 +3,8 @@ import React from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { semantics, useSemanticColor } from '@/shared/config';
-import { AppText, Button } from '@/shared/ui';
+import { AppText } from '@/shared/ui/app-text';
+import { Button } from '@/shared/ui/button';
 
 interface VerseErrorViewProps {
   onRetry: () => void;
@@ -24,7 +25,7 @@ export function VerseErrorView({ onRetry }: VerseErrorViewProps) {
         </AppText>
       </View>
       <Button
-        variant="dark"
+        variant="secondary"
         size="xlarge"
         shape="pill"
         display="block"

@@ -1,7 +1,8 @@
 import { z } from 'zod';
 
 import { supabase } from '@/shared/api';
-import { AppError, parseResponse } from '@/shared/lib';
+import { AppError } from '@/shared/lib/errors';
+import { parseResponse } from '@/shared/lib/validation';
 
 import { type VerseCategory } from '../model/types';
 

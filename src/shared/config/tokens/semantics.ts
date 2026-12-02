@@ -1,4 +1,6 @@
-import { primitives } from './primitives';
+import type { BoxShadowValue } from 'react-native';
+
+import { primitives, type PrimitiveShadowToken } from './primitives';
 import { createTypoConfig } from './typography';
 
 const lightColors = {
@@ -6,7 +8,8 @@ const lightColors = {
     base: primitives.color.cream[100],
     surface: primitives.color.white,
     muted: primitives.color.gray[100],
-    scrim: primitives.color.scrim,
+    elevated: primitives.color.cream[100],
+    inverse: primitives.color.blackAlpha[80],
   },
 
   text: {
@@ -14,6 +17,7 @@ const lightColors = {
     secondary: primitives.color.cream[600],
     muted: primitives.color.cream[500],
     disabled: primitives.color.cream[300],
+    inverse: primitives.color.cream[50],
   },
 
   primary: {
@@ -31,13 +35,18 @@ const lightColors = {
     error: primitives.color.red[500],
   },
 
-  shadow: {
-    card: `${primitives.shadow.xs} ${primitives.color.black}08`, // 투명도 3%
-    elevated: `${primitives.shadow.lg} ${primitives.color.black}1A`, // 투명도 10%
+  overlay: {
+    scrim: primitives.color.blackAlpha[12.5],
+    pressed: primitives.color.black,
+  },
+
+  control: {
+    trackOff: primitives.color.gray[200],
+    thumb: primitives.color.white,
+    grabber: primitives.color.gray[700],
   },
 } as const;
 
-/** light를 기준으로 한 테마 컬러 형태. dark에 키가 빠지거나 남으면 컴파일 에러가 난다. */
 type ThemeColorShape = {
   [Group in keyof typeof lightColors]: Record<keyof (typeof lightColors)[Group], string>;
 };
@@ -47,7 +56,8 @@ const darkColors = {
     base: primitives.color.gray[950],
     surface: primitives.color.gray[900],
     muted: primitives.color.gray[700],
-    scrim: primitives.color.scrim,
+    elevated: primitives.color.gray[900],
+    inverse: primitives.color.blackAlpha[80],
   },
 
   text: {
@@ -55,6 +65,7 @@ const darkColors = {
     secondary: primitives.color.gray[400],
     muted: primitives.color.gray[500],
     disabled: primitives.color.gray[600],
+    inverse: primitives.color.cream[50],
   },
 
   primary: {
@@ -72,16 +83,43 @@ const darkColors = {
     error: primitives.color.red[400],
   },
 
-  shadow: {
-    card: `${primitives.shadow.xs} ${primitives.color.black}26`, // 투명도 15%
-    elevated: `${primitives.shadow.lg} ${primitives.color.black}66`, // 투명도 40%
+  overlay: {
+    scrim: primitives.color.blackAlpha[12.5],
+    pressed: primitives.color.black,
+  },
+
+  control: {
+    trackOff: primitives.color.gray[600],
+    thumb: primitives.color.white,
+    grabber: primitives.color.gray[700],
   },
 } as const satisfies ThemeColorShape;
+
+type ShadowGeometry = (typeof primitives.shadow)[PrimitiveShadowToken];
+
+function createShadow(geometry: ShadowGeometry, color: string): readonly BoxShadowValue[] {
+  return [{ ...geometry, color }];
+}
+
+const lightElevation = {
+  card: createShadow(primitives.shadow.xs, primitives.color.blackAlpha[3]),
+  elevated: createShadow(primitives.shadow.lg, primitives.color.blackAlpha[10]),
+};
+
+const darkElevation = {
+  card: createShadow(primitives.shadow.xs, primitives.color.blackAlpha[15]),
+  elevated: createShadow(primitives.shadow.lg, primitives.color.blackAlpha[40]),
+} satisfies Record<keyof typeof lightElevation, readonly BoxShadowValue[]>;
 
 export const semantics = {
   color: {
     light: lightColors,
     dark: darkColors,
+  },
+
+  elevation: {
+    light: lightElevation,
+    dark: darkElevation,
   },
 
   typography: {
@@ -120,21 +158,22 @@ export const semantics = {
     '5xl': primitives.spacing[64],
     '6xl': primitives.spacing[80],
   },
+  layout: {
+    screenPaddingHorizontal: primitives.spacing[20],
+  },
   zIndex: {
-    // 컴포넌트 단위 z-index
     localOverlay: 20,
     floating: 30,
 
-    // 전역 단위 z-index (1000 이상은 서드파티 라이브러리·내비게이션 보더·모달 위에 그리기 위한 대역)
     overlay: 1200,
-    system: 1400, // 토스트, 시스템 알림
+    system: 1400,
   },
 } as const;
 
-export type ThemeColors = typeof semantics.color.light;
+export type ThemeColors = ThemeColorShape;
 export type TextColorToken = keyof ThemeColors['text'];
 export type TypographyToken = keyof typeof semantics.typography;
 export type RadiusToken = keyof typeof semantics.radius;
 export type SpacingToken = keyof typeof semantics.spacing;
 export type ZIndexToken = keyof typeof semantics.zIndex;
-export type ShadowToken = keyof ThemeColors['shadow'];
+export type ElevationToken = keyof typeof lightElevation;

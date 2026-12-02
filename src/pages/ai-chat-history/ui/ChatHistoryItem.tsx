@@ -4,10 +4,12 @@ import React, { useCallback } from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import Animated from 'react-native-reanimated';
 
-import { type ChatRoom, useChatStore } from '@/features/chat-ai';
-import { HIT_SLOP_MD, semantics, useSemanticColor } from '@/shared/config';
-import { generateHapticFeedback, usePressAnimation } from '@/shared/lib';
-import { AppText, confirmDelete } from '@/shared/ui';
+import { type ChatRoom, useChatStore } from '@/entities/chat';
+import { HIT_SLOP_MD, semantics, useElevation, useSemanticColor } from '@/shared/config';
+import { generateHapticFeedback } from '@/shared/lib/device';
+import { usePressAnimation } from '@/shared/lib/usePressAnimation';
+import { AppText } from '@/shared/ui/app-text';
+import { confirmDelete } from '@/shared/ui/confirm-delete';
 
 import { formatRelativeDate } from '../lib/formatRelativeDate';
 
@@ -17,6 +19,7 @@ interface ChatHistoryItemProps {
 
 export function ChatHistoryItem({ room }: ChatHistoryItemProps) {
   const colors = useSemanticColor();
+  const elevation = useElevation();
   const setActiveRoom = useChatStore((s) => s.setActiveRoom);
   const deleteRoom = useChatStore((s) => s.deleteRoom);
   const { animatedStyle, handlePressIn, handlePressOut } = usePressAnimation();
@@ -41,7 +44,7 @@ export function ChatHistoryItem({ room }: ChatHistoryItemProps) {
         onPressIn={handlePressIn}
         onPressOut={handlePressOut}
         onPress={handlePress}
-        style={[styles.card, { backgroundColor: colors.bg.surface, boxShadow: colors.shadow.card }]}
+        style={[styles.card, { backgroundColor: colors.bg.surface, boxShadow: elevation.card }]}
       >
         <View style={styles.topRow}>
           <AppText typography="body2" numberOfLines={2} style={styles.title}>

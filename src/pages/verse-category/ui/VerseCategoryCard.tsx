@@ -5,9 +5,9 @@ import React from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 import Animated from 'react-native-reanimated';
 
-import { DISABLED_OPACITY, semantics, useSemanticColor } from '@/shared/config';
-import { usePressAnimation } from '@/shared/lib';
-import { AppText } from '@/shared/ui';
+import { DISABLED_OPACITY, semantics, useElevation, useSemanticColor } from '@/shared/config';
+import { usePressAnimation } from '@/shared/lib/usePressAnimation';
+import { AppText } from '@/shared/ui/app-text';
 
 interface VerseCategoryCardProps {
   name: string;
@@ -27,6 +27,7 @@ export function VerseCategoryCard({
   icon: Icon,
 }: VerseCategoryCardProps) {
   const colors = useSemanticColor();
+  const elevation = useElevation();
   const { animatedStyle, handlePressIn, handlePressOut } = usePressAnimation();
 
   return (
@@ -36,7 +37,7 @@ export function VerseCategoryCard({
           styles.card,
           {
             backgroundColor: colors.bg.surface,
-            boxShadow: colors.shadow.card,
+            boxShadow: elevation.card,
             borderWidth: isSelected && !isLocked ? 2 : 0,
             borderColor: isSelected && !isLocked ? colors.primary.main : 'transparent',
           },

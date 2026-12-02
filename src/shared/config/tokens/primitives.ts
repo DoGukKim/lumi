@@ -2,6 +2,14 @@ export const primitives = {
   color: {
     white: '#FFFFFF',
     black: '#000000',
+    blackAlpha: {
+      3: 'rgba(0, 0, 0, 0.03)',
+      10: 'rgba(0, 0, 0, 0.1)',
+      12.5: 'rgba(0, 0, 0, 0.125)',
+      15: 'rgba(0, 0, 0, 0.15)',
+      40: 'rgba(0, 0, 0, 0.4)',
+      80: 'rgba(0, 0, 0, 0.8)',
+    },
     cream: {
       50: '#FFFCF5',
       100: '#FFF8EC',
@@ -76,7 +84,6 @@ export const primitives = {
       800: '#EE9611',
       900: '#DD8402',
     },
-    scrim: 'rgba(0, 0, 0, 0.8)',
     blue: {
       50: '#E8F7FF',
       100: '#CAEBFE',
@@ -154,23 +161,21 @@ export const primitives = {
     circle: 9999,
   },
   shadow: {
-    xs: '0 1px 1px',
-    sm: '0 1px 2px',
-    md: '0 2px 4px',
-    lg: '0 4px 8px',
-    xl: '0 8px 16px',
+    xs: { offsetX: 0, offsetY: 1, blurRadius: 1 },
+    sm: { offsetX: 0, offsetY: 1, blurRadius: 2 },
+    md: { offsetX: 0, offsetY: 2, blurRadius: 4 },
+    lg: { offsetX: 0, offsetY: 4, blurRadius: 8 },
+    xl: { offsetX: 0, offsetY: 8, blurRadius: 16 },
   },
 } as const;
 
 type Primitives = typeof primitives;
 
-// 타이포그래피
 export type PrimitiveSizeToken = keyof Primitives['typography']['size'];
 export type PrimitiveWeightValue =
   Primitives['typography']['weight'][keyof Primitives['typography']['weight']];
 export type PrimitiveLetterSpacingToken = keyof Primitives['typography']['letterSpacing'];
 
-// 레이아웃 & 시각 효과
 export type PrimitiveSpacingToken = keyof Primitives['spacing'];
 export type PrimitiveRadiusToken = keyof Primitives['radius'];
 export type PrimitiveShadowToken = keyof Primitives['shadow'];

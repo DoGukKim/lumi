@@ -2,9 +2,9 @@ import { Ionicons } from '@expo/vector-icons';
 import React, { useMemo } from 'react';
 import { StyleSheet, View } from 'react-native';
 
-import { semantics, useSemanticColor } from '@/shared/config';
-import { getDayIndex, getWeekDateStrings } from '@/shared/lib';
-import { AppText } from '@/shared/ui';
+import { semantics, useElevation, useSemanticColor } from '@/shared/config';
+import { getDayIndex, getWeekDateStrings } from '@/shared/lib/date';
+import { AppText } from '@/shared/ui/app-text';
 
 import { useStreakStore } from '../model/useStreakStore';
 
@@ -13,6 +13,7 @@ const CIRCLE_SIZE = 28;
 
 export function StreakBoard() {
   const colors = useSemanticColor();
+  const elevation = useElevation();
   const visitedDates = useStreakStore((s) => s.visitedDates);
 
   const todayIndex = getDayIndex();
@@ -23,9 +24,7 @@ export function StreakBoard() {
   const streakCount = weeklyVisits.filter(Boolean).length;
 
   return (
-    <View
-      style={[styles.card, { backgroundColor: colors.bg.surface, boxShadow: colors.shadow.card }]}
-    >
+    <View style={[styles.card, { backgroundColor: colors.bg.surface, boxShadow: elevation.card }]}>
       <View style={styles.countSection}>
         <AppText typography="hero" style={{ color: colors.primary.main }}>
           {streakCount}

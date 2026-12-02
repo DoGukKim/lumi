@@ -14,10 +14,12 @@ import { useAnonymousAuth } from '@/entities/viewer';
 import {
   useNotificationSettingsStore,
   usePushNotifications,
-  useSubscriptionSync,
-} from '@/features';
+} from '@/features/configure-notifications';
+import { useSubscriptionSync } from '@/features/subscribe';
 import { useAppColorScheme } from '@/shared/config';
-import { ErrorBoundary, Loading, ToastProvider } from '@/shared/ui';
+import { ErrorBoundary } from '@/shared/ui/error-boundary';
+import { Loading } from '@/shared/ui/loading';
+import { ToastProvider } from '@/shared/ui/toast';
 
 import { configureRevenueCat, prefetchDeviceFingerprint } from '../init';
 import { DatabaseProvider } from './DatabaseProvider';

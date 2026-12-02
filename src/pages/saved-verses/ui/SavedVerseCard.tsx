@@ -6,9 +6,10 @@ import Animated from 'react-native-reanimated';
 
 import { formatVerseReference, type Verse } from '@/entities/verse';
 import { toggleLike } from '@/features/like-verse';
-import { HIT_SLOP_MD, semantics, useSemanticColor } from '@/shared/config';
-import { usePressAnimation } from '@/shared/lib';
-import { AppText, confirmDelete } from '@/shared/ui';
+import { HIT_SLOP_MD, semantics, useElevation, useSemanticColor } from '@/shared/config';
+import { usePressAnimation } from '@/shared/lib/usePressAnimation';
+import { AppText } from '@/shared/ui/app-text';
+import { confirmDelete } from '@/shared/ui/confirm-delete';
 
 interface SavedVerseCardProps {
   verse: Verse;
@@ -16,6 +17,7 @@ interface SavedVerseCardProps {
 
 export function SavedVerseCard({ verse }: SavedVerseCardProps) {
   const colors = useSemanticColor();
+  const elevation = useElevation();
   const { animatedStyle, handlePressIn, handlePressOut } = usePressAnimation();
 
   const reference = formatVerseReference(verse);
@@ -48,7 +50,7 @@ export function SavedVerseCard({ verse }: SavedVerseCardProps) {
           styles.card,
           {
             backgroundColor: colors.bg.surface,
-            boxShadow: colors.shadow.card,
+            boxShadow: elevation.card,
           },
         ]}
       >

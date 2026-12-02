@@ -3,10 +3,12 @@ import { ArrowLeft, MessageSquare, SquarePen, Trash2 } from 'lucide-react-native
 import React, { useCallback, useMemo } from 'react';
 import { Alert, FlatList, StyleSheet, View } from 'react-native';
 
-import { type ChatRoom, useChatStore } from '@/features/chat-ai';
-import { components, semantics, useSemanticColor } from '@/shared/config';
-import { IS_ANDROID, IS_IOS, useScreenLayout } from '@/shared/lib';
-import { AndroidHeaderButton, AndroidModalHeader, AppText } from '@/shared/ui';
+import { type ChatRoom, useChatStore } from '@/entities/chat';
+import { semantics, useSemanticColor } from '@/shared/config';
+import { IS_ANDROID, IS_IOS } from '@/shared/lib/device';
+import { useScreenLayout } from '@/shared/lib/useScreenLayout';
+import { AndroidHeaderButton, AndroidModalHeader } from '@/shared/ui/android-modal-header';
+import { AppText } from '@/shared/ui/app-text';
 
 import { ChatHistoryItem } from './ChatHistoryItem';
 
@@ -107,7 +109,7 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   contentContainer: {
-    paddingHorizontal: components.screen.paddingHorizontal,
+    paddingHorizontal: semantics.layout.screenPaddingHorizontal,
   },
   header: {
     marginBottom: semantics.spacing.xl,

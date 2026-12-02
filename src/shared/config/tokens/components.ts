@@ -1,32 +1,29 @@
 import { primitives } from './primitives';
-import { semantics } from './semantics';
+import { semantics, type ThemeColors } from './semantics';
+
+function resolveByTheme<T>(
+  pick: (colors: ThemeColors) => T,
+): Record<keyof typeof semantics.color, T> {
+  return {
+    light: pick(semantics.color.light),
+    dark: pick(semantics.color.dark),
+  };
+}
 
 export const components = {
   button: {
-    primary: {
-      light: {
-        background: semantics.color.light.primary.main,
-        text: semantics.color.light.primary.onPrimary,
-        textDisabled: semantics.color.light.text.disabled,
-      },
-      dark: {
-        background: semantics.color.dark.primary.main,
-        text: semantics.color.dark.primary.onPrimary,
-        textDisabled: semantics.color.dark.text.disabled,
-      },
-    },
-    dark: {
-      light: {
-        background: semantics.color.light.secondary.main,
-        text: semantics.color.light.secondary.onSecondary,
-        textDisabled: semantics.color.light.text.disabled,
-      },
-      dark: {
-        background: semantics.color.dark.secondary.main,
-        text: semantics.color.dark.secondary.onSecondary,
-        textDisabled: semantics.color.dark.text.disabled,
-      },
-    },
+    primary: resolveByTheme((colors) => ({
+      background: colors.primary.main,
+      text: colors.primary.onPrimary,
+      textDisabled: colors.text.disabled,
+      pressOverlay: colors.overlay.pressed,
+    })),
+    secondary: resolveByTheme((colors) => ({
+      background: colors.secondary.main,
+      text: colors.secondary.onSecondary,
+      textDisabled: colors.text.disabled,
+      pressOverlay: colors.overlay.pressed,
+    })),
     size: {
       xlarge: {
         height: primitives.spacing[56],
@@ -57,63 +54,39 @@ export const components = {
       pill: primitives.radius.circle,
       square: 0,
     },
-    pressOverlay: primitives.color.black,
     pressOverlayOpacity: 0.2,
   },
   switch: {
-    primary: {
-      light: {
-        trackOn: semantics.color.light.primary.main,
-        trackOff: primitives.color.gray[200],
-        handle: primitives.color.white,
-      },
-      dark: {
-        trackOn: semantics.color.dark.primary.main,
-        trackOff: primitives.color.gray[600],
-        handle: primitives.color.white,
-      },
-    },
-    dark: {
-      light: {
-        trackOn: semantics.color.light.secondary.main,
-        trackOff: primitives.color.gray[200],
-        handle: primitives.color.white,
-      },
-      dark: {
-        trackOn: semantics.color.dark.secondary.main,
-        trackOff: primitives.color.gray[600],
-        handle: primitives.color.white,
-      },
-    },
+    primary: resolveByTheme((colors) => ({
+      trackOn: colors.primary.main,
+      trackOff: colors.control.trackOff,
+      handle: colors.control.thumb,
+    })),
+    secondary: resolveByTheme((colors) => ({
+      trackOn: colors.secondary.main,
+      trackOff: colors.control.trackOff,
+      handle: colors.control.thumb,
+    })),
   },
   bottomSheet: {
     overlay: {
-      color: `${primitives.color.black}20`,
+      color: resolveByTheme((colors) => colors.overlay.scrim),
     },
     container: {
-      backgroundColor: {
-        light: semantics.color.light.bg.base,
-        dark: semantics.color.dark.bg.surface,
-      },
+      backgroundColor: resolveByTheme((colors) => colors.bg.elevated),
       borderRadius: primitives.radius[24],
     },
     handle: {
       width: 46,
       height: 4,
       borderRadius: primitives.radius.circle,
-      backgroundColor: {
-        light: primitives.color.gray[700],
-        dark: primitives.color.gray[700],
-      },
+      backgroundColor: resolveByTheme((colors) => colors.control.grabber),
       marginTop: primitives.spacing[12],
     },
   },
-  // 토스트는 테마와 무관하게 어두운 스크림 위에 밝은 글자를 쓴다
   toast: {
-    background: primitives.color.scrim,
-    text: primitives.color.cream[50],
-  },
-  screen: {
+    background: resolveByTheme((colors) => colors.bg.inverse),
+    text: resolveByTheme((colors) => colors.text.inverse),
     paddingHorizontal: primitives.spacing[20],
   },
 } as const;

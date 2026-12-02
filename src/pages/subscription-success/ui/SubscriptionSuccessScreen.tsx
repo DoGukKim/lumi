@@ -4,7 +4,9 @@ import { StyleSheet, View } from 'react-native';
 
 import { logoHeart } from '@/shared/assets';
 import { semantics, useSemanticColor } from '@/shared/config';
-import { AppText, BottomCTA, Button } from '@/shared/ui';
+import { AppText } from '@/shared/ui/app-text';
+import { BottomCTA } from '@/shared/ui/bottom-cta';
+import { Button } from '@/shared/ui/button';
 
 const { spacing } = semantics;
 

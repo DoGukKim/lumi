@@ -2,10 +2,10 @@ import { useMigrations } from 'drizzle-orm/expo-sqlite/migrator';
 import { useDrizzleStudio } from 'expo-drizzle-studio-plugin';
 import React, { useEffect, useState } from 'react';
 
+import { useChatStore } from '@/entities/chat';
 import { useLikedVersesStore } from '@/entities/verse';
-import { useChatStore } from '@/features/chat-ai';
-import { db, expoDb } from '@/shared/lib';
-import { Loading } from '@/shared/ui';
+import { db, expoDb } from '@/shared/lib/database';
+import { Loading } from '@/shared/ui/loading';
 
 import migrations from '../../../drizzle/migrations';
 

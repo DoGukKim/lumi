@@ -3,8 +3,8 @@ import { Stack } from 'expo-router';
 import { Alert, FlatList, Pressable, StyleSheet, View } from 'react-native';
 
 import { HIT_SLOP_MD, PRESSED_OPACITY, semantics, useSemanticColor } from '@/shared/config';
-import { useScreenLayout } from '@/shared/lib';
-import { AppText } from '@/shared/ui';
+import { useScreenLayout } from '@/shared/lib/useScreenLayout';
+import { AppText } from '@/shared/ui/app-text';
 
 import { useStorageExplorer } from '../model/useStorageExplorer';
 

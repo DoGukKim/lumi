@@ -5,7 +5,7 @@ import { SharedValue } from 'react-native-reanimated';
 import { type TypographyToken } from '../../config';
 import { HapticType } from '../../lib/device';
 
-export type ButtonVariant = 'primary' | 'dark';
+export type ButtonVariant = 'primary' | 'secondary';
 export type ButtonSize = 'xlarge' | 'large' | 'medium' | 'small';
 export type ButtonShape = 'pill' | 'square';
 export type ButtonDisplay = 'inline' | 'block';

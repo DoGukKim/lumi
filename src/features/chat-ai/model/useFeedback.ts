@@ -1,8 +1,8 @@
 import { useCallback } from 'react';
 
 import { type Message, useChatStore } from '@/entities/chat';
-import { Logger } from '@/shared/lib';
-import { useToast } from '@/shared/ui';
+import { Logger } from '@/shared/lib/logger';
+import { useToast } from '@/shared/ui/toast';
 
 import { deleteFeedback, type FeedbackPayload, submitFeedback } from '../api/submitFeedback';
 import { findPreviousUserMessage } from '../lib/findPreviousUserMessage';

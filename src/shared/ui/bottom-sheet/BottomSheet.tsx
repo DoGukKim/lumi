@@ -36,6 +36,7 @@ export function BottomSheet({
   onAnimate,
 }: BottomSheetProps & { ref?: React.RefObject<BottomSheetRef | null> }) {
   const containerBg = useComponentTokens(containerTokens.backgroundColor);
+  const overlayColor = useComponentTokens(overlayTokens.color);
 
   const resolvedEnableDynamicSizing = enableDynamicSizing ?? (snapPoints ? false : true);
 
@@ -43,13 +44,13 @@ export function BottomSheet({
     (props: BottomSheetBackdropProps) => (
       <BottomSheetBackdrop
         {...props}
-        style={[props.style, { backgroundColor: overlayTokens.color }]}
+        style={[props.style, { backgroundColor: overlayColor }]}
         appearsOnIndex={0}
         disappearsOnIndex={-1}
         pressBehavior={backdropPressBehavior}
       />
     ),
-    [backdropPressBehavior],
+    [backdropPressBehavior, overlayColor],
   );
 
   return (

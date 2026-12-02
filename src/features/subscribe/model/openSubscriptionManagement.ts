@@ -2,7 +2,7 @@ import { router } from 'expo-router';
 import { Linking } from 'react-native';
 import Purchases from 'react-native-purchases';
 
-import { Logger } from '@/shared/lib';
+import { Logger } from '@/shared/lib/logger';
 
 export async function openSubscriptionManagement(): Promise<void> {
   try {

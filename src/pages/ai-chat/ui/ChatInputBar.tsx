@@ -5,8 +5,8 @@ import { Pressable, StyleSheet, TextInput, type TextInputInstance, View } from '
 
 import { useIsPremium } from '@/entities/subscription';
 import { useChatQuotaStore, useStreamingStore } from '@/features/chat-ai';
-import { PRESSED_OPACITY, semantics, useSemanticColor } from '@/shared/config';
-import { AppText } from '@/shared/ui';
+import { PRESSED_OPACITY, semantics, useElevation, useSemanticColor } from '@/shared/config';
+import { AppText } from '@/shared/ui/app-text';
 
 import { useChatActions } from '../model/ChatActionsContext';
 import { APPROACHING_LIMIT_CHARS, MAX_INPUT_CHARS } from '../model/constants';
@@ -21,6 +21,7 @@ export function ChatInputBar({ autoFocus = false }: ChatInputBarProps) {
   const [lineCount, setLineCount] = useState(1);
   const inputRef = useRef<TextInputInstance>(null);
   const colors = useSemanticColor();
+  const elevation = useElevation();
 
   useFocusEffect(
     useCallback(() => {
@@ -97,7 +98,7 @@ export function ChatInputBar({ autoFocus = false }: ChatInputBarProps) {
             backgroundColor: colors.bg.surface,
             borderColor: isOverLimit ? colors.feedback.warning : colors.bg.surface,
             borderRadius: dynamicRadius,
-            boxShadow: colors.shadow.card,
+            boxShadow: elevation.card,
           },
         ]}
       >
