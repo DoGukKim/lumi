@@ -2,6 +2,7 @@ import { router } from 'expo-router';
 import { ArrowLeft, MessageSquare, SquarePen, Trash2 } from 'lucide-react-native';
 import React, { useCallback, useMemo } from 'react';
 import { Alert, FlatList, StyleSheet, View } from 'react-native';
+import { useShallow } from 'zustand/shallow';
 
 import { type ChatRoom, useChatStore } from '@/entities/chat';
 import { semantics, useSemanticColor } from '@/shared/config';
@@ -23,7 +24,7 @@ export function AiChatHistoryScreen() {
   const { paddingTop, paddingBottom } = useScreenLayout({
     headerOffset: IS_ANDROID ? HEADER_EXPANDED_OFFSET : 0,
   });
-  const rooms = useChatStore((s) => s.rooms);
+  const rooms = useChatStore(useShallow((s) => Object.values(s.roomsMap)));
   const prepareNewRoom = useChatStore((s) => s.prepareNewRoom);
   const deleteAllRooms = useChatStore((s) => s.deleteAllRooms);
 

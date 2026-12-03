@@ -10,7 +10,7 @@ import { AndroidHeaderButton, AndroidModalHeader } from '@/shared/ui/android-mod
 export function AiChatHeader() {
   const colors = useSemanticColor();
   const roomTitle = useChatStore((s) => {
-    const room = s.rooms.find((r) => r.id === s.activeRoomId);
+    const room = s.activeRoomId ? s.roomsMap[s.activeRoomId] : undefined;
     return room?.title ?? '';
   });
 

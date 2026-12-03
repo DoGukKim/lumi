@@ -6,133 +6,153 @@ import type { RoomPatch } from '../../api/chatRepository';
 import * as repo from '../../api/chatRepository';
 import { generateId } from '../../lib/generateId';
 import { generateTitle } from '../../lib/generateTitle';
+import type { FinalMessageStatus, Message, MessageErrorCode } from '../message';
+import type { ChatRoom } from '../room';
 import {
+  MESSAGES_PAGE_SIZE,
   patchMessage,
   resolveActiveRoom,
+  selectActiveRoomMessages,
   updateActiveRoomMessages,
+  updateMessageWindow,
   updateRoom,
+  updateWindowMessages,
 } from '../stateHelpers';
-import type { Message } from '../types';
 import type { ChatState } from '../useChatStore';
 
-type FinalMessageStatus = Extract<Message['status'], 'sent' | 'error' | 'interrupted'>;
+/** 방에서 지금까지 불러온 메시지 묶음. 메시지는 오래된 것 → 최신 순이다. */
+export interface MessageWindow {
+  messages: Message[];
+  /** DB에 더 오래된 메시지가 남아 있는지 */
+  hasMore: boolean;
+}
 
 export interface MessageSlice {
+  /** 방별 메시지 묶음. 다음 페이지 조회 기준점은 `messages[0].sortOrder`로 계산한다. */
+  messageWindows: Record<string, MessageWindow>;
+
   addUserMessage: (content: string) => void;
   addAssistantMessage: () => string;
-  finalizeAssistantMessage: (msgId: string, content: string, status: FinalMessageStatus) => boolean;
+  finalizeAssistantMessage: (
+    msgId: string,
+    content: string,
+    status: FinalMessageStatus,
+    errorCode: MessageErrorCode | null,
+  ) => boolean;
   setMessageFeedback: (msgId: string, feedback: Message['feedback']) => void;
   setMessageReported: (msgId: string, reported: boolean) => void;
-  setMessageErrorCode: (msgId: string, errorCode: Message['errorCode']) => void;
   removeMessage: (msgId: string) => void;
+  loadMoreMessages: (roomId: string) => void;
   getActiveRoomMessages: () => Message[];
 }
 
 export const createMessageSlice: StateCreator<ChatState, [], [], MessageSlice> = (set, get) => ({
+  messageWindows: {},
+
   addUserMessage: (content) => {
-    const msgId = generateId();
+    const activeRoom = resolveActiveRoom(get());
+    if (!activeRoom) return;
+    const { roomId, room } = activeRoom;
+
     const now = Date.now();
+    const isFirstMessage = room.totalMessageCount === 0;
+    const messageDraft: Omit<Message, 'sortOrder'> = {
+      id: generateId(),
+      role: 'user',
+      content,
+      createdAt: now,
+      status: 'sent',
+      errorCode: null,
+      feedback: null,
+      reported: false,
+    };
+    const nextTitle = isFirstMessage ? generateTitle(content) : room.title;
+    const roomPatch: RoomPatch = {
+      updatedAt: now,
+      title: nextTitle,
+    };
 
-    set((state) => {
-      const activeRoom = resolveActiveRoom(state);
-      if (!activeRoom) return state;
-      const { roomId, room } = activeRoom;
+    const dbWrite = safeDbWrite(() =>
+      repo.insertMessage({
+        roomId,
+        message: messageDraft,
+        roomPatch,
+      }),
+    );
+    if (!dbWrite.success) return;
 
-      const isFirstMessage = room.totalMessageCount === 0;
-      const messageDraft: Omit<Message, 'sortOrder'> = {
-        id: msgId,
-        role: 'user',
-        content,
-        createdAt: now,
-        status: 'sent',
-        feedback: null,
-      };
-      const nextTitle = isFirstMessage ? generateTitle(content) : room.title;
-      const roomPatch: RoomPatch = {
-        updatedAt: now,
-        title: nextTitle,
-      };
+    const message: Message = { ...messageDraft, sortOrder: dbWrite.result };
+    const updatedRoom: ChatRoom = {
+      ...room,
+      title: nextTitle,
+      updatedAt: now,
+      totalMessageCount: room.totalMessageCount + 1,
+    };
 
-      const dbWrite = safeDbWrite(() =>
-        repo.insertMsgWithRoomPatch({
-          roomId,
-          message: messageDraft,
-          roomPatch,
-        }),
-      );
-
-      if (!dbWrite.success) return state;
-
-      const message: Message = { ...messageDraft, sortOrder: dbWrite.result };
-
-      const updatedRoom = {
-        ...room,
-        title: nextTitle,
-        updatedAt: now,
-        messages: [...room.messages, message],
-        totalMessageCount: room.totalMessageCount + 1,
-      };
-
-      return updateRoom(state, roomId, updatedRoom);
-    });
+    set((state) => ({
+      ...updateRoom(state, roomId, updatedRoom),
+      ...updateWindowMessages(state, roomId, (messages) => [...messages, message]),
+    }));
   },
 
   addAssistantMessage: () => {
     const msgId = generateId();
+
+    const activeRoom = resolveActiveRoom(get());
+    if (!activeRoom) return msgId;
+    const { roomId, room } = activeRoom;
+
     const now = Date.now();
+    const messageDraft: Omit<Message, 'sortOrder'> = {
+      id: msgId,
+      role: 'assistant',
+      content: '',
+      createdAt: now,
+      status: 'pending',
+      errorCode: null,
+      feedback: null,
+      reported: false,
+    };
 
-    set((state) => {
-      const activeRoom = resolveActiveRoom(state);
-      if (!activeRoom) return state;
-      const { roomId, room } = activeRoom;
+    const dbWrite = safeDbWrite(() =>
+      repo.insertMessage({
+        roomId,
+        message: messageDraft,
+      }),
+    );
+    if (!dbWrite.success) return msgId;
 
-      const messageDraft: Omit<Message, 'sortOrder'> = {
-        id: msgId,
-        role: 'assistant',
-        content: '',
-        createdAt: now,
-        status: 'pending',
-        feedback: null,
-      };
+    const message: Message = { ...messageDraft, sortOrder: dbWrite.result };
+    const updatedRoom: ChatRoom = {
+      ...room,
+      updatedAt: now,
+      totalMessageCount: room.totalMessageCount + 1,
+    };
 
-      const dbWrite = safeDbWrite(() =>
-        repo.insertMsgWithRoomPatch({
-          roomId,
-          message: messageDraft,
-        }),
-      );
-
-      if (!dbWrite.success) return state;
-
-      const message: Message = { ...messageDraft, sortOrder: dbWrite.result };
-
-      const updatedRoom = {
-        ...room,
-        updatedAt: now,
-        messages: [...room.messages, message],
-        totalMessageCount: room.totalMessageCount + 1,
-      };
-
-      return updateRoom(state, roomId, updatedRoom);
-    });
+    set((state) => ({
+      ...updateRoom(state, roomId, updatedRoom),
+      ...updateWindowMessages(state, roomId, (messages) => [...messages, message]),
+    }));
 
     return msgId;
   },
 
   /**
-   * 어시스턴트 메시지의 최종 내용+상태를 SQLite에 확정하는 유일한 커밋 포인트.
+   * 어시스턴트 메시지의 최종 내용+상태+에러 코드를 SQLite에 확정하는 유일한 커밋 포인트.
    * 쓰기 실패 시 상태를 갱신하지 않고 false를 반환한다.
    */
-  finalizeAssistantMessage: (msgId, content, status) => {
-    const dbWrite = safeDbWrite(() => repo.finalizeMessage(msgId, content, status));
+  finalizeAssistantMessage: (msgId, content, status, errorCode) => {
+    const dbWrite = safeDbWrite(() => repo.finalizeMessage(msgId, content, status, errorCode));
     if (!dbWrite.success) return false;
 
-    set((state) => updateActiveRoomMessages(state, patchMessage(msgId, { content, status })));
+    set((state) =>
+      updateActiveRoomMessages(state, patchMessage(msgId, { content, status, errorCode })),
+    );
     return true;
   },
 
   setMessageFeedback: (msgId, feedback) => {
-    const dbWrite = safeDbWrite(() => repo.updateMessageFeedback(msgId, feedback ?? null));
+    const dbWrite = safeDbWrite(() => repo.updateMessageFeedback(msgId, feedback));
     if (!dbWrite.success) return;
 
     set((state) => updateActiveRoomMessages(state, patchMessage(msgId, { feedback })));
@@ -145,34 +165,42 @@ export const createMessageSlice: StateCreator<ChatState, [], [], MessageSlice> =
     set((state) => updateActiveRoomMessages(state, patchMessage(msgId, { reported })));
   },
 
-  setMessageErrorCode: (msgId, errorCode) => {
-    const dbWrite = safeDbWrite(() => repo.updateMessageErrorCode(msgId, errorCode ?? null));
+  removeMessage: (msgId) => {
+    const activeRoom = resolveActiveRoom(get());
+    if (!activeRoom) return;
+    const { roomId, room } = activeRoom;
+
+    const dbWrite = safeDbWrite(() => repo.deleteMessage({ roomId, messageId: msgId }));
     if (!dbWrite.success) return;
 
-    set((state) => updateActiveRoomMessages(state, patchMessage(msgId, { errorCode })));
+    const updatedRoom: ChatRoom = {
+      ...room,
+      totalMessageCount: Math.max(room.totalMessageCount - 1, 0),
+    };
+
+    set((state) => ({
+      ...updateRoom(state, roomId, updatedRoom),
+      ...updateWindowMessages(state, roomId, (messages) => messages.filter((m) => m.id !== msgId)),
+    }));
   },
 
-  removeMessage: (msgId) => {
+  loadMoreMessages: (roomId) => {
+    const messageWindow = get().messageWindows[roomId];
+    const cursor = messageWindow?.messages[0]?.sortOrder;
+    if (!messageWindow?.hasMore || cursor === undefined) return;
+
+    const olderMessages = repo.getMessagesBeforeSortOrder(roomId, cursor, MESSAGES_PAGE_SIZE);
+
     set((state) => {
-      const activeRoom = resolveActiveRoom(state);
-      if (!activeRoom) return state;
-      const { roomId, room } = activeRoom;
+      const current = state.messageWindows[roomId];
+      if (!current) return state;
 
-      const dbWrite = safeDbWrite(() => repo.deleteMsgWithRoomPatch(msgId, roomId));
-      if (!dbWrite.success) return state;
-
-      const updatedRoom = {
-        ...room,
-        messages: room.messages.filter((m) => m.id !== msgId),
-        totalMessageCount: Math.max(room.totalMessageCount - 1, 0),
-      };
-
-      return updateRoom(state, roomId, updatedRoom);
+      return updateMessageWindow(state, roomId, {
+        messages: [...olderMessages, ...current.messages],
+        hasMore: olderMessages.length >= MESSAGES_PAGE_SIZE,
+      });
     });
   },
 
-  getActiveRoomMessages: () => {
-    const room = get().getActiveRoom();
-    return room?.messages ?? [];
-  },
+  getActiveRoomMessages: () => selectActiveRoomMessages(get()),
 });

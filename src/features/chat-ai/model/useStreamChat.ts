@@ -2,7 +2,14 @@ import { useCallback, useEffect, useRef } from 'react';
 import { AppState } from 'react-native';
 import { z } from 'zod';
 
-import { type ChatRoom, type Message, useChatStore, type VerseContext } from '@/entities/chat';
+import {
+  type ChatRoom,
+  type FinalMessageStatus,
+  type Message,
+  type MessageErrorCode,
+  useChatStore,
+  type VerseContext,
+} from '@/entities/chat';
 import { formatVerseReference } from '@/entities/verse';
 import { AppError } from '@/shared/lib/errors';
 import { Logger } from '@/shared/lib/logger';
@@ -20,6 +27,7 @@ import {
 } from '../api/errors';
 import { requestSummary } from '../api/requestSummary';
 import { streamQuestion } from '../api/streamQuestion';
+import { type ChunkBatcher, createChunkBatcher } from '../lib/createChunkBatcher';
 import { truncateAssistantContent } from '../lib/truncateAssistantContent';
 import {
   CONTEXT_WINDOW_MAX,
@@ -37,6 +45,7 @@ import {
   ERROR_TIMEOUT,
   MAX_SUMMARY_REQUEST_MESSAGES,
   MIN_SEND_INTERVAL_MS,
+  STREAM_FLUSH_INTERVAL_MS,
   STREAM_INACTIVITY_TIMEOUT_MS,
   SUMMARY_INTERVAL,
 } from './constants';
@@ -55,9 +64,9 @@ function formatVerseContext(vc: VerseContext): string {
   return `${formatVerseReference(vc, 'full')}\n"${vc.content}"`;
 }
 
-function buildConversationContext(room: ChatRoom) {
-  const sent = room.messages.filter((m) => m.status === 'sent');
-  const boundary = room.summary ? room.lastSummarizedSortOrder : -1;
+function buildConversationContext(room: ChatRoom, messages: Message[]) {
+  const sent = messages.filter((m) => m.status === 'sent');
+  const boundary = room.summary?.lastSortOrder ?? -1;
   const unsummarized = sent.filter((m) => m.sortOrder > boundary).length;
   const windowSize = Math.min(Math.max(CONTEXT_WINDOW_MIN, unsummarized), CONTEXT_WINDOW_MAX);
   const recent = sent.slice(-windowSize).map((m) => ({
@@ -65,7 +74,7 @@ function buildConversationContext(room: ChatRoom) {
     content: m.role === 'assistant' ? truncateAssistantContent(m.content) : m.content,
   }));
 
-  return { conversationHistory: recent, summary: room.summary };
+  return { conversationHistory: recent, summary: room.summary?.text ?? null };
 }
 
 function getRoomActions() {
@@ -78,14 +87,16 @@ function getStreamingActions() {
 
 function commitAssistantMessage(
   msgId: string,
-  status: 'sent' | 'error' | 'interrupted',
+  status: FinalMessageStatus,
   fallbackContent = '',
+  errorCode: MessageErrorCode | null = null,
 ): void {
   const streamed = getStreamingActions().streamingContent[msgId] ?? '';
   const committed = getRoomActions().finalizeAssistantMessage(
     msgId,
     streamed || fallbackContent,
     status,
+    errorCode,
   );
   if (committed) getStreamingActions().clearContent(msgId);
 }
@@ -94,8 +105,7 @@ export function useStreamChat() {
   const abortRef = useRef<AbortController | null>(null);
   const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const lastSendRef = useRef<number>(0);
-  const chunkBufferRef = useRef('');
-  const rafIdRef = useRef<number | null>(null);
+  const chunkBatcherRef = useRef<ChunkBatcher | null>(null);
   const summaryInflightRef = useRef<Set<string>>(new Set<string>());
   const toast = useToast();
 
@@ -106,26 +116,21 @@ export function useStreamChat() {
       clearTimeout(timeoutRef.current);
       timeoutRef.current = null;
     }
-    if (rafIdRef.current !== null) {
-      cancelAnimationFrame(rafIdRef.current);
-      rafIdRef.current = null;
-    }
-    // 남은 버퍼는 비우기만 한다 — 중단 경로라 이미 커밋 대상이 아니다
-    if (chunkBufferRef.current) {
-      chunkBufferRef.current = '';
-    }
+    // 남은 버퍼는 반영하지 않고 버린다 — 중단 경로라 이미 커밋 대상이 아니다
+    chunkBatcherRef.current?.discard();
+    chunkBatcherRef.current = null;
     abortRef.current = null;
     getStreamingActions().setStreaming(false);
   }, []);
 
-  const triggerSummaryIfNeeded = useCallback((room: ChatRoom) => {
+  const triggerSummaryIfNeeded = useCallback((room: ChatRoom, messages: Message[]) => {
     if (summaryInflightRef.current.has(room.id)) return;
 
-    const sentMessages = room.messages.filter((m: Message) => m.status === 'sent');
+    const sentMessages = messages.filter((m: Message) => m.status === 'sent');
     if (sentMessages.length === 0) return;
 
     // 미요약 = summary 경계(sortOrder) 이후의 sent 메시지. summary 없으면 전부 미요약.
-    const boundary = room.summary ? room.lastSummarizedSortOrder : -1;
+    const boundary = room.summary?.lastSortOrder ?? -1;
     const unsummarized = sentMessages.filter((m: Message) => m.sortOrder > boundary);
     if (unsummarized.length < SUMMARY_INTERVAL) return;
 
@@ -139,8 +144,10 @@ export function useStreamChat() {
     const newBoundary = sentMessages[sentMessages.length - 1].sortOrder;
 
     summaryInflightRef.current.add(room.id);
-    requestSummary(history, room.summary)
-      .then((summaryText) => getRoomActions().setRoomSummary(room.id, summaryText, newBoundary))
+    requestSummary(history, room.summary?.text ?? null)
+      .then((summaryText) =>
+        getRoomActions().setRoomSummary(room.id, { text: summaryText, lastSortOrder: newBoundary }),
+      )
       .catch((err) => {
         if (!isExpectedChatError(err)) {
           Logger.error('[AIChat] Summary failed:', err);
@@ -158,6 +165,8 @@ export function useStreamChat() {
       roomActions.ensureActiveRoom();
       const room = roomActions.getActiveRoom();
       if (!room || getStreamingActions().isStreaming) return;
+      // 이번 질문을 추가하기 전의 메시지로 대화 맥락을 만든다 (질문은 question으로 따로 보냄)
+      const previousMessages = roomActions.getActiveRoomMessages();
 
       const now = Date.now();
       if (now - lastSendRef.current < MIN_SEND_INTERVAL_MS) return;
@@ -173,22 +182,15 @@ export function useStreamChat() {
       const abortController = new AbortController();
       abortRef.current = abortController;
 
-      // 확정 전에 rAF 대기 중인 잔여 청크를 먼저 반영
-      const flushChunkBuffer = () => {
-        if (rafIdRef.current !== null) {
-          cancelAnimationFrame(rafIdRef.current);
-          rafIdRef.current = null;
-        }
-        if (chunkBufferRef.current) {
-          const remaining = chunkBufferRef.current;
-          chunkBufferRef.current = '';
-          getStreamingActions().appendChunk(assistantMsgId, remaining);
-        }
-      };
+      const chunkBatcher = createChunkBatcher(
+        (text) => getStreamingActions().appendChunk(assistantMsgId, text),
+        STREAM_FLUSH_INTERVAL_MS,
+      );
+      chunkBatcherRef.current = chunkBatcher;
 
       const handleError = (error: Error) => {
         let msg = ERROR_GENERIC;
-        let errorCode: Message['errorCode'];
+        let errorCode: MessageErrorCode | null = null;
         if (error instanceof FreeQuotaExhaustedError) {
           msg = ERROR_FREE_QUOTA_EXHAUSTED;
           errorCode = 'FREE_QUOTA_EXHAUSTED';
@@ -216,12 +218,9 @@ export function useStreamChat() {
           Logger.error('[AIChat] Stream failed:', error);
         }
 
-        if (errorCode) {
-          getRoomActions().setMessageErrorCode(assistantMsgId, errorCode);
-        }
         // 부분 스트리밍 내용이 있으면 유지하고, 없으면 에러 문구를 내용으로 확정
-        flushChunkBuffer();
-        commitAssistantMessage(assistantMsgId, 'error', msg);
+        chunkBatcher.flush();
+        commitAssistantMessage(assistantMsgId, 'error', msg, errorCode);
         cleanup();
       };
 
@@ -236,7 +235,7 @@ export function useStreamChat() {
 
       resetInactivityTimer();
 
-      const { conversationHistory, summary } = buildConversationContext(room);
+      const { conversationHistory, summary } = buildConversationContext(room, previousMessages);
       const verseContext = room.verseContext ? formatVerseContext(room.verseContext) : undefined;
 
       streamQuestion({
@@ -246,21 +245,10 @@ export function useStreamChat() {
         verseContext,
         signal: abortController.signal,
         onActivity: resetInactivityTimer,
-        onChunk: (text) => {
-          chunkBufferRef.current += text;
-          if (rafIdRef.current === null) {
-            rafIdRef.current = requestAnimationFrame(() => {
-              rafIdRef.current = null;
-              if (chunkBufferRef.current) {
-                const buffered = chunkBufferRef.current;
-                chunkBufferRef.current = '';
-                getStreamingActions().appendChunk(assistantMsgId, buffered);
-              }
-            });
-          }
-        },
+        onChunk: chunkBatcher.push,
         onDone: () => {
-          flushChunkBuffer();
+          // 확정 전에 throttle 대기 중인 잔여 청크를 먼저 반영
+          chunkBatcher.flush();
           // 빈 응답 가드
           if (!getStreamingActions().streamingContent[assistantMsgId]) {
             Logger.warn('[AIChat] Empty response received');
@@ -273,7 +261,9 @@ export function useStreamChat() {
           cleanup();
           // 응답 확정 후 요약 트리거 조건 확인
           const updatedRoom = getRoomActions().getActiveRoom();
-          if (updatedRoom) triggerSummaryIfNeeded(updatedRoom);
+          if (updatedRoom) {
+            triggerSummaryIfNeeded(updatedRoom, getRoomActions().getActiveRoomMessages());
+          }
         },
         onError: handleError,
         onQuota: ({ usage, limit }) => {
@@ -289,10 +279,9 @@ export function useStreamChat() {
   const handleStop = useCallback(() => {
     if (abortRef.current) {
       abortRef.current.abort();
-      const room = getRoomActions().getActiveRoom();
-      const streamingMsg = room?.messages.find(
-        (m: Message) => m.status === 'streaming' || m.status === 'pending',
-      );
+      const streamingMsg = getRoomActions()
+        .getActiveRoomMessages()
+        .find((m: Message) => m.status === 'pending');
       if (streamingMsg) {
         commitAssistantMessage(streamingMsg.id, 'interrupted');
       }
@@ -304,13 +293,12 @@ export function useStreamChat() {
     (userContent: string, failedMsgId: string) => {
       if (!userContent.trim()) return;
       getRoomActions().removeMessage(failedMsgId);
-      const room = getRoomActions().getActiveRoom();
-      if (room) {
-        const userMessages = room.messages.filter((m: Message) => m.role === 'user');
-        const lastUserMsg = userMessages[userMessages.length - 1];
-        if (lastUserMsg && lastUserMsg.content === userContent) {
-          getRoomActions().removeMessage(lastUserMsg.id);
-        }
+      const userMessages = getRoomActions()
+        .getActiveRoomMessages()
+        .filter((m: Message) => m.role === 'user');
+      const lastUserMsg = userMessages[userMessages.length - 1];
+      if (lastUserMsg && lastUserMsg.content === userContent) {
+        getRoomActions().removeMessage(lastUserMsg.id);
       }
       lastSendRef.current = 0;
       sendMessage(userContent);

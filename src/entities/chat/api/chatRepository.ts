@@ -1,15 +1,21 @@
-import { and, desc, eq, inArray, lt, sql } from 'drizzle-orm';
+import { and, desc, eq, lt, notInArray, sql } from 'drizzle-orm';
+import type { SQLiteUpdateSetSource } from 'drizzle-orm/sqlite-core';
 
 import { db } from '@/shared/lib/database';
 
-import type { ChatRoom, Message, VerseContext } from '../model/types';
+import {
+  FINAL_MESSAGE_STATUSES,
+  type FinalMessageStatus,
+  type Message,
+  type MessageErrorCode,
+} from '../model/message';
+import type { ChatRoom, RoomSummary, VerseContext } from '../model/room';
 import { chatMessages, chatRooms } from './schema';
 
 export interface RoomPatch {
   title?: string;
   updatedAt?: number;
-  summary?: string;
-  lastSummarizedSortOrder?: number;
+  summary?: RoomSummary;
 }
 
 // ---------------------------------------------------------------------------
@@ -29,33 +35,17 @@ function fromVerseContextJson(json: string | null): VerseContext | null {
   }
 }
 
-function toMessage(m: {
-  id: string;
-  role: 'user' | 'assistant';
-  content: string;
-  createdAt: number;
-  status: 'pending' | 'streaming' | 'sent' | 'error' | 'interrupted';
-  feedback: 'like' | 'dislike' | null;
-  reported: number;
-  errorCode:
-    | 'DEVICE_VERIFICATION_FAILED'
-    | 'FREE_QUOTA_EXHAUSTED'
-    | 'PREMIUM_DAILY_LIMIT'
-    | 'RATE_LIMIT'
-    | 'SERVER_ERROR'
-    | null;
-  sortOrder: number;
-}): Message {
+function toMessage(row: typeof chatMessages.$inferSelect): Message {
   return {
-    id: m.id,
-    role: m.role,
-    content: m.content,
-    createdAt: m.createdAt,
-    status: m.status,
-    feedback: m.feedback ?? null,
-    reported: m.reported === 1,
-    errorCode: m.errorCode ?? undefined,
-    sortOrder: m.sortOrder,
+    id: row.id,
+    role: row.role,
+    content: row.content,
+    createdAt: row.createdAt,
+    status: row.status,
+    feedback: row.feedback,
+    reported: row.reported === 1,
+    errorCode: row.errorCode,
+    sortOrder: row.sortOrder,
   };
 }
 
@@ -63,106 +53,76 @@ function toMessage(m: {
 // 대화방 조회
 // ---------------------------------------------------------------------------
 
-export function getAllRooms(): ChatRoom[] {
-  const rows = db.select().from(chatRooms).orderBy(chatRooms.updatedAt).all();
-
-  return rows.map((r) => ({
-    id: r.id,
-    title: r.title,
-    createdAt: r.createdAt,
-    updatedAt: r.updatedAt,
-    summary: r.summary,
-    lastSummarizedSortOrder: r.lastSummarizedSortOrder,
-    verseContext: fromVerseContextJson(r.verseContextJson),
-    messages: [],
-    totalMessageCount: r.totalMessageCount,
-  }));
-}
-
-export function getRoomWithMessages(roomId: string): ChatRoom | undefined {
-  const row = db.select().from(chatRooms).where(eq(chatRooms.id, roomId)).get();
-  if (!row) return undefined;
-
-  const msgs = db
-    .select()
-    .from(chatMessages)
-    .where(eq(chatMessages.roomId, roomId))
-    .orderBy(chatMessages.sortOrder)
-    .all();
-
+function toChatRoom(row: typeof chatRooms.$inferSelect): ChatRoom {
   return {
     id: row.id,
     title: row.title,
     createdAt: row.createdAt,
     updatedAt: row.updatedAt,
-    summary: row.summary,
-    lastSummarizedSortOrder: row.lastSummarizedSortOrder,
+    summary:
+      row.summary === null
+        ? null
+        : { text: row.summary, lastSortOrder: row.lastSummarizedSortOrder },
     verseContext: fromVerseContextJson(row.verseContextJson),
     totalMessageCount: row.totalMessageCount,
-    messages: msgs.map(toMessage),
   };
 }
 
-export function getRecentMessages(
-  roomId: string,
-  limit: number,
-): { messages: Message[]; earliestSortOrder: number | null } {
-  const rows = db
+export function getAllRooms(): ChatRoom[] {
+  return db.select().from(chatRooms).orderBy(chatRooms.updatedAt).all().map(toChatRoom);
+}
+
+/** 최근 메시지를 오래된 것 → 최신 순으로 반환한다. */
+export function getRecentMessages(roomId: string, limit: number): Message[] {
+  return db
     .select()
     .from(chatMessages)
     .where(eq(chatMessages.roomId, roomId))
     .orderBy(desc(chatMessages.sortOrder))
     .limit(limit)
     .all()
-    .reverse();
-
-  return {
-    messages: rows.map(toMessage),
-    earliestSortOrder: rows.length > 0 ? rows[0].sortOrder : null,
-  };
+    .reverse()
+    .map(toMessage);
 }
 
+/** `beforeSortOrder`보다 오래된 메시지를 오래된 것 → 최신 순으로 반환한다. */
 export function getMessagesBeforeSortOrder(
   roomId: string,
   beforeSortOrder: number,
   limit: number,
-): { messages: Message[]; earliestSortOrder: number | null } {
-  const rows = db
+): Message[] {
+  return db
     .select()
     .from(chatMessages)
     .where(and(eq(chatMessages.roomId, roomId), lt(chatMessages.sortOrder, beforeSortOrder)))
     .orderBy(desc(chatMessages.sortOrder))
     .limit(limit)
     .all()
-    .reverse();
-  return {
-    messages: rows.map(toMessage),
-    earliestSortOrder: rows.length > 0 ? rows[0].sortOrder : null,
-  };
+    .reverse()
+    .map(toMessage);
 }
 
 // ---------------------------------------------------------------------------
 // 대화방 변경
 // ---------------------------------------------------------------------------
 
-export function insertRoom(room: ChatRoom): void {
+/** 빈 대화방을 추가한다. 요약과 메시지 카운터는 DB 기본값(null, 0)으로 시작한다. */
+export function insertRoom(
+  room: Pick<ChatRoom, 'id' | 'title' | 'verseContext' | 'createdAt' | 'updatedAt'>,
+): void {
   db.insert(chatRooms)
     .values({
       id: room.id,
       title: room.title,
       createdAt: room.createdAt,
       updatedAt: room.updatedAt,
-      summary: room.summary,
-      lastSummarizedSortOrder: room.lastSummarizedSortOrder,
       verseContextJson: toVerseContextJson(room.verseContext),
-      totalMessageCount: room.messages.length,
-      nextSortOrder: room.messages.length,
     })
     .run();
 }
 
-export function deleteRoomById(id: string): void {
-  db.delete(chatRooms).where(eq(chatRooms.id, id)).run();
+export function deleteRoom(roomId: string): void {
+  db.delete(chatRooms).where(eq(chatRooms.id, roomId)).run();
 }
 
 interface BuildRoomPatchSetOptions {
@@ -172,14 +132,15 @@ interface BuildRoomPatchSetOptions {
 function buildRoomPatchSet(
   patch: RoomPatch,
   options: BuildRoomPatchSetOptions = {},
-): Record<string, unknown> {
-  const set: Record<string, unknown> = {};
+): SQLiteUpdateSetSource<typeof chatRooms> {
+  const set: SQLiteUpdateSetSource<typeof chatRooms> = {};
 
   if (patch.title !== undefined) set.title = patch.title;
   if (patch.updatedAt !== undefined) set.updatedAt = patch.updatedAt;
-  if (patch.summary !== undefined) set.summary = patch.summary;
-  if (patch.lastSummarizedSortOrder !== undefined)
-    set.lastSummarizedSortOrder = patch.lastSummarizedSortOrder;
+  if (patch.summary !== undefined) {
+    set.summary = patch.summary.text;
+    set.lastSummarizedSortOrder = patch.summary.lastSortOrder;
+  }
 
   if (options.incrementMessageCount) {
     set.totalMessageCount = sql`${chatRooms.totalMessageCount} + 1`;
@@ -190,53 +151,50 @@ function buildRoomPatchSet(
 
 export function patchRoom(roomId: string, patch: RoomPatch): void {
   const set = buildRoomPatchSet(patch);
+  // Drizzle은 바꿀 값이 하나도 없으면 "No values to set" 에러를 던지므로 미리 건너뛴다
   if (Object.keys(set).length === 0) return;
 
-  db.update(chatRooms)
-    .set(set as typeof chatRooms.$inferInsert)
-    .where(eq(chatRooms.id, roomId))
-    .run();
+  db.update(chatRooms).set(set).where(eq(chatRooms.id, roomId)).run();
 }
 
 // ---------------------------------------------------------------------------
 // 메시지 변경
 // ---------------------------------------------------------------------------
 
-export function finalizeMessage(msgId: string, content: string, status: Message['status']): void {
-  db.update(chatMessages).set({ content, status }).where(eq(chatMessages.id, msgId)).run();
+/** 메시지의 최종 내용·상태·에러 코드를 한 번의 쓰기로 확정한다. */
+export function finalizeMessage(
+  messageId: string,
+  content: string,
+  status: FinalMessageStatus,
+  errorCode: MessageErrorCode | null,
+): void {
+  db.update(chatMessages)
+    .set({ content, status, errorCode })
+    .where(eq(chatMessages.id, messageId))
+    .run();
 }
 
 /**
  * 앱 부팅 시점에는 살아있는 스트림이 없으므로, 이전 세션(크래시·강제 종료)이
- * 남긴 미확정(pending/streaming) 메시지를 interrupted로 정리한다.
+ * 남긴 미확정 메시지를 interrupted로 정리한다.
+ * 확정 상태가 아닌 행을 모두 대상으로 해서, 구버전이 남긴 'streaming' 행도 함께 정리된다.
  */
 export function markUnfinishedMessagesInterrupted(): void {
   db.update(chatMessages)
     .set({ status: 'interrupted' })
-    .where(inArray(chatMessages.status, ['pending', 'streaming']))
+    .where(notInArray(chatMessages.status, [...FINAL_MESSAGE_STATUSES]))
     .run();
 }
 
-export function updateMessageFeedback(id: string, feedback: Message['feedback']): void {
-  db.update(chatMessages).set({ feedback }).where(eq(chatMessages.id, id)).run();
+export function updateMessageFeedback(messageId: string, feedback: Message['feedback']): void {
+  db.update(chatMessages).set({ feedback }).where(eq(chatMessages.id, messageId)).run();
 }
 
-export function updateMessageReported(id: string, reported: boolean): void {
+export function updateMessageReported(messageId: string, reported: boolean): void {
   db.update(chatMessages)
     .set({ reported: reported ? 1 : 0 })
-    .where(eq(chatMessages.id, id))
+    .where(eq(chatMessages.id, messageId))
     .run();
-}
-
-export function updateMessageErrorCode(
-  id: string,
-  errorCode: NonNullable<Message['errorCode']> | null,
-): void {
-  db.update(chatMessages).set({ errorCode }).where(eq(chatMessages.id, id)).run();
-}
-
-export function deleteMessage(id: string): void {
-  db.delete(chatMessages).where(eq(chatMessages.id, id)).run();
 }
 
 export function deleteAllRooms(): void {
@@ -244,21 +202,18 @@ export function deleteAllRooms(): void {
   db.delete(chatRooms).run();
 }
 
-type InsertMsgWithRoomPatchParams = {
+interface InsertMessageParams {
   roomId: string;
   message: Omit<Message, 'sortOrder'>;
   roomPatch?: RoomPatch;
-};
+}
 
 /**
- * 메시지 insert와 room 패치를 한 트랜잭션으로 처리하고, 발급된 sortOrder를 반환.
+ * 메시지를 추가하고 발급된 sortOrder를 반환.
+ * room 카운터(nextSortOrder·totalMessageCount) 갱신과 선택적 roomPatch를 한 트랜잭션으로 처리한다.
  * sortOrder는 room의 nextSortOrder 카운터에서 발급 — 삭제와 무관하게 단조 증가하며 재사용되지 않음.
  */
-export function insertMsgWithRoomPatch({
-  roomId,
-  message,
-  roomPatch,
-}: InsertMsgWithRoomPatchParams): number {
+export function insertMessage({ roomId, message, roomPatch }: InsertMessageParams): number {
   const roomPatchSet = buildRoomPatchSet(roomPatch ?? {}, { incrementMessageCount: true });
 
   return db.transaction((tx) => {
@@ -279,9 +234,9 @@ export function insertMsgWithRoomPatch({
         content: message.content,
         createdAt: message.createdAt,
         status: message.status,
-        feedback: message.feedback ?? null,
+        feedback: message.feedback,
         reported: message.reported ? 1 : 0,
-        errorCode: message.errorCode ?? null,
+        errorCode: message.errorCode,
         sortOrder,
       })
       .run();
@@ -295,7 +250,13 @@ export function insertMsgWithRoomPatch({
   });
 }
 
-export function deleteMsgWithRoomPatch(messageId: string, roomId: string): void {
+interface DeleteMessageParams {
+  roomId: string;
+  messageId: string;
+}
+
+/** 메시지를 삭제하고 room의 totalMessageCount를 한 트랜잭션으로 차감한다. */
+export function deleteMessage({ roomId, messageId }: DeleteMessageParams): void {
   db.transaction((tx) => {
     tx.delete(chatMessages).where(eq(chatMessages.id, messageId)).run();
 

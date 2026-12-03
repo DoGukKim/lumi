@@ -3,7 +3,7 @@ import { ArrowLeft, ChevronDown, ChevronUp } from 'lucide-react-native';
 import React, { useEffect, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, TextInput, View } from 'react-native';
 
-import { useChatStore } from '@/entities/chat';
+import { selectActiveRoomMessages, useChatStore } from '@/entities/chat';
 import { useFeedback } from '@/features/chat-ai';
 import { semantics, useSemanticColor } from '@/shared/config';
 import { IS_ANDROID } from '@/shared/lib/device';
@@ -31,10 +31,9 @@ export function AiChatFeedbackScreen() {
     headerOffset: IS_ANDROID ? HEADER_EXPANDED_OFFSET : 0,
   });
 
-  const message = useChatStore((s) => {
-    const room = s.activeRoomId ? s.roomsMap[s.activeRoomId] : undefined;
-    return room?.messages.find((m) => m.id === messageId) ?? null;
-  });
+  const message = useChatStore(
+    (s) => selectActiveRoomMessages(s).find((m) => m.id === messageId) ?? null,
+  );
 
   const { submitDislikeFeedback } = useFeedback();
 

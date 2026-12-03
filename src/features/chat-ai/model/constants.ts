@@ -3,6 +3,9 @@ import { formatVerseReference } from '@/entities/verse';
 // --- 스트리밍 ---
 export const STREAM_INACTIVITY_TIMEOUT_MS = 30_000;
 export const MIN_SEND_INTERVAL_MS = 2_000;
+// 청크를 화면에 반영하는 최소 간격. 반영할 때마다 마크다운 전체를 다시 그려 답변이 길수록 비용이 커지므로
+// 기기 주사율과 무관하게 초당 최대 20회로 제한한다.
+export const STREAM_FLUSH_INTERVAL_MS = 50;
 
 export const CONTEXT_WINDOW_MIN = 8;
 export const CONTEXT_WINDOW_MAX = 10;

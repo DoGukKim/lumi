@@ -33,7 +33,7 @@ export function useFeedback() {
           await deleteFeedback(message.id);
         } catch (error) {
           Logger.error('[Feedback] Failed to delete', error);
-          useChatStore.getState().setMessageFeedback(message.id, previousFeedback ?? null);
+          useChatStore.getState().setMessageFeedback(message.id, previousFeedback);
           toast.show({ message: FEEDBACK_ERROR_TOAST });
         }
         return;
@@ -45,7 +45,10 @@ export function useFeedback() {
         toast.show({ message: FEEDBACK_TOAST });
 
         try {
-          const userMsg = findPreviousUserMessage(room.messages, message.id);
+          const userMsg = findPreviousUserMessage(
+            useChatStore.getState().getActiveRoomMessages(),
+            message.id,
+          );
 
           if (previousFeedback) {
             await deleteFeedback(message.id);
@@ -58,7 +61,7 @@ export function useFeedback() {
           });
         } catch (error) {
           Logger.error('[Feedback] Failed', error);
-          useChatStore.getState().setMessageFeedback(message.id, previousFeedback ?? null);
+          useChatStore.getState().setMessageFeedback(message.id, previousFeedback);
           toast.show({ message: FEEDBACK_ERROR_TOAST });
         }
       }
@@ -81,7 +84,10 @@ export function useFeedback() {
       toast.show({ message: FEEDBACK_TOAST });
 
       try {
-        const userMsg = findPreviousUserMessage(room.messages, message.id);
+        const userMsg = findPreviousUserMessage(
+          useChatStore.getState().getActiveRoomMessages(),
+          message.id,
+        );
 
         if (previousFeedback) {
           await deleteFeedback(message.id);
@@ -99,7 +105,7 @@ export function useFeedback() {
         await submitFeedback(payload);
       } catch (error) {
         Logger.error('[Feedback] Failed to submit dislike', error);
-        useChatStore.getState().setMessageFeedback(message.id, previousFeedback ?? null);
+        useChatStore.getState().setMessageFeedback(message.id, previousFeedback);
         if (params.isInappropriate) {
           useChatStore.getState().setMessageReported(message.id, false);
         }

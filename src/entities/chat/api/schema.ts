@@ -1,5 +1,12 @@
 import { integer, sqliteTable, text } from 'drizzle-orm/sqlite-core';
 
+import {
+  MESSAGE_ERROR_CODES,
+  MESSAGE_FEEDBACKS,
+  MESSAGE_ROLES,
+  MESSAGE_STATUSES,
+} from '../model/message';
+
 export const chatRooms = sqliteTable('chat_rooms', {
   id: text('id').primaryKey(),
   title: text('title').notNull().default(''),
@@ -17,22 +24,12 @@ export const chatMessages = sqliteTable('chat_messages', {
   roomId: text('room_id')
     .notNull()
     .references(() => chatRooms.id, { onDelete: 'cascade' }),
-  role: text('role', { enum: ['user', 'assistant'] }).notNull(),
+  role: text('role', { enum: MESSAGE_ROLES }).notNull(),
   content: text('content').notNull().default(''),
   createdAt: integer('created_at').notNull(),
-  status: text('status', { enum: ['pending', 'streaming', 'sent', 'error', 'interrupted'] })
-    .notNull()
-    .default('pending'),
-  feedback: text('feedback', { enum: ['like', 'dislike'] }),
+  status: text('status', { enum: MESSAGE_STATUSES }).notNull().default('pending'),
+  feedback: text('feedback', { enum: MESSAGE_FEEDBACKS }),
   reported: integer('reported').notNull().default(0),
-  errorCode: text('error_code', {
-    enum: [
-      'DEVICE_VERIFICATION_FAILED',
-      'FREE_QUOTA_EXHAUSTED',
-      'PREMIUM_DAILY_LIMIT',
-      'RATE_LIMIT',
-      'SERVER_ERROR',
-    ],
-  }),
+  errorCode: text('error_code', { enum: MESSAGE_ERROR_CODES }),
   sortOrder: integer('sort_order').notNull().default(0),
 });

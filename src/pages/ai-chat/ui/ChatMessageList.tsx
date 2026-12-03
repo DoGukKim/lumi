@@ -1,9 +1,9 @@
 import { FlashList, FlashListRef } from '@shopify/flash-list';
 import { router } from 'expo-router';
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, StyleSheet, View } from 'react-native';
+import { StyleSheet, View } from 'react-native';
 
-import { type Message, useChatStore } from '@/entities/chat';
+import { type Message, selectActiveRoomMessages, useChatStore } from '@/entities/chat';
 import { findPreviousUserMessage, useCopyMessage, useFeedback } from '@/features/chat-ai';
 import { semantics } from '@/shared/config';
 import { IS_ANDROID } from '@/shared/lib/device';
@@ -15,8 +15,6 @@ import { LOAD_MORE_THRESHOLD, SCROLL_THRESHOLD } from '../model/constants';
 import { AssistantMessage } from './AssistantMessage';
 import { ScrollToBottomButton } from './ScrollToBottomButton';
 import { UserMessage } from './UserMessage';
-
-const EMPTY_MESSAGES: Message[] = [];
 
 interface AssistantMessageItemProps {
   message: Message;
@@ -67,12 +65,7 @@ const AssistantMessageItem = React.memo(function AssistantMessageItem({
 
 export function ChatMessageList() {
   const { paddingTop } = useScreenLayout();
-  const messages = useChatStore((s) => {
-    const room = s.activeRoomId ? s.roomsMap[s.activeRoomId] : undefined;
-    return room?.messages ?? EMPTY_MESSAGES;
-  });
-
-  const isLoadingMore = useChatStore((s) => s.isLoadingMore);
+  const messages = useChatStore(selectActiveRoomMessages);
 
   const listRef = useRef<FlashListRef<Message>>(null);
   const [showScrollButton, setShowScrollButton] = useState(false);
@@ -125,7 +118,7 @@ export function ChatMessageList() {
       if (contentOffset.y < LOAD_MORE_THRESHOLD && !wasLoadingMoreRef.current) {
         const s = useChatStore.getState();
         const roomId = s.activeRoomId;
-        if (roomId && s.hasMoreMessages[roomId] && !s.isLoadingMore) {
+        if (roomId && s.messageWindows[roomId]?.hasMore) {
           wasLoadingMoreRef.current = true;
           s.loadMoreMessages(roomId);
         }
@@ -188,13 +181,6 @@ export function ChatMessageList() {
         scrollEventThrottle={16}
         contentContainerStyle={{ paddingTop: IS_ANDROID ? 10 : paddingTop }}
         keyboardShouldPersistTaps="handled"
-        ListHeaderComponent={
-          isLoadingMore ? (
-            <View style={styles.loadingMore}>
-              <ActivityIndicator size="small" />
-            </View>
-          ) : null
-        }
         ListFooterComponent={
           hasAssistantMessage ? (
             <View style={styles.disclaimer}>
@@ -225,9 +211,5 @@ const styles = StyleSheet.create({
   disclaimer: {
     alignItems: 'center',
     paddingBottom: semantics.spacing['sm'],
-  },
-  loadingMore: {
-    alignItems: 'center',
-    paddingVertical: semantics.spacing['md'],
   },
 });

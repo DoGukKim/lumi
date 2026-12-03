@@ -2,7 +2,7 @@ import { useNavigation } from 'expo-router';
 import { useEffect } from 'react';
 import { Alert, Platform } from 'react-native';
 
-import { useChatStore } from '@/entities/chat';
+import { selectActiveRoomMessages, useChatStore } from '@/entities/chat';
 import { useChatQuota, useStreamChat } from '@/features/chat-ai';
 import { checkLowStorage } from '@/shared/lib/device';
 
@@ -18,10 +18,7 @@ export function useAiChatData() {
     return s.stagedVerseContext;
   });
 
-  const hasMessages = useChatStore((s) => {
-    const room = s.activeRoomId ? s.roomsMap[s.activeRoomId] : undefined;
-    return (room?.messages.length ?? 0) > 0;
-  });
+  const hasMessages = useChatStore((s) => selectActiveRoomMessages(s).length > 0);
   const roomTitle = useChatStore((s) => {
     const room = s.activeRoomId ? s.roomsMap[s.activeRoomId] : undefined;
     return room?.title ?? '';

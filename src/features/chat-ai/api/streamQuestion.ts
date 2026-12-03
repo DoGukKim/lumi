@@ -3,7 +3,7 @@ import { z } from 'zod';
 
 import { fetchSubscriptionStatus } from '@/entities/subscription';
 import { DEFAULT_LOCALE, env } from '@/shared/config';
-import { getDeviceFingerprint, getDeviceLocale } from '@/shared/lib/device';
+import { getDeviceFingerprint, getDeviceLocale, getIsDeviceOffline } from '@/shared/lib/device';
 import { AppError } from '@/shared/lib/errors';
 import { Logger } from '@/shared/lib/logger';
 
@@ -276,17 +276,6 @@ const NETWORK_ERROR_MESSAGE_PATTERNS = [
 function matchesNetworkErrorMessage(error: Error): boolean {
   const msg = error.message.toLowerCase();
   return NETWORK_ERROR_MESSAGE_PATTERNS.some((pattern) => msg.includes(pattern));
-}
-
-/** 기기 연결 상태 ground truth 조회. 네이티브 모듈 미탑재(리빌드 전 dev client)·조회 실패 시 오프라인 확정 불가로 false. */
-async function getIsDeviceOffline(): Promise<boolean> {
-  try {
-    const Network = await import('expo-network');
-    const state = await Network.getNetworkStateAsync();
-    return state.isConnected === false || state.isInternetReachable === false;
-  } catch {
-    return false;
-  }
 }
 
 /** 스트림 도중 던져진 원인 불명 에러를 소비처(useStreamChat)가 instanceof로 판별할 타입으로 분류 */
