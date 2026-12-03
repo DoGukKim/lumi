@@ -3,7 +3,12 @@ import React from 'react';
 import { Pressable, StyleSheet, View } from 'react-native';
 
 import { type Message } from '@/entities/chat';
-import { ERROR_GENERIC, ERROR_PARTIAL_INTERRUPTED, useStreamingStore } from '@/features/chat-ai';
+import {
+  ERROR_GENERIC,
+  ERROR_MESSAGE_BY_CODE,
+  ERROR_PARTIAL_INTERRUPTED,
+  useStreamingStore,
+} from '@/features/chat-ai';
 import { HIT_SLOP_SM, semantics, useSemanticColor } from '@/shared/config';
 import { AppText } from '@/shared/ui/app-text';
 
@@ -41,8 +46,9 @@ export const AssistantMessage = React.memo(function AssistantMessage({
   }
 
   if (message.status === 'error') {
-    const isApiError = !!message.errorCode;
-    const hasPartialAiContent = !isApiError && displayContent.length > 0;
+    // 에러 메시지의 content에는 실제로 받은 답변만 있다 — 있으면 부분 답변, 없으면 에러 문구를 보여준다
+    const hasPartialAiContent = displayContent.length > 0;
+    const errorText = message.errorCode ? ERROR_MESSAGE_BY_CODE[message.errorCode] : ERROR_GENERIC;
     const showRetry =
       message.errorCode !== 'FREE_QUOTA_EXHAUSTED' && message.errorCode !== 'PREMIUM_DAILY_LIMIT';
 
@@ -52,7 +58,7 @@ export const AssistantMessage = React.memo(function AssistantMessage({
           <MarkdownRenderer content={displayContent} />
         ) : (
           <AppText typography="body2" style={{ color: colors.feedback.error }}>
-            {displayContent || ERROR_GENERIC}
+            {errorText}
           </AppText>
         )}
 

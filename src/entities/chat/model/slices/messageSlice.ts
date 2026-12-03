@@ -14,6 +14,7 @@ import {
   resolveActiveRoom,
   selectActiveRoomMessages,
   updateActiveRoomMessages,
+  updateLoadedRoomMessages,
   updateMessageWindow,
   updateRoom,
   updateWindowMessages,
@@ -27,18 +28,23 @@ export interface MessageWindow {
   hasMore: boolean;
 }
 
+interface FinalizeAssistantMessageParams {
+  /** 메시지가 속한 방. 확정 시점에 활성 방이 바뀌었어도 이 방의 메시지를 갱신한다. */
+  roomId: string;
+  msgId: string;
+  content: string;
+  status: FinalMessageStatus;
+  errorCode: MessageErrorCode | null;
+}
+
 export interface MessageSlice {
   /** 방별 메시지 묶음. 다음 페이지 조회 기준점은 `messages[0].sortOrder`로 계산한다. */
   messageWindows: Record<string, MessageWindow>;
 
-  addUserMessage: (content: string) => void;
+  /** @param prompt 화면 표시(content)와 다르게 실제로 보낸 질문 */
+  addUserMessage: (content: string, prompt?: string) => void;
   addAssistantMessage: () => string;
-  finalizeAssistantMessage: (
-    msgId: string,
-    content: string,
-    status: FinalMessageStatus,
-    errorCode: MessageErrorCode | null,
-  ) => boolean;
+  finalizeAssistantMessage: (params: FinalizeAssistantMessageParams) => boolean;
   setMessageFeedback: (msgId: string, feedback: Message['feedback']) => void;
   setMessageReported: (msgId: string, reported: boolean) => void;
   removeMessage: (msgId: string) => void;
@@ -49,7 +55,7 @@ export interface MessageSlice {
 export const createMessageSlice: StateCreator<ChatState, [], [], MessageSlice> = (set, get) => ({
   messageWindows: {},
 
-  addUserMessage: (content) => {
+  addUserMessage: (content, prompt) => {
     const activeRoom = resolveActiveRoom(get());
     if (!activeRoom) return;
     const { roomId, room } = activeRoom;
@@ -60,6 +66,7 @@ export const createMessageSlice: StateCreator<ChatState, [], [], MessageSlice> =
       id: generateId(),
       role: 'user',
       content,
+      prompt: prompt !== undefined && prompt !== content ? prompt : null,
       createdAt: now,
       status: 'sent',
       errorCode: null,
@@ -107,6 +114,7 @@ export const createMessageSlice: StateCreator<ChatState, [], [], MessageSlice> =
       id: msgId,
       role: 'assistant',
       content: '',
+      prompt: null,
       createdAt: now,
       status: 'pending',
       errorCode: null,
@@ -141,12 +149,12 @@ export const createMessageSlice: StateCreator<ChatState, [], [], MessageSlice> =
    * 어시스턴트 메시지의 최종 내용+상태+에러 코드를 SQLite에 확정하는 유일한 커밋 포인트.
    * 쓰기 실패 시 상태를 갱신하지 않고 false를 반환한다.
    */
-  finalizeAssistantMessage: (msgId, content, status, errorCode) => {
+  finalizeAssistantMessage: ({ roomId, msgId, content, status, errorCode }) => {
     const dbWrite = safeDbWrite(() => repo.finalizeMessage(msgId, content, status, errorCode));
     if (!dbWrite.success) return false;
 
     set((state) =>
-      updateActiveRoomMessages(state, patchMessage(msgId, { content, status, errorCode })),
+      updateLoadedRoomMessages(state, roomId, patchMessage(msgId, { content, status, errorCode })),
     );
     return true;
   },

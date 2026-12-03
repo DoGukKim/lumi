@@ -61,15 +61,14 @@ export function selectActiveRoomMessages(state: ChatState): Message[] {
 }
 
 /**
- * 활성 대화방의 메시지 목록을 변환한다. 활성 방이 없거나 updater가 동일한 메시지
- * 참조를 그대로 반환하면 `state`를 변경 없이 그대로 돌려준다.
+ * 이미 불러온 방의 메시지 목록을 변환한다. 불러오지 않았거나 삭제된 방이면, 또는 updater가
+ * 동일한 메시지 참조를 그대로 반환하면 `state`를 변경 없이 그대로 돌려준다.
  */
-export function updateActiveRoomMessages(
+export function updateLoadedRoomMessages(
   state: ChatState,
+  roomId: string,
   updater: (messages: Message[]) => Message[],
 ): ChatState | Pick<ChatState, 'messageWindows'> {
-  const roomId = state.activeRoomId;
-  if (!roomId) return state;
   const current = state.messageWindows[roomId];
   if (!current) return state;
 
@@ -77,6 +76,16 @@ export function updateActiveRoomMessages(
   if (nextMessages === current.messages) return state;
 
   return updateMessageWindow(state, roomId, { ...current, messages: nextMessages });
+}
+
+/** 활성 대화방의 메시지 목록을 변환한다. 활성 방이 없으면 `state`를 그대로 돌려준다. */
+export function updateActiveRoomMessages(
+  state: ChatState,
+  updater: (messages: Message[]) => Message[],
+): ChatState | Pick<ChatState, 'messageWindows'> {
+  const roomId = state.activeRoomId;
+  if (!roomId) return state;
+  return updateLoadedRoomMessages(state, roomId, updater);
 }
 
 export function patchMessage(id: string, patch: Partial<Message>): (msgs: Message[]) => Message[] {

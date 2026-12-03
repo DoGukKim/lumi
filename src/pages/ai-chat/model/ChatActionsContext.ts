@@ -3,7 +3,7 @@ import { createContext, use } from 'react';
 export interface ChatActions {
   sendMessage: (content: string, prompt?: string) => void;
   handleStop: () => void;
-  handleRetry: (userContent: string, failedMsgId: string) => void;
+  handleRetry: (failedMsgId: string) => void;
 }
 
 export const ChatActionsContext = createContext<ChatActions | null>(null);

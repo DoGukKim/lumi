@@ -57,7 +57,6 @@ export class StreamTimeoutError extends Error {
   }
 }
 
-// useStreamChat에서 Message.errorCode로 매핑하지 말 것 — errorCode가 있으면 AssistantMessage가 부분 답변을 에러 문구로 표시한다
 export class StreamIncompleteError extends Error {
   readonly code = 'STREAM_INCOMPLETE' as const;
 

@@ -4,7 +4,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 
 import { type Message, selectActiveRoomMessages, useChatStore } from '@/entities/chat';
-import { findPreviousUserMessage, useCopyMessage, useFeedback } from '@/features/chat-ai';
+import { useCopyMessage, useFeedback } from '@/features/chat-ai';
 import { semantics } from '@/shared/config';
 import { IS_ANDROID } from '@/shared/lib/device';
 import { useScreenLayout } from '@/shared/lib/useScreenLayout';
@@ -45,9 +45,7 @@ const AssistantMessageItem = React.memo(function AssistantMessageItem({
   }, [message.content, copyToClipboard]);
 
   const onRetry = useCallback(() => {
-    const currentMessages = useChatStore.getState().getActiveRoomMessages();
-    const userMsg = findPreviousUserMessage(currentMessages, message.id);
-    handleRetry(userMsg?.content ?? '', message.id);
+    handleRetry(message.id);
   }, [message.id, handleRetry]);
 
   return (

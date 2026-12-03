@@ -26,6 +26,7 @@ export const chatMessages = sqliteTable('chat_messages', {
     .references(() => chatRooms.id, { onDelete: 'cascade' }),
   role: text('role', { enum: MESSAGE_ROLES }).notNull(),
   content: text('content').notNull().default(''),
+  prompt: text('prompt'),
   createdAt: integer('created_at').notNull(),
   status: text('status', { enum: MESSAGE_STATUSES }).notNull().default('pending'),
   feedback: text('feedback', { enum: MESSAGE_FEEDBACKS }),

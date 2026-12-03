@@ -1,3 +1,4 @@
+import type { MessageErrorCode } from '@/entities/chat';
 import { formatVerseReference } from '@/entities/verse';
 
 // --- 스트리밍 ---
@@ -38,6 +39,21 @@ export const ERROR_DEVICE_VERIFICATION = '기기 확인에 실패했어요. 다�
 export const ERROR_PARTIAL_INTERRUPTED = '응답이 중단되었습니다.';
 export const ERROR_BACKGROUND_INTERRUPTED = '앱이 백그라운드로 전환되어 응답이 중단되었습니다.';
 export const ERROR_NAVIGATION_INTERRUPTED = '화면을 이탈해 응답이 중단되었습니다.';
+export const ERROR_ROOM_CHANGED_INTERRUPTED = '대화방이 바뀌어 응답이 중단되었습니다.';
+
+/** 에러로 끝난 어시스턴트 메시지에 받은 답변이 없을 때 대신 보여줄 문구 */
+export const ERROR_MESSAGE_BY_CODE: Record<MessageErrorCode, string> = {
+  DEVICE_VERIFICATION_FAILED: ERROR_DEVICE_VERIFICATION,
+  FREE_QUOTA_EXHAUSTED: ERROR_FREE_QUOTA_EXHAUSTED,
+  PREMIUM_DAILY_LIMIT: ERROR_PREMIUM_DAILY_LIMIT,
+  RATE_LIMIT: ERROR_RATE_LIMIT,
+  SERVER_ERROR: ERROR_SERVER,
+  AUTH_ERROR: ERROR_AUTH,
+  STREAM_CONNECTION_ERROR: ERROR_NETWORK,
+  STREAM_TIMEOUT: ERROR_TIMEOUT,
+  STREAM_INCOMPLETE: ERROR_GENERIC,
+  UNKNOWN: ERROR_GENERIC,
+};
 
 // --- 피드백 ---
 export const FEEDBACK_TOAST = '피드백 감사해요! 더 따뜻한 루미가 될게요.';

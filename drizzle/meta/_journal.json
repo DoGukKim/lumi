@@ -36,6 +36,20 @@
       "when": 1781222855080,
       "tag": "0004_backfill_last_summarized_sort_order",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "6",
+      "when": 1796309610220,
+      "tag": "0005_add_message_prompt",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "6",
+      "when": 1796309614373,
+      "tag": "0006_split_error_message_content",
+      "breakpoints": true
     }
   ]
 }

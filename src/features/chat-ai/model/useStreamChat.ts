@@ -23,26 +23,20 @@ import {
   RateLimitError,
   ServerError,
   StreamConnectionError,
+  StreamIncompleteError,
   StreamTimeoutError,
 } from '../api/errors';
 import { requestSummary } from '../api/requestSummary';
 import { streamQuestion } from '../api/streamQuestion';
 import { type ChunkBatcher, createChunkBatcher } from '../lib/createChunkBatcher';
+import { findPreviousUserMessage } from '../lib/findPreviousUserMessage';
 import { truncateAssistantContent } from '../lib/truncateAssistantContent';
 import {
   CONTEXT_WINDOW_MAX,
   CONTEXT_WINDOW_MIN,
-  ERROR_AUTH,
   ERROR_BACKGROUND_INTERRUPTED,
-  ERROR_DEVICE_VERIFICATION,
-  ERROR_FREE_QUOTA_EXHAUSTED,
-  ERROR_GENERIC,
   ERROR_NAVIGATION_INTERRUPTED,
-  ERROR_NETWORK,
-  ERROR_PREMIUM_DAILY_LIMIT,
-  ERROR_RATE_LIMIT,
-  ERROR_SERVER,
-  ERROR_TIMEOUT,
+  ERROR_ROOM_CHANGED_INTERRUPTED,
   MAX_SUMMARY_REQUEST_MESSAGES,
   MIN_SEND_INTERVAL_MS,
   STREAM_FLUSH_INTERVAL_MS,
@@ -85,24 +79,47 @@ function getStreamingActions() {
   return useStreamingStore.getState();
 }
 
+/** 응답을 받아 적는 어시스턴트 메시지. 활성 방이 바뀌어도 확정은 이 방·메시지를 대상으로 한다. */
+interface StreamTarget {
+  roomId: string;
+  msgId: string;
+}
+
+interface ActiveStream extends StreamTarget {
+  controller: AbortController;
+}
+
+function toMessageErrorCode(error: Error): MessageErrorCode {
+  if (error instanceof FreeQuotaExhaustedError) return 'FREE_QUOTA_EXHAUSTED';
+  if (error instanceof PremiumDailyLimitError) return 'PREMIUM_DAILY_LIMIT';
+  if (error instanceof RateLimitError) return 'RATE_LIMIT';
+  if (error instanceof DeviceVerificationError) return 'DEVICE_VERIFICATION_FAILED';
+  if (error instanceof ServerError) return 'SERVER_ERROR';
+  if (error instanceof StreamTimeoutError) return 'STREAM_TIMEOUT';
+  if (error instanceof StreamConnectionError) return 'STREAM_CONNECTION_ERROR';
+  if (error instanceof StreamIncompleteError) return 'STREAM_INCOMPLETE';
+  if (error instanceof AppError && error.code === 'AUTH_ERROR') return 'AUTH_ERROR';
+  return 'UNKNOWN';
+}
+
+/** 받은 답변만 내용으로 확정한다. 에러 문구는 내용에 섞지 않고 errorCode로 남긴다. */
 function commitAssistantMessage(
-  msgId: string,
+  { roomId, msgId }: StreamTarget,
   status: FinalMessageStatus,
-  fallbackContent = '',
   errorCode: MessageErrorCode | null = null,
 ): void {
-  const streamed = getStreamingActions().streamingContent[msgId] ?? '';
-  const committed = getRoomActions().finalizeAssistantMessage(
+  const committed = getRoomActions().finalizeAssistantMessage({
+    roomId,
     msgId,
-    streamed || fallbackContent,
+    content: getStreamingActions().streamingContent[msgId] ?? '',
     status,
     errorCode,
-  );
+  });
   if (committed) getStreamingActions().clearContent(msgId);
 }
 
 export function useStreamChat() {
-  const abortRef = useRef<AbortController | null>(null);
+  const activeStreamRef = useRef<ActiveStream | null>(null);
   const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const lastSendRef = useRef<number>(0);
   const chunkBatcherRef = useRef<ChunkBatcher | null>(null);
@@ -119,7 +136,7 @@ export function useStreamChat() {
     // 남은 버퍼는 반영하지 않고 버린다 — 중단 경로라 이미 커밋 대상이 아니다
     chunkBatcherRef.current?.discard();
     chunkBatcherRef.current = null;
-    abortRef.current = null;
+    activeStreamRef.current = null;
     getStreamingActions().setStreaming(false);
   }, []);
 
@@ -175,12 +192,13 @@ export function useStreamChat() {
       const validation = AskQuestionRequestSchema.safeParse({ question });
       if (!validation.success) return;
 
-      getRoomActions().addUserMessage(content);
+      getRoomActions().addUserMessage(content, prompt);
       const assistantMsgId = getRoomActions().addAssistantMessage();
       getStreamingActions().setStreaming(true);
 
       const abortController = new AbortController();
-      abortRef.current = abortController;
+      const target: StreamTarget = { roomId: room.id, msgId: assistantMsgId };
+      activeStreamRef.current = { ...target, controller: abortController };
 
       const chunkBatcher = createChunkBatcher(
         (text) => getStreamingActions().appendChunk(assistantMsgId, text),
@@ -189,38 +207,16 @@ export function useStreamChat() {
       chunkBatcherRef.current = chunkBatcher;
 
       const handleError = (error: Error) => {
-        let msg = ERROR_GENERIC;
-        let errorCode: MessageErrorCode | null = null;
         if (error instanceof FreeQuotaExhaustedError) {
-          msg = ERROR_FREE_QUOTA_EXHAUSTED;
-          errorCode = 'FREE_QUOTA_EXHAUSTED';
           useChatQuotaStore.getState().setQuota(0);
-        } else if (error instanceof PremiumDailyLimitError) {
-          msg = ERROR_PREMIUM_DAILY_LIMIT;
-          errorCode = 'PREMIUM_DAILY_LIMIT';
-        } else if (error instanceof RateLimitError) {
-          msg = ERROR_RATE_LIMIT;
-          errorCode = 'RATE_LIMIT';
-        } else if (error instanceof DeviceVerificationError) {
-          msg = ERROR_DEVICE_VERIFICATION;
-          errorCode = 'DEVICE_VERIFICATION_FAILED';
-        } else if (error instanceof ServerError) {
-          msg = ERROR_SERVER;
-          errorCode = 'SERVER_ERROR';
-        } else if (error instanceof StreamTimeoutError) {
-          msg = ERROR_TIMEOUT;
-        } else if (error instanceof StreamConnectionError) {
-          msg = ERROR_NETWORK;
-        } else if (error instanceof AppError && error.code === 'AUTH_ERROR') {
-          msg = ERROR_AUTH;
         }
         if (!isExpectedChatError(error)) {
           Logger.error('[AIChat] Stream failed:', error);
         }
 
-        // 부분 스트리밍 내용이 있으면 유지하고, 없으면 에러 문구를 내용으로 확정
+        // 부분 스트리밍 내용이 있으면 함께 확정한다 — 화면 문구는 errorCode로 정해진다
         chunkBatcher.flush();
-        commitAssistantMessage(assistantMsgId, 'error', msg, errorCode);
+        commitAssistantMessage(target, 'error', toMessageErrorCode(error));
         cleanup();
       };
 
@@ -252,12 +248,12 @@ export function useStreamChat() {
           // 빈 응답 가드
           if (!getStreamingActions().streamingContent[assistantMsgId]) {
             Logger.warn('[AIChat] Empty response received');
-            commitAssistantMessage(assistantMsgId, 'error', ERROR_GENERIC);
+            commitAssistantMessage(target, 'error', 'UNKNOWN');
             cleanup();
             return;
           }
 
-          commitAssistantMessage(assistantMsgId, 'sent');
+          commitAssistantMessage(target, 'sent');
           cleanup();
           // 응답 확정 후 요약 트리거 조건 확인
           const updatedRoom = getRoomActions().getActiveRoom();
@@ -277,39 +273,34 @@ export function useStreamChat() {
   );
 
   const handleStop = useCallback(() => {
-    if (abortRef.current) {
-      abortRef.current.abort();
-      const streamingMsg = getRoomActions()
-        .getActiveRoomMessages()
-        .find((m: Message) => m.status === 'pending');
-      if (streamingMsg) {
-        commitAssistantMessage(streamingMsg.id, 'interrupted');
-      }
-      cleanup();
-    }
+    const stream = activeStreamRef.current;
+    if (!stream) return;
+
+    stream.controller.abort();
+    commitAssistantMessage(stream, 'interrupted');
+    cleanup();
   }, [cleanup]);
 
   const handleRetry = useCallback(
-    (userContent: string, failedMsgId: string) => {
-      if (!userContent.trim()) return;
-      getRoomActions().removeMessage(failedMsgId);
-      const userMessages = getRoomActions()
-        .getActiveRoomMessages()
-        .filter((m: Message) => m.role === 'user');
-      const lastUserMsg = userMessages[userMessages.length - 1];
-      if (lastUserMsg && lastUserMsg.content === userContent) {
-        getRoomActions().removeMessage(lastUserMsg.id);
-      }
+    (failedMsgId: string) => {
+      const roomActions = getRoomActions();
+      const userMsg = findPreviousUserMessage(roomActions.getActiveRoomMessages(), failedMsgId);
+      if (!userMsg) return;
+
+      roomActions.removeMessage(failedMsgId);
+      roomActions.removeMessage(userMsg.id);
       lastSendRef.current = 0;
-      sendMessage(userContent);
+      // 화면 표시(content)가 아니라 처음 실제로 보낸 질문(prompt)으로 다시 묻는다
+      sendMessage(userMsg.content, userMsg.prompt ?? undefined);
     },
     [sendMessage],
   );
 
-  // 앱이 백그라운드로 전환되면 스트림 중단
+  // 앱이 백그라운드로 전환되면 스트림 중단. iOS inactive(알림센터·제어센터·앱 전환기·전화 수신)는
+  // 앱이 잠깐 가려졌을 뿐이라 중단하지 않는다 — 요청 시작 시 이미 쿼터가 차감되므로 함부로 끊지 않는다
   useEffect(() => {
     const subscription = AppState.addEventListener('change', (nextState) => {
-      if (nextState !== 'active' && abortRef.current) {
+      if (nextState === 'background' && activeStreamRef.current) {
         handleStop();
         toast.show({ message: ERROR_BACKGROUND_INTERRUPTED });
       }
@@ -317,10 +308,23 @@ export function useStreamChat() {
     return () => subscription.remove();
   }, [handleStop, toast]);
 
+  // 활성 대화방이 바뀌면(다른 방 선택·새 채팅·방 삭제) 원래 방의 스트림 중단.
+  // 대화 기록 화면은 이 화면 위에 열려 언마운트가 일어나지 않으므로 스토어 변경을 직접 구독한다
+  useEffect(() => {
+    return useChatStore.subscribe((state, prevState) => {
+      if (state.activeRoomId === prevState.activeRoomId) return;
+      const stream = activeStreamRef.current;
+      if (!stream || stream.roomId === state.activeRoomId) return;
+
+      handleStop();
+      toast.show({ message: ERROR_ROOM_CHANGED_INTERRUPTED });
+    });
+  }, [handleStop, toast]);
+
   // 화면 언마운트(다른 화면으로 이동) 시 스트림 중단
   useEffect(() => {
     return () => {
-      if (abortRef.current) {
+      if (activeStreamRef.current) {
         handleStop();
         toast.show({ message: ERROR_NAVIGATION_INTERRUPTED });
       }
