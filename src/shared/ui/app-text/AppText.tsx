@@ -1,4 +1,3 @@
-import React from 'react';
 import { Text, TextProps } from 'react-native';
 
 import { type TextColorToken, type TypographyToken } from '../../config';
@@ -20,7 +19,6 @@ export function AppText({
   const semanticColors = useSemanticColor();
   const textColor = semanticColors.text[colorToken];
 
-  // 글꼴 배율은 네이티브 Text가 적용하고, 토큰별 상한만 maxFontSizeMultiplier로 건다
   const { style: typographyStyle, maxFontSizeMultiplier } = getTypography(typography);
 
   return (

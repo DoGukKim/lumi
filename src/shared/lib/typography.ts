@@ -8,9 +8,7 @@ export interface TypographyStyle {
 }
 
 export interface ResolvedTypography {
-  /** 기준(배율 1) 크기의 텍스트 스타일. 시스템 글꼴 배율은 네이티브 Text가 적용한다. */
   style: TypographyStyle;
-  /** Text의 `maxFontSizeMultiplier`에 넘길 값. 토큰의 scaleLimit을 넘지 않도록 배율을 제한한다. */
   maxFontSizeMultiplier: number;
 }
 
