@@ -1,2 +1,2 @@
 export { configureRevenueCat } from './configureRevenueCat';
-export { prefetchDeviceFingerprint } from './prefetchDeviceFingerprint';
+export { prefetchDeviceId } from './prefetchDeviceId';

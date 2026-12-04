@@ -3,7 +3,7 @@ import { z } from 'zod';
 
 import { fetchSubscriptionStatus } from '@/entities/subscription';
 import { DEFAULT_LOCALE, env } from '@/shared/config';
-import { getDeviceFingerprint, getDeviceLocale, getIsDeviceOffline } from '@/shared/lib/device';
+import { getDeviceId, getDeviceLocale, getIsDeviceOffline } from '@/shared/lib/device';
 import { AppError } from '@/shared/lib/errors';
 import { Logger } from '@/shared/lib/logger';
 
@@ -66,19 +66,19 @@ async function checkIsSubscriber(): Promise<boolean> {
   }
 }
 
-async function resolveDeviceFingerprint(): Promise<string | undefined> {
+async function resolveDeviceId(): Promise<string | undefined> {
   const isSubscriber = await checkIsSubscriber();
 
   if (isSubscriber) {
     // 구독자: 한도가 uid 기준이라 불필요. 서버가 무료로 판정하는 경우(구독 만료 직후 등)를 대비해 있으면 첨부
-    return getDeviceFingerprint().catch(() => undefined);
+    return getDeviceId().catch(() => undefined);
   }
 
-  // 무료: 쿼터가 fingerprint 기준이라 필수 — 못 얻으면 요청 전에 차단
+  // 무료: 쿼터가 기기 ID 기준이라 필수 — 못 얻으면 요청 전에 차단
   try {
-    return await getDeviceFingerprint();
-  } catch (fingerprintError) {
-    throw new DeviceVerificationError(undefined, fingerprintError);
+    return await getDeviceId();
+  } catch (deviceIdError) {
+    throw new DeviceVerificationError(undefined, deviceIdError);
   }
 }
 
@@ -88,14 +88,14 @@ async function buildAskQuestionBody({
   summary,
   verseContext,
 }: AskQuestionBodyParams): Promise<string> {
-  const deviceFingerprint = await resolveDeviceFingerprint();
+  const deviceId = await resolveDeviceId();
 
   return JSON.stringify({
     question,
     conversationHistory,
     summary,
     verseContext,
-    deviceFingerprint,
+    deviceId,
     locale: getDeviceLocale() ?? DEFAULT_LOCALE,
   });
 }
@@ -158,7 +158,7 @@ async function readAskQuestionError(response: Response): Promise<Error> {
   const errorData: ErrorResponse = parsed.success ? parsed.data : {};
 
   // 클라이언트는 프리미엄으로 알지만 서버가 무료로 판정한 불일치 대비 방어선
-  if (response.status === 400 && errorData.code === 'FINGERPRINT_REQUIRED') {
+  if (response.status === 400 && errorData.code === 'DEVICE_ID_REQUIRED') {
     return new DeviceVerificationError(errorData.error);
   }
 

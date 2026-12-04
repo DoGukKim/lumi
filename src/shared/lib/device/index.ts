@@ -1,5 +1,5 @@
+export { getDeviceId } from './deviceId';
 export { checkLowStorage } from './diskSpace';
-export { getDeviceFingerprint } from './fingerprint';
 export { generateHapticFeedback, type HapticType } from './haptic';
 export { getDeviceLocale } from './locale';
 export { getIsDeviceOffline } from './network';

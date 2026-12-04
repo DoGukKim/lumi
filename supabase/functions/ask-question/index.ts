@@ -8,7 +8,7 @@ const MAX_SUMMARY_HISTORY_LENGTH = 40;
 const MAX_MESSAGE_CONTENT_LENGTH = 4000;
 const MAX_VERSE_CONTEXT_LENGTH = 500;
 const MAX_SUMMARY_LENGTH = 1500;
-const MAX_FINGERPRINT_LENGTH = 256;
+const MAX_DEVICE_ID_LENGTH = 256;
 const REVENUECAT_ENTITLEMENT_ID = 'Lumi Pro';
 const ALLOWED_ROLES = ['user', 'assistant'];
 const ALLOWED_LOCALES = ['ko', 'en'] as const;
@@ -268,7 +268,7 @@ Deno.serve(async (req) => {
       conversationHistory,
       summary,
       isSummaryRequest,
-      deviceFingerprint,
+      deviceId: rawDeviceId,
       locale: rawLocale,
     } = body;
 
@@ -278,10 +278,10 @@ Deno.serve(async (req) => {
         ? (rawLocale as AppLocale)
         : DEFAULT_LOCALE;
 
-    // --- 핑거프린트 정규화 (필수 여부는 프리미엄 판별 이후 검증) ---
-    const fingerprint =
-      typeof deviceFingerprint === 'string' && deviceFingerprint.length > 0
-        ? deviceFingerprint.slice(0, MAX_FINGERPRINT_LENGTH)
+    // --- 기기 ID 정규화 (필수 여부는 프리미엄 판별 이후 검증) ---
+    const deviceId =
+      typeof rawDeviceId === 'string' && rawDeviceId.length > 0
+        ? rawDeviceId.slice(0, MAX_DEVICE_ID_LENGTH)
         : null;
 
     // --- IP 주소 추출 ---
@@ -339,14 +339,14 @@ Deno.serve(async (req) => {
     // JWT로 검증된 uid로 조회 (클라이언트가 Purchases.logIn(uid)로 RevenueCat App User ID를 uid에 연결)
     const isPremium = await checkRevenueCatPremium(user.id);
 
-    // --- 핑거프린트 필수 검증: 무료 사용자 + 비요약 요청만 (free_chat_usage 키) ---
+    // --- 기기 ID 필수 검증: 무료 사용자 + 비요약 요청만 (free_chat_usage 키) ---
     // 프리미엄 한도는 check_chat_access에서 auth.uid() 기준으로 집계되고,
-    // 요약 요청은 p_skip_quota로 쿼터를 건너뛰므로 핑거프린트가 불필요하다.
-    if (!isPremium && isSummaryRequest !== true && !fingerprint) {
+    // 요약 요청은 p_skip_quota로 쿼터를 건너뛰므로 기기 ID가 불필요하다.
+    if (!isPremium && isSummaryRequest !== true && !deviceId) {
       return jsonResponse(
         {
           error: '기기 확인에 실패했어요. 잠시 후 다시 시도해 주세요.',
-          code: 'FINGERPRINT_REQUIRED',
+          code: 'DEVICE_ID_REQUIRED',
         },
         400,
       );
@@ -366,7 +366,7 @@ Deno.serve(async (req) => {
     const { data, error: accessError } = await supabase.rpc('check_chat_access', {
       p_is_premium: isPremium,
       p_ip_address: ip,
-      p_fingerprint: fingerprint,
+      p_device_id: deviceId,
       p_skip_quota: isSummaryRequest === true,
     });
 

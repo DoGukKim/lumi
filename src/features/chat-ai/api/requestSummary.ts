@@ -2,7 +2,7 @@ import { z } from 'zod';
 
 import { supabase } from '@/shared/api';
 import { DEFAULT_LOCALE } from '@/shared/config';
-import { getDeviceFingerprint, getDeviceLocale } from '@/shared/lib/device';
+import { getDeviceLocale } from '@/shared/lib/device';
 import { parseResponse } from '@/shared/lib/validation';
 
 import { SummaryError } from './errors';
@@ -44,19 +44,12 @@ export async function requestSummary(
       ]
     : conversationHistory;
 
-  let deviceFingerprint: string | undefined;
-  try {
-    deviceFingerprint = await getDeviceFingerprint();
-  } catch {
-    // 요약 요청은 quota를 건너뛰므로(p_skip_quota) fingerprint는 서버 계약상 선택값
-  }
-
+  // 요약 요청은 서버가 쿼터를 건너뛰므로(p_skip_quota) 기기 ID를 보내지 않는다
   const { data, error } = await supabase.functions.invoke('ask-question', {
     body: {
       question,
       conversationHistory: history,
       isSummaryRequest: true,
-      deviceFingerprint,
       locale,
     },
   });

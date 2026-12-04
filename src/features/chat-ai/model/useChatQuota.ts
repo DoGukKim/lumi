@@ -2,7 +2,7 @@ import { useCallback, useEffect } from 'react';
 
 import { useIsPremium } from '@/entities/subscription';
 import { supabase } from '@/shared/api';
-import { getDeviceFingerprint } from '@/shared/lib/device';
+import { getDeviceId } from '@/shared/lib/device';
 import { Logger } from '@/shared/lib/logger';
 
 import { useChatQuotaStore } from './useChatQuotaStore';
@@ -14,7 +14,7 @@ export function useChatQuota(): void {
   const setError = useChatQuotaStore((s) => s.setError);
 
   const refresh = useCallback(async () => {
-    // 프리미엄: 한도가 서버에서 auth.uid() 기준으로 집계되므로 fingerprint와 무관
+    // 프리미엄: 한도가 서버에서 auth.uid() 기준으로 집계되므로 기기 ID와 무관
     if (isPremium) {
       setQuota(-1);
       return;
@@ -22,11 +22,11 @@ export function useChatQuota(): void {
 
     setLoading(true);
 
-    let fingerprint: string;
+    let deviceId: string;
     try {
-      fingerprint = await getDeviceFingerprint();
+      deviceId = await getDeviceId();
     } catch {
-      // fingerprint 획득 실패: isLoading 고착을 풀어 전송 버튼 차단 해제 —
+      // 기기 ID 획득 실패: isLoading 고착을 풀어 전송 버튼 차단 해제 —
       // 전송 시도 시 streamQuestion이 재획득하거나 명확한 에러로 처리
       setError();
       return;
@@ -34,7 +34,7 @@ export function useChatQuota(): void {
 
     try {
       const { data, error } = await supabase.rpc('get_chat_quota', {
-        p_fingerprint: fingerprint,
+        p_device_id: deviceId,
       });
 
       if (error) {

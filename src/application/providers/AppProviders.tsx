@@ -21,7 +21,7 @@ import { ErrorBoundary } from '@/shared/ui/error-boundary';
 import { Loading } from '@/shared/ui/loading';
 import { ToastProvider } from '@/shared/ui/toast';
 
-import { configureRevenueCat, prefetchDeviceFingerprint } from '../init';
+import { configureRevenueCat, prefetchDeviceId } from '../init';
 import { DatabaseProvider } from './DatabaseProvider';
 import { QueryProvider } from './QueryProvider';
 import { ThemeProvider as AppThemeProvider } from './ThemeProvider';
@@ -37,7 +37,7 @@ const FREE_MAX_NOTIFICATION_COUNT = 3;
 // Purchases API(getCustomerInfo 등)는 configure 이후에만 호출 가능 — 구독 쿼리가 마운트되기 전에 구성한다
 configureRevenueCat();
 // 채팅 진입 시 기다리지 않도록 미리 획득 (비차단, 인증과 무관)
-prefetchDeviceFingerprint();
+prefetchDeviceId();
 
 function AppInit({ children }: { children: React.ReactNode }) {
   const { isAuthReady, userId } = useAnonymousAuth();
