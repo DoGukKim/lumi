@@ -32,14 +32,19 @@ const RECEIPT_DELAY_MS = 15 * 60 * 1000;
 const RECEIPT_GIVEUP_MS = 24 * 60 * 60 * 1000;
 const RECEIPT_BATCH_LIMIT = 1000; // getReceipts hard cap per request
 
+// Users per get_notification_targets page. PostgREST silently truncates any
+// response at max_rows (1000), so targets are read page by page.
+const TARGET_PAGE_SIZE = 500;
+
 interface NotificationUser {
   user_id: string;
   count: number;
   start_hour: number;
   end_hour: number;
   timezone: string;
+  updated_at: string; // last schedule change — see upsert_notification_settings
   tokens: string[];
-  settings_updated_at: string;
+  logged_segments: string[]; // ledger keys, 'YYYY-MM-DD|segment_index'
 }
 
 interface ExpoMessage {
@@ -83,13 +88,14 @@ function jsonResponse(body: object, status: number) {
 
 /**
  * Deterministic hash: given a string, returns a positive integer.
- * Uses FNV-1a 32-bit hash for speed and simplicity.
+ * Uses FNV-1a 32-bit hash for speed and simplicity. Math.imul is required: a
+ * plain `*` exceeds 2^53 and rounds away the low bits that `%` depends on.
  */
 function fnv1aHash(str: string): number {
   let hash = 0x811c9dc5;
   for (let i = 0; i < str.length; i++) {
     hash ^= str.charCodeAt(i);
-    hash = (hash * 0x01000193) >>> 0;
+    hash = Math.imul(hash, 0x01000193) >>> 0;
   }
   return hash;
 }
@@ -533,6 +539,40 @@ async function pollPushReceipts(
 }
 
 /**
+ * Reads every enabled user with their tokens and recent ledger entries, one
+ * row per user, by keyset pagination on user_id. Stops on an empty page rather
+ * than a short one, so a server row cap below TARGET_PAGE_SIZE cannot end the
+ * scan early. Returns null when any page fails: sending from a partial read is
+ * avoided, and due segments stay fresh for GRACE_MINUTES for the next tick.
+ */
+async function fetchNotificationTargets(
+  supabase: SupabaseClient,
+  ledgerSince: string,
+): Promise<NotificationUser[] | null> {
+  const users: NotificationUser[] = [];
+  let after: string | null = null;
+
+  while (true) {
+    const { data, error } = await supabase.rpc('get_notification_targets', {
+      p_ledger_since: ledgerSince,
+      p_after: after,
+      p_limit: TARGET_PAGE_SIZE,
+    });
+
+    if (error) {
+      console.error('[Notifications] Target read error:', error.message);
+      return null;
+    }
+
+    const page: NotificationUser[] = data ?? [];
+    if (page.length === 0) return users;
+
+    users.push(...page);
+    after = page[page.length - 1].user_id;
+  }
+}
+
+/**
  * One cron tick: receipt polling, due-segment selection, send, ledger. Never
  * throws — every outcome is a Response.
  */
@@ -547,66 +587,29 @@ async function runTick(): Promise<Response> {
     // send work; isolated so receipt trouble cannot block sending.
     const receiptStats = await pollPushReceipts(supabase, expoAccessToken);
 
-    // Query all enabled users with their push tokens (single JOIN RPC)
-    const { data: rows, error: rpcError } = await supabase.rpc('get_enabled_users_with_tokens');
+    // Each user arrives with their ledger snapshot: every segment already
+    // accepted or expired. -2 days from UTC today covers yesterday/today in any
+    // timezone.
+    // count is premium-gated client-side (RevenueCat) and bounded by DB CHECK (1..10)
+    const now = new Date();
+    const users = await fetchNotificationTargets(
+      supabase,
+      addDays(now.toISOString().slice(0, 10), -2),
+    );
 
-    if (rpcError) {
-      console.error('[Notifications] RPC error:', rpcError.message);
+    if (users === null) {
       return jsonResponse({ error: 'DB error' }, 500);
     }
 
-    if (!rows || rows.length === 0) {
+    if (users.length === 0) {
       return jsonResponse(
         { sent: 0, receiptsChecked: receiptStats.checked, message: 'No enabled users with tokens' },
         200,
       );
     }
 
-    // Group rows by user_id to build NotificationUser list
-    const userMap = new Map<string, NotificationUser>();
-    for (const row of rows) {
-      const existing = userMap.get(row.user_id);
-      if (existing) {
-        existing.tokens.push(row.token);
-      } else {
-        userMap.set(row.user_id, {
-          user_id: row.user_id,
-          count: row.count,
-          start_hour: row.start_hour,
-          end_hour: row.end_hour,
-          timezone: row.timezone,
-          tokens: [row.token],
-          settings_updated_at: row.updated_at,
-        });
-      }
-    }
-
-    // count is premium-gated client-side (RevenueCat) and bounded by DB CHECK (1..10)
-    const users = Array.from(userMap.values());
-
-    // Ledger snapshot: every (user, date, segment) already accepted or expired.
-    // -2/+1 days around UTC today covers yesterday/today in any timezone. Fail
-    // closed on read errors — sending blind risks duplicates, while due
-    // segments stay fresh for GRACE_MINUTES and the next tick retries them.
-    const now = new Date();
-    const utcToday = now.toISOString().slice(0, 10);
-    const { data: ledgerRows, error: ledgerError } = await supabase
-      .from('notification_log')
-      .select('user_id, sent_date, segment_index')
-      .gte('sent_date', addDays(utcToday, -2))
-      .lte('sent_date', addDays(utcToday, 1));
-
-    if (ledgerError) {
-      console.error('[Notifications] Ledger read error:', ledgerError.message);
-      return jsonResponse({ error: 'DB error' }, 500);
-    }
-
-    const loggedSet = new Set(
-      (ledgerRows ?? []).map((r) => `${r.user_id}|${r.sent_date}|${r.segment_index}`),
-    );
-
     const eligibleTokens: string[] = [];
-    const notifiedUserIds: string[] = [];
+    const notifiedUsers: NotificationUser[] = [];
     const chosenSegmentByUser = new Map<string, SegmentInstance>();
     const expiredRows: {
       user_id: string;
@@ -617,13 +620,14 @@ async function runTick(): Promise<Response> {
 
     for (const user of users) {
       const { dateStr: todayDate, minuteOfDay } = getZonedTime(now, user.timezone);
-      const settingsUpdated = getZonedTime(new Date(user.settings_updated_at), user.timezone);
+      const settingsUpdated = getZonedTime(new Date(user.updated_at), user.timezone);
+      const loggedSet = new Set(user.logged_segments);
       const { due, expiredUnlogged } = classifyUserSegments(
         user,
         todayDate,
         minuteOfDay,
         settingsUpdated,
-        (date, segmentIndex) => loggedSet.has(`${user.user_id}|${date}|${segmentIndex}`),
+        (date, segmentIndex) => loggedSet.has(`${date}|${segmentIndex}`),
       );
 
       for (const segment of expiredUnlogged) {
@@ -642,7 +646,7 @@ async function runTick(): Promise<Response> {
       due.sort((a, b) => b.overdueMinutes - a.overdueMinutes);
       chosenSegmentByUser.set(user.user_id, due[0]);
       eligibleTokens.push(...user.tokens);
-      notifiedUserIds.push(user.user_id);
+      notifiedUsers.push(user);
     }
 
     // Record losses before the quiet-tick early return; ignoreDuplicates
@@ -763,10 +767,9 @@ async function runTick(): Promise<Response> {
     // Ledger the outcome. Only users with ≥1 accepted token are recorded, so a
     // failed batch keeps its segment unlogged and the next tick retries it
     // within grace (count delivery outcome, not send intent).
-    const deliveredUserIds = notifiedUserIds.filter((userId) => {
-      const user = userMap.get(userId);
-      return user !== undefined && user.tokens.some((token) => acceptedTokenSet.has(token));
-    });
+    const deliveredUserIds = notifiedUsers
+      .filter((user) => user.tokens.some((token) => acceptedTokenSet.has(token)))
+      .map((user) => user.user_id);
 
     let ledgerLogged = 0;
     if (deliveredUserIds.length > 0) {
@@ -838,7 +841,7 @@ async function runTick(): Promise<Response> {
         sent: acceptedTokenSet.size,
         failed: failedCount,
         eligible: uniqueTokens.length,
-        usersTargeted: notifiedUserIds.length,
+        usersTargeted: notifiedUsers.length,
         usersLogged: ledgerLogged,
         expiredMarked,
         receiptsChecked: receiptStats.checked,
