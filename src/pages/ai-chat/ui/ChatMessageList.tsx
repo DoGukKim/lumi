@@ -114,11 +114,10 @@ export function ChatMessageList() {
 
       // 상단 도달 시 이전 메시지 로드
       if (contentOffset.y < LOAD_MORE_THRESHOLD && !wasLoadingMoreRef.current) {
-        const s = useChatStore.getState();
-        const roomId = s.activeRoomId;
-        if (roomId && s.messageWindows[roomId]?.hasMore) {
+        const { messageWindow, loadMoreMessages } = useChatStore.getState();
+        if (messageWindow.hasMore) {
           wasLoadingMoreRef.current = true;
-          s.loadMoreMessages(roomId);
+          loadMoreMessages();
         }
       }
     },

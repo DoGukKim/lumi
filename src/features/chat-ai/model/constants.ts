@@ -11,6 +11,8 @@ export const STREAM_FLUSH_INTERVAL_MS = 50;
 export const CONTEXT_WINDOW_MIN = 8;
 export const CONTEXT_WINDOW_MAX = 10;
 export const SUMMARY_INTERVAL = 8;
+// 한 번의 요약에 넣는 메시지 수의 상한. 미요약분이 이보다 많으면 최근 것만 요약하고 그 이전은 버린다.
+// 서버 MAX_SUMMARY_HISTORY_LENGTH(40) 이내여야 한다 (기존 요약 1건이 앞에 붙는다).
 export const MAX_SUMMARY_REQUEST_MESSAGES = 30;
 
 // --- 로딩 메시지 ---

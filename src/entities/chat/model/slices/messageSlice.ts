@@ -9,15 +9,13 @@ import { generateTitle } from '../../lib/generateTitle';
 import type { FinalMessageStatus, Message, MessageErrorCode } from '../message';
 import type { ChatRoom } from '../room';
 import {
+  EMPTY_MESSAGE_WINDOW,
   MESSAGES_PAGE_SIZE,
   patchMessage,
   resolveActiveRoom,
   selectActiveRoomMessages,
   updateActiveRoomMessages,
-  updateLoadedRoomMessages,
-  updateMessageWindow,
   updateRoom,
-  updateWindowMessages,
 } from '../stateHelpers';
 import type { ChatState } from '../useChatStore';
 
@@ -29,7 +27,7 @@ export interface MessageWindow {
 }
 
 interface FinalizeAssistantMessageParams {
-  /** 메시지가 속한 방. 확정 시점에 활성 방이 바뀌었어도 이 방의 메시지를 갱신한다. */
+  /** 메시지가 속한 방. 확정 시점에 활성 방이 바뀌었으면 DB에만 저장한다. */
   roomId: string;
   msgId: string;
   content: string;
@@ -38,8 +36,12 @@ interface FinalizeAssistantMessageParams {
 }
 
 export interface MessageSlice {
-  /** 방별 메시지 묶음. 다음 페이지 조회 기준점은 `messages[0].sortOrder`로 계산한다. */
-  messageWindows: Record<string, MessageWindow>;
+  /**
+   * 활성 방의 메시지 묶음. `activeRoomId`를 바꿀 때 반드시 함께 바꾼다.
+   * 다른 방의 메시지는 들고 있지 않고 방을 열 때마다 DB에서 읽는다.
+   * 다음 페이지 조회 기준점은 `messages[0].sortOrder`로 계산한다.
+   */
+  messageWindow: MessageWindow;
 
   /** @param prompt 화면 표시(content)와 다르게 실제로 보낸 질문 */
   addUserMessage: (content: string, prompt?: string) => void;
@@ -48,12 +50,18 @@ export interface MessageSlice {
   setMessageFeedback: (msgId: string, feedback: Message['feedback']) => void;
   setMessageReported: (msgId: string, reported: boolean) => void;
   removeMessage: (msgId: string) => void;
-  loadMoreMessages: (roomId: string) => void;
+  /** 활성 방의 더 오래된 메시지를 한 페이지 불러온다. */
+  loadMoreMessages: () => void;
   getActiveRoomMessages: () => Message[];
+  /**
+   * 아직 요약되지 않은 sent 메시지 중 최근 `limit`개를 오래된 것 → 최신 순으로 돌려준다.
+   * 화면에 불러온 범위가 아니라 저장된 이력에서 읽으며, 읽기에 실패하면 예외를 던진다.
+   */
+  getUnsummarizedMessages: (roomId: string, limit: number) => Message[];
 }
 
 export const createMessageSlice: StateCreator<ChatState, [], [], MessageSlice> = (set, get) => ({
-  messageWindows: {},
+  messageWindow: EMPTY_MESSAGE_WINDOW,
 
   addUserMessage: (content, prompt) => {
     const activeRoom = resolveActiveRoom(get());
@@ -98,7 +106,7 @@ export const createMessageSlice: StateCreator<ChatState, [], [], MessageSlice> =
 
     set((state) => ({
       ...updateRoom(state, roomId, updatedRoom),
-      ...updateWindowMessages(state, roomId, (messages) => [...messages, message]),
+      ...updateActiveRoomMessages(state, (messages) => [...messages, message]),
     }));
   },
 
@@ -126,6 +134,7 @@ export const createMessageSlice: StateCreator<ChatState, [], [], MessageSlice> =
       repo.insertMessage({
         roomId,
         message: messageDraft,
+        roomPatch: { updatedAt: now },
       }),
     );
     if (!dbWrite.success) return msgId;
@@ -139,7 +148,7 @@ export const createMessageSlice: StateCreator<ChatState, [], [], MessageSlice> =
 
     set((state) => ({
       ...updateRoom(state, roomId, updatedRoom),
-      ...updateWindowMessages(state, roomId, (messages) => [...messages, message]),
+      ...updateActiveRoomMessages(state, (messages) => [...messages, message]),
     }));
 
     return msgId;
@@ -153,9 +162,10 @@ export const createMessageSlice: StateCreator<ChatState, [], [], MessageSlice> =
     const dbWrite = safeDbWrite(() => repo.finalizeMessage(msgId, content, status, errorCode));
     if (!dbWrite.success) return false;
 
-    set((state) =>
-      updateLoadedRoomMessages(state, roomId, patchMessage(msgId, { content, status, errorCode })),
-    );
+    set((state) => {
+      if (state.activeRoomId !== roomId) return state;
+      return updateActiveRoomMessages(state, patchMessage(msgId, { content, status, errorCode }));
+    });
     return true;
   },
 
@@ -188,27 +198,33 @@ export const createMessageSlice: StateCreator<ChatState, [], [], MessageSlice> =
 
     set((state) => ({
       ...updateRoom(state, roomId, updatedRoom),
-      ...updateWindowMessages(state, roomId, (messages) => messages.filter((m) => m.id !== msgId)),
+      ...updateActiveRoomMessages(state, (messages) => messages.filter((m) => m.id !== msgId)),
     }));
   },
 
-  loadMoreMessages: (roomId) => {
-    const messageWindow = get().messageWindows[roomId];
-    const cursor = messageWindow?.messages[0]?.sortOrder;
-    if (!messageWindow?.hasMore || cursor === undefined) return;
+  loadMoreMessages: () => {
+    const { activeRoomId, messageWindow } = get();
+    const cursor = messageWindow.messages[0]?.sortOrder;
+    if (!activeRoomId || !messageWindow.hasMore || cursor === undefined) return;
 
-    const olderMessages = repo.getMessagesBeforeSortOrder(roomId, cursor, MESSAGES_PAGE_SIZE);
+    const olderMessages = repo.getMessagesBeforeSortOrder(activeRoomId, cursor, MESSAGES_PAGE_SIZE);
 
-    set((state) => {
-      const current = state.messageWindows[roomId];
-      if (!current) return state;
-
-      return updateMessageWindow(state, roomId, {
-        messages: [...olderMessages, ...current.messages],
+    set({
+      messageWindow: {
+        messages: [...olderMessages, ...messageWindow.messages],
         hasMore: olderMessages.length >= MESSAGES_PAGE_SIZE,
-      });
+      },
     });
   },
 
   getActiveRoomMessages: () => selectActiveRoomMessages(get()),
+
+  getUnsummarizedMessages: (roomId, limit) => {
+    const room = get().roomsMap[roomId];
+    if (!room) return [];
+
+    // 요약이 없으면 전부 미요약이다
+    const boundary = room.summary?.lastSortOrder ?? -1;
+    return repo.getRecentSentMessagesAfter(roomId, boundary, limit);
+  },
 });

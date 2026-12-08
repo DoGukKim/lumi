@@ -1,7 +1,8 @@
-import { and, desc, eq, lt, notInArray, sql } from 'drizzle-orm';
+import { and, desc, eq, gt, lt, notInArray, sql } from 'drizzle-orm';
 import type { SQLiteUpdateSetSource } from 'drizzle-orm/sqlite-core';
 
 import { db } from '@/shared/lib/database';
+import { Logger } from '@/shared/lib/logger';
 
 import {
   FINAL_MESSAGE_STATUSES,
@@ -9,13 +10,17 @@ import {
   type Message,
   type MessageErrorCode,
 } from '../model/message';
-import type { ChatRoom, RoomSummary, VerseContext } from '../model/room';
+import {
+  type ChatRoom,
+  type RoomSummary,
+  type VerseContext,
+  VerseContextSchema,
+} from '../model/room';
 import { chatMessages, chatRooms } from './schema';
 
 export interface RoomPatch {
   title?: string;
   updatedAt?: number;
-  summary?: RoomSummary;
 }
 
 // ---------------------------------------------------------------------------
@@ -29,8 +34,9 @@ function toVerseContextJson(vc: VerseContext | null): string | null {
 function fromVerseContextJson(json: string | null): VerseContext | null {
   if (!json) return null;
   try {
-    return JSON.parse(json) as VerseContext;
-  } catch {
+    return VerseContextSchema.parse(JSON.parse(json));
+  } catch (error) {
+    Logger.warn('[Chat] Verse context restore failed:', error);
     return null;
   }
 }
@@ -103,6 +109,32 @@ export function getMessagesBeforeSortOrder(
     .map(toMessage);
 }
 
+/**
+ * `afterSortOrder`보다 뒤에 있는 sent 메시지 중 최근 `limit`개를 오래된 것 → 최신 순으로 반환한다.
+ * 화면에 불러온 범위와 무관하게 저장된 이력 전체에서 찾는다.
+ */
+export function getRecentSentMessagesAfter(
+  roomId: string,
+  afterSortOrder: number,
+  limit: number,
+): Message[] {
+  return db
+    .select()
+    .from(chatMessages)
+    .where(
+      and(
+        eq(chatMessages.roomId, roomId),
+        eq(chatMessages.status, 'sent'),
+        gt(chatMessages.sortOrder, afterSortOrder),
+      ),
+    )
+    .orderBy(desc(chatMessages.sortOrder))
+    .limit(limit)
+    .all()
+    .reverse()
+    .map(toMessage);
+}
+
 // ---------------------------------------------------------------------------
 // 대화방 변경
 // ---------------------------------------------------------------------------
@@ -138,10 +170,6 @@ function buildRoomPatchSet(
 
   if (patch.title !== undefined) set.title = patch.title;
   if (patch.updatedAt !== undefined) set.updatedAt = patch.updatedAt;
-  if (patch.summary !== undefined) {
-    set.summary = patch.summary.text;
-    set.lastSummarizedSortOrder = patch.summary.lastSortOrder;
-  }
 
   if (options.incrementMessageCount) {
     set.totalMessageCount = sql`${chatRooms.totalMessageCount} + 1`;
@@ -150,12 +178,37 @@ function buildRoomPatchSet(
   return set;
 }
 
-export function patchRoom(roomId: string, patch: RoomPatch): void {
-  const set = buildRoomPatchSet(patch);
-  // Drizzle은 바꿀 값이 하나도 없으면 "No values to set" 에러를 던지므로 미리 건너뛴다
-  if (Object.keys(set).length === 0) return;
+/**
+ * 방의 요약 경계가 `expectedLastSortOrder`(요약이 없으면 null)와 같을 때만 요약문과 경계를 함께 바꾼다.
+ * 요약 요청이 진행되는 동안 다른 요청이 먼저 저장했으면 경계가 달라져 있으므로, 늦게 도착한 결과가
+ * 최신 요약을 덮어쓰지 않는다. 바꿨으면 true, 경계가 달라졌거나 방이 없으면 false를 반환한다.
+ */
+export function replaceRoomSummary(
+  roomId: string,
+  expectedLastSortOrder: number | null,
+  summary: RoomSummary,
+): boolean {
+  return db.transaction((tx) => {
+    const room = tx
+      .select({
+        summary: chatRooms.summary,
+        lastSummarizedSortOrder: chatRooms.lastSummarizedSortOrder,
+      })
+      .from(chatRooms)
+      .where(eq(chatRooms.id, roomId))
+      .get();
+    if (!room) return false;
 
-  db.update(chatRooms).set(set).where(eq(chatRooms.id, roomId)).run();
+    const currentLastSortOrder = room.summary === null ? null : room.lastSummarizedSortOrder;
+    if (currentLastSortOrder !== expectedLastSortOrder) return false;
+
+    tx.update(chatRooms)
+      .set({ summary: summary.text, lastSummarizedSortOrder: summary.lastSortOrder })
+      .where(eq(chatRooms.id, roomId))
+      .run();
+
+    return true;
+  });
 }
 
 // ---------------------------------------------------------------------------

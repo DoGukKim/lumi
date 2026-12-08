@@ -48,8 +48,7 @@ export function ChatInputBar({ autoFocus = false }: ChatInputBarProps) {
 
   const handleSend = useCallback(() => {
     if (!canSend) return;
-    sendMessage(trimmed);
-    setText('');
+    if (sendMessage(trimmed)) setText('');
   }, [canSend, trimmed, sendMessage]);
 
   const handleButtonPress = useCallback(() => {

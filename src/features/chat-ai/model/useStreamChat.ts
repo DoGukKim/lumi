@@ -8,9 +8,7 @@ import {
   type Message,
   type MessageErrorCode,
   useChatStore,
-  type VerseContext,
 } from '@/entities/chat';
-import { formatVerseReference } from '@/entities/verse';
 import { AppError } from '@/shared/lib/errors';
 import { Logger } from '@/shared/lib/logger';
 import { useToast } from '@/shared/ui/toast';
@@ -26,8 +24,8 @@ import {
   StreamIncompleteError,
   StreamTimeoutError,
 } from '../api/errors';
-import { requestSummary } from '../api/requestSummary';
 import { streamQuestion } from '../api/streamQuestion';
+import { alertIfLowStorage } from '../lib/alertIfLowStorage';
 import { type ChunkBatcher, createChunkBatcher } from '../lib/createChunkBatcher';
 import { findPreviousUserMessage } from '../lib/findPreviousUserMessage';
 import { truncateAssistantContent } from '../lib/truncateAssistantContent';
@@ -37,14 +35,14 @@ import {
   ERROR_BACKGROUND_INTERRUPTED,
   ERROR_NAVIGATION_INTERRUPTED,
   ERROR_ROOM_CHANGED_INTERRUPTED,
-  MAX_SUMMARY_REQUEST_MESSAGES,
   MIN_SEND_INTERVAL_MS,
   STREAM_FLUSH_INTERVAL_MS,
   STREAM_INACTIVITY_TIMEOUT_MS,
-  SUMMARY_INTERVAL,
 } from './constants';
+import { summarizeRoomIfNeeded } from './summarizeRoomIfNeeded';
 import { useChatQuotaStore } from './useChatQuotaStore';
 import { useStreamingStore } from './useStreamingStore';
+import { formatVerseContext } from './verseContext';
 
 const AskQuestionRequestSchema = z.object({
   question: z
@@ -53,10 +51,6 @@ const AskQuestionRequestSchema = z.object({
     .max(1000, '질문은 1000자 이내로 입력해주세요.'),
   verseContext: z.string().optional(),
 });
-
-function formatVerseContext(vc: VerseContext): string {
-  return `${formatVerseReference(vc, 'full')}\n"${vc.content}"`;
-}
 
 function buildConversationContext(room: ChatRoom, messages: Message[]) {
   const sent = messages.filter((m) => m.status === 'sent');
@@ -123,7 +117,6 @@ export function useStreamChat() {
   const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const lastSendRef = useRef<number>(0);
   const chunkBatcherRef = useRef<ChunkBatcher | null>(null);
-  const summaryInflightRef = useRef<Set<string>>(new Set<string>());
   const toast = useToast();
 
   const isStreaming = useStreamingStore((s) => s.isStreaming);
@@ -140,57 +133,28 @@ export function useStreamChat() {
     getStreamingActions().setStreaming(false);
   }, []);
 
-  const triggerSummaryIfNeeded = useCallback((room: ChatRoom, messages: Message[]) => {
-    if (summaryInflightRef.current.has(room.id)) return;
-
-    const sentMessages = messages.filter((m: Message) => m.status === 'sent');
-    if (sentMessages.length === 0) return;
-
-    // 미요약 = summary 경계(sortOrder) 이후의 sent 메시지. summary 없으면 전부 미요약.
-    const boundary = room.summary?.lastSortOrder ?? -1;
-    const unsummarized = sentMessages.filter((m: Message) => m.sortOrder > boundary);
-    if (unsummarized.length < SUMMARY_INTERVAL) return;
-
-    // 미요약분이 폭증하면 서버 MAX_SUMMARY_HISTORY_LENGTH(40)를 초과할 수 있어 안전 캡.
-    const cappedMessages =
-      unsummarized.length > MAX_SUMMARY_REQUEST_MESSAGES
-        ? unsummarized.slice(-MAX_SUMMARY_REQUEST_MESSAGES)
-        : unsummarized;
-    const history = cappedMessages.map((m: Message) => ({ role: m.role, content: m.content }));
-    // 최신 sent 메시지의 sortOrder까지 요약이 덮는 것으로 경계를 전진.
-    const newBoundary = sentMessages[sentMessages.length - 1].sortOrder;
-
-    summaryInflightRef.current.add(room.id);
-    requestSummary(history, room.summary?.text ?? null)
-      .then((summaryText) =>
-        getRoomActions().setRoomSummary(room.id, { text: summaryText, lastSortOrder: newBoundary }),
-      )
-      .catch((err) => {
-        if (!isExpectedChatError(err)) {
-          Logger.error('[AIChat] Summary failed:', err);
-        }
-      })
-      .finally(() => {
-        summaryInflightRef.current.delete(room.id);
-      });
-  }, []);
-
+  /** @returns 질문을 보냈는지 — false면 아무것도 바뀌지 않았으므로 입력을 지우지 않는다 */
   const sendMessage = useCallback(
-    (content: string, prompt?: string) => {
+    (content: string, prompt?: string): boolean => {
+      if (getStreamingActions().isStreaming) return false;
+
+      const now = Date.now();
+      if (now - lastSendRef.current < MIN_SEND_INTERVAL_MS) return false;
+
       const question = prompt ?? content;
+      const validation = AskQuestionRequestSchema.safeParse({ question });
+      if (!validation.success) return false;
+
+      // 답변을 저장할 수 없으면 쿼터만 차감되므로 요청 전에 막는다
+      if (alertIfLowStorage()) return false;
+
       const roomActions = getRoomActions();
       roomActions.ensureActiveRoom();
       const room = roomActions.getActiveRoom();
-      if (!room || getStreamingActions().isStreaming) return;
+      if (!room) return false;
+      lastSendRef.current = now;
       // 이번 질문을 추가하기 전의 메시지로 대화 맥락을 만든다 (질문은 question으로 따로 보냄)
       const previousMessages = roomActions.getActiveRoomMessages();
-
-      const now = Date.now();
-      if (now - lastSendRef.current < MIN_SEND_INTERVAL_MS) return;
-      lastSendRef.current = now;
-
-      const validation = AskQuestionRequestSchema.safeParse({ question });
-      if (!validation.success) return;
 
       getRoomActions().addUserMessage(content, prompt);
       const assistantMsgId = getRoomActions().addAssistantMessage();
@@ -198,7 +162,11 @@ export function useStreamChat() {
 
       const abortController = new AbortController();
       const target: StreamTarget = { roomId: room.id, msgId: assistantMsgId };
-      activeStreamRef.current = { ...target, controller: abortController };
+      const stream: ActiveStream = { ...target, controller: abortController };
+      activeStreamRef.current = stream;
+      // 종료 처리(완료·에러·중단)는 요청당 한 번만 한다. 에러 원인을 확인하는 사이 중단되면 onError가 뒤늦게
+      // 호출되는데, 그대로 처리하면 저장된 답변을 빈 내용으로 덮어쓰고 다음 요청의 상태까지 지운다
+      const isSettled = () => activeStreamRef.current !== stream;
 
       const chunkBatcher = createChunkBatcher(
         (text) => getStreamingActions().appendChunk(assistantMsgId, text),
@@ -210,6 +178,8 @@ export function useStreamChat() {
         if (error instanceof FreeQuotaExhaustedError) {
           useChatQuotaStore.getState().setQuota(0);
         }
+        if (isSettled()) return;
+
         if (!isExpectedChatError(error)) {
           Logger.error('[AIChat] Stream failed:', error);
         }
@@ -243,6 +213,8 @@ export function useStreamChat() {
         onActivity: resetInactivityTimer,
         onChunk: chunkBatcher.push,
         onDone: () => {
+          if (isSettled()) return;
+
           // 확정 전에 throttle 대기 중인 잔여 청크를 먼저 반영
           chunkBatcher.flush();
           // 빈 응답 가드
@@ -256,10 +228,7 @@ export function useStreamChat() {
           commitAssistantMessage(target, 'sent');
           cleanup();
           // 응답 확정 후 요약 트리거 조건 확인
-          const updatedRoom = getRoomActions().getActiveRoom();
-          if (updatedRoom) {
-            triggerSummaryIfNeeded(updatedRoom, getRoomActions().getActiveRoomMessages());
-          }
+          summarizeRoomIfNeeded(target.roomId);
         },
         onError: handleError,
         onQuota: ({ usage, limit }) => {
@@ -268,8 +237,10 @@ export function useStreamChat() {
           }
         },
       });
+
+      return true;
     },
-    [cleanup, triggerSummaryIfNeeded],
+    [cleanup],
   );
 
   const handleStop = useCallback(() => {
@@ -286,6 +257,8 @@ export function useStreamChat() {
       const roomActions = getRoomActions();
       const userMsg = findPreviousUserMessage(roomActions.getActiveRoomMessages(), failedMsgId);
       if (!userMsg) return;
+      // 기존 질문·답변을 지우기 전에 확인한다 — 지운 뒤 전송이 막히면 대화만 사라진다
+      if (alertIfLowStorage()) return;
 
       roomActions.removeMessage(failedMsgId);
       roomActions.removeMessage(userMsg.id);

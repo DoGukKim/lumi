@@ -1,7 +1,8 @@
 import { createContext, use } from 'react';
 
 export interface ChatActions {
-  sendMessage: (content: string, prompt?: string) => void;
+  /** @returns 질문을 보냈는지 */
+  sendMessage: (content: string, prompt?: string) => boolean;
   handleStop: () => void;
   handleRetry: (failedMsgId: string) => void;
 }

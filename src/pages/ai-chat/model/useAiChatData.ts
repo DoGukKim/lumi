@@ -1,10 +1,9 @@
 import { useNavigation } from 'expo-router';
 import { useEffect } from 'react';
-import { Alert, Platform } from 'react-native';
+import { Platform } from 'react-native';
 
 import { selectActiveRoomMessages, useChatStore } from '@/entities/chat';
-import { useChatQuota, useStreamChat } from '@/features/chat-ai';
-import { checkLowStorage } from '@/shared/lib/device';
+import { alertIfLowStorage, useChatQuota, useStreamChat } from '@/features/chat-ai';
 
 export function useAiChatData() {
   useChatQuota();
@@ -33,13 +32,7 @@ export function useAiChatData() {
   }, [navigation, roomTitle]);
 
   useEffect(() => {
-    if (checkLowStorage()) {
-      Alert.alert(
-        '저장 공간 부족',
-        '기기의 저장 공간이 부족합니다. 대화 내용이 저장되지 않을 수 있습니다.',
-        [{ text: '확인' }],
-      );
-    }
+    alertIfLowStorage();
   }, []);
 
   return { verseContext, hasMessages, sendMessage, handleStop, handleRetry };

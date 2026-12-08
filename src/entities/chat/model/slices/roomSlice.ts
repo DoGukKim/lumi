@@ -7,11 +7,18 @@ import { generateId } from '../../lib/generateId';
 import type { ChatRoom, RoomSummary, VerseContext } from '../room';
 import {
   buildRoomsMap,
+  EMPTY_MESSAGE_WINDOW,
   MESSAGES_PAGE_SIZE,
-  updateMessageWindow,
   updateRoom,
 } from '../stateHelpers';
 import type { ChatState } from '../useChatStore';
+
+interface CommitRoomSummaryParams {
+  roomId: string;
+  /** 요약을 요청하기 시작한 시점의 `summary.lastSortOrder`. 그때 요약이 없었으면 null. */
+  expectedLastSortOrder: number | null;
+  summary: RoomSummary;
+}
 
 export interface RoomSlice {
   roomsMap: Record<string, ChatRoom>;
@@ -26,7 +33,11 @@ export interface RoomSlice {
   setActiveRoom: (roomId: string) => void;
   deleteRoom: (id: string) => void;
   deleteAllRooms: () => void;
-  setRoomSummary: (roomId: string, summary: RoomSummary) => void;
+  /**
+   * 요약 경계가 요청을 시작한 시점 그대로일 때만 요약을 저장한다.
+   * 그사이 경계가 바뀌었거나 저장에 실패하면 아무것도 바꾸지 않고 false를 반환한다.
+   */
+  commitRoomSummary: (params: CommitRoomSummaryParams) => boolean;
   getActiveRoom: () => ChatRoom | undefined;
 }
 
@@ -39,7 +50,6 @@ export const createRoomSlice: StateCreator<ChatState, [], [], RoomSlice> = (set,
   hydrate: () => {
     if (get()._isHydrated) return;
 
-    // 이전 세션(크래시·강제 종료)이 남긴 미확정 행 정리 — 실패해도 하이드레이션은 계속 진행
     safeDbWrite(() => repo.markUnfinishedMessagesInterrupted());
 
     set({
@@ -51,6 +61,7 @@ export const createRoomSlice: StateCreator<ChatState, [], [], RoomSlice> = (set,
   prepareNewRoom: (verseContext) => {
     set({
       activeRoomId: null,
+      messageWindow: EMPTY_MESSAGE_WINDOW,
       stagedVerseContext: verseContext ?? null,
     });
   },
@@ -84,8 +95,8 @@ export const createRoomSlice: StateCreator<ChatState, [], [], RoomSlice> = (set,
 
     set((state) => ({
       ...updateRoom(state, roomId, room),
-      ...updateMessageWindow(state, roomId, { messages: [], hasMore: false }),
       activeRoomId: roomId,
+      messageWindow: EMPTY_MESSAGE_WINDOW,
     }));
 
     return roomId;
@@ -96,10 +107,7 @@ export const createRoomSlice: StateCreator<ChatState, [], [], RoomSlice> = (set,
     const messages = repo.getRecentMessages(roomId, MESSAGES_PAGE_SIZE);
     const hasMore = targetRoom !== undefined && targetRoom.totalMessageCount > messages.length;
 
-    set((state) => ({
-      ...updateMessageWindow(state, roomId, { messages, hasMore }),
-      activeRoomId: roomId,
-    }));
+    set({ activeRoomId: roomId, messageWindow: { messages, hasMore } });
   },
 
   deleteAllRooms: () => {
@@ -108,8 +116,8 @@ export const createRoomSlice: StateCreator<ChatState, [], [], RoomSlice> = (set,
 
     set({
       roomsMap: {},
-      messageWindows: {},
       activeRoomId: null,
+      messageWindow: EMPTY_MESSAGE_WINDOW,
     });
   },
 
@@ -119,18 +127,21 @@ export const createRoomSlice: StateCreator<ChatState, [], [], RoomSlice> = (set,
 
     set((state) => {
       const { [roomId]: _room, ...remainingRooms } = state.roomsMap;
-      const { [roomId]: _window, ...remainingWindows } = state.messageWindows;
+      if (state.activeRoomId !== roomId) return { roomsMap: remainingRooms };
+
       return {
         roomsMap: remainingRooms,
-        messageWindows: remainingWindows,
-        activeRoomId: state.activeRoomId === roomId ? null : state.activeRoomId,
+        activeRoomId: null,
+        messageWindow: EMPTY_MESSAGE_WINDOW,
       };
     });
   },
 
-  setRoomSummary: (roomId, summary) => {
-    const dbWrite = safeDbWrite(() => repo.patchRoom(roomId, { summary }));
-    if (!dbWrite.success) return;
+  commitRoomSummary: ({ roomId, expectedLastSortOrder, summary }) => {
+    const dbWrite = safeDbWrite(() =>
+      repo.replaceRoomSummary(roomId, expectedLastSortOrder, summary),
+    );
+    if (!dbWrite.success || !dbWrite.result) return false;
 
     set((state) => {
       const room = state.roomsMap[roomId];
@@ -138,6 +149,7 @@ export const createRoomSlice: StateCreator<ChatState, [], [], RoomSlice> = (set,
 
       return updateRoom(state, roomId, { ...room, summary });
     });
+    return true;
   },
 
   getActiveRoom: () => {
