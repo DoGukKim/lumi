@@ -33,12 +33,13 @@ function fromHour24(hour24: number): { periodIndex: number; hourIndex: number } 
   return { periodIndex: 1, hourIndex: hour24 - 13 };
 }
 
-export function TimePickerBottomSheet({
-  ref,
-  initialHour,
-  onConfirm,
-  onDismiss,
-}: TimePickerBottomSheetProps & { ref?: React.RefObject<TimePickerBottomSheetRef | null> }) {
+interface TimePickerContentProps {
+  initialHour: number;
+  onConfirm: (hour: number) => void;
+}
+
+// 시트를 열 때마다 새로 마운트되므로, 선택값 ref가 항상 휠에 표시된 initialHour에서 시작한다
+function TimePickerContent({ initialHour, onConfirm }: TimePickerContentProps) {
   const colors = useSemanticColor();
   const isDark = useAppColorScheme() === 'dark';
   const initial = useMemo(() => fromHour24(initialHour), [initialHour]);
@@ -55,13 +56,55 @@ export function TimePickerBottomSheet({
   }, []);
 
   const handleConfirm = useCallback(() => {
-    const hour24 = to24Hour(periodRef.current, hourRef.current);
-    const result = onConfirm(hour24);
-    if (result === false) return;
-    ref?.current?.dismiss();
-  }, [onConfirm, ref]);
+    onConfirm(to24Hour(periodRef.current, hourRef.current));
+  }, [onConfirm]);
 
   const highlightBg = isDark ? colors.bg.base : colors.bg.surface;
+
+  return (
+    <View style={styles.content}>
+      <View style={styles.pickerRow}>
+        <View style={[styles.highlight, { top: ITEM_HEIGHT * 2, backgroundColor: highlightBg }]} />
+        <WheelPicker
+          items={PERIOD_ITEMS}
+          selectedIndex={initial.periodIndex}
+          onValueChange={handlePeriodChange}
+          itemHeight={ITEM_HEIGHT}
+        />
+
+        <WheelPicker
+          items={HOUR_ITEMS}
+          selectedIndex={initial.hourIndex}
+          onValueChange={handleHourChange}
+          itemHeight={ITEM_HEIGHT}
+          width={80}
+        />
+
+        <AppText typography="subtitle1" style={styles.hourSuffix}>
+          시
+        </AppText>
+      </View>
+      <Button display="block" size="xlarge" haptic={false} onPress={handleConfirm}>
+        설정하기
+      </Button>
+    </View>
+  );
+}
+
+export function TimePickerBottomSheet({
+  ref,
+  initialHour,
+  onConfirm,
+  onDismiss,
+}: TimePickerBottomSheetProps & { ref?: React.RefObject<TimePickerBottomSheetRef | null> }) {
+  const handleConfirm = useCallback(
+    (hour24: number) => {
+      const result = onConfirm(hour24);
+      if (result === false) return;
+      ref?.current?.dismiss();
+    },
+    [onConfirm, ref],
+  );
 
   return (
     <BottomSheet
@@ -69,34 +112,7 @@ export function TimePickerBottomSheet({
       onDismiss={onDismiss}
       enableContentPanningGesture={Platform.OS !== 'android' ? undefined : false}
     >
-      <View style={styles.content}>
-        <View style={styles.pickerRow}>
-          <View
-            style={[styles.highlight, { top: ITEM_HEIGHT * 2, backgroundColor: highlightBg }]}
-          />
-          <WheelPicker
-            items={PERIOD_ITEMS}
-            selectedIndex={initial.periodIndex}
-            onValueChange={handlePeriodChange}
-            itemHeight={ITEM_HEIGHT}
-          />
-
-          <WheelPicker
-            items={HOUR_ITEMS}
-            selectedIndex={initial.hourIndex}
-            onValueChange={handleHourChange}
-            itemHeight={ITEM_HEIGHT}
-            width={80}
-          />
-
-          <AppText typography="subtitle1" style={styles.hourSuffix}>
-            시
-          </AppText>
-        </View>
-        <Button display="block" size="xlarge" haptic={false} onPress={handleConfirm}>
-          설정하기
-        </Button>
-      </View>
+      <TimePickerContent initialHour={initialHour} onConfirm={handleConfirm} />
     </BottomSheet>
   );
 }
