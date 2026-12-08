@@ -2,14 +2,22 @@ import '@supabase/functions-js/edge-runtime.d.ts';
 
 import { createClient, type SupabaseClient } from '@supabase/supabase-js';
 
+/**
+ * Dispatcher for scheduled_notifications, invoked by pg_cron every 5 minutes.
+ * When to send is decided in the database (plan_user_notifications); this
+ * function only claims the rows that are due, sends them through Expo and
+ * records the outcome.
+ */
+
 const EXPO_PUSH_API = 'https://exp.host/--/api/v2/push/send';
 const EXPO_RECEIPT_API = 'https://exp.host/--/api/v2/push/getReceipts';
 const BATCH_SIZE = 100;
 const MAX_CONCURRENCY = 6;
 
-// pg_cron cadence of this function ('*/5 * * * *'). Ticks land on local minutes
-// divisible by this in every timezone — all UTC offsets are multiples of 15.
-const TICK_INTERVAL_MINUTES = 5;
+// Rows claimed per tick. PostgREST silently truncates any response at max_rows
+// (1000); a claimed row cut from the response would sit in `processing` until
+// its lease runs out. Anything above the limit waits for the next tick.
+const CLAIM_LIMIT = 1000;
 
 const MAX_SEND_ATTEMPTS = 3; // fetch attempts per batch (at most 2 backoff sleeps)
 const FETCH_TIMEOUT_MS = 10_000; // per-attempt abort — a hung connection must not eat the wall clock
@@ -19,12 +27,6 @@ const MAX_JITTER_MS = 250;
 const RETRY_AFTER_CAP_MS = 10_000; // distrust huge Retry-After values
 const RETRY_DEADLINE_MS = 90_000; // soft deadline for the whole send phase (wall clock is 150s)
 
-// A segment missed at its minute (dead tick, failed invocation) stays sendable
-// until GRACE_MINUTES pass — two to three cron cycles of makeup — then is
-// recorded as expired: this product discards stale notifications over
-// delivering outside the moment the user scheduled them for.
-const GRACE_MINUTES = 15;
-
 // Receipts close the accepted-vs-delivered gap: an accepted ticket can still
 // fail downstream at FCM/APNs. Expo recommends polling ~15 minutes after the
 // send and deletes receipts after 24 hours.
@@ -32,27 +34,24 @@ const RECEIPT_DELAY_MS = 15 * 60 * 1000;
 const RECEIPT_GIVEUP_MS = 24 * 60 * 60 * 1000;
 const RECEIPT_BATCH_LIMIT = 1000; // getReceipts hard cap per request
 
-// Users per get_notification_targets page. PostgREST silently truncates any
-// response at max_rows (1000), so targets are read page by page.
-const TARGET_PAGE_SIZE = 500;
-
-interface NotificationUser {
+// One row of claim_due_notifications, already marked `processing` in the DB
+interface DueNotification {
+  id: number;
   user_id: string;
-  count: number;
-  start_hour: number;
-  end_hour: number;
-  timezone: string;
-  updated_at: string; // last schedule change — see upsert_notification_settings
   tokens: string[];
-  logged_segments: string[]; // ledger keys, 'YYYY-MM-DD|segment_index'
 }
 
-interface ExpoMessage {
-  to: string;
+interface NotificationContent {
   title: string;
   body: string;
   data?: Record<string, unknown>;
+}
+
+interface ExpoMessage extends NotificationContent {
+  to: string;
   sound: 'default';
+  collapseId: string; // iOS: replaces a delivered notification with the same id
+  tag: string; // Android: same
 }
 
 interface TicketRef {
@@ -66,189 +65,11 @@ interface BatchResult {
   acceptedTickets: TicketRef[]; // queued for receipt polling on later ticks
 }
 
-// One concrete occurrence of a user's notification segment: the window-start
-// day it belongs to (= ledger sent_date = hash seed date) plus its index.
-interface SegmentInstance {
-  date: string;
-  segmentIndex: number;
-  overdueMinutes: number; // now minus scheduled minute on the instance's timeline
-}
-
-interface UserSegmentJudgment {
-  due: SegmentInstance[]; // passed < GRACE_MINUTES ago, window still open, unlogged
-  expiredUnlogged: SegmentInstance[]; // passed beyond grace or window end, unlogged
-}
-
 function jsonResponse(body: object, status: number) {
   return new Response(JSON.stringify(body), {
     status,
     headers: { 'Content-Type': 'application/json' },
   });
-}
-
-/**
- * Deterministic hash: given a string, returns a positive integer.
- * Uses FNV-1a 32-bit hash for speed and simplicity. Math.imul is required: a
- * plain `*` exceeds 2^53 and rounds away the low bits that `%` depends on.
- */
-function fnv1aHash(str: string): number {
-  let hash = 0x811c9dc5;
-  for (let i = 0; i < str.length; i++) {
-    hash ^= str.charCodeAt(i);
-    hash = Math.imul(hash, 0x01000193) >>> 0;
-  }
-  return hash;
-}
-
-function formatDate(d: Date): string {
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-}
-
-function addDays(dateStr: string, delta: number): string {
-  const [year, month, day] = dateStr.split('-').map(Number);
-  const d = new Date(year, month - 1, day);
-  d.setDate(d.getDate() + delta);
-  return formatDate(d);
-}
-
-const tzFormatterCache = new Map<string, Intl.DateTimeFormat>();
-
-/**
- * Returns a cached Intl.DateTimeFormat that exposes wall-clock components
- * for the given IANA timezone. Falls back to Asia/Seoul when the timezone
- * string is invalid (Intl throws a RangeError at construction). Caching
- * avoids rebuilding a formatter per user on every invocation.
- *
- * hourCycle 'h23' guarantees a 0-23 hour and avoids the '24' midnight quirk
- * that hour12: false produces on some ICU/V8 builds.
- */
-function getZonedFormatter(timeZone: string): Intl.DateTimeFormat {
-  const cached = tzFormatterCache.get(timeZone);
-  if (cached) return cached;
-
-  let formatter: Intl.DateTimeFormat;
-  try {
-    formatter = new Intl.DateTimeFormat('en-US', {
-      timeZone,
-      year: 'numeric',
-      month: '2-digit',
-      day: '2-digit',
-      hour: '2-digit',
-      minute: '2-digit',
-      hourCycle: 'h23',
-    });
-  } catch {
-    formatter = getZonedFormatter('Asia/Seoul');
-  }
-
-  tzFormatterCache.set(timeZone, formatter);
-  return formatter;
-}
-
-/**
- * Extracts the wall-clock date ('YYYY-MM-DD') and minute-of-day for an instant
- * in a specific timezone using Intl.DateTimeFormat.formatToParts, instead of
- * re-parsing a locale-formatted string with new Date() (which is brittle and
- * engine-dependent for non-ISO inputs).
- */
-function getZonedTime(date: Date, timeZone: string): { dateStr: string; minuteOfDay: number } {
-  const map: Record<string, string> = {};
-  for (const part of getZonedFormatter(timeZone).formatToParts(date)) {
-    if (part.type !== 'literal') map[part.type] = part.value;
-  }
-
-  return {
-    dateStr: `${map.year}-${map.month}-${map.day}`,
-    minuteOfDay: Number(map.hour) * 60 + Number(map.minute),
-  };
-}
-
-/**
- * Classifies every segment of the user's yesterday/today window instances
- * relative to the current wall-clock minute in the user's timezone.
- *
- * Segments keep their deterministic layout: the window is divided into
- * `count` equal parts, shifted by a per-(user, day) FNV-1a offset. Evaluating
- * yesterday's instance on an extended timeline (minutes offset by +1440)
- * subsumes the midnight-crossing correction: the stretch of a 22→02 window
- * that runs past midnight belongs to yesterday's seed date.
- *
- * A passed, unlogged segment is DUE while both hold — its minute passed less
- * than GRACE_MINUTES ago (fresh enough to still deliver) and the window has
- * not ended (never notify into the user's quiet hours). Otherwise it is
- * EXPIRED and gets recorded as lost instead of silently forgotten.
- *
- * Trailing segments are clamped so each keeps a tick of its own inside the
- * window: the last one no later than the final in-window tick, each earlier
- * one a tick before that. Left at its hashed minute, the last segment could
- * fall after the final tick and be first seen at the window-end tick, where
- * the quiet-hours rule expires it without a single send attempt — and in
- * narrow windows the last two could share that final tick, where the
- * one-send-per-tick rule drops one. The clamp moves a segment at most
- * TICK_INTERVAL_MINUTES - 1 minutes earlier.
- *
- * Segments scheduled at or before the user's last settings change are skipped
- * entirely: enabling notifications or reshaping the window mid-day must not
- * fabricate makeup sends or phantom losses for minutes predating the change.
- *
- * Cadence shift from the v19 slot model: a segment fires at the first tick
- * at-or-after its minute (previously the slot-start tick, up to 5 min early).
- */
-function classifyUserSegments(
-  user: NotificationUser,
-  todayDate: string,
-  minuteOfDay: number,
-  settingsUpdated: { dateStr: string; minuteOfDay: number },
-  isLogged: (date: string, segmentIndex: number) => boolean,
-): UserSegmentJudgment {
-  const due: SegmentInstance[] = [];
-  const expiredUnlogged: SegmentInstance[] = [];
-
-  const windowStart = user.start_hour * 60;
-  const windowEnd = user.end_hour * 60;
-  const crossesMidnight = windowEnd < windowStart;
-  const windowDuration = crossesMidnight ? 1440 - windowStart + windowEnd : windowEnd - windowStart;
-  if (windowDuration <= 0) return { due, expiredUnlogged };
-
-  const segmentSize = windowDuration / user.count;
-  const lastTickMinute = windowStart + windowDuration - TICK_INTERVAL_MINUTES;
-
-  // dayOffset 1 = yesterday's window instance, 0 = today's
-  for (const dayOffset of [1, 0]) {
-    const seedDate = dayOffset === 0 ? todayDate : addDays(todayDate, -1);
-    const nowOnTimeline = minuteOfDay + dayOffset * 1440;
-    const baseOffset = fnv1aHash(`${user.user_id}:${seedDate}`) % Math.floor(segmentSize);
-
-    for (let i = 0; i < user.count; i++) {
-      const latestMinute = lastTickMinute - (user.count - 1 - i) * TICK_INTERVAL_MINUTES;
-      const scheduledMinute = Math.min(
-        windowStart + Math.floor(i * segmentSize) + baseOffset,
-        latestMinute,
-      );
-      const overdueMinutes = nowOnTimeline - scheduledMinute;
-      if (overdueMinutes < 0) continue; // future
-      if (isLogged(seedDate, i)) continue;
-
-      // Calendar position of the scheduled instant (extended minutes roll over
-      // to the next day) for comparison against the settings-change instant
-      const scheduledDate = scheduledMinute < 1440 ? seedDate : addDays(seedDate, 1);
-      const scheduledMinuteOfDay = scheduledMinute % 1440;
-      const predatesSettings =
-        scheduledDate < settingsUpdated.dateStr ||
-        (scheduledDate === settingsUpdated.dateStr &&
-          scheduledMinuteOfDay <= settingsUpdated.minuteOfDay);
-      if (predatesSettings) continue;
-
-      const segment = { date: seedDate, segmentIndex: i, overdueMinutes };
-      if (overdueMinutes < GRACE_MINUTES && nowOnTimeline < windowStart + windowDuration) {
-        due.push(segment);
-      } else {
-        expiredUnlogged.push(segment);
-      }
-    }
-  }
-
-  return { due, expiredUnlogged };
 }
 
 function sleep(ms: number): Promise<void> {
@@ -539,42 +360,97 @@ async function pollPushReceipts(
 }
 
 /**
- * Reads every enabled user with their tokens and recent ledger entries, one
- * row per user, by keyset pagination on user_id. Stops on an empty page rather
- * than a short one, so a server row cap below TARGET_PAGE_SIZE cannot end the
- * scan early. Returns null when any page fails: sending from a partial read is
- * avoided, and due segments stay fresh for GRACE_MINUTES for the next tick.
+ * Picks the verse every recipient of this tick receives. Falls back to generic
+ * text when the query fails — a notification without a verse beats none.
  */
-async function fetchNotificationTargets(
-  supabase: SupabaseClient,
-  ledgerSince: string,
-): Promise<NotificationUser[] | null> {
-  const users: NotificationUser[] = [];
-  let after: string | null = null;
+async function fetchNotificationContent(supabase: SupabaseClient): Promise<NotificationContent> {
+  const { data, error } = await supabase.rpc('get_random_verse_for_notification');
+  const verse = Array.isArray(data) ? data[0] : data;
 
-  while (true) {
-    const { data, error } = await supabase.rpc('get_notification_targets', {
-      p_ledger_since: ledgerSince,
-      p_after: after,
-      p_limit: TARGET_PAGE_SIZE,
-    });
-
-    if (error) {
-      console.error('[Notifications] Target read error:', error.message);
-      return null;
-    }
-
-    const page: NotificationUser[] = data ?? [];
-    if (page.length === 0) return users;
-
-    users.push(...page);
-    after = page[page.length - 1].user_id;
+  if (error || !verse) {
+    console.error('[Notifications] Verse query error:', error?.message ?? 'no verse returned');
+    return { title: '오늘의 말씀', body: '새로운 말씀이 도착했어요' };
   }
+
+  return {
+    title: `${verse.book_name} ${verse.chapter}:${verse.verse}`,
+    body: verse.content,
+    data: {
+      verse: {
+        id: verse.id,
+        content: verse.content,
+        bookName: verse.book_name,
+        chapter: verse.chapter,
+        verse: verse.verse,
+        bookId: verse.book_id,
+      },
+    },
+  };
 }
 
 /**
- * One cron tick: receipt polling, due-segment selection, send, ledger. Never
- * throws — every outcome is a Response.
+ * Sends all messages in batches of BATCH_SIZE, MAX_CONCURRENCY batches at a
+ * time. Retries happen inside each batch's promise, so a wave waits for its
+ * slowest batch; later waves are delayed, never skipped. All waves share one
+ * send-phase deadline.
+ */
+async function sendMessages(
+  messages: ExpoMessage[],
+  expoAccessToken: string,
+): Promise<BatchResult> {
+  const batches: ExpoMessage[][] = [];
+  for (let i = 0; i < messages.length; i += BATCH_SIZE) {
+    batches.push(messages.slice(i, i + BATCH_SIZE));
+  }
+
+  const deadlineAt = Date.now() + RETRY_DEADLINE_MS;
+  const total: BatchResult = { acceptedTokens: [], invalidTokens: [], acceptedTickets: [] };
+
+  for (let i = 0; i < batches.length; i += MAX_CONCURRENCY) {
+    const wave = batches.slice(i, i + MAX_CONCURRENCY);
+    const results = await Promise.all(
+      wave.map((batch) => sendOneBatch(batch, expoAccessToken, deadlineAt)),
+    );
+
+    for (const result of results) {
+      total.acceptedTokens.push(...result.acceptedTokens);
+      total.invalidTokens.push(...result.invalidTokens);
+      total.acceptedTickets.push(...result.acceptedTickets);
+    }
+  }
+
+  return total;
+}
+
+/**
+ * Records the outcome of every claimed row. Retried once: rows left in
+ * `processing` are reclaimed and sent again by the next tick, so a transient
+ * write failure is worth a second attempt.
+ */
+async function completeNotifications(
+  supabase: SupabaseClient,
+  outcome: { sentIds: number[]; retryIds: number[]; failedIds: number[] },
+): Promise<void> {
+  for (let attempt = 1; attempt <= 2; attempt++) {
+    const { error } = await supabase.rpc('complete_notifications', {
+      p_sent: outcome.sentIds,
+      p_retry: outcome.retryIds,
+      p_failed: outcome.failedIds,
+    });
+    if (!error) return;
+
+    console.error(`[Notifications] Outcome write error (attempt ${attempt}):`, error.message);
+    if (attempt === 1) await sleep(500);
+  }
+
+  console.error(
+    `[Notifications] OUTCOME WRITE FAILED: ${outcome.sentIds.length} sent row(s) will be sent again`,
+  );
+}
+
+/**
+ * One cron tick: receipt polling, claim, send, outcome. Never throws — every
+ * outcome is a Response.
  */
 async function runTick(): Promise<Response> {
   try {
@@ -587,91 +463,21 @@ async function runTick(): Promise<Response> {
     // send work; isolated so receipt trouble cannot block sending.
     const receiptStats = await pollPushReceipts(supabase, expoAccessToken);
 
-    // Each user arrives with their ledger snapshot: every segment already
-    // accepted or expired. -2 days from UTC today covers yesterday/today in any
-    // timezone.
-    // count is premium-gated client-side (RevenueCat) and bounded by DB CHECK (1..10)
-    const now = new Date();
-    const users = await fetchNotificationTargets(
-      supabase,
-      addDays(now.toISOString().slice(0, 10), -2),
-    );
-
-    if (users === null) {
+    // Claimed once per tick, never in a loop: rows handed back as `retry` below
+    // would be claimed again within the same tick.
+    const { data, error: claimError } = await supabase.rpc('claim_due_notifications', {
+      p_limit: CLAIM_LIMIT,
+    });
+    if (claimError) {
+      console.error('[Notifications] Claim error:', claimError.message);
       return jsonResponse({ error: 'DB error' }, 500);
     }
 
-    if (users.length === 0) {
-      return jsonResponse(
-        { sent: 0, receiptsChecked: receiptStats.checked, message: 'No enabled users with tokens' },
-        200,
-      );
-    }
-
-    const eligibleTokens: string[] = [];
-    const notifiedUsers: NotificationUser[] = [];
-    const chosenSegmentByUser = new Map<string, SegmentInstance>();
-    const expiredRows: {
-      user_id: string;
-      sent_date: string;
-      segment_index: number;
-      status: string;
-    }[] = [];
-
-    for (const user of users) {
-      const { dateStr: todayDate, minuteOfDay } = getZonedTime(now, user.timezone);
-      const settingsUpdated = getZonedTime(new Date(user.updated_at), user.timezone);
-      const loggedSet = new Set(user.logged_segments);
-      const { due, expiredUnlogged } = classifyUserSegments(
-        user,
-        todayDate,
-        minuteOfDay,
-        settingsUpdated,
-        (date, segmentIndex) => loggedSet.has(`${date}|${segmentIndex}`),
-      );
-
-      for (const segment of expiredUnlogged) {
-        expiredRows.push({
-          user_id: user.user_id,
-          sent_date: segment.date,
-          segment_index: segment.segmentIndex,
-          status: 'expired',
-        });
-      }
-
-      if (due.length === 0) continue;
-
-      // At most one send per user per tick, oldest first — after an outage the
-      // remaining due segments drain one per cycle instead of bursting at once.
-      due.sort((a, b) => b.overdueMinutes - a.overdueMinutes);
-      chosenSegmentByUser.set(user.user_id, due[0]);
-      eligibleTokens.push(...user.tokens);
-      notifiedUsers.push(user);
-    }
-
-    // Record losses before the quiet-tick early return; ignoreDuplicates
-    // (ON CONFLICT DO NOTHING) keeps concurrent invocations from racing.
-    let expiredMarked = 0;
-    if (expiredRows.length > 0) {
-      const { error: expiredError } = await supabase.from('notification_log').upsert(expiredRows, {
-        onConflict: 'user_id,sent_date,segment_index',
-        ignoreDuplicates: true,
-      });
-      if (expiredError) {
-        console.error('[Notifications] Expired marking error:', expiredError.message);
-      } else {
-        expiredMarked = expiredRows.length;
-        console.error(
-          `[Notifications] EXPIRED UNSENT: ${expiredRows.length} segment(s) lost to grace/window`,
-        );
-      }
-    }
-
-    if (eligibleTokens.length === 0) {
+    const due: DueNotification[] = data ?? [];
+    if (due.length === 0) {
       return jsonResponse(
         {
           sent: 0,
-          expiredMarked,
           receiptsChecked: receiptStats.checked,
           message: 'No notifications due in this tick',
         },
@@ -679,174 +485,104 @@ async function runTick(): Promise<Response> {
       );
     }
 
-    // Fetch a random verse from DB
-    const { data: verseData, error: verseError } = await supabase.rpc(
-      'get_random_verse_for_notification',
-    );
+    const sentIds: number[] = [];
+    const retryIds: number[] = [];
+    const failedIds: number[] = [];
 
-    let title = '오늘의 말씀';
-    let body = '새로운 말씀이 도착했어요';
-    let versePayload: Record<string, unknown> | undefined;
-
-    if (verseError || !verseData) {
-      console.error('[Notifications] Verse query error:', verseError?.message);
-      // Still send notification with default text
-    } else {
-      const verse = Array.isArray(verseData) ? verseData[0] : verseData;
-      if (verse) {
-        title = `${verse.book_name} ${verse.chapter}:${verse.verse}`;
-        body = verse.content;
-        versePayload = {
-          id: verse.id,
-          content: verse.content,
-          bookName: verse.book_name,
-          chapter: verse.chapter,
-          verse: verse.verse,
-          bookId: verse.book_id,
-        };
+    // Rows arrive oldest first. At most one send per user per tick — a backlog
+    // left by an outage drains one per tick instead of bursting at once.
+    const targets: DueNotification[] = [];
+    const targetedUserIds = new Set<string>();
+    for (const notification of due) {
+      if (notification.tokens.length === 0) {
+        failedIds.push(notification.id);
+      } else if (targetedUserIds.has(notification.user_id)) {
+        retryIds.push(notification.id);
+      } else {
+        targetedUserIds.add(notification.user_id);
+        targets.push(notification);
       }
     }
 
-    // Deduplicate tokens (same token may exist under multiple user_ids)
-    const uniqueTokens = [...new Set(eligibleTokens)];
+    let result: BatchResult = { acceptedTokens: [], invalidTokens: [], acceptedTickets: [] };
+    if (targets.length > 0) {
+      const content = await fetchNotificationContent(supabase);
 
-    // Build Expo push messages
-    const messages: ExpoMessage[] = uniqueTokens.map((token) => ({
-      to: token,
-      title,
-      body,
-      sound: 'default' as const,
-      ...(versePayload && { data: { verse: versePayload } }),
-    }));
-
-    // Split into batches of 100
-    const batches: ExpoMessage[][] = [];
-    for (let i = 0; i < messages.length; i += BATCH_SIZE) {
-      batches.push(messages.slice(i, i + BATCH_SIZE));
-    }
-
-    // Send in waves of MAX_CONCURRENCY (6). Retries happen inside each batch's
-    // promise, so a wave waits for its slowest batch; later waves are delayed,
-    // never skipped. All waves share one send-phase deadline.
-    const sendDeadlineAt = Date.now() + RETRY_DEADLINE_MS;
-    const acceptedTokenSet = new Set<string>();
-    const invalidTokens: string[] = [];
-    const acceptedTickets: TicketRef[] = [];
-
-    for (let i = 0; i < batches.length; i += MAX_CONCURRENCY) {
-      const wave = batches.slice(i, i + MAX_CONCURRENCY);
-      const results = await Promise.allSettled(
-        wave.map((batch) => sendOneBatch(batch, expoAccessToken, sendDeadlineAt)),
+      // A row can be sent twice if the worker dies between sending and recording.
+      // The row id as collapseId/tag makes the second one replace the first.
+      const messages = targets.flatMap(({ id, tokens }) =>
+        tokens.map(
+          (token): ExpoMessage => ({
+            ...content,
+            to: token,
+            sound: 'default',
+            collapseId: `notification-${id}`,
+            tag: `notification-${id}`,
+          }),
+        ),
       );
+      result = await sendMessages(messages, expoAccessToken);
 
-      for (let k = 0; k < results.length; k++) {
-        const result = results[k];
-        if (result.status === 'fulfilled') {
-          for (const token of result.value.acceptedTokens) acceptedTokenSet.add(token);
-          invalidTokens.push(...result.value.invalidTokens);
-          acceptedTickets.push(...result.value.acceptedTickets);
-        } else {
-          // Unreachable by sendOneBatch's contract; index keeps batch identity anyway
-          console.error(
-            `[Notifications] Batch ${i + k} rejected unexpectedly (${wave[k].length} messages):`,
-            result.reason,
-          );
-        }
-      }
-    }
-
-    // Single summary line so total failures are one get_logs search away
-    const failedCount = uniqueTokens.length - acceptedTokenSet.size - invalidTokens.length;
-    if (failedCount > 0) {
-      console.error(
-        `[Notifications] SEND FAILURES: ${failedCount}/${uniqueTokens.length} tokens not accepted ` +
-          `(accepted=${acceptedTokenSet.size}, invalid=${invalidTokens.length})`,
-      );
-    }
-
-    // Ledger the outcome. Only users with ≥1 accepted token are recorded, so a
-    // failed batch keeps its segment unlogged and the next tick retries it
-    // within grace (count delivery outcome, not send intent).
-    const deliveredUserIds = notifiedUsers
-      .filter((user) => user.tokens.some((token) => acceptedTokenSet.has(token)))
-      .map((user) => user.user_id);
-
-    let ledgerLogged = 0;
-    if (deliveredUserIds.length > 0) {
-      const acceptedRows = deliveredUserIds.map((userId) => {
-        const segment = chosenSegmentByUser.get(userId)!;
-        return {
-          user_id: userId,
-          sent_date: segment.date,
-          segment_index: segment.segmentIndex,
-          status: 'accepted',
-        };
-      });
-
-      // One retry: an accepted send that goes unrecorded re-fires next tick as
-      // a duplicate, so a transient write failure is worth a second attempt.
-      for (let attempt = 1; attempt <= 2; attempt++) {
-        const { error: ledgerWriteError } = await supabase
-          .from('notification_log')
-          .upsert(acceptedRows, {
-            onConflict: 'user_id,sent_date,segment_index',
-            ignoreDuplicates: true,
-          });
-        if (!ledgerWriteError) {
-          ledgerLogged = acceptedRows.length;
-          break;
-        }
+      // Single summary line so total failures are one get_logs search away
+      const unaccepted =
+        messages.length - result.acceptedTokens.length - result.invalidTokens.length;
+      if (unaccepted > 0) {
         console.error(
-          `[Notifications] Ledger write error (attempt ${attempt}):`,
-          ledgerWriteError.message,
-        );
-        if (attempt === 1) await sleep(500);
-      }
-
-      if (ledgerLogged === 0) {
-        // Unrecorded accepted sends re-fire as duplicates on the next tick
-        console.error(
-          `[Notifications] LEDGER WRITE FAILED: ${acceptedRows.length} user(s) unrecorded`,
+          `[Notifications] SEND FAILURES: ${unaccepted}/${messages.length} tokens not accepted ` +
+            `(accepted=${result.acceptedTokens.length}, invalid=${result.invalidTokens.length})`,
         );
       }
     }
+
+    // One accepted device counts as sent; a row whose devices are all gone can
+    // never be sent; anything else goes back for the next tick, until it expires.
+    const acceptedTokens = new Set(result.acceptedTokens);
+    const invalidTokens = new Set(result.invalidTokens);
+    for (const { id, tokens } of targets) {
+      if (tokens.some((token) => acceptedTokens.has(token))) {
+        sentIds.push(id);
+      } else if (tokens.every((token) => invalidTokens.has(token))) {
+        failedIds.push(id);
+      } else {
+        retryIds.push(id);
+      }
+    }
+
+    await completeNotifications(supabase, { sentIds, retryIds, failedIds });
 
     // Queue accepted tickets for receipt polling on later ticks. A failed
     // insert only skips delivery verification for these sends — log and move on.
-    if (acceptedTickets.length > 0) {
+    if (result.acceptedTickets.length > 0) {
       const { error: receiptQueueError } = await supabase
         .from('push_receipt_queue')
-        .insert(acceptedTickets);
+        .insert(result.acceptedTickets);
       if (receiptQueueError) {
         console.error('[Notifications] Receipt queue insert error:', receiptQueueError.message);
       }
     }
 
     // Cleanup invalid tokens
-    if (invalidTokens.length > 0) {
+    if (invalidTokens.size > 0) {
       const { error: deleteError } = await supabase
         .from('push_tokens')
         .delete()
-        .in('token', invalidTokens);
+        .in('token', [...invalidTokens]);
 
       if (deleteError) {
         console.error('[Notifications] Token cleanup error:', deleteError.message);
       } else {
-        console.log(`[Notifications] Cleaned up ${invalidTokens.length} invalid tokens`);
+        console.log(`[Notifications] Cleaned up ${invalidTokens.size} invalid tokens`);
       }
     }
 
     return jsonResponse(
       {
-        sent: acceptedTokenSet.size,
-        failed: failedCount,
-        eligible: uniqueTokens.length,
-        usersTargeted: notifiedUsers.length,
-        usersLogged: ledgerLogged,
-        expiredMarked,
+        sent: sentIds.length,
+        retry: retryIds.length,
+        failed: failedIds.length,
         receiptsChecked: receiptStats.checked,
         receiptDeadTokens: receiptStats.deadTokens,
-        invalidTokensCleaned: invalidTokens.length,
+        invalidTokensCleaned: invalidTokens.size,
       },
       200,
     );

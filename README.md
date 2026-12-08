@@ -72,7 +72,7 @@ flowchart LR
 
     subgraph Supabase["☁️ Supabase"]
         AUTH[Anonymous Auth]
-        PG[(PostgreSQL<br/>말씀 · 카테고리 · 알림 설정)]
+        PG[(PostgreSQL<br/>말씀 · 카테고리 · 알림 설정 · 발송 스케줄)]
         EF1[Edge Function<br/>ask-question]
         EF2[Edge Function<br/>send-notifications]
         CRON[pg_cron]
@@ -88,7 +88,9 @@ flowchart LR
     App -- 익명 로그인 --> AUTH
     App -- SSE 스트리밍 --> EF1 --> OPENAI
     EF1 -- 구독 상태 검증 --> RC
+    CRON -- 1시간 주기 · 스케줄 생성 --> PG
     CRON -- 5분 주기 --> EF2 --> EXPO -.푸시.-> App
+    EF2 -- 예정 알림 선점 · 결과 기록 --> PG
     App -- 구독 결제 --> RC
 ```
 
@@ -136,8 +138,9 @@ src/
 ### 4. 맞춤 시간 말씀 푸시 알림
 
 - 사용자가 설정한 시간대 · 횟수에 맞춰 말씀 알림 발송
-- `pg_cron`이 5분마다 Edge Function을 실행해 **사용자 타임존별로 발송 대상을 계산**
-- 배치 발송 · 재시도(백오프) · 발송 결과(Receipt) 확인 · 발송 이력 기록으로 **누락 · 중복 발송 방지**
+- 사용자 타임존 기준으로 발송 예정을 **스케줄 테이블에 미리 생성**하고, `pg_cron`이 5분마다 Edge Function을 실행해 **예정 시각이 된 알림만 조회(DB 폴링)해 발송**
+- 하루 중간에 설정을 바꾸면 **이미 보낸 횟수를 뺀 나머지를 새 시간대에 다시 배치**
+- 행 선점(`FOR UPDATE SKIP LOCKED`) · 배치 발송 · 재시도(백오프) · 발송 결과(Receipt) 확인으로 **누락 · 중복 발송 방지**
 
 ### 5. 인앱 구독 (Lumi Pro)
 
