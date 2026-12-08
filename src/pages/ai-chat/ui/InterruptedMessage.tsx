@@ -39,6 +39,7 @@ const styles = StyleSheet.create({
     flexDirection: 'column',
     alignItems: 'center',
     gap: semantics.spacing['2xs'],
+    marginTop: semantics.spacing['lg'],
   },
   retryButton: {
     flexDirection: 'row',

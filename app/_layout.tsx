@@ -26,15 +26,16 @@ const MODAL_BASE = {
   animation: Platform.OS === 'android' ? 'slide_from_bottom' : 'default',
 } as const;
 
-function iosModalHeader(closeColor: string) {
+function iosModalHeader(textColor: string) {
   if (Platform.OS !== 'ios') return { headerShown: false } as const;
 
   return {
     headerShown: true,
     headerTransparent: true,
     headerTitle: '',
+    headerTitleStyle: { color: textColor },
     headerLeft: () => (
-      <HeaderButton onPress={() => router.dismiss()} icon={<X size={24} color={closeColor} />} />
+      <HeaderButton onPress={() => router.dismiss()} icon={<X size={24} color={textColor} />} />
     ),
   } as const;
 }
