@@ -24,5 +24,5 @@ export { useChatQuotaStore } from './model/useChatQuotaStore';
 export { useCopyMessage } from './model/useCopyMessage';
 export { useFeedback } from './model/useFeedback';
 export { useStreamChat } from './model/useStreamChat';
-export { useStreamingStore } from './model/useStreamingStore';
+export { selectIsStreaming, useStreamingStore } from './model/useStreamingStore';
 export { toVerseContext } from './model/verseContext';

@@ -4,7 +4,7 @@ import React, { useCallback, useRef, useState } from 'react';
 import { Pressable, StyleSheet, TextInput, type TextInputInstance, View } from 'react-native';
 
 import { useIsPremium } from '@/entities/subscription';
-import { useChatQuotaStore, useStreamingStore } from '@/features/chat-ai';
+import { selectIsStreaming, useChatQuotaStore, useStreamingStore } from '@/features/chat-ai';
 import { PRESSED_OPACITY, semantics, useElevation, useSemanticColor } from '@/shared/config';
 import { AppText } from '@/shared/ui/app-text';
 
@@ -32,7 +32,7 @@ export function ChatInputBar({ autoFocus = false }: ChatInputBarProps) {
   );
 
   const { sendMessage, handleStop } = useChatActions();
-  const isStreaming = useStreamingStore((s) => s.isStreaming);
+  const isStreaming = useStreamingStore(selectIsStreaming);
   const remaining = useChatQuotaStore((s) => s.remaining);
   const isQuotaLoading = useChatQuotaStore((s) => s.isLoading);
   const hasQuotaError = useChatQuotaStore((s) => s.hasError);

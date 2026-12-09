@@ -41,7 +41,7 @@ import {
 } from './constants';
 import { summarizeRoomIfNeeded } from './summarizeRoomIfNeeded';
 import { useChatQuotaStore } from './useChatQuotaStore';
-import { useStreamingStore } from './useStreamingStore';
+import { selectIsStreaming, type StreamTarget, useStreamingStore } from './useStreamingStore';
 import { formatVerseContext } from './verseContext';
 
 const AskQuestionRequestSchema = z.object({
@@ -71,12 +71,6 @@ function getRoomActions() {
 
 function getStreamingActions() {
   return useStreamingStore.getState();
-}
-
-/** 응답을 받아 적는 어시스턴트 메시지. 활성 방이 바뀌어도 확정은 이 방·메시지를 대상으로 한다. */
-interface StreamTarget {
-  roomId: string;
-  msgId: string;
 }
 
 interface ActiveStream extends StreamTarget {
@@ -119,7 +113,7 @@ export function useStreamChat() {
   const chunkBatcherRef = useRef<ChunkBatcher | null>(null);
   const toast = useToast();
 
-  const isStreaming = useStreamingStore((s) => s.isStreaming);
+  const isStreaming = useStreamingStore(selectIsStreaming);
 
   const cleanup = useCallback(() => {
     if (timeoutRef.current) {
@@ -130,13 +124,13 @@ export function useStreamChat() {
     chunkBatcherRef.current?.discard();
     chunkBatcherRef.current = null;
     activeStreamRef.current = null;
-    getStreamingActions().setStreaming(false);
+    getStreamingActions().endStream();
   }, []);
 
   /** @returns 질문을 보냈는지 — false면 아무것도 바뀌지 않았으므로 입력을 지우지 않는다 */
   const sendMessage = useCallback(
     (content: string, prompt?: string): boolean => {
-      if (getStreamingActions().isStreaming) return false;
+      if (selectIsStreaming(getStreamingActions())) return false;
 
       const now = Date.now();
       if (now - lastSendRef.current < MIN_SEND_INTERVAL_MS) return false;
@@ -158,12 +152,12 @@ export function useStreamChat() {
 
       getRoomActions().addUserMessage(content, prompt);
       const assistantMsgId = getRoomActions().addAssistantMessage();
-      getStreamingActions().setStreaming(true);
 
       const abortController = new AbortController();
       const target: StreamTarget = { roomId: room.id, msgId: assistantMsgId };
       const stream: ActiveStream = { ...target, controller: abortController };
       activeStreamRef.current = stream;
+      getStreamingActions().startStream(target);
       // 종료 처리(완료·에러·중단)는 요청당 한 번만 한다. 에러 원인을 확인하는 사이 중단되면 onError가 뒤늦게
       // 호출되는데, 그대로 처리하면 저장된 답변을 빈 내용으로 덮어쓰고 다음 요청의 상태까지 지운다
       const isSettled = () => activeStreamRef.current !== stream;

@@ -1,20 +1,28 @@
 import { create } from 'zustand';
 
+export interface StreamTarget {
+  roomId: string;
+  msgId: string;
+}
+
 interface StreamingState {
-  isStreaming: boolean;
+  activeStream: StreamTarget | null;
   streamingContent: Record<string, string>;
 
-  setStreaming: (streaming: boolean) => void;
+  startStream: (target: StreamTarget) => void;
+  endStream: () => void;
   appendChunk: (msgId: string, chunk: string) => void;
   clearContent: (msgId: string) => void;
   reset: () => void;
 }
 
 export const useStreamingStore = create<StreamingState>()((set) => ({
-  isStreaming: false,
+  activeStream: null,
   streamingContent: {},
 
-  setStreaming: (streaming) => set({ isStreaming: streaming }),
+  startStream: (target) => set({ activeStream: target }),
+
+  endStream: () => set({ activeStream: null }),
 
   appendChunk: (msgId, chunk) =>
     set((state) => ({
@@ -30,5 +38,9 @@ export const useStreamingStore = create<StreamingState>()((set) => ({
       return { streamingContent: remaining };
     }),
 
-  reset: () => set({ isStreaming: false, streamingContent: {} }),
+  reset: () => set({ activeStream: null, streamingContent: {} }),
 }));
+
+export function selectIsStreaming(state: StreamingState): boolean {
+  return state.activeStream !== null;
+}
